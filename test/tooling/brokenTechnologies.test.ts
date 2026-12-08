@@ -7,6 +7,8 @@ import { readGolden } from '../../scripts/tech/countGate.ts'
 import { errorCodeEntry } from '../../scripts/tech/errorCodes.ts'
 import type { ErrorCode, Failure } from '../../scripts/tech/errorCodes.ts'
 import type { MetaRecord } from '../../scripts/tech/loadMetas.ts'
+import { readWorkspace } from '../../scripts/tech/manifestCheck.ts'
+import type { ManifestBase } from '../../scripts/tech/manifestCheck.ts'
 import { checkNoteAndManifest } from '../../scripts/tech/noteAndManifest.ts'
 import { scaffoldFiles } from '../../scripts/tech/scaffold.ts'
 import {
@@ -16,13 +18,18 @@ import {
   defaultStepContext,
   failureOfContractProblem,
 } from '../../scripts/tech/steps.ts'
-import { repoRoot } from '../../scripts/tech/technologyFolder.ts'
+import { readManifest, repoRoot } from '../../scripts/tech/technologyFolder.ts'
 import type { TechnologyBindings, TechnologyMeta } from '../../src/kit/tech.ts'
 import { checkContract, checkRemount } from '../../src/kit/testing/technologyContract.tsx'
 import type { ContractCell } from '../../src/kit/testing/technologyContract.tsx'
 import { technologyCatalog } from '../../src/technologies/catalog.ts'
 
 const fixturesDir = join(repoRoot, 'test/fixtures/technologies')
+const currentManifestBase: ManifestBase = {
+  label: 'the current package.json',
+  snapshot: { packageJson: readManifest(), workspace: readWorkspace() },
+  hasTechnologyPins: true,
+}
 const quickCell: ContractCell = { users: 60, seconds: 4, rate: 100, scale: 1 }
 
 const expectedCodes: Readonly<Record<string, ErrorCode | null>> = {
@@ -89,7 +96,14 @@ async function noteAndManifestFailure(id: string): Promise<Failure | null> {
   const folder = fixtureFolder(id)
   const meta = (await defaultExportOf(join(folder.dir, 'meta.ts'))) as MetaRecord
   const packages = Array.isArray(meta.packages) ? meta.packages.map(String) : []
-  return checkNoteAndManifest({ folder, meta, packages, catalogMetas, pinned: null })
+  return checkNoteAndManifest({
+    folder,
+    meta,
+    packages,
+    catalogMetas,
+    pinned: null,
+    manifestBase: currentManifestBase,
+  })
 }
 
 async function browserFreeFailure(id: string): Promise<Failure | null> {

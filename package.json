@@ -1,5 +1,5 @@
 {
-  "name": "state-manager-feature-benchmark",
+  "name": "high-load-feature-benchmark",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.24.0",

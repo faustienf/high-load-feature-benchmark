@@ -22,7 +22,7 @@ import {
   scenarioTitle,
 } from './footerFacts.ts'
 
-const repositoryUrl = 'https://github.com/faustienf/state-manager-feature-benchmark'
+const repositoryUrl = 'https://github.com/faustienf/high-load-feature-benchmark'
 
 const base = import.meta.env.BASE_URL
 

@@ -36,9 +36,9 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 pt-1 page-gutter sm:gap-x-4 sm:py-3">
           <a
             href={base}
-            className="py-1 text-[0.9375rem] font-semibold tracking-tight sm:text-base"
+            className="min-w-0 grow basis-0 py-1 text-[0.9375rem] font-semibold tracking-tight text-balance sm:grow-0 sm:basis-auto sm:text-base"
           >
-            State manager benchmark
+            High-Load Feature Benchmark
           </a>
           <div className="ml-auto sm:hidden">
             <ThemeSwitch />

@@ -2,7 +2,7 @@
 
 A new technology, a variant, an upgrade (old and new version, changelog link) or another change,
 in a line or two. See
-[CONTRIBUTING.md](https://github.com/faustienf/state-manager-feature-benchmark/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/faustienf/high-load-feature-benchmark/blob/main/CONTRIBUTING.md).
 
 ## Checklist
 

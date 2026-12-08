@@ -1,4 +1,4 @@
-# State manager benchmark
+# High-Load Feature Benchmark
 
 How React state managers cope with a live board inside a large app. Every library gets the same
 board, the same component tree and the same scripted stream of events, and the app around the
@@ -6,7 +6,7 @@ board shares its store. The benchmark counts renders, recomputes and side effect
 view and times every update.
 
 Results, the methodology and a page that runs the benchmark in your own browser:
-**[faustienf.github.io/state-manager-feature-benchmark](https://faustienf.github.io/state-manager-feature-benchmark/)**
+**[faustienf.github.io/high-load-feature-benchmark](https://faustienf.github.io/high-load-feature-benchmark/)**
 
 ## What is measured
 
