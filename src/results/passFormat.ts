@@ -174,7 +174,7 @@ const checkLegacyPass: Check<LegacyPass> = shape({
 })
 
 const fingerprintPattern = /^sha256:[0-9a-f]{64}$/
-const commitPattern = /^[0-9a-f]{40}$/
+const commitPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 const systemPattern = /^[A-Za-z][\w.()/ +-]{0,79}$/
 const cpuModelPattern = /^[\w ()@.,/+-]{1,80}$/
 const slowdownKey = /^[1-9]\d*$/
@@ -284,7 +284,7 @@ const checkMeasuredPass: Check<MeasuredPass> = shape({
   versions: checkVersions,
   workloadFingerprint: matching(fingerprintPattern, 'sha256: and 64 hex digits'),
   source: shape({
-    commit: nullable(matching(commitPattern, 'a full 40-digit commit SHA')),
+    commit: nullable(matching(commitPattern, 'a full commit SHA of 40 or 64 hex digits')),
     isDraft: flag,
   }),
   build: checkPassBuild,

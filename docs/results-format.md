@@ -41,7 +41,7 @@ checkout knows.
 | `harness`             | `bench` (fresh context per run), `bench-iframe` (experiment) or `lab` (visitor) |
 | `versions`            | `workload`, `harness`, `analysis`                                               |
 | `workloadFingerprint` | `sha256:` and 64 hex digits (see Workload fingerprint)                          |
-| `source`              | `commit` (40 hex digits, or `null` without a commit) and `isDraft`              |
+| `source`              | `commit` (40 or 64 hex digits, or `null` without a commit) and `isDraft`        |
 | `build`               | `mode` (`production`), `react` version, `reactCompiler`                         |
 | `environment`         | the allowlisted environment below                                               |
 | `libraries`           | per technology, its packages and their exact versions                           |

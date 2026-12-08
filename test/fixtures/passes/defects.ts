@@ -166,7 +166,7 @@ export const passDefects: readonly PassDefect[] = [
     defect: 'a short commit',
     inject: set(['source'], 'commit', '0123456'),
     path: 'pass.source.commit',
-    message: 'expected a full 40-digit commit SHA, got "0123456"',
+    message: 'expected a full commit SHA of 40 or 64 hex digits, got "0123456"',
   },
   {
     defect: 'a workload version this checkout does not know',

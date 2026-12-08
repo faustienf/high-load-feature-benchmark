@@ -94,6 +94,12 @@ describe('validatePass', () => {
     expect(JSON.stringify(validatePass(json, published))).toBe(JSON.stringify(json))
   })
 
+  it('accepts the full commit of a SHA-256 repository', () => {
+    const json = soundPassJson() as { source: { commit: string } }
+    json.source.commit = '0123456789abcdef'.repeat(4)
+    expect(validatePass(json, published)).toMatchObject({ source: json.source })
+  })
+
   it('accepts a draft only when drafts are allowed, and never as a published pass', () => {
     const draft = soundPassJson() as { source: { isDraft: boolean } }
     draft.source.isDraft = true
