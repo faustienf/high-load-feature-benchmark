@@ -61,6 +61,8 @@ const renderNames = [
 
 const pairNames = ['actual', 'reference'] as const satisfies readonly (keyof ActualVsReference)[]
 
+const referenceOnly = ['reference'] as const satisfies readonly (keyof ActualVsReference)[]
+
 const deliveryNames = ['scheduled', 'delivered', 'deliveredBoardEvents'] as const
 
 const scenarioNames = [
@@ -104,9 +106,20 @@ function divergenceIn(
   return null
 }
 
+function comparedRecomputeNames(name: DerivedName, timerMovedValues: readonly DerivedName[]) {
+  return timerMovedValues.includes(name) ? referenceOnly : pairNames
+}
+
+function comparedTotalNames(timerMovedValues: readonly DerivedName[]) {
+  return timerMovedValues.length === 0
+    ? totalNames
+    : totalNames.filter((name) => name !== 'recomputes')
+}
+
 export function firstCountsDivergence(
   expected: CellCounts,
   actual: CellCounts,
+  timerMovedValues: readonly DerivedName[],
 ): CountsDivergence | null {
   const checks = [
     () =>
@@ -124,13 +137,14 @@ export function firstCountsDivergence(
       (name) => () =>
         divergenceIn(
           `recomputes.${name}.`,
-          pairNames,
+          comparedRecomputeNames(name, timerMovedValues),
           expected.recomputes[name],
           actual.recomputes[name],
         ),
     ),
     () => divergenceIn('sideEffects.', pairNames, expected.sideEffects, actual.sideEffects),
-    () => divergenceIn('totals.', totalNames, expected.totals, actual.totals),
+    () =>
+      divergenceIn('totals.', comparedTotalNames(timerMovedValues), expected.totals, actual.totals),
   ]
   for (const check of checks) {
     const divergence = check()

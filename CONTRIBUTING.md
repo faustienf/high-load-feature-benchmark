@@ -31,8 +31,11 @@ pnpm verify:tech <id>                  # all eight steps, the Chrome count gate 
   run. Any diff in an existing one is explained count by count in `derived-values.md` and in the
   pull request, and written with `pnpm verify:tech <id> --rewrite-counts`, never by hand.
 - **The exceptions**: an id without a row in `test/golden/counts.json` that declares
-  `no-input-memo`, `fixed-inputs` or `library-timer` has self-certified counts. Agree on the
-  exception in an issue or the pull request before relying on it.
+  `no-input-memo` or `fixed-inputs` has self-certified counts. Agree on the exception in an issue or
+  the pull request before relying on it. Any change to `timerMovedValues` or `library-timer`
+  needs the owner for any id, golden row or not: the owner updates `timerMovedApprovals`
+  in `src/harness/goldenCounts.ts`, which a technology pull request never touches, and `E-META`
+  refuses any other value.
 
 ## How it is reviewed
 
@@ -87,14 +90,13 @@ and Playwright drive the system Chrome.
 ```sh
 pnpm install
 pnpm verify                         # browser-free: hygiene, lint, format, compiler, build, tests
-pnpm e2e                            # production build, the count gate in Chrome, then the site
-pnpm e2e:full                       # the same plus the real-time library-timer gate, as CI runs it
+pnpm e2e                            # production build, the count gate in Chrome, then the site, as CI
 pnpm e2e:site                       # the site pages only, after a change under src/site
 ```
 
 - Run one `pnpm e2e` or `pnpm verify:tech` at a time: both rebuild `dist/`, which their preview
   serves.
-- `pnpm e2e` runs for about 10 minutes and `pnpm e2e:full` for about 18. On macOS,
-  `caffeinate -i pnpm e2e:full` keeps the machine awake meanwhile; it is optional.
+- `pnpm e2e` runs for about 10 minutes. On macOS, `caffeinate -i pnpm e2e` keeps the machine
+  awake meanwhile; it is optional.
 - English everywhere, and no comments except tool directives; [AGENTS.md](AGENTS.md) has the rest
   of the rules.

@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import * as react from 'react'
 import { describe, expect, it } from 'vitest'
 import { readGolden } from '../../scripts/tech/countGate.ts'
+import { timerMovedValuesOfMeta } from '../../scripts/tech/loadMetas.ts'
 import type { MetaRecord } from '../../scripts/tech/loadMetas.ts'
 import {
   checkEqualityToolsListed,
@@ -29,6 +30,7 @@ import {
   variantNotesPrompt,
 } from '../../scripts/tech/scaffold.ts'
 import { packageWarnings } from '../../scripts/tech/steps.ts'
+import { timerMovedValuesOf } from '../../src/kit/contractNames.ts'
 import { styleSource } from '../../src/site/palette/palette.ts'
 import { paletteSlots } from '../../src/site/palette/slots.ts'
 import { resolveTechnologyFolder, technologiesDir } from '../../scripts/tech/technologyFolder.ts'
@@ -77,6 +79,11 @@ function metaWith(change: MetaRecord) {
   return checkMeta({ ...validMeta, ...change }, folder, { catalogMetas })
 }
 
+function nanostoresMetaWith(change: MetaRecord) {
+  const nanostores = { ...folder, id: 'nanostores', dir: join(technologiesDir, 'nanostores') }
+  return checkMeta({ ...validMeta, id: 'nanostores', ...change }, nanostores, { catalogMetas })
+}
+
 describe('meta schema', () => {
   it('accepts a complete meta', () => {
     expect(checkMeta(validMeta, folder, { catalogMetas })).toBeNull()
@@ -118,19 +125,82 @@ describe('meta schema', () => {
   })
 
   it('accepts either recompute exception next to no-memo and library-timer', () => {
-    for (const exceptions of [
-      ['fixed-inputs'],
-      ['no-input-memo', 'no-memo'],
-      ['no-memo'],
-      ['fixed-inputs', 'library-timer'],
-      ['library-timer'],
-    ]) {
+    for (const exceptions of [['fixed-inputs'], ['no-input-memo', 'no-memo'], ['no-memo']]) {
       expect(metaWith({ exceptions }), exceptions.join()).toBeNull()
+    }
+    for (const exceptions of [['fixed-inputs', 'library-timer'], ['library-timer']]) {
+      const timerMeta = { exceptions, timerMovedValues: ['selectedDetails'] }
+      expect(nanostoresMetaWith(timerMeta), exceptions.join()).toBeNull()
     }
     expect(metaWith({ exceptions: ['library-timer', 'library-timer'] })).toMatchObject({
       code: 'E-META',
       message: 'an exception is listed twice',
     })
+  })
+
+  it('asks for timerMovedValues exactly when library-timer is declared', () => {
+    expect(metaWith({ timerMovedValues: ['selectedDetails'] })).toMatchObject({
+      code: 'E-META',
+      where: 'meta.ts: timerMovedValues',
+      message: expect.stringContaining("needs exceptions: ['library-timer']"),
+    })
+    expect(metaWith({ exceptions: ['fixed-inputs', 'library-timer'] })).toMatchObject({
+      code: 'E-META',
+      where: 'meta.ts: timerMovedValues',
+      message: 'library-timer needs timerMovedValues: the derived values the library timer moves',
+    })
+  })
+
+  it.each([
+    ['an empty list', []],
+    ['an unknown derived value', ['selectedDetail']],
+    ['a value listed twice', ['selectedDetails', 'selectedDetails']],
+    ['a string instead of a list', 'selectedDetails'],
+  ])('rejects timerMovedValues as %s', (_, timerMovedValues) => {
+    expect(metaWith({ exceptions: ['library-timer'], timerMovedValues })).toMatchObject({
+      code: 'E-META',
+      where: 'meta.ts: timerMovedValues',
+    })
+  })
+
+  it('accepts timerMovedValues only as the owner approved them for the id', () => {
+    const timerMeta = { exceptions: ['library-timer'], timerMovedValues: ['selectedDetails'] }
+    expect(metaWith(timerMeta)).toMatchObject({
+      code: 'E-META',
+      where: 'meta.ts: timerMovedValues',
+      message: expect.stringMatching(
+        /^the owner has not approved selectedDetails for library: .*timerMovedApprovals in src\/harness\/goldenCounts\.ts$/,
+      ),
+      expected: 'no timerMovedValues for library',
+    })
+    const extended = { ...timerMeta, timerMovedValues: ['selectedDetails', 'topIds'] }
+    expect(nanostoresMetaWith(extended)).toMatchObject({
+      code: 'E-META',
+      where: 'meta.ts: timerMovedValues',
+      message: expect.stringContaining('has not approved topIds for nanostores'),
+      expected: 'selectedDetails',
+    })
+    for (const change of [{ exceptions: ['fixed-inputs'] }, { exceptions: undefined }]) {
+      expect(nanostoresMetaWith(change)).toMatchObject({
+        code: 'E-META',
+        where: 'meta.ts: timerMovedValues',
+        message: expect.stringContaining(
+          'approves selectedDetails for nanostores, but meta.ts does not list it',
+        ),
+      })
+    }
+  })
+
+  it('reads timerMovedValues only when library-timer is declared', () => {
+    const moved = ['selectedDetails'] as const
+    expect(timerMovedValuesOf({ timerMovedValues: moved })).toEqual([])
+    expect(timerMovedValuesOf({ exceptions: ['fixed-inputs'], timerMovedValues: moved })).toEqual(
+      [],
+    )
+    expect(timerMovedValuesOf({ exceptions: ['library-timer'], timerMovedValues: moved })).toEqual(
+      moved,
+    )
+    expect(timerMovedValuesOfMeta({ timerMovedValues: [...moved] })).toEqual([])
   })
 
   it('asks a library port for at least one equality tool', () => {
@@ -314,11 +384,21 @@ describe('new-tech guidance', () => {
       /has a tanstack-query row, but it only records the legacy port.*never compared with that row.*must equal the reference/,
     )
     expect(goldenRowNote('mobx', golden)).toMatch(
-      /none for mobx.*needs the human's approval.*and so does library-timer/,
+      /none for mobx.*needs the human's approval.*library-timer means its timerMovedValues need the owner/,
     )
     expect(
-      goldenRowNote('zustand-fast', golden, { exception: 'no-input-memo', sourceId: 'zustand' }),
-    ).toMatch(/copies no-input-memo from zustand, so its recomputes are self-certified: ask/)
+      goldenRowNote('zustand-fast', golden, { exceptions: ['no-input-memo'], sourceId: 'zustand' }),
+    ).toMatch(
+      /copies no-input-memo from zustand, so its recomputes are self-certified: ask the human before keeping the exception$/,
+    )
+    expect(
+      goldenRowNote('nanostores-lazy', golden, {
+        exceptions: ['fixed-inputs', 'library-timer'],
+        sourceId: 'nanostores',
+      }),
+    ).toMatch(
+      /copies fixed-inputs and library-timer from nanostores.*timerMovedApprovals in src\/harness\/goldenCounts\.ts, or E-META fails$/,
+    )
   })
 
   it('warns about an id that contains or is contained in a golden or published id', () => {

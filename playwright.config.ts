@@ -1,14 +1,13 @@
 import { createServer } from 'node:net'
 import { availableParallelism } from 'node:os'
 import { defineConfig } from '@playwright/test'
-import { libraryTimerTag, realtimeOnlyVariable } from './e2e/gatePlan.ts'
-import { realtimeOnlyCatalogIds } from './scripts/tech/loadMetas.ts'
+import { timerMovedValuesVariable } from './e2e/gatePlan.ts'
+import { timerMovedValuesOfCatalog } from './scripts/tech/loadMetas.ts'
 
 const previewHost = '127.0.0.1'
 const mostWorkers = 4
 const deadlineTag = /@deadline/
 const siteSpecs = 'site/**/*.e2e.ts'
-const libraryTimerRuns = new RegExp(libraryTimerTag)
 const previewPortVariable = 'STATE_BENCH_PREVIEW_PORT'
 
 function findFreePort(): Promise<number> {
@@ -25,7 +24,7 @@ function findFreePort(): Promise<number> {
 }
 
 process.env[previewPortVariable] ??= String(await findFreePort())
-process.env[realtimeOnlyVariable] ??= (await realtimeOnlyCatalogIds()).join(',')
+process.env[timerMovedValuesVariable] ??= JSON.stringify(await timerMovedValuesOfCatalog())
 const previewOrigin = `http://${previewHost}:${process.env[previewPortVariable]}`
 
 export default defineConfig({
@@ -53,21 +52,14 @@ export default defineConfig({
     { name: 'deadline', grep: deadlineTag, testIgnore: siteSpecs, workers: 1 },
     {
       name: 'counts',
-      grepInvert: [deadlineTag, libraryTimerRuns],
+      grepInvert: deadlineTag,
       testIgnore: siteSpecs,
       dependencies: ['deadline'],
     },
     {
-      name: 'library-timer',
-      grep: libraryTimerRuns,
-      testIgnore: siteSpecs,
-      workers: 1,
-      dependencies: ['counts'],
-    },
-    {
       name: 'site',
       testMatch: siteSpecs,
-      dependencies: ['deadline', 'counts', 'library-timer'],
+      dependencies: ['deadline', 'counts'],
     },
   ],
   webServer: {

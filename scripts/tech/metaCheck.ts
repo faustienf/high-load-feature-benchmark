@@ -1,9 +1,17 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { recomputeExceptions, technologyExceptions } from '../../src/kit/contractNames.ts'
+import { derivedNames } from '../../src/core/types.ts'
+import { approvedTimerMovedValuesOf } from '../../src/harness/goldenCounts.ts'
+import {
+  declaresLibraryTimer,
+  libraryTimerException,
+  recomputeExceptions,
+  technologyExceptions,
+} from '../../src/kit/contractNames.ts'
 import { isPaletteSlot } from '../../src/site/palette/slotChoice.ts'
 import { paletteSlots } from '../../src/site/palette/slots.ts'
 import type { Failure } from './errorCodes.ts'
+import { isDerivedName, timerMovedValuesOfMeta } from './loadMetas.ts'
 import type { MetaRecord } from './loadMetas.ts'
 import { fillInMarker } from './noteCheck.ts'
 import { allowedGlobals, forbiddenApis } from './sourceChecks.ts'
@@ -26,6 +34,7 @@ const metaKeys = new Set([
   'notes',
   'variantOf',
   'exceptions',
+  'timerMovedValues',
   'paletteSlot',
 ])
 
@@ -157,6 +166,66 @@ function checkExceptions(exceptions: unknown): Failure | null {
     )
   }
   return null
+}
+
+function checkTimerMovedValues(record: MetaRecord): Failure | null {
+  const { timerMovedValues } = record
+  const exceptions = Array.isArray(record.exceptions) ? record.exceptions : []
+  if (!declaresLibraryTimer(exceptions)) {
+    if (timerMovedValues === undefined) return null
+    return metaFailure(
+      'timerMovedValues',
+      `timerMovedValues lists the derived values a library timer moves, so it needs exceptions: ['${libraryTimerException}']`,
+      'no timerMovedValues without library-timer',
+      timerMovedValues,
+    )
+  }
+  const isKnownList =
+    Array.isArray(timerMovedValues) &&
+    timerMovedValues.length > 0 &&
+    timerMovedValues.every(isDerivedName)
+  if (!isKnownList) {
+    return metaFailure(
+      'timerMovedValues',
+      `${libraryTimerException} needs timerMovedValues: the derived values the library timer moves`,
+      `a non-empty list of ${derivedNames.join(', ')}`,
+      timerMovedValues,
+    )
+  }
+  if (new Set(timerMovedValues).size !== timerMovedValues.length) {
+    return metaFailure(
+      'timerMovedValues',
+      'a derived value is listed twice',
+      undefined,
+      timerMovedValues,
+    )
+  }
+  return null
+}
+
+const timerMovedApprovalsPlace = 'timerMovedApprovals in src/harness/goldenCounts.ts'
+
+function checkTimerMovedApproval(record: MetaRecord, id: string): Failure | null {
+  const moved = timerMovedValuesOfMeta(record)
+  const approved = approvedTimerMovedValuesOf(id)
+  const unapproved = moved.filter((name) => !approved.includes(name))
+  if (unapproved.length > 0) {
+    return metaFailure(
+      'timerMovedValues',
+      `the owner has not approved ${listed(unapproved)} for ${id}: listing or extending timerMovedValues needs the owner, who adds the values to ${timerMovedApprovalsPlace}`,
+      approved.length === 0 ? `no timerMovedValues for ${id}` : approved.join(', '),
+      moved,
+    )
+  }
+  const unlisted = approved.filter((name) => !moved.includes(name))
+  if (unlisted.length === 0) return null
+  const pronoun = unlisted.length === 1 ? 'it' : 'them'
+  return metaFailure(
+    'timerMovedValues',
+    `${timerMovedApprovalsPlace} approves ${listed(unlisted)} for ${id}, but meta.ts does not list ${pronoun} with exceptions: ['${libraryTimerException}']; list ${pronoun}, or ask the owner to remove the approval`,
+    approved.join(', '),
+    moved,
+  )
 }
 
 function wordsOf(text: string) {
@@ -406,6 +475,8 @@ export function checkMeta(
     checkPackages(record.packages) ??
     checkEqualityTools(record.equalityTools) ??
     checkExceptions(record.exceptions) ??
+    checkTimerMovedValues(record) ??
+    checkTimerMovedApproval(record, folder.id) ??
     checkVariant(record, folder.id, context) ??
     checkPaletteSlot(record.paletteSlot, folder, context)
   )

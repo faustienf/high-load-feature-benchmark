@@ -135,7 +135,7 @@ console.log(
     golden,
     copiedExceptions.length === 0 || sourceId === undefined
       ? null
-      : { exception: copiedExceptions.join(' and '), sourceId },
+      : { exceptions: copiedExceptions, sourceId },
   ),
 )
 const similar = similarIds(id, [...goldenRowIds(golden), ...published], sourceId)

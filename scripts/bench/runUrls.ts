@@ -12,11 +12,11 @@ export function runUrlOf(origin: string, ticket: RunTicket, mode: RunMode) {
   return `${origin}/run/?${params.toString()}`
 }
 
-export function gateUrlOf(origin: string, technology: string, isRealtimeOnly: boolean) {
+export function gateUrlOf(origin: string, technology: string) {
   const params = new URLSearchParams({
     tech: technology,
     mode: 'count',
-    pace: isRealtimeOnly ? 'realtime' : 'drain',
+    pace: 'drain',
     users: String(gateCell.users),
     scale: String(gateCell.scale),
     runId: `gate-${technology}`,

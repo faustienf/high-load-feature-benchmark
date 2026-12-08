@@ -1,7 +1,13 @@
-import type { Schedule } from '../core/types.ts'
+import type { DerivedName, Schedule } from '../core/types.ts'
 import type { HarnessSummary } from '../harness/runner/createRunner.ts'
 import type { RecomputeException } from '../kit/contractNames.ts'
-import { buildCountReport, exceptionNote, pairMatches } from './countReport.ts'
+import {
+  buildCountReport,
+  exceptionNote,
+  pairMatches,
+  recomputeMatches,
+  timerMovedNote,
+} from './countReport.ts'
 import type { CountPair, CountStatus, RecomputeCheck, RecomputeCounts } from './countReport.ts'
 import { formatWhole } from './format.ts'
 
@@ -23,7 +29,14 @@ function RecomputeCell({ row }: { row: RecomputeCounts }) {
       </td>
     )
   }
-  return <PairCell pair={{ actual: row.actual, expected: row.expected }} />
+  if (!row.isLowerBound) return <PairCell pair={{ actual: row.actual, expected: row.expected }} />
+  const isMatch = recomputeMatches(row)
+  return (
+    <td className={`px-2 py-1 text-right tabular-nums ${isMatch ? '' : 'font-semibold text-bad'}`}>
+      {formatWhole(row.actual)}{' '}
+      <span className="text-ink-muted">at least {formatWhole(row.expected)}</span>
+    </td>
+  )
 }
 
 function ZeroCell({ value }: { value: number }) {
@@ -42,6 +55,13 @@ const statusLooks: Readonly<Record<CountStatus, { label: string; className: stri
   'not-pinned': { label: 'NOT PINNED', className: 'text-warn' },
 }
 
+function expectedValueNote(recomputes: readonly RecomputeCounts[]) {
+  const slash = ' A mismatch shows the expected value after the slash'
+  return recomputes.some(({ isLowerBound }) => isLowerBound)
+    ? `${slash}, and a value held only to its reference shows that reference after "at least".`
+    : `${slash}.`
+}
+
 function recomputeNote(check: RecomputeCheck, technology: string) {
   if (check.kind === 'reference') return 'recomputes with their reference counts'
   if (check.kind === 'pinned') {
@@ -56,6 +76,7 @@ type CountReportProps = {
   scale: number
   technology: string
   exception: RecomputeException | null
+  timerMovedValues: readonly DerivedName[]
   check: RecomputeCheck
 }
 
@@ -65,9 +86,10 @@ export function CountReport({
   scale,
   technology,
   exception,
+  timerMovedValues,
   check,
 }: CountReportProps) {
-  const report = buildCountReport(summary, schedule, scale, check)
+  const report = buildCountReport(summary, schedule, scale, check, timerMovedValues)
   const look = statusLooks[report.status]
   return (
     <section
@@ -80,8 +102,9 @@ export function CountReport({
       <p className="text-xs text-ink-muted">
         Commits are compared with the expected views over the {formatWhole(report.delivered)}{' '}
         delivered events, side effects with their reference counts and{' '}
-        {recomputeNote(check, technology)}. A mismatch shows the expected value after the slash.
-        {exceptionNote(check, technology, exception)}
+        {recomputeNote(check, technology)}.{expectedValueNote(report.recomputes)}
+        {exceptionNote(check, technology, exception, timerMovedValues)}
+        {timerMovedNote(check, timerMovedValues)}
       </p>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         <div className="overflow-x-auto">

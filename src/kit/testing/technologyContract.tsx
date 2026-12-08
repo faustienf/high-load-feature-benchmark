@@ -15,7 +15,7 @@ import { createViewValidator } from '../../harness/validateViews.ts'
 import { SceneRoot } from '../scene/SceneRoot.tsx'
 import { captureLibraryWork } from './capturedLibraryWork.ts'
 import type { CapturedLibraryWork } from './capturedLibraryWork.ts'
-import { recomputeExceptionOf, technologyHookNames } from '../contractNames.ts'
+import { recomputeExceptionOf, technologyHookNames, timerMovedValuesOf } from '../contractNames.ts'
 import type { TechnologyBindings, TechnologyMeta } from '../tech.ts'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
@@ -298,9 +298,11 @@ function recomputesProblem(
   where: string,
 ): ContractProblem | null {
   const recomputes = measure.readRecomputes()
-  const mayExceedReference = recomputeExceptionOf(meta.exceptions) !== null
+  const hasRecomputeException = recomputeExceptionOf(meta.exceptions) !== null
+  const timerMovedValues = timerMovedValuesOf(meta)
   for (const name of derivedNames) {
     const { actual, reference } = recomputes[name]
+    const mayExceedReference = hasRecomputeException || timerMovedValues.includes(name)
     const isNeverDerived = reference > 0 && actual === 0
     const isOff = mayExceedReference ? actual < reference : actual !== reference
     if (!isNeverDerived && !isOff) continue

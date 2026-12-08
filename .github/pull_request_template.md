@@ -12,8 +12,9 @@ in a line or two. See
 - [ ] Every equality tool is linked at the pinned version, here and in `meta.equalityTools`.
 - [ ] `counts.json` is new or unchanged, or every changed count is explained in `derived-values.md`
       and below and was written with `--rewrite-counts`.
-- [ ] `no-input-memo`, `fixed-inputs` or `library-timer` on an id without a golden row was agreed
-      first.
+- [ ] `no-input-memo` or `fixed-inputs` on an id without a golden row was agreed first.
+- [ ] Any change to `timerMovedValues` or `library-timer`, for any id, golden row or not, was
+      approved by the owner, who updated `timerMovedApprovals` in `src/harness/goldenCounts.ts`.
 - [ ] An upgrade moves one library, at least 7 days old, with its docs links on the new tag.
 - [ ] `pnpm verify` and `pnpm e2e` pass locally.
 

@@ -47,8 +47,9 @@ also mirrors its state in `data-bench-state` on `<html>` for people and screensh
 - **Delivery**: the seeded schedule is played in real time; each event is one task on a
   `MessageChannel` (pump), and a probe task after it closes the event's window, so the time of an
   event includes its React commit. A backlog builds up when events take longer than their spacing.
-- **Checkpoints**: pauses of 300 ms at fixed times of the schedule (9 in the default scenario),
-  where the views are checked against the expected ones.
+- **Checkpoints**: pauses at fixed times of the schedule (9 in the default scenario), where the
+  views are checked against the expected ones; a pause lasts 300 ms plus the lateness of its timer
+  plus the check, and the schedule resumes where it stopped.
 - **Deadline**: the schedule length plus 5 s; events not delivered by then are lost and counted as
   such.
 - **Samples**: one per second; the summary comes at the end with counts, event costs, mount, heap
@@ -80,8 +81,8 @@ What one call does:
 4. **Chrome**: the system Chrome through Playwright (`channel: 'chrome'`), headless unless
    `--headed`, with the flags below as separate arguments.
 5. **Preflight count gate** for every chosen technology: the gate cell (400 users, scale 1) in
-   `mode=count`, drained, or at realtime for a `library-timer` technology. A technology whose count
-   check does not pass stops the bench before any run.
+   `mode=count`, drained. A technology whose count check does not pass stops the bench before any
+   run.
 6. **Environment** read from the machine and from a probe page (see Environment).
 7. **CPU sentinel** for every slowdown above ×1 in the plan (see CPU slowdown).
 8. **Queue**: scenario by scenario, repeat by repeat; within a repeat the cells (scale ×

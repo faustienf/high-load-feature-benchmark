@@ -5,10 +5,12 @@ import {
   readGolden,
   smokeFailureOf,
 } from '../../scripts/tech/countGate.ts'
-import type { JsonReport, RecordedCounts, RecordedRun } from '../../scripts/tech/countGate.ts'
+import type { JsonReport, RecordedCounts } from '../../scripts/tech/countGate.ts'
 import { gateCells, goldenRunAt } from '../../src/harness/goldenCounts.ts'
 import { buildPinnedCounts, isSameCell } from '../../src/harness/pinnedCounts.ts'
 import type { CellCounts, GateCell } from '../../src/harness/pinnedCounts.ts'
+import type { RunPacing } from '../../src/harness/runner/pacing.ts'
+import type { DerivedName } from '../../src/core/types.ts'
 
 const golden = readGolden()
 const realtimeCell = { users: 400, scale: 1 }
@@ -24,7 +26,7 @@ function withTopIds(counts: CellCounts, actual: number): CellCounts {
   }
 }
 
-function changedAt(read: RecordedCounts, at: GateCell, run: RecordedRun): RecordedCounts {
+function changedAt(read: RecordedCounts, at: GateCell, run: RunPacing): RecordedCounts {
   return (cell, measuredRun) => {
     const counts = read(cell, measuredRun)
     if (counts === null || !isSameCell(cell, at) || measuredRun !== run) return counts
@@ -32,8 +34,18 @@ function changedAt(read: RecordedCounts, at: GateCell, run: RecordedRun): Record
   }
 }
 
+function withSelectedDetails(counts: CellCounts, actual: number): CellCounts {
+  const { selectedDetails } = counts.recomputes
+  const recomputes = counts.totals.recomputes - selectedDetails.actual + actual
+  return {
+    ...counts,
+    totals: { ...counts.totals, recomputes },
+    recomputes: { ...counts.recomputes, selectedDetails: { ...selectedDetails, actual } },
+  }
+}
+
 function changedEverywhere(read: RecordedCounts, change: (counts: CellCounts) => CellCounts) {
-  return (cell: GateCell, run: RecordedRun) => {
+  return (cell: GateCell, run: RunPacing) => {
     const counts = read(cell, run)
     return counts === null ? null : change(counts)
   }
@@ -44,7 +56,7 @@ function judge(
   read: RecordedCounts,
   pinnedFrom: RecordedCounts | null = null,
   isHeldToReference = technology === 'reference',
-  isCountedAtRealtimeOnly = false,
+  timerMovedValues: readonly DerivedName[] = [],
 ) {
   const pinned =
     pinnedFrom === null
@@ -60,7 +72,7 @@ function judge(
   return judgeGateCounts({
     technology,
     isHeldToReference,
-    isCountedAtRealtimeOnly,
+    timerMovedValues,
     golden,
     pinned,
     pinnedFile: 'counts.json',
@@ -148,38 +160,80 @@ describe('judging the recorded gate counts', () => {
     })
   })
 
-  it('counts a library-timer technology at realtime only and skips the drain comparison', () => {
-    const drainDiffers: RecordedCounts = (cell, run) => {
-      const counts = goldenOf('zustand')(cell, 'realtime')
-      if (counts === null || run !== 'drain') return counts
-      return withTopIds(counts, counts.recomputes.topIds.actual + 1)
+  describe('for a value a library timer moves', () => {
+    const timerMoved: readonly DerivedName[] = ['selectedDetails']
+    const drifting: RecordedCounts = (cell, run) => {
+      const counts = goldenOf('nanostores')(cell, run)
+      if (counts === null) return null
+      const extra = run === 'drain' ? 40 : 1
+      return withSelectedDetails(counts, counts.recomputes.selectedDetails.actual + extra)
     }
-    expect(judge('zustand', drainDiffers)).toMatchObject({ failure: { code: 'E-PACING' } })
-    const result = judge('zustand', drainDiffers, null, false, true)
-    expect('measured' in result && result.measured.length).toBe(6)
-  })
 
-  it('fails a library-timer technology whose two realtime counts of a cell differ', () => {
-    const scaleTwo = { users: 400, scale: 2 }
-    const realtime: RecordedCounts = (cell, run) =>
-      run === 'drain' ? null : goldenOf('zustand')(cell, 'realtime')
-    expect(
-      judge('zustand', changedAt(realtime, scaleTwo, 'realtime-repeat'), null, false, true),
-    ).toEqual({
-      failure: {
-        code: 'E-TIMER-DRIFT',
-        where: '400 users, scale 2: recomputes.topIds.actual',
-        message: 'the count differs from the first realtime count of the same cell',
-        expected: '9180',
-        actual: '9181',
-      },
+    it('compares only its reference with the golden row, the pins and the realtime count', () => {
+      const pinned = goldenOf('nanostores')
+      const result = judge('nanostores', drifting, pinned, false, timerMoved)
+      expect('measured' in result && result.measured.length).toBe(6)
+      expect(judge('nanostores', drifting, pinned, false, [])).toEqual({
+        failure: {
+          code: 'E-PACING',
+          where: '400 users, scale 1: recomputes.selectedDetails.actual',
+          message: 'the count differs from the realtime count of the same cell',
+          expected: '73',
+          actual: '112',
+        },
+      })
     })
-  })
 
-  it('measures no cell of a library-timer technology without its second realtime count', () => {
-    const firstOnly: RecordedCounts = (cell, run) =>
-      run === 'realtime' ? goldenOf('zustand')(cell, run) : null
-    expect(judge('zustand', firstOnly, null, false, true)).toEqual({ measured: [] })
+    it('skips the recompute total only when a value is moved', () => {
+      const offTotal = changedEverywhere(goldenOf('nanostores'), (counts) => ({
+        ...counts,
+        totals: { ...counts.totals, recomputes: counts.totals.recomputes + 1 },
+      }))
+      const pinned = goldenOf('nanostores')
+      expect('measured' in judge('library', offTotal, pinned, false, timerMoved)).toBe(true)
+      expect(judge('library', offTotal, pinned, false, [])).toMatchObject({
+        failure: { code: 'E-COUNTS', where: '100 users, scale 1: totals.recomputes' },
+      })
+    })
+
+    it('still fails it below the reference', () => {
+      const below = changedEverywhere(goldenOf('nanostores'), (counts) =>
+        withSelectedDetails(counts, counts.recomputes.selectedDetails.reference - 1),
+      )
+      expect(judge('nanostores', below, null, false, timerMoved)).toMatchObject({
+        failure: {
+          code: 'E-RECOMPUTES',
+          where: '100 users, scale 1: recomputes.selectedDetails.actual',
+          expected: expect.stringMatching(/^at least \d+$/),
+        },
+      })
+    })
+
+    it('holds it only to the reference floor without a recompute exception', () => {
+      const above = changedEverywhere(goldenOf('reatom'), (counts) =>
+        withSelectedDetails(counts, counts.recomputes.selectedDetails.reference + 15),
+      )
+      expect('measured' in judge('library', above, null, true, timerMoved)).toBe(true)
+      expect(judge('library', above, null, true, [])).toMatchObject({
+        failure: {
+          code: 'E-RECOMPUTES',
+          where: '100 users, scale 1: recomputes.selectedDetails.actual',
+        },
+      })
+    })
+
+    it('still compares every other value exactly', () => {
+      const otherValue = changedAt(goldenOf('nanostores'), realtimeCell, 'drain')
+      expect(judge('nanostores', otherValue, null, false, timerMoved)).toMatchObject({
+        failure: { code: 'E-PACING', where: '400 users, scale 1: recomputes.topIds.actual' },
+      })
+      const offGolden = changedEverywhere(goldenOf('nanostores'), (counts) =>
+        withTopIds(counts, counts.recomputes.topIds.actual + 1),
+      )
+      expect(judge('nanostores', offGolden, null, false, timerMoved)).toMatchObject({
+        failure: { code: 'E-GOLDEN', where: '100 users, scale 1: recomputes.topIds.actual' },
+      })
+    })
   })
 
   describe('for a golden row without a counted run in some cells', () => {

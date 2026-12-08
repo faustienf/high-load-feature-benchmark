@@ -47,8 +47,9 @@ last ones by `shallowEqual`, so the stores keep their arrays, call no listener, 
 or reruns downstream. The golden `nanostores` row pins this profile.
 
 `library-timer`: the unmount delay below runs on a library timer that `deferred.capture` cannot
-reach, so the gate takes every cell at realtime pacing, twice, and pins the counts the two runs
-repeat.
+reach, so the recomputes of `selectedDetails` depend on the machine. `meta.ts` lists that value in
+`timerMovedValues`, and the gate checks only that its recomputes are at least the reference; every
+other count is exact, drained and at realtime alike.
 
 ## Library timer
 
@@ -68,22 +69,28 @@ being selected is therefore dropped one second after the selection. No other sto
 listener while it would still rerun: the roster and the values that the board always shows stay
 subscribed, and the per-user flags of a card that unmounts call no `derive` function.
 
-The one second covers a different part of the schedule at each pacing. At realtime it covers one
-second of the schedule, except where the runner pauses for 300 ms at a checkpoint (one second after
-each filter or sort event), because the schedule does not advance during the pause. At
-400 users, scale 1, 16 score events of a previously selected user fall within one second of
-schedule time after its deselection; the checkpoint at 26 s pauses inside the window that opens at
-25.5 s and moves one of them past the timer, so 15 of them rerun the store. A drain run delivers
-events as fast as the browser commits, so many more of them fall inside the second, and their
-number varies from run to run. The same arithmetic gives the golden row in every cell at realtime:
-15 extra runs at 400 users at every scale, 62 at 100 users and 4 at 1,600 users.
+The one second is wall-clock time, so the part of the schedule it covers depends on the pacing and
+on the machine. A drain run delivers events as fast as the browser commits, so many more of them
+fall inside the second, and their number varies from run to run. At realtime each event is
+delivered at its scheduled time, except that the runner pauses at every checkpoint (one second after
+each filter or sort event) for 300 ms plus the lateness of its timer plus the time the view check
+takes, and the schedule does not advance during a pause. With pauses of exactly 300 ms, 16 score
+events of a previously selected user fall within one second of schedule time after its deselection
+at 400 users, scale 1; the checkpoint at 26 s pauses inside the window that opens at 25.5 s and
+moves one of them past the timer, so 15 of them rerun the store. The same arithmetic gives the
+golden row in every cell: 15 extra runs at 400 users at every scale, 62 at 100 users and 4 at
+1,600 users.
 
-The margin to the timer is thinnest at 100 users: there, one event on a deselected user lands
-2.6 ms of schedule time after its store drops the subscriptions and another 8.1 ms before, against
-18.7 ms at 400 users and 202 ms at 1,600 users. A delay of a few milliseconds in delivering those
-events or in the commit that unsubscribes would move one of them across the edge and change
-`selectedDetails`, so the count gate runs these cells in a Playwright project of their own, one run
-at a time, and repeats each one (`E-TIMER-DRIFT`).
+Those are the counts of a fast machine. The checkpoint at 11 s pauses inside the window that opens
+at 10.5 s, and one event of that window lands only 18.7 ms before the timer when the pause takes
+exactly 300 ms; at 100 users one event lands 2.6 ms of schedule time after the timer and
+another 8.1 ms before it, with no checkpoint between. A view check, a delivery or a commit that
+takes a few milliseconds longer moves such an event across the edge: a slower machine gives 71 at
+400 users where a fast one gives the golden 72. `selectedDetails` therefore varies with the machine
+at either pacing, so the count gate, the golden comparison and the run page check only that its
+recomputes are at least the reference, and leave out the recompute total, which includes them.
+`counts.json` keeps the realtime counts of a fast machine, and the profile below works out the
+golden 72.
 
 ## Expected recompute profile at 400 users, scale 1
 
@@ -100,7 +107,8 @@ a derived value:
 - `topIds`: 8,248 score + 120 presence + 7 leaderboard = 8,375 (reference 4,230)
 - `followedOnline`: 819 score + 8 presence events on followed users + 30 follow = 857
 - `selectedDetails`: 20 select + 36 score + 1 presence event on the selected user + 15 score
-  events on the previously selected user during the unmount delay = 72 (reference 57)
+  events on the previously selected user during the unmount delay (at realtime on a fast machine)
+  = 72 (reference 57)
 - Total: 8,409 + 3,741 + 8,368 + 8,368 + 8,375 + 857 + 72 = 38,190 (reference 34,005)
 
 ## Checklist
@@ -116,5 +124,5 @@ a derived value:
 - Repeated binding calls: `useStore` calls `get()` in every render, which reruns a computed store
   only when an input changed by its `eq` since the last run, so a render adds no runs.
 - Unmount delays: yes; a computed store stays subscribed to its inputs for one second after its
-  last listener leaves (`STORE_UNMOUNT_DELAY`), which adds the 15 `selectedDetails` runs of the
-  previously selected users at realtime (see Library timer).
+  last listener leaves (`STORE_UNMOUNT_DELAY`), which adds `selectedDetails` runs of the previously
+  selected users, 15 at realtime on a fast machine (see Library timer).

@@ -7,7 +7,12 @@ import { componentKinds, derivedNames } from '../core/types.ts'
 import type { DerivedName } from '../core/types.ts'
 import { countsOfRun, pinnedScenarioOf } from '../harness/pinnedCounts.ts'
 import type { PinnedCounts } from '../harness/pinnedCounts.ts'
-import { buildCountReport, chooseRecomputeCheck, exceptionNote } from './countReport.ts'
+import {
+  buildCountReport,
+  chooseRecomputeCheck,
+  exceptionNote,
+  timerMovedNote,
+} from './countReport.ts'
 import type { CountedSummary, RecomputeCheck } from './countReport.ts'
 
 const schedule = createSchedule(
@@ -52,8 +57,12 @@ function pinnedAt(recomputeActual: (reference: number) => number): RecomputeChec
   return { kind: 'pinned', cell: { users: 60, scale: 1, counts } }
 }
 
-function statusOf(summary: CountedSummary, check: RecomputeCheck) {
-  return buildCountReport(summary, schedule, 1, check).status
+function statusOf(
+  summary: CountedSummary,
+  check: RecomputeCheck,
+  timerMovedValues: readonly DerivedName[] = [],
+) {
+  return buildCountReport(summary, schedule, 1, check, timerMovedValues).status
 }
 
 const pinnedScenario = readScenario(new URLSearchParams({ users: '400' }))
@@ -107,15 +116,16 @@ describe('count report checks', () => {
         pinnedAt(triple),
       ),
     ).toBe('fail')
-    const rows = buildCountReport(summaryWith(triple), schedule, 1, pinnedAt(triple)).recomputes
+    const rows = buildCountReport(summaryWith(triple), schedule, 1, pinnedAt(triple), []).recomputes
     expect(rows.map(({ name }) => name)).toEqual<DerivedName[]>([...derivedNames])
     expect(rows.every(({ actual, expected }) => actual === expected)).toBe(true)
+    expect(rows.some(({ isLowerBound }) => isLowerBound)).toBe(false)
   })
 
   it('labels unpinned recomputes instead of passing them, and still checks commits', () => {
     const summary = summaryWith((value) => value * 3)
     expect(statusOf(summary, notPinned)).toBe('not-pinned')
-    const rows = buildCountReport(summary, schedule, 1, notPinned).recomputes
+    const rows = buildCountReport(summary, schedule, 1, notPinned, []).recomputes
     expect(rows.every(({ expected }) => expected === null)).toBe(true)
     const kind = componentKinds[0]
     const counts = summary.renders[kind]
@@ -127,13 +137,67 @@ describe('count report checks', () => {
   })
 })
 
+describe('count report checks of a value a library timer moves', () => {
+  const moved: readonly DerivedName[] = ['selectedDetails']
+  const triple = (value: number) => value * 3
+
+  function summaryWithSelectedDetails(actual: (reference: number) => number) {
+    const summary = summaryWith(triple)
+    const { reference } = summary.recomputes.selectedDetails
+    const selectedDetails = { reference, actual: actual(reference) }
+    return { ...summary, recomputes: { ...summary.recomputes, selectedDetails } }
+  }
+
+  it('passes it above the pinned count and at the reference', () => {
+    const above = summaryWithSelectedDetails((reference) => reference * 5)
+    expect(statusOf(above, pinnedAt(triple), moved)).toBe('pass')
+    expect(statusOf(above, pinnedAt(triple))).toBe('fail')
+    const atReference = summaryWithSelectedDetails((reference) => reference)
+    expect(statusOf(atReference, pinnedAt(triple), moved)).toBe('pass')
+  })
+
+  it('fails it below the reference, pinned or held to the reference', () => {
+    const below = summaryWithSelectedDetails((reference) => reference - 1)
+    expect(statusOf(below, pinnedAt(triple), moved)).toBe('fail')
+    expect(statusOf(below, reference, moved)).toBe('fail')
+  })
+
+  it('still compares every other value exactly', () => {
+    const summary = summaryWith(triple)
+    const topIds = { ...summary.recomputes.topIds, actual: summary.recomputes.topIds.actual + 1 }
+    const offByOne = { ...summary, recomputes: { ...summary.recomputes, topIds } }
+    expect(statusOf(offByOne, pinnedAt(triple), moved)).toBe('fail')
+  })
+
+  it('shows the reference as a lower bound only for the moved value', () => {
+    const summary = summaryWithSelectedDetails((reference) => reference * 5)
+    const rows = buildCountReport(summary, schedule, 1, pinnedAt(triple), moved).recomputes
+    expect(rows.filter(({ isLowerBound }) => isLowerBound)).toEqual([
+      {
+        name: 'selectedDetails',
+        actual: summary.recomputes.selectedDetails.actual,
+        expected: summary.recomputes.selectedDetails.reference,
+        isLowerBound: true,
+      },
+    ])
+    const unchecked = buildCountReport(summary, schedule, 1, notPinned, moved).recomputes
+    expect(unchecked.every(({ expected }) => expected === null)).toBe(true)
+  })
+
+  it('says why the moved value is checked against the reference only', () => {
+    expect(timerMovedNote(pinnedAt(triple), moved)).toMatch(
+      /recomputes of selectedDetails depend on a library timer.*\(library-timer\).*at least the reference/,
+    )
+    expect(timerMovedNote(pinnedAt(triple), [])).toBeNull()
+    expect(timerMovedNote(notPinned, moved)).toBeNull()
+  })
+})
+
 describe('choosing the recompute check', () => {
   const base = {
     isHeldToReference: false,
-    isCountedAtRealtimeOnly: false,
     pinned: pinnedCountsAt(400),
     scenario: pinnedScenario,
-    pacing: 'drain' as const,
     buildMode: 'production' as const,
     delivery: fullDelivery,
   }
@@ -154,18 +218,6 @@ describe('choosing the recompute check', () => {
     expect(chooseRecomputeCheck({ ...base, pinned: pinnedCountsAt(100) })).toEqual(notPinnedCell)
   })
 
-  it('checks a library-timer technology against its pins at realtime pacing only', () => {
-    const timer = { ...base, isCountedAtRealtimeOnly: true }
-    expect(chooseRecomputeCheck({ ...timer, pacing: 'realtime' }).kind).toBe('pinned')
-    expect(chooseRecomputeCheck(timer)).toEqual({
-      kind: 'not-pinned',
-      reason: 'pinned-at-realtime',
-    })
-    expect(chooseRecomputeCheck({ ...timer, isHeldToReference: true })).toEqual({
-      kind: 'reference',
-    })
-  })
-
   it('falls back to the reference without a recompute exception and to not pinned without counts', () => {
     expect(chooseRecomputeCheck({ ...base, pinned: null, isHeldToReference: true })).toEqual({
       kind: 'reference',
@@ -180,38 +232,38 @@ describe('choosing the recompute check', () => {
 describe('the exception note of the run page', () => {
   const pinnedCheck = chooseRecomputeCheck({
     isHeldToReference: false,
-    isCountedAtRealtimeOnly: false,
     pinned: pinnedCountsAt(400),
     scenario: pinnedScenario,
-    pacing: 'drain',
     buildMode: 'production',
     delivery: fullDelivery,
   })
 
   it('says nothing for a technology held to the reference', () => {
-    expect(exceptionNote({ kind: 'reference' }, 'library', null)).toBeNull()
+    expect(exceptionNote({ kind: 'reference' }, 'library', null, [])).toBeNull()
   })
 
   it('names each recompute exception and marks pins without a golden row as self-certified', () => {
-    expect(exceptionNote(pinnedCheck, 'library', 'fixed-inputs')).toMatch(
+    expect(exceptionNote(pinnedCheck, 'library', 'fixed-inputs', [])).toMatch(
       /memoizes its derived values on a fixed list of inputs \(fixed-inputs\).*test\/golden\/counts\.json has no row for library, so they are self-certified and need human review/,
     )
-    expect(exceptionNote(pinnedCheck, 'zustand', 'no-input-memo')).toMatch(
+    expect(exceptionNote(pinnedCheck, 'zustand', 'no-input-memo', [])).toMatch(
       /pinned them from its own Chrome run, equal to the golden zustand row of test\/golden\/counts\.json\.$/,
     )
-    expect(exceptionNote(pinnedCheck, 'library', 'no-input-memo')).toMatch(
+    expect(exceptionNote(pinnedCheck, 'nanostores', 'fixed-inputs', ['selectedDetails'])).toMatch(
+      /equal to the golden nanostores row of test\/golden\/counts\.json except selectedDetails\.$/,
+    )
+    expect(exceptionNote(pinnedCheck, 'library', 'no-input-memo', [])).toMatch(
       /without memoizing them on their inputs \(no-input-memo\)/,
     )
   })
 
   it('says where the counts come from when the run is not pinned', () => {
     const noCounts: RecomputeCheck = { kind: 'not-pinned', reason: 'no-counts-file' }
-    expect(exceptionNote(noCounts, 'library', 'no-input-memo')).toMatch(
+    expect(exceptionNote(noCounts, 'library', 'no-input-memo', [])).toMatch(
       /There is no src\/technologies\/library\/counts\.json yet/,
     )
-    const drained: RecomputeCheck = { kind: 'not-pinned', reason: 'pinned-at-realtime' }
-    expect(exceptionNote(drained, 'library', 'fixed-inputs')).toMatch(
-      /\(library-timer\), so its counts are pinned at realtime pacing only, and this drain run is not checked/,
+    expect(exceptionNote(notPinned, 'library', 'fixed-inputs', [])).toMatch(
+      /pinned only for the counted cells of the default scenario/,
     )
   })
 })

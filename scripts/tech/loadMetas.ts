@@ -1,9 +1,12 @@
 import { join } from 'node:path'
 import { runnerImport } from 'vite'
+import { derivedNames } from '../../src/core/types.ts'
+import type { DerivedName } from '../../src/core/types.ts'
 import {
-  isCountedAtRealtimeOnly,
+  declaresLibraryTimer,
   libraryTimerException,
   recomputeExceptionOf,
+  timerMovedValuesOf,
 } from '../../src/kit/contractNames.ts'
 import type { RecomputeException } from '../../src/kit/contractNames.ts'
 import { catalogIds, technologiesDir } from './technologyFolder.ts'
@@ -46,19 +49,33 @@ export function isHeldToReference(meta: MetaRecord | undefined) {
   return recomputeExceptionOfMeta(meta) === null
 }
 
-export function isCountedAtRealtimeOnlyMeta(meta: MetaRecord | undefined) {
-  return isCountedAtRealtimeOnly(exceptionsOfMeta(meta))
+export function declaresLibraryTimerMeta(meta: MetaRecord | undefined) {
+  return declaresLibraryTimer(exceptionsOfMeta(meta))
+}
+
+export function isDerivedName(name: unknown): name is DerivedName {
+  const names: readonly unknown[] = derivedNames
+  return names.includes(name)
+}
+
+export function timerMovedValuesOfMeta(meta: MetaRecord | undefined): readonly DerivedName[] {
+  const values = meta?.timerMovedValues
+  return timerMovedValuesOf({
+    exceptions: exceptionsOfMeta(meta),
+    timerMovedValues: Array.isArray(values) ? values.filter(isDerivedName) : [],
+  })
 }
 
 export function approvedExceptionsOfMeta(meta: MetaRecord | undefined): string[] {
   const recompute = recomputeExceptionOfMeta(meta)
   return [
     ...(recompute === null ? [] : [recompute]),
-    ...(isCountedAtRealtimeOnlyMeta(meta) ? [libraryTimerException] : []),
+    ...(declaresLibraryTimerMeta(meta) ? [libraryTimerException] : []),
   ]
 }
 
-export async function realtimeOnlyCatalogIds(): Promise<string[]> {
+export async function timerMovedValuesOfCatalog(): Promise<Record<string, readonly DerivedName[]>> {
   const metas = await loadCatalogMetas()
-  return [...metas].filter(([, meta]) => isCountedAtRealtimeOnlyMeta(meta)).map(([id]) => id)
+  const moved = [...metas].map(([id, meta]) => [id, timerMovedValuesOfMeta(meta)] as const)
+  return Object.fromEntries(moved.filter(([, values]) => values.length > 0))
 }

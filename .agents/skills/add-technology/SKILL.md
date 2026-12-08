@@ -53,7 +53,7 @@ find, or when the library offers two idiomatic React paths and the docs do not p
    `createHandlesContext`, `wrapComponent` only when the library needs a component wrapper.
 6. `meta.ts`: `equalityTools` with docs links and a one-paragraph `notes` (the site shows both and
    `label`), `exceptions` only when needed. For an id without a golden row, ask the human before
-   declaring `no-input-memo`, `fixed-inputs` or `library-timer`: nothing else checks those counts.
+   declaring `no-input-memo` or `fixed-inputs`: nothing else checks those counts.
    Name APIs in `notes` as the code calls them and the pinned packages export them (`E-META`).
 7. `derived-values.md`: replace every `[fill in]`; write the arithmetic per value from the event
    counts in the contract before the Chrome run. The numbers with `x`, `×`, `+`, `-`, `−` and
@@ -64,9 +64,8 @@ find, or when the library offers two idiomatic React paths and the docs do not p
    `pnpm verify:tech <id>` (3 to 10 minutes, Chrome); its first green count run pins `counts.json`.
    A failure shows only the first divergence; even after an earlier step fails, `pnpm dev` (reload
    once after the install) and `/run/?tech=<id>&mode=count&pace=drain&users=400&scale=1` list every
-   count of that gate cell (set `users`, `scale`); with `library-timer`, drop `pace=drain` for the
-   default realtime pace, the one its pins hold. A profile line that differs (`E-NOTE`) misses a run
-   or the port reruns more than intended: find which and fix that; never edit `counts.json`.
+   count of that gate cell (set `users`, `scale`). A profile line that differs (`E-NOTE`) misses a
+   run or the port reruns more than intended: find which and fix that; never edit `counts.json`.
 9. `pnpm verify`, then `pnpm e2e` (one at a time; both rebuild `dist/`).
 
 ## Concept mapping
@@ -110,7 +109,7 @@ Answer each question in `derived-values.md`:
   as `useSyncExternalStore` without a selector cache does? Count those calls in the arithmetic. A
   cache kept per selector function misses on each new function: create the selectors once per store.
 - **Unmount delays:** does the library keep a store or subscription alive for a while after unmount?
-  Those runs show up in the counts; on a library timer no hook reaches, declare `library-timer`.
+  Those runs show up in the counts; for a library timer no hook reaches, see `library-timer` below.
 
 ## Error codes
 
@@ -144,7 +143,6 @@ Answer each question in `derived-values.md`:
 | `E-SMOKE`           | a console error, or a commit outside every window       | `pnpm dev`, `/run/?tech=<id>`: console, `Unattributed commits`   |
 | `E-BROWSER`         | a count run fails, or Chrome is missing                 | open `/run/?tech=<id>&mode=count&pace=drain` with `pnpm dev`     |
 | `E-PACING`          | the library batches or defers by time                   | `deferred.capture`; a timer without a hook: `library-timer`      |
-| `E-TIMER-DRIFT`     | two realtime runs of a `library-timer` cell differ      | find the other timing dependence; the gate pins repeats only     |
 | `E-GOLDEN`          | the counts differ from the golden row of this id        | rebuild the idiom the row measures; goldens never change         |
 | `E-COUNTS`          | the counts differ from `counts.json`                    | explain why in the note, then `--rewrite-counts`                 |
 | `E-NOTE`            | `[fill in]` left, a stale pin, arithmetic off its count | complete the note; each line computes the pinned count           |
@@ -164,8 +162,10 @@ Answer each question in `derived-values.md`:
 - A library the React Compiler cannot run declares `no-memo` and marks its files `"use no memo"`.
 - A library that renders outside React commits cannot be measured here: stop and tell the human.
 - A library that notifies React on its own timer: route the scheduler through `deferred.capture`
-  (step 4 runs captured work between events); never make it synchronous. A timer no hook reaches
-  may only move counts: declare `library-timer` and name it in a `## Library timer` note section.
+  (step 4 runs captured work between events); never make it synchronous. A timer no hook reaches may
+  only move recomputes: declare `library-timer`, name it in a `## Library timer` note section and
+  list what it moves in `timerMovedValues` (held to the reference only). Any change to them or to
+  `library-timer` needs the owner: ask; the owner updates `timerMovedApprovals` in `src/harness`.
 - If the contract, gate or rules block an idiomatic port, stop and describe the gap (values, library
   tool and docs, the closest port's counts, the cells counted on `/run/` in step 8); never edit the
   kit, harness, gate scripts or goldens, and keep the note truthful even if a check fails.

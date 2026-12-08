@@ -282,19 +282,17 @@ describe('run queue', () => {
 })
 
 describe('preflight count gate', () => {
-  it('opens the gate cell in count mode, drained unless the library counts at realtime only', () => {
-    for (const isRealtimeOnly of [false, true]) {
-      const url = new URL(gateUrlOf('http://127.0.0.1:4000', 'nanostores', isRealtimeOnly))
-      const read = readRunPageParams(url.search)
-      if (!('params' in read)) throw new Error(read.error.message)
-      expect(read.params).toMatchObject({
-        technology: 'nanostores',
-        mode: 'count',
-        pacing: isRealtimeOnly ? 'realtime' : 'drain',
-        hasDeadline: false,
-        scenario: { userCount: 400, scale: 1, durationMs: 30_000 },
-      })
-    }
+  it('opens the gate cell in count mode, drained for every library', () => {
+    const url = new URL(gateUrlOf('http://127.0.0.1:4000', 'nanostores'))
+    const read = readRunPageParams(url.search)
+    if (!('params' in read)) throw new Error(read.error.message)
+    expect(read.params).toMatchObject({
+      technology: 'nanostores',
+      mode: 'count',
+      pacing: 'drain',
+      hasDeadline: false,
+      scenario: { userCount: 400, scale: 1, durationMs: 30_000 },
+    })
   })
 })
 

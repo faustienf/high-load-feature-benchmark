@@ -10,10 +10,11 @@ import type { PinnedCounts } from '../../src/harness/pinnedCounts.ts'
 import type { Failure } from './errorCodes.ts'
 import type { MetaRecord } from './loadMetas.ts'
 import {
+  declaresLibraryTimerMeta,
   exceptionsOfMeta,
-  isCountedAtRealtimeOnlyMeta,
   isHeldToReference,
   packagesOfMeta,
+  timerMovedValuesOfMeta,
 } from './loadMetas.ts'
 import { noteFile } from './technologyFolder.ts'
 import type { TechnologyFolder } from './technologyFolder.ts'
@@ -217,16 +218,21 @@ function referenceCountsAt(golden: GoldenCounts): Record<string, number> | null 
   return { ...counts, [totalLabel]: total }
 }
 
+function goldenProfile(context: NoteContext): ProfileSource | null {
+  const [row] = goldenRowsFor(context.technology, context.golden)
+  const run = row === undefined ? undefined : goldenRunAt(row, gateCell, context.golden)
+  return run === undefined
+    ? null
+    : { counts: countsAt(run.counts), source: `the golden ${row} row has` }
+}
+
 export function expectedProfile(context: NoteContext): ProfileSource | null {
   const cell = context.pinned?.cells.find((each) => isSameCell(each, gateCell))
   if (cell !== undefined) {
     return { counts: countsAt(cell.counts), source: context.pinnedSource ?? 'counts.json pins' }
   }
-  const [row] = goldenRowsFor(context.technology, context.golden)
-  const run = row === undefined ? undefined : goldenRunAt(row, gateCell, context.golden)
-  if (run !== undefined) {
-    return { counts: countsAt(run.counts), source: `the golden ${row} row has` }
-  }
+  const golden = goldenProfile(context)
+  if (golden !== null) return golden
   if (!isHeldToReference(context.meta)) return null
   const reference = referenceCountsAt(context.golden)
   return reference === null ? null : { counts: reference, source: 'the reference recomputes' }
@@ -323,14 +329,19 @@ function timerSectionGaps(body: string, packages: readonly string[]): string[] {
     packages.length > 0 && !packages.some((name) => body.includes(name)) ? 'the package' : null,
     timerCodes.length === 0 ? 'the timer as inline code (its export or source location)' : null,
     timerDelay.test(body) ? null : 'its delay (such as 1000 ms or 1 s)',
-    codes.some((code) => values.includes(code)) ? null : 'a derived value it moves, as inline code',
   ].filter((gap) => gap !== null)
 }
 
+function namedDerivedValues(body: string): DerivedName[] {
+  const codes = [...body.matchAll(inlineCode)].map(([, code]) => code ?? '')
+  return derivedNames.filter((name) => codes.includes(name))
+}
+
 function libraryTimerFailure(lines: readonly string[], meta: MetaRecord): Failure | null {
-  if (!isCountedAtRealtimeOnlyMeta(meta)) return null
+  if (!declaresLibraryTimerMeta(meta)) return null
   const start = lines.indexOf(libraryTimerHeading)
-  const expected = `${libraryTimerHeading}: the package, the timer as its export or source location, its delay and the derived values it moves`
+  const moved = timerMovedValuesOfMeta(meta)
+  const expected = `${libraryTimerHeading}: the package, the timer as its export or source location, its delay and, as inline code, the derived values timerMovedValues lists (${moved.join(', ')})`
   if (start === -1) {
     return noteFailure(
       '',
@@ -338,12 +349,23 @@ function libraryTimerFailure(lines: readonly string[], meta: MetaRecord): Failur
       expected,
     )
   }
-  const gaps = timerSectionGaps(sectionBody(lines, start), packagesOfMeta(meta))
-  if (gaps.length === 0) return null
+  const body = sectionBody(lines, start)
+  const gaps = timerSectionGaps(body, packagesOfMeta(meta))
+  if (gaps.length > 0) {
+    return noteFailure(
+      `:${start + 1}`,
+      `the ${libraryTimerHeading} section does not name ${gaps.join(', ')}`,
+      expected,
+    )
+  }
+  const named = namedDerivedValues(body)
+  const isSameList = named.length === moved.length && named.every((name) => moved.includes(name))
+  if (isSameList) return null
   return noteFailure(
     `:${start + 1}`,
-    `the ${libraryTimerHeading} section does not name ${gaps.join(', ')}`,
-    expected,
+    `the ${libraryTimerHeading} section names other derived values than timerMovedValues in meta.ts`,
+    moved.join(', ') || 'none',
+    named.join(', ') || 'none',
   )
 }
 
@@ -414,12 +436,19 @@ function profileShapeFailure(items: readonly ProfileItem[]): Failure | null {
   return null
 }
 
+function timerMovedLabels(meta: MetaRecord): ReadonlySet<string> {
+  const moved = timerMovedValuesOfMeta(meta)
+  return new Set(moved.length === 0 ? [] : [...moved, totalLabel])
+}
+
 function profileFailure(lines: readonly string[], context: NoteContext): Failure | null {
   const found = profileLines(lines)
   if (found === null) {
     return noteFailure('', `the note has no "${profileHeading}" section`, profileHeading)
   }
   const expected = expectedProfile(context)
+  const timerMoved = timerMovedLabels(context.meta)
+  const timerMovedExpected = timerMoved.size === 0 ? null : goldenProfile(context)
   const sum = derivedNames.reduce(
     (total, name) => total + (found.find(({ label }) => label === name)?.count ?? 0),
     0,
@@ -444,11 +473,12 @@ function profileFailure(lines: readonly string[], context: NoteContext): Failure
         grouped(line.count),
       )
     }
-    const want = expected?.counts[label]
+    const profile = timerMoved.has(label) ? timerMovedExpected : expected
+    const want = profile?.counts[label]
     if (want === undefined || line.count === want) continue
     return noteFailure(
       `:${line.line}`,
-      `the arithmetic for ${label} does not end in the count ${expected?.source ?? ''} at ${describeCell(gateCell)}`,
+      `the arithmetic for ${label} does not end in the count ${profile?.source ?? ''} at ${describeCell(gateCell)}`,
       grouped(want),
       grouped(line.count),
     )

@@ -3,6 +3,7 @@ import type { Derive } from '../core/derive.ts'
 import type {
   BenchEvent,
   CardView,
+  DerivedName,
   FeatureStatus,
   Filter,
   PresenceCounts,
@@ -56,6 +57,7 @@ export type TechnologyMeta = {
   notes?: string
   variantOf?: string
   exceptions?: readonly TechnologyException[]
+  timerMovedValues?: readonly DerivedName[]
   paletteSlot: number
 }
 

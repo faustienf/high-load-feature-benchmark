@@ -41,7 +41,7 @@ import { decideSource, isSameTree, readTreeState } from './bench/source.ts'
 import type { TreeState } from './bench/source.ts'
 import { pinnedVersionsOf } from './buildFacts.ts'
 import { isPublishedPassesDir, passFile } from './results/passLocations.ts'
-import { isCountedAtRealtimeOnlyMeta, loadCatalogMetas, packagesOfMeta } from './tech/loadMetas.ts'
+import { loadCatalogMetas, packagesOfMeta } from './tech/loadMetas.ts'
 import { catalogIds } from './tech/technologyFolder.ts'
 import { workloadFingerprintOf } from './workloadFingerprint.ts'
 
@@ -79,16 +79,8 @@ function ticketText(ticket: RunTicket, index: number, total: number) {
 }
 
 async function runGates(bench: BenchBrowser, origin: string, options: BenchOptions) {
-  const metas = await loadCatalogMetas()
   for (const technology of options.technologies) {
-    const isRealtimeOnly = isCountedAtRealtimeOnlyMeta(metas.get(technology))
-    const problem = await runCountGate(
-      bench.browser,
-      origin,
-      options.viewport,
-      technology,
-      isRealtimeOnly,
-    )
+    const problem = await runCountGate(bench.browser, origin, options.viewport, technology)
     if (problem !== null) {
       stop(
         `${technology} fails the preflight count gate (${problem}): run pnpm verify:tech ${technology}`,
@@ -96,7 +88,6 @@ async function runGates(bench: BenchBrowser, origin: string, options: BenchOptio
     }
     console.log(`bench: count gate ${technology} pass`)
   }
-  return metas
 }
 
 async function measureSafely(measure: () => Promise<MeasuredRun>): Promise<MeasuredRun> {
@@ -265,7 +256,8 @@ async function bench(options: BenchOptions) {
   let pass: MeasuredPass
   let machineWords: readonly string[] = []
   try {
-    const metas = await runGates(browser, server.origin, options)
+    await runGates(browser, server.origin, options)
+    const metas = await loadCatalogMetas()
     const probe = await probeEnvironment(browser.browser, server.origin, options.viewport)
     const slowdowns = slowdownsOf(options)
     const sentinel =

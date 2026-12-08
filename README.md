@@ -47,8 +47,8 @@ library's official React binding and its own memoization and equality tools, not
 All of them run on React 19.3 in a production build with the React Compiler. Jotai and Nano
 Stores export no comparator, so the kit's `shallowEqual` fills their comparator slots. A recompute
 exception lets the counts exceed the reference: `no-input-memo` (selectors without input
-memoization) or `fixed-inputs` (memoized on a fixed input list); `library-timer` counts at
-realtime pace ([contract](docs/contract.md#exceptions)).
+memoization) or `fixed-inputs` (memoized on a fixed input list); with `library-timer`, the values
+a library timer moves are held to the reference only ([contract](docs/contract.md#exceptions)).
 
 No numbers here. The published data is a legacy pass of earlier ports of these libraries, measured
 with the original proof-of-concept harness; a canonical pass of the ports in this repository comes

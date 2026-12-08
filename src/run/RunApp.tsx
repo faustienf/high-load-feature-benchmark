@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isCountedAtRealtimeOnly, recomputeExceptionOf } from '../kit/contractNames.ts'
+import { recomputeExceptionOf, timerMovedValuesOf } from '../kit/contractNames.ts'
 import { SceneRoot } from '../kit/scene/SceneRoot.tsx'
 import { BoardScaler } from './BoardScaler.tsx'
 import type { HarnessSummary } from '../harness/runner/createRunner.ts'
@@ -19,10 +19,8 @@ type SessionProps = { session: RunSession }
 function recomputeCheckOf(session: RunSession, summary: HarnessSummary): RecomputeCheck {
   return chooseRecomputeCheck({
     isHeldToReference: recomputeExceptionOf(session.meta.exceptions) === null,
-    isCountedAtRealtimeOnly: isCountedAtRealtimeOnly(session.meta.exceptions),
     pinned: session.pinnedCounts,
     scenario: session.params.scenario,
-    pacing: session.params.pacing,
     buildMode: summary.environment.buildMode === 'production' ? 'production' : 'development',
     delivery: summary.delivery,
   })
@@ -54,6 +52,7 @@ function CountReportWhenDone({ session }: SessionProps) {
       scale={session.params.scenario.scale}
       technology={session.meta.id}
       exception={recomputeExceptionOf(session.meta.exceptions)}
+      timerMovedValues={timerMovedValuesOf(session.meta)}
       check={recomputeCheckOf(session, summary)}
     />
   )
@@ -78,6 +77,7 @@ function ResultsWhenDone({ session }: SessionProps) {
         scale={session.params.scenario.scale}
         technology={session.meta.id}
         exception={recomputeExceptionOf(session.meta.exceptions)}
+        timerMovedValues={timerMovedValuesOf(session.meta)}
         check={recomputeCheckOf(session, summary)}
       />
     </>

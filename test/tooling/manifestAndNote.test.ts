@@ -357,7 +357,11 @@ describe('derived values note', () => {
   })
 
   describe('with library-timer', () => {
-    const timerMeta = { packages: ['library-core'], exceptions: ['no-input-memo', 'library-timer'] }
+    const timerMeta = {
+      packages: ['library-core'],
+      exceptions: ['no-input-memo', 'library-timer'],
+      timerMovedValues: ['selectedDetails'],
+    }
     const timerSection = [
       '## Library timer',
       '',
@@ -393,7 +397,53 @@ describe('derived values note', () => {
         code: 'E-NOTE',
         where: expect.stringMatching(/^derived-values\.md:\d+$/),
         message:
-          'the ## Library timer section does not name the package, the timer as inline code (its export or source location), its delay (such as 1000 ms or 1 s), a derived value it moves, as inline code',
+          'the ## Library timer section does not name the package, the timer as inline code (its export or source location), its delay (such as 1000 ms or 1 s)',
+      })
+    })
+
+    it.each([
+      ['another value', 'moves `topIds`', 'topIds'],
+      ['one more value', 'moves `selectedDetails` and `visibleIds`', 'visibleIds, selectedDetails'],
+      ['no value', 'moves the selected details', 'none'],
+    ])('rejects a section that names %s than timerMovedValues', (_, moves, named) => {
+      const other = withTimer.replace('moves `selectedDetails`', moves)
+      expect(noteFailure(other, { meta: timerMeta })).toMatchObject({
+        code: 'E-NOTE',
+        message:
+          'the ## Library timer section names other derived values than timerMovedValues in meta.ts',
+        expected: 'selectedDetails',
+        actual: named,
+      })
+    })
+
+    it('compares the profile line of a moved value and the total with the golden row, not the pins', () => {
+      const { selectedDetails } = measured.recomputes
+      const drifted = {
+        ...measured,
+        totals: { ...measured.totals, recomputes: measured.totals.recomputes + 5 },
+        recomputes: {
+          ...measured.recomputes,
+          selectedDetails: { ...selectedDetails, actual: selectedDetails.actual + 5 },
+        },
+      }
+      const pinned = buildPinnedCounts('library', golden.scenario, [
+        { ...gateCell, counts: drifted },
+      ])
+      expect(noteFailure(withTimer, { meta: timerMeta, pinned })).toBeNull()
+      expect(noteFailure(withTimer, { meta: timerMeta, pinned, technology: 'zustand' })).toBeNull()
+      expect(
+        noteFailure(withTimer, { meta: timerMeta, pinned, technology: 'reatom' }),
+      ).toMatchObject({
+        code: 'E-NOTE',
+        message: expect.stringMatching(
+          /arithmetic for selectedDetails does not end in the count the golden reatom row has/,
+        ),
+      })
+      expect(noteFailure(complete, { pinned })).toMatchObject({
+        code: 'E-NOTE',
+        message: expect.stringMatching(
+          /arithmetic for selectedDetails does not end in the count counts.json pins/,
+        ),
       })
     })
   })

@@ -265,12 +265,11 @@ export function runCountGate(
   origin: string,
   viewport: Viewport,
   technology: string,
-  isRealtimeOnly: boolean,
 ) {
   return withPage(browser, viewport, async ({ page }): Promise<string | null> => {
     const sink = await attachSink(page)
     const finished = sink.wait(`gate-${technology}`, gateTimeoutMs)
-    await page.goto(gateUrlOf(origin, technology, isRealtimeOnly)).catch((error: unknown) => {
+    await page.goto(gateUrlOf(origin, technology)).catch((error: unknown) => {
       sink.fail(`the gate page did not load: ${reasonOf(error)}`)
     })
     const { outcome } = await finished

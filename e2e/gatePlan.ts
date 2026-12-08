@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path'
 import countsGolden from '../test/golden/counts.json' with { type: 'json' }
 import { defaultScenario } from '../src/core/scenario.ts'
+import type { DerivedName } from '../src/core/types.ts'
 import {
   gateCells,
   goldenRowsFor,
@@ -11,23 +12,21 @@ import {
 import type { GoldenRun } from '../src/harness/goldenCounts.ts'
 import { pinnedCountsFile, readPinnedCounts } from '../src/harness/pinnedCounts.ts'
 import type { CellCounts, GateCell, PinnedCounts } from '../src/harness/pinnedCounts.ts'
+import type { RunPacing } from '../src/harness/runner/pacing.ts'
 
 export const gateTechnologyVariable = 'STATE_BENCH_TECH'
 export const countsOutVariable = 'STATE_BENCH_COUNTS_OUT'
 export const recordCountsVariable = 'STATE_BENCH_RECORD_COUNTS'
-export const realtimeOnlyVariable = 'STATE_BENCH_REALTIME_ONLY'
-export const libraryTimerTag = '@library-timer'
+export const timerMovedValuesVariable = 'STATE_BENCH_TIMER_MOVED_VALUES'
 
-export type Pace = 'realtime' | 'drain'
-
-export type RecordedRun = Pace | 'realtime-repeat'
+type TimerMovedValuesByTechnology = Readonly<Record<string, readonly DerivedName[]>>
 
 export type GateRow = {
   tech: string
   goldenRows: readonly string[]
   cells: readonly GateCell[]
   pinned: PinnedCounts | null
-  isCountedAtRealtimeOnly: boolean
+  timerMovedValues: readonly DerivedName[]
 }
 
 export const golden = readGoldenCounts(countsGolden)
@@ -57,13 +56,9 @@ export function selectedTechnologies(): string[] {
   return [selected]
 }
 
-export function paceOf(run: RecordedRun): Pace {
-  return run === 'drain' ? 'drain' : 'realtime'
-}
-
-function realtimeOnlyTechnologies(): ReadonlySet<string> {
-  const listed = process.env[realtimeOnlyVariable] ?? ''
-  return new Set(listed.split(',').filter((id) => id.length > 0))
+function timerMovedValuesByTechnology(): TimerMovedValuesByTechnology {
+  const listed = process.env[timerMovedValuesVariable] ?? ''
+  return listed === '' ? {} : (JSON.parse(listed) as TimerMovedValuesByTechnology)
 }
 
 function readPinned(tech: string): PinnedCounts | null {
@@ -73,13 +68,13 @@ function readPinned(tech: string): PinnedCounts | null {
 }
 
 export function gateRows(): GateRow[] {
-  const realtimeOnly = realtimeOnlyTechnologies()
+  const timerMovedValues = timerMovedValuesByTechnology()
   return selectedTechnologies().map((tech) => ({
     tech,
     goldenRows: goldenRowsFor(tech, golden),
     cells: gateCells(golden),
     pinned: readPinned(tech),
-    isCountedAtRealtimeOnly: realtimeOnly.has(tech),
+    timerMovedValues: timerMovedValues[tech] ?? [],
   }))
 }
 
@@ -87,13 +82,13 @@ export function goldenRunsOf(row: GateRow, cell: GateCell): GoldenRun[] {
   return goldenRunsAt(row.tech, cell, golden)
 }
 
-export function recordCounts(tech: string, cell: GateCell, run: RecordedRun, counts: CellCounts) {
+export function recordCounts(tech: string, cell: GateCell, pace: RunPacing, counts: CellCounts) {
   const out = process.env[countsOutVariable]
   if (out === undefined || out === '') return
   const dir = join(out, tech)
   mkdirSync(dir, { recursive: true })
   writeFileSync(
-    join(dir, `${cell.users}x${cell.scale}-${run}.json`),
+    join(dir, `${cell.users}x${cell.scale}-${pace}.json`),
     `${JSON.stringify(counts, null, 2)}\n`,
   )
 }

@@ -2,7 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultScenario } from '../../src/core/scenario.ts'
 import { derivedNames } from '../../src/core/types.ts'
-import { storePieceName, technologyHookNames } from '../../src/kit/contractNames.ts'
+import {
+  libraryTimerException,
+  storePieceName,
+  technologyHookNames,
+} from '../../src/kit/contractNames.ts'
 import {
   goldenRowsFor,
   goldenRunAt,
@@ -127,19 +131,24 @@ export function goldenRowIds(golden: GoldenCounts): string[] {
   return [...new Set(golden.runs.map(({ row }) => row))].sort()
 }
 
-const selfCertifiedRule =
-  "its recomputes must equal the reference; declaring no-input-memo or fixed-inputs instead needs the human's approval first, because then nothing else checks them, and so does library-timer, which counts every cell at realtime only"
+const timerApprovalRule =
+  'its timerMovedValues need the owner, who adds them to timerMovedApprovals in src/harness/goldenCounts.ts, or E-META fails'
+
+const selfCertifiedRule = `its recomputes must equal the reference; declaring no-input-memo or fixed-inputs instead needs the human's approval first, because then nothing else checks them, and declaring library-timer means ${timerApprovalRule}`
 
 export function goldenRowNote(
   id: string,
   golden: GoldenCounts,
-  copied: { exception: string; sourceId: string } | null = null,
+  copied: { exceptions: readonly string[]; sourceId: string } | null = null,
 ): string {
   if (goldenRowsFor(id, golden).length > 0) {
     return `golden row: test/golden/counts.json has a ${id} row, so the port must match it in every cell (E-GOLDEN)`
   }
   if (copied !== null) {
-    return `golden row: none for ${id}, and it copies ${copied.exception} from ${copied.sourceId}, so its recomputes are self-certified: ask the human before keeping the exception`
+    const timerNote = copied.exceptions.includes(libraryTimerException)
+      ? `; ${timerApprovalRule}`
+      : ''
+    return `golden row: none for ${id}, and it copies ${copied.exceptions.join(' and ')} from ${copied.sourceId}, so its recomputes are self-certified: ask the human before keeping the exception${timerNote}`
   }
   if (recordOnlyRows.includes(id)) {
     return `golden row: test/golden/counts.json has a ${id} row, but it only records the legacy port, which broke docs/fairness.md; the port follows the rules and is never compared with that row, so ${selfCertifiedRule}`
@@ -222,6 +231,7 @@ const metaFieldOrder = [
   'notes',
   'variantOf',
   'exceptions',
+  'timerMovedValues',
   'paletteSlot',
 ]
 
@@ -339,7 +349,7 @@ export function noteSource(input: ScaffoldInput) {
     '',
     '## Exceptions',
     '',
-    `${fillInMarker} None, or each exception listed in meta.ts and why the library needs it; library-timer also needs a \`${libraryTimerHeading}\` section.`,
+    `${fillInMarker} None, or each exception listed in meta.ts and why the library needs it; library-timer also needs timerMovedValues in meta.ts and a \`${libraryTimerHeading}\` section that names them.`,
     '',
     profileHeading,
     '',

@@ -28,8 +28,8 @@ export const errorCodes = [
     code: 'E-META',
     step: 1,
     meaning:
-      'meta.ts, store.ts or bindings.tsx is missing, the folder holds a file verify:tech does not check, or meta.ts does not load, breaks the schema, still holds a [fill in] prompt, names in notes an API, or a member of one, that no source of the folder uses and no package in meta.packages exports or declares, or, for a variant, has no notes or the notes of its source.',
-    fix: 'Keep only .ts and .tsx sources, derived-values.md and counts.json in the folder; export defineTechnology({ id, label, packages, equalityTools, paletteSlot }) by default, with id equal to the folder, https links, at least one equality tool when packages are listed, at most one of no-input-memo and fixed-inputs, and notes written for this technology, which a variant must have; in notes, name an API as the code calls it and the pinned version exports it, or describe it in words.',
+      'meta.ts, store.ts or bindings.tsx is missing, the folder holds a file verify:tech does not check, or meta.ts does not load, breaks the schema, lists other timerMovedValues than the owner approved for the id, still holds a [fill in] prompt, names in notes an API, or a member of one, that no source of the folder uses and no package in meta.packages exports or declares, or, for a variant, has no notes or the notes of its source.',
+    fix: 'Keep only .ts and .tsx sources, derived-values.md and counts.json in the folder; export defineTechnology({ id, label, packages, equalityTools, paletteSlot }) by default, with id equal to the folder, https links, at least one equality tool when packages are listed, at most one of no-input-memo and fixed-inputs, timerMovedValues exactly when exceptions list library-timer, holding exactly the values the owner approved for the id in timerMovedApprovals of src/harness/goldenCounts.ts (listing or extending them needs the owner), and notes written for this technology, which a variant must have; in notes, name an API as the code calls it and the pinned version exports it, or describe it in words.',
   },
   {
     code: 'E-NOT-IMPLEMENTED',
@@ -120,7 +120,7 @@ export const errorCodes = [
     code: 'E-VIEWS',
     step: 4,
     meaning: 'A component showed a wrong value at a checkpoint or at the end.',
-    fix: "Check the state update for the reported event and the hook behind the reported component; a library that notifies React on its own timer wraps each scheduled callback with deferred.capture, which the contract runs between events, and a library timer the store cannot hook may only move counts (exceptions: ['library-timer']), so views that wait for one are a gap to report.",
+    fix: "Check the state update for the reported event and the hook behind the reported component; a library that notifies React on its own timer wraps each scheduled callback with deferred.capture, which the contract runs between events, and a library timer the store cannot hook may only move recomputes (exceptions: ['library-timer'] with the values it moves in timerMovedValues), so views that wait for one are a gap to report.",
   },
   {
     code: 'E-WASTED',
@@ -147,7 +147,7 @@ export const errorCodes = [
     step: 4,
     meaning:
       'A derived value is never computed through derive, or recomputes off its reference count, in happy-dom or in the Chrome count gate.',
-    fix: "Compute every derived value with the derive function of the store input and memoize with the tools of the library; a library whose docs compute derived values without memoizing them on their inputs declares exceptions: ['no-input-memo'], one that memoizes on a fixed input list declares ['fixed-inputs'].",
+    fix: "Compute every derived value with the derive function of the store input and memoize with the tools of the library; a library whose docs compute derived values without memoizing them on their inputs declares exceptions: ['no-input-memo'], one that memoizes on a fixed input list declares ['fixed-inputs'], and a value moved by a library timer the store cannot hook goes in timerMovedValues with exceptions: ['library-timer'] once the owner approves it in timerMovedApprovals of src/harness/goldenCounts.ts.",
   },
   {
     code: 'E-LEAK',
@@ -184,14 +184,7 @@ export const errorCodes = [
     code: 'E-PACING',
     step: 7,
     meaning: 'The drain count differs from the realtime count at 400 users, scale 1.',
-    fix: "The library batches or defers work by time; route deferred notifications through the deferred input of the store, or, for a library timer the store cannot hook, declare exceptions: ['library-timer'] and name the timer in derived-values.md, so the gate counts every cell at realtime only.",
-  },
-  {
-    code: 'E-TIMER-DRIFT',
-    step: 7,
-    meaning:
-      'Two realtime count runs of the same cell differ for a technology that declares library-timer.',
-    fix: 'The counts depend on timing beyond the library timer the note names; find that dependence and remove it from the port, or report it: the gate pins only counts that repeat.',
+    fix: "The library batches or defers work by time; route deferred notifications through the deferred input of the store, or, for a library timer the store cannot hook that moves only recomputes, declare exceptions: ['library-timer'], list the values it moves in timerMovedValues and name the timer in derived-values.md, so the gate compares those recomputes with the reference only.",
   },
   {
     code: 'E-GOLDEN',
@@ -210,8 +203,8 @@ export const errorCodes = [
     code: 'E-NOTE',
     step: 8,
     meaning:
-      'derived-values.md is missing or has [fill in] markers, names other package versions than the pins, lacks a docs link for a value, an explanation of an exception or, with library-timer, a Library timer section, or a profile line names no derived value, repeats or restates one, does not compute its count, does not end in the expected count, or the Total is not the sum of the value lines.',
-    fix: 'Fill in derived-values.md: the pinned packages, a table row with a docs link for each value, a ## Library timer section naming the package, the timer, its delay and the values it moves when meta.ts declares library-timer, and one line per value and a Total line whose numbers and x, ×, +, -, −, parentheses left of the last = work out the count after it from the event counts, the count counts.json pins.',
+      'derived-values.md is missing or has [fill in] markers, names other package versions than the pins, lacks a docs link for a value, an explanation of an exception or, with library-timer, a Library timer section naming exactly the values of timerMovedValues, or a profile line names no derived value, repeats or restates one, does not compute its count, does not end in the expected count, or the Total is not the sum of the value lines.',
+    fix: 'Fill in derived-values.md: the pinned packages, a table row with a docs link for each value, a ## Library timer section naming the package, the timer, its delay and, as inline code, exactly the derived values of timerMovedValues when meta.ts declares library-timer, and one line per value and a Total line whose numbers and x, ×, +, -, −, parentheses left of the last = work out the count after it from the event counts, the count counts.json pins.',
   },
   {
     code: 'E-MANIFEST',

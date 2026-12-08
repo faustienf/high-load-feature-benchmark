@@ -14,8 +14,7 @@ pnpm install           # Node 24 (.nvmrc), pnpm from packageManager
 pnpm dev               # site at http://localhost:5173
 pnpm build             # typecheck + production build into dist/
 pnpm verify            # browser-free: hygiene, tokens, skills, lint, format, compiler, results, build, run graph, tests
-pnpm e2e               # build + Playwright in Chrome: the count gate, then the site (~10 min)
-pnpm e2e:full          # e2e plus the real-time library-timer gate, as CI runs it (~18 min)
+pnpm e2e               # build + Playwright in Chrome: count gate, then site, as CI runs it (~10 min)
 pnpm results:check     # validate results/passes, or the pass files given (docs/results-format.md)
 pnpm bench --help      # measure a pass: Playwright + CDP on the system Chrome (docs/harness.md)
 pnpm bench:smoke       # smallest bench run into a temp folder, checked, then deleted; not in verify
@@ -93,15 +92,15 @@ pnpm verify:tech <id>                  # Chrome count gate; the first green run 
   `tanstack-query` row is only a record. A library whose docs compute derived values without input
   memoization declares `no-input-memo`; one that memoizes on a fixed input list, `fixed-inputs`.
   Both may exceed the reference, never go below it, and `derived-values.md` works out every count.
-  A library timer the store cannot hook declares `library-timer`: counted at realtime pacing only.
+  A library timer no hook reaches declares `library-timer`; `timerMovedValues` lists what it moves.
 - A reviewer reads every step 1 warning of `pnpm verify:tech` (third-party helpers, extra packages).
 
 ## Boundaries
 
 Always:
 
-- Run `pnpm verify` before finishing; after a change under `src/harness`, `src/kit` or `src/run`,
-  also `pnpm e2e:full`; under `src/technologies`, `pnpm e2e`; under `src/site`, `pnpm e2e:site`.
+- Run `pnpm verify` before finishing; after a change under `src/harness`, `src/kit`, `src/run` or
+  `src/technologies`, also `pnpm e2e`; under `src/site`, `pnpm e2e:site`.
   Run one e2e or `pnpm verify:tech` at a time: both rebuild `dist/`, which their preview serves.
 - Edit skills in `.agents/skills/`, then run `pnpm skills:sync`.
 - Keep the error code table in `docs/contract.md` equal to `pnpm verify:tech --codes`.
@@ -110,15 +109,15 @@ Ask first:
 
 - Adding a dependency outside a technology, or changing the version of react, vite or the compiler.
 - Changing the contract (`src/kit/tech.ts`), the counting or the scenario.
-- Declaring `no-input-memo`, `fixed-inputs` or `library-timer` for an id without a golden row: its
-  counts are then self-certified, and only a human review of the note checks them.
+- Declaring `no-input-memo` or `fixed-inputs` without a golden row: its counts are self-certified.
+- Any change to `timerMovedValues` or `library-timer`, for any id, golden row or not: the owner
+  updates `timerMovedApprovals` in `src/harness/goldenCounts.ts`, or `E-META` fails.
 - Running a measured pass or publishing results.
 
 Never:
 
-- Touch `src/core`, `src/harness`, `src/kit`, `test/golden`, `results` or another technology in a
-  technology PR.
-- Edit a golden file or `counts.json` by hand, or loosen a comparison.
+- Touch `src/core`, `src/harness`, `src/kit`, `test/golden`, `results` or another port in a tech PR.
+- Edit a golden file or `counts.json` by hand, or loosen a comparison (`timerMovedValues` aside).
 - Put `<StrictMode>` on the run page: it doubles renders and breaks the counts.
 - Commit results from dev builds, from `pnpm dev` or a draft (`pnpm bench --allow-dirty`).
 - Commit `.cursorrules`, `.rules` or `.github/copilot-instructions.md`: agents then skip this file.
@@ -139,7 +138,8 @@ Never:
 - `src/core`, `src/results` and `src/analysis` are plain TypeScript: no React or DOM, relative
   imports with the `.ts` extension, so scripts can run them with node.
 - Numbers must match `test/golden` bit for bit (`Math.log` severities to 12 decimals: Node on
-  macOS and Linux differ in the last bit); moving a golden number changes the benchmark.
+  macOS and Linux differ in the last bit), except the owner-approved `timerMovedValues` recomputes
+  and their total, held only to the reference floor; moving a golden number changes the benchmark.
 - Pin dependencies exactly (`pnpm add -E`); `minimumReleaseAge` keeps packages under 7 days out.
 - Write code here; do not copy files from other repositories.
 

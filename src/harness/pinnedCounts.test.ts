@@ -48,7 +48,7 @@ describe('pinned counts', () => {
   })
 
   it('names the most specific divergence first', () => {
-    expect(firstCountsDivergence(counts400, counts400)).toBeNull()
+    expect(firstCountsDivergence(counts400, counts400, [])).toBeNull()
     const changed: CellCounts = {
       ...counts400,
       totals: { ...counts400.totals, recomputes: counts400.totals.recomputes + 5 },
@@ -57,15 +57,70 @@ describe('pinned counts', () => {
         topIds: { actual: counts400.recomputes.topIds.actual + 5, reference: 4230 },
       },
     }
-    expect(firstCountsDivergence(counts400, changed)).toEqual({
+    expect(firstCountsDivergence(counts400, changed, [])).toEqual({
       path: 'recomputes.topIds.actual',
       expected: 4230,
       actual: 4235,
     })
     const card = { ...counts400.renders.card, renders: counts400.renders.card.renders + 1 }
     expect(
-      firstCountsDivergence(counts400, { ...changed, renders: { ...counts400.renders, card } }),
+      firstCountsDivergence(counts400, { ...changed, renders: { ...counts400.renders, card } }, []),
     ).toMatchObject({ path: 'renders.card.renders' })
+  })
+
+  describe('with a value a library timer moves', () => {
+    const moved = counts400.recomputes.selectedDetails
+
+    function withSelectedDetails(change: Partial<typeof moved>, totalsDelta = 0): CellCounts {
+      return {
+        ...counts400,
+        totals: { ...counts400.totals, recomputes: counts400.totals.recomputes + totalsDelta },
+        recomputes: { ...counts400.recomputes, selectedDetails: { ...moved, ...change } },
+      }
+    }
+
+    it('skips its actual recomputes and the recompute total', () => {
+      const above = withSelectedDetails({ actual: moved.actual + 3 }, 3)
+      expect(firstCountsDivergence(counts400, above, ['selectedDetails'])).toBeNull()
+      expect(firstCountsDivergence(counts400, above, [])).toEqual({
+        path: 'recomputes.selectedDetails.actual',
+        expected: moved.actual,
+        actual: moved.actual + 3,
+      })
+    })
+
+    it('still compares its reference', () => {
+      const otherReference = withSelectedDetails({ reference: moved.reference + 1 })
+      expect(firstCountsDivergence(counts400, otherReference, ['selectedDetails'])).toEqual({
+        path: 'recomputes.selectedDetails.reference',
+        expected: moved.reference,
+        actual: moved.reference + 1,
+      })
+    })
+
+    it('still compares every other value, render and total exactly', () => {
+      const topIds = {
+        ...counts400.recomputes.topIds,
+        actual: counts400.recomputes.topIds.actual + 1,
+      }
+      const otherValue = { ...counts400, recomputes: { ...counts400.recomputes, topIds } }
+      expect(firstCountsDivergence(counts400, otherValue, ['selectedDetails'])).toMatchObject({
+        path: 'recomputes.topIds.actual',
+      })
+      const mounts = { ...counts400.totals, mounts: counts400.totals.mounts + 1 }
+      expect(
+        firstCountsDivergence(counts400, { ...counts400, totals: mounts }, ['selectedDetails']),
+      ).toMatchObject({ path: 'totals.mounts' })
+    })
+
+    it('compares the recompute total when no value is moved', () => {
+      const total = { ...counts400.totals, recomputes: counts400.totals.recomputes + 1 }
+      expect(firstCountsDivergence(counts400, { ...counts400, totals: total }, [])).toEqual({
+        path: 'totals.recomputes',
+        expected: counts400.totals.recomputes,
+        actual: counts400.totals.recomputes + 1,
+      })
+    })
   })
 
   it('finds the pinned cell only for the pinned scenario', () => {

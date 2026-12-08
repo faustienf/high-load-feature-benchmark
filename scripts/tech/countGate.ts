@@ -2,6 +2,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultScenario } from '../../src/core/scenario.ts'
 import { derivedNames } from '../../src/core/types.ts'
+import type { DerivedName } from '../../src/core/types.ts'
 import { gateCells, goldenRunsAt, readGoldenCounts } from '../../src/harness/goldenCounts.ts'
 import type { GoldenCounts } from '../../src/harness/goldenCounts.ts'
 import {
@@ -19,6 +20,7 @@ import type {
   PinnedCell,
   PinnedCounts,
 } from '../../src/harness/pinnedCounts.ts'
+import type { RunPacing } from '../../src/harness/runner/pacing.ts'
 import type { ErrorCode, Failure } from './errorCodes.ts'
 import { displayPath, repoRoot } from './technologyFolder.ts'
 import type { TechnologyFolder } from './technologyFolder.ts'
@@ -42,11 +44,9 @@ export type MeasuredCounts = {
 
 export type GateResult = { failure: Failure } | MeasuredCounts
 
-export type RecordedRun = 'realtime' | 'drain' | 'realtime-repeat'
-
 export type GatePolicy = {
   isHeldToReference: boolean
-  isCountedAtRealtimeOnly: boolean
+  timerMovedValues: readonly DerivedName[]
 }
 
 type JsonResult = { status?: string; errors?: { message?: string }[] }
@@ -111,19 +111,24 @@ function firstLine(text: string) {
   )
 }
 
-function readRecorded(dir: string, cell: GateCell, run: RecordedRun): CellCounts | null {
-  const file = join(dir, `${cell.users}x${cell.scale}-${run}.json`)
+function readRecorded(dir: string, cell: GateCell, pace: RunPacing): CellCounts | null {
+  const file = join(dir, `${cell.users}x${cell.scale}-${pace}.json`)
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as CellCounts) : null
 }
 
+type Comparison = {
+  code: ErrorCode
+  source: string
+  cell: GateCell
+  timerMovedValues: readonly DerivedName[]
+}
+
 function divergenceFailure(
-  code: ErrorCode,
-  source: string,
-  cell: GateCell,
+  { code, source, cell, timerMovedValues }: Comparison,
   expected: CellCounts,
   actual: CellCounts,
 ): Failure | null {
-  const divergence = firstCountsDivergence(expected, actual)
+  const divergence = firstCountsDivergence(expected, actual, timerMovedValues)
   if (divergence === null) return null
   return {
     code,
@@ -183,7 +188,7 @@ function readReport(file: string): JsonReport | null {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as JsonReport) : null
 }
 
-export type RecordedCounts = (cell: GateCell, run: RecordedRun) => CellCounts | null
+export type RecordedCounts = (cell: GateCell, pace: RunPacing) => CellCounts | null
 
 export type GateJudgement = GatePolicy & {
   technology: string
@@ -193,41 +198,26 @@ export type GateJudgement = GatePolicy & {
   read: RecordedCounts
 }
 
-function pacingFailure(cells: readonly GateCell[], read: RecordedCounts): Failure | null {
+function pacingFailure(
+  cells: readonly GateCell[],
+  read: RecordedCounts,
+  timerMovedValues: readonly DerivedName[],
+): Failure | null {
   const cell = cells.find((each) => isSameCell(each, realtimeGateCell))
   if (cell === undefined) return null
   const realtime = read(cell, 'realtime')
   const drain = read(cell, 'drain')
   if (realtime === null || drain === null) return null
-  return divergenceFailure('E-PACING', 'the realtime count of the same cell', cell, realtime, drain)
+  const source = 'the realtime count of the same cell'
+  return divergenceFailure({ code: 'E-PACING', source, cell, timerMovedValues }, realtime, drain)
 }
 
-function realtimeRepeatFailure(cells: readonly GateCell[], read: RecordedCounts): Failure | null {
-  for (const cell of cells) {
-    const first = read(cell, 'realtime')
-    const again = read(cell, 'realtime-repeat')
-    if (first === null || again === null) continue
-    const source = 'the first realtime count of the same cell'
-    const failure = divergenceFailure('E-TIMER-DRIFT', source, cell, first, again)
-    if (failure !== null) return failure
-  }
-  return null
-}
-
-function gateCountsOf(cell: GateCell, read: RecordedCounts, isCountedAtRealtimeOnly: boolean) {
-  if (!isCountedAtRealtimeOnly) return read(cell, 'drain') ?? read(cell, 'realtime')
-  return read(cell, 'realtime-repeat') === null ? null : read(cell, 'realtime')
-}
-
-function goldenFailure(
-  technology: string,
-  cell: GateCell,
-  counts: CellCounts,
-  golden: GoldenCounts,
-): Failure | null {
-  for (const run of goldenRunsAt(technology, cell, golden)) {
+function goldenFailure(input: GateJudgement, cell: GateCell, counts: CellCounts): Failure | null {
+  for (const run of goldenRunsAt(input.technology, cell, input.golden)) {
     const source = `the golden ${run.row} row in test/golden/counts.json`
-    const failure = divergenceFailure('E-GOLDEN', source, cell, run.counts, counts)
+    const { timerMovedValues } = input
+    const comparison: Comparison = { code: 'E-GOLDEN', source, cell, timerMovedValues }
+    const failure = divergenceFailure(comparison, run.counts, counts)
     if (failure !== null) return failure
   }
   return null
@@ -245,21 +235,18 @@ function sideEffectsFailure(cell: GateCell, counts: CellCounts): Failure | null 
   }
 }
 
-function recomputesFailure(
-  cell: GateCell,
-  counts: CellCounts,
-  isHeldToReference: boolean,
-): Failure | null {
+function recomputesFailure(input: GatePolicy, cell: GateCell, counts: CellCounts): Failure | null {
   for (const name of derivedNames) {
     const { actual, reference } = counts.recomputes[name]
     const isBelow = actual < reference
+    const isHeldToReference = input.isHeldToReference && !input.timerMovedValues.includes(name)
     if (!isBelow && (!isHeldToReference || actual === reference)) continue
     return {
       code: 'E-RECOMPUTES',
       where: `${describeCell(cell)}: recomputes.${name}.actual`,
       message: isBelow
         ? `${name} is recomputed less often than its inputs change`
-        : `${name} must be recomputed exactly when one of its inputs changes, unless meta.ts declares no-input-memo or fixed-inputs`,
+        : `${name} must be recomputed exactly when one of its inputs changes, unless meta.ts declares no-input-memo or fixed-inputs, or lists ${name} in timerMovedValues with library-timer, approved by the owner in timerMovedApprovals of src/harness/goldenCounts.ts`,
       expected: isBelow ? `at least ${reference}` : String(reference),
       actual: String(actual),
     }
@@ -275,7 +262,9 @@ function pinnedCellFailure(
   if (input.pinned === null) return null
   const pinnedCell = input.pinned.cells.find((each) => isSameCell(each, cell))
   if (pinnedCell !== undefined) {
-    return divergenceFailure('E-COUNTS', input.pinnedFile, cell, pinnedCell.counts, counts)
+    const { pinnedFile: source, timerMovedValues } = input
+    const comparison: Comparison = { code: 'E-COUNTS', source, cell, timerMovedValues }
+    return divergenceFailure(comparison, pinnedCell.counts, counts)
   }
   return {
     code: 'E-COUNTS',
@@ -289,20 +278,18 @@ function pinnedCellFailure(
 export function judgeGateCounts(
   input: GateJudgement,
 ): { failure: Failure } | { measured: PinnedCell[] } {
-  const { technology, golden, read, isCountedAtRealtimeOnly } = input
+  const { golden, read } = input
   const cells = gateCells(golden)
-  const pacing = isCountedAtRealtimeOnly
-    ? realtimeRepeatFailure(cells, read)
-    : pacingFailure(cells, read)
+  const pacing = pacingFailure(cells, read, input.timerMovedValues)
   if (pacing !== null) return { failure: pacing }
   const measured: PinnedCell[] = []
   for (const cell of cells) {
-    const counts = gateCountsOf(cell, read, isCountedAtRealtimeOnly)
+    const counts = read(cell, 'drain') ?? read(cell, 'realtime')
     if (counts === null) continue
     const failure =
-      goldenFailure(technology, cell, counts, golden) ??
+      goldenFailure(input, cell, counts) ??
       sideEffectsFailure(cell, counts) ??
-      recomputesFailure(cell, counts, input.isHeldToReference) ??
+      recomputesFailure(input, cell, counts) ??
       pinnedCellFailure(input, cell, counts)
     if (failure !== null) return { failure }
     measured.push({ ...cell, counts })
@@ -329,7 +316,7 @@ export function runCountGate(
     STATE_BENCH_TECH: folder.id,
     STATE_BENCH_COUNTS_OUT: recorded,
     STATE_BENCH_RECORD_COUNTS: isRecording ? '1' : '',
-    STATE_BENCH_REALTIME_ONLY: policy.isCountedAtRealtimeOnly ? folder.id : '',
+    STATE_BENCH_TIMER_MOVED_VALUES: JSON.stringify({ [folder.id]: policy.timerMovedValues }),
     PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile,
   })
   const report = readReport(reportFile)

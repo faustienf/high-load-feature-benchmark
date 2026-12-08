@@ -12,11 +12,12 @@ import type { MeasuredCounts } from './tech/countGate.ts'
 import { errorCodeEntry, errorCodeList, errorCodeTable, verifySteps } from './tech/errorCodes.ts'
 import type { Failure } from './tech/errorCodes.ts'
 import {
-  isCountedAtRealtimeOnlyMeta,
+  declaresLibraryTimerMeta,
   isHeldToReference,
   loadCatalogMetas,
   loadDefaultExport,
   recomputeExceptionOfMeta,
+  timerMovedValuesOfMeta,
 } from './tech/loadMetas.ts'
 import { changedOutside } from './tech/manifestCheck.ts'
 import { checkNoteAndManifest } from './tech/noteAndManifest.ts'
@@ -215,7 +216,7 @@ await runStep(7, () => {
   if (browserSkip !== null) return { note: browserSkip }
   const policy = {
     isHeldToReference: isHeldToReference(sources.meta),
-    isCountedAtRealtimeOnly: isCountedAtRealtimeOnlyMeta(sources.meta),
+    timerMovedValues: timerMovedValuesOfMeta(sources.meta),
   }
   const result = runCountGate(folder, policy, options.isRewrite)
   if ('failure' in result) return result
@@ -266,15 +267,15 @@ function reviewNotes() {
   const selfCertified = isSelfCertified
     ? `self-certified recomputes: ${folder.id} declares ${exception} and has no row in test/golden/counts.json, so a human must review its ${reviewed}`
     : null
-  const realtimeOnly =
-    isCountedAtRealtimeOnlyMeta(sources.meta) && !hasGoldenRow
-      ? `counted at realtime only: ${folder.id} declares library-timer and has no row in test/golden/counts.json, so a human must approve the exception and review the Library timer section of derived-values.md`
+  const timerMoved =
+    declaresLibraryTimerMeta(sources.meta) && !hasGoldenRow
+      ? `timer-moved values checked against the reference only: ${folder.id} declares library-timer and has no row in test/golden/counts.json, so a human must review the Library timer section of derived-values.md`
       : null
   const warnings =
     sources.warnings.length === 0
       ? null
       : `${sources.warnings.length} step 1 ${sources.warnings.length === 1 ? 'warning' : 'warnings'} a reviewer must check`
-  return [selfCertified, realtimeOnly, warnings].filter((note) => note !== null)
+  return [selfCertified, timerMoved, warnings].filter((note) => note !== null)
 }
 
 const written = writeCountsNote(measured)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import countsGolden from '../../test/golden/counts.json' with { type: 'json' }
-import { componentKinds } from '../core/types.ts'
+import { componentKinds, derivedNames } from '../core/types.ts'
 import {
   gateCells,
   goldenRunsAt,
@@ -13,7 +13,7 @@ import {
   readPinnedCounts,
   serializePinnedCounts,
 } from '../harness/pinnedCounts.ts'
-import { recomputeExceptionOf } from '../kit/contractNames.ts'
+import { recomputeExceptionOf, timerMovedValuesOf } from '../kit/contractNames.ts'
 import { technologyCatalog } from './catalog.ts'
 
 const golden = readGoldenCounts(countsGolden)
@@ -52,7 +52,7 @@ describe('pinned counts files', () => {
       for (const cell of pinned.cells) {
         for (const run of goldenRunsAt(meta.id, cell, golden)) {
           expect(
-            firstCountsDivergence(run.counts, cell.counts),
+            firstCountsDivergence(run.counts, cell.counts, timerMovedValuesOf(meta)),
             `${run.row} at ${describeCell(cell)}`,
           ).toBeNull()
         }
@@ -80,12 +80,15 @@ describe('pinned counts files', () => {
   )
 
   it.each(pinnedTechnologies.map((entry) => [entry.meta.id, entry] as const))(
-    '%s recomputes exactly the reference unless it declares a recompute exception, never less',
+    '%s recomputes exactly the reference unless a recompute exception or a library timer moves the value, never less',
     (_, { meta, pinned }) => {
-      const mayExceedReference = recomputeExceptionOf(meta.exceptions) !== null
+      const hasRecomputeException = recomputeExceptionOf(meta.exceptions) !== null
+      const timerMovedValues = timerMovedValuesOf(meta)
       for (const cell of pinned.cells) {
-        for (const [name, { actual, reference }] of Object.entries(cell.counts.recomputes)) {
+        for (const name of derivedNames) {
+          const { actual, reference } = cell.counts.recomputes[name]
           const where = `${name} at ${describeCell(cell)}`
+          const mayExceedReference = hasRecomputeException || timerMovedValues.includes(name)
           if (mayExceedReference) expect(actual, where).toBeGreaterThanOrEqual(reference)
           else expect(actual, where).toBe(reference)
         }

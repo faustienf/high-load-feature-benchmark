@@ -84,12 +84,13 @@ port is accepted; the [contract](contract.md) says what a port must implement.
   self-certified, so the human approves the exception first and reviews the note.
 - A library that runs a timer the store cannot hook with `deferred.capture` (Nano Stores keeps an
   unused computed store subscribed for one second on its own `setTimeout`, `STORE_UNMOUNT_DELAY`)
-  declares `library-timer`, and its counts are taken at realtime pacing: the count gate runs every
-  cell twice at realtime, the two runs must give the same counts (`E-TIMER-DRIFT`), the drain
-  comparison (`E-PACING`) does not apply, and `derived-values.md` names the timer (package, export
-  or source location, delay) and the values it moves. The gate runs these cells in a Playwright
-  project of their own, one at a time, so other browsers do not shift events across the timer. For
-  an id without a golden row the human approves it first, as for the recompute exceptions.
+  declares `library-timer` and lists the derived values the timer moves in `timerMovedValues`.
+  Their recomputes depend on the pacing and on the speed of the machine, so they are checked only
+  to be at least the reference; every other count stays exact, drained and at realtime, and
+  `derived-values.md` names the timer (package, export or source location, delay) and exactly the
+  values it moves. Listing or extending `timerMovedValues` needs the owner for any id, golden row or
+  not: the owner adds the values to `timerMovedApprovals` in `src/harness/goldenCounts.ts`, and
+  `E-META` refuses any other.
 - `pnpm verify:tech` warns in step 1 when `meta.packages` holds a known third-party memoization or
   equality helper (reselect, proxy-memoize, memoize-one, fast-deep-equal, lodash and similar) or
   more packages than a core and a React binding. A warning does not fail the run; a reviewer must

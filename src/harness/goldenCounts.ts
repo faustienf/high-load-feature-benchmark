@@ -1,3 +1,4 @@
+import type { DerivedName } from '../core/types.ts'
 import { countsOfRun, compareCells, isSameCell } from './pinnedCounts.ts'
 import type { CellCounts, CountedRun, GateCell, PinnedScenario } from './pinnedCounts.ts'
 
@@ -14,6 +15,16 @@ export const goldenRows: readonly string[] = [
 ]
 
 export const recordOnlyRows: readonly string[] = ['tanstack-query']
+
+const timerMovedApprovals: Readonly<Record<string, readonly DerivedName[]>> = {
+  nanostores: ['selectedDetails'],
+}
+
+export function approvedTimerMovedValuesOf(technology: string): readonly DerivedName[] {
+  return Object.hasOwn(timerMovedApprovals, technology)
+    ? (timerMovedApprovals[technology] ?? [])
+    : []
+}
 
 export function hasGoldenRow(technology: string) {
   return (

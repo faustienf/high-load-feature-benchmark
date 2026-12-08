@@ -20,7 +20,7 @@ the lines.
 
 ## Exceptions
 
-[fill in] None, or each exception listed in meta.ts and why the library needs it; library-timer also needs a `## Library timer` section.
+[fill in] None, or each exception listed in meta.ts and why the library needs it; library-timer also needs timerMovedValues in meta.ts and a `## Library timer` section that names them.
 
 ## Expected recompute profile at 400 users, scale 1
 

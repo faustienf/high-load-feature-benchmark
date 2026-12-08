@@ -1,3 +1,5 @@
+import type { DerivedName } from '../core/types.ts'
+
 export const recomputeExceptions = ['no-input-memo', 'fixed-inputs'] as const
 
 export const libraryTimerException = 'library-timer'
@@ -16,8 +18,17 @@ export function recomputeExceptionOf(
   return recomputeExceptions.find((exception) => exceptions?.includes(exception) === true) ?? null
 }
 
-export function isCountedAtRealtimeOnly(exceptions: readonly string[] | undefined): boolean {
+export function declaresLibraryTimer(exceptions: readonly string[] | undefined): boolean {
   return exceptions?.includes(libraryTimerException) === true
+}
+
+type TimerMovedDeclaration = {
+  exceptions?: readonly string[]
+  timerMovedValues?: readonly DerivedName[]
+}
+
+export function timerMovedValuesOf(meta: TimerMovedDeclaration): readonly DerivedName[] {
+  return declaresLibraryTimer(meta.exceptions) ? (meta.timerMovedValues ?? []) : []
 }
 
 export const technologyHookNames = [

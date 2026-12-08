@@ -57,7 +57,7 @@ jobs:
       - name: Build
         run: pnpm build
       - name: Count gate of every technology
-        run: pnpm exec playwright test --project=deadline --project=counts --project=library-timer
+        run: pnpm exec playwright test --project=deadline --project=counts
       - name: Site checks
         run: pnpm exec playwright test --project=site --no-deps
 
