@@ -1,0 +1,44 @@
+@import 'tailwindcss' source(none);
+@import './tokens.css';
+@source '../run';
+@source '../kit';
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  [data-light-scope] {
+    color-scheme: light;
+    --color-canvas: --theme(--color-canvas inline);
+    --color-surface: --theme(--color-surface inline);
+    --color-surface-raised: --theme(--color-surface-raised inline);
+    --color-chart-surface: --theme(--color-chart-surface inline);
+    --color-ink: --theme(--color-ink inline);
+    --color-ink-muted: --theme(--color-ink-muted inline);
+    --color-line: --theme(--color-line inline);
+    --color-line-strong: --theme(--color-line-strong inline);
+    --color-accent: --theme(--color-accent inline);
+    --color-accent-soft: --theme(--color-accent-soft inline);
+    --color-warn-soft: --theme(--color-warn-soft inline);
+    --color-focus: --theme(--color-focus inline);
+    --color-hatch: --theme(--color-hatch inline);
+    --color-scrim: --theme(--color-scrim inline);
+    --color-part-1: --theme(--color-part-1 inline);
+    --color-part-2: --theme(--color-part-2 inline);
+    --color-part-3: --theme(--color-part-3 inline);
+    --color-ok: --theme(--color-ok inline);
+    --color-warn: --theme(--color-warn inline);
+    --color-bad: --theme(--color-bad inline);
+    --color-heat-0: --theme(--color-heat-0 inline);
+    --color-heat-1: --theme(--color-heat-1 inline);
+    --color-heat-2: --theme(--color-heat-2 inline);
+    --color-heat-3: --theme(--color-heat-3 inline);
+    --color-heat-4: --theme(--color-heat-4 inline);
+    --color-on-heat-0: --theme(--color-on-heat-0 inline);
+    --color-on-heat-1: --theme(--color-on-heat-1 inline);
+    --color-on-heat-2: --theme(--color-on-heat-2 inline);
+    --color-on-heat-3: --theme(--color-on-heat-3 inline);
+    --color-on-heat-4: --theme(--color-on-heat-4 inline);
+  }
+}

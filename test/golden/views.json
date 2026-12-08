@@ -1,0 +1,1427 @@
+{
+  "schemaVersion": 1,
+  "generator": "Expected component views of the original validator at the initial state, every checkpoint and the final state; every key and enum value mapped to the neutral domain.",
+  "canonicalization": {
+    "viewsSha256": "sha256 of the canonical JSON (see schedule.json) of {componentKind: {instanceKey: view}}; instanceKey is \"single\" for one-instance kinds and the id for card, leaderboardRow and appComponent",
+    "eventIndex": "initial: 0; checkpoint: the checkpoint eventIndex; final: the number of events",
+    "instances": "number of expected instances of the keyed kinds"
+  },
+  "cases": [
+    {
+      "scenario": {
+        "userCount": 100,
+        "scale": 1
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "07af075c8619f586e1c31c706d67e315270a1076cc8e40ceb15d27c126467a7f",
+          "instances": {
+            "card": 100,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "6808e9b5b491fc9a7317f7f1a44f05c7c97f427886f8ffaa1c1231d5e96bf8a6",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "1e89b4af2b73fc9d72550967668670735f2298ffaecce28abbd5884693008375",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "e991d635c0c2ed8b66a1759c3d83054b3c20cd91b888d4e170ea4a310f511bd5",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "7a3c9c1a3709b737eafb0599dd3b30a6852537946aa26592369563cccd2df38f",
+          "instances": {
+            "card": 37,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "8369424679ba1ebf6b477295efc7091b68cd597d45e2e68c8047790f7e223c40",
+          "instances": {
+            "card": 29,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "15b893742f83f776d05535b027a1ff75ad918e3ff056fb8a191272829aca7575",
+          "instances": {
+            "card": 32,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6704,
+          "viewsSha256": "8518a1c59fa1a80d7ef22d0e2f4b98cc5c8b0f25a21d1e47105fa2b6d82f7f45",
+          "instances": {
+            "card": 21,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8733,
+          "viewsSha256": "707a1dd830d4251893c5260f79460056d7d65bfef89684ff20a06cd5fa5fac94",
+          "instances": {
+            "card": 23,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9278,
+          "viewsSha256": "276c3ecae1534e01f1d4d85b50086bda87b7f242f5f2795861b4cf72c7e4f5a5",
+          "instances": {
+            "card": 31,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11614,
+          "viewsSha256": "f70c194c0cd95be89c228a3575fe1cf8d08c42d9565a1313113a9185bdd9c4e0",
+          "instances": {
+            "card": 50,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 100,
+        "scale": 2
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "de6599ab46a6a715c41386a3f9be95c912b0a215144eb10a84a4b6aaf37b9563",
+          "instances": {
+            "card": 100,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1740,
+          "viewsSha256": "ab8ad1dd3ed78c33e4bd08e6f1306ada939a3d5530eefbfa19bf36abba46f4f8",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2085,
+          "viewsSha256": "2c12f1fbdce644dcd0b2be74660416ed24601a649f03cf84304e882e9f20e01b",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3614,
+          "viewsSha256": "621e87dfc3dc0f82152cdaf526ebfebed07a55f87987a0f0b2ae63db1dbe0185",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4469,
+          "viewsSha256": "0c8e5e1323e7a2b51648bc27ff0b0491fec564a0b8a5565f7b3b4cb82e329574",
+          "instances": {
+            "card": 37,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5863,
+          "viewsSha256": "cea2f0374446c7632e05a7310772a6f261845ed066089f4b7d0f85e9dfa4331b",
+          "instances": {
+            "card": 29,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7392,
+          "viewsSha256": "2eb1b741acce7dae85aaaf65c8e51b7f726ab8e3c2ddcc82dd3c9414d1c5c067",
+          "instances": {
+            "card": 32,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8487,
+          "viewsSha256": "a9140eaed504d35321a19dad28faa3eaefadc7d8f3c7bdb54e3b6d712bad97d5",
+          "instances": {
+            "card": 21,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10856,
+          "viewsSha256": "281b6f2a37e2915cbeefc2654b89c89291c6d67e9e4aec49cebce622d1c6387f",
+          "instances": {
+            "card": 23,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 11486,
+          "viewsSha256": "97114cb251eadf0e3a33a33ea57e8f074e1fae69a7329549fab900304176070a",
+          "instances": {
+            "card": 31,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 14163,
+          "viewsSha256": "fd9152a47de21c4d1988893b6238d22b4196a577562c0b78758feb199cb0ed00",
+          "instances": {
+            "card": 50,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 100,
+        "scale": 3
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "acb8c68c6bba16d71d6f523700008b0a3344946ffc5eb9634d747473bd5bee96",
+          "instances": {
+            "card": 100,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2249,
+          "viewsSha256": "a6d457cbfe75475b09a92d5a33e8b3f9c7c657c52b86cb02645970e4c07a871d",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2679,
+          "viewsSha256": "91d7956f717fc3e324bbaaebc65b65bd01ba9a502c010cbbaafbe24645431cd7",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4548,
+          "viewsSha256": "e72fbc8fe7f4ecff112d4a5e7dd2bef09e1440735c356c18d9fce20a7101a744",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5573,
+          "viewsSha256": "1a3eb9c71bcd1937b8e88697a7859fa2a00c4143cc44da2412185688e206d2e2",
+          "instances": {
+            "card": 37,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7222,
+          "viewsSha256": "79ef4ab5a5ba4f28aa83cdac23fa66905548cff4b6dc6d193d523e3932fc84a4",
+          "instances": {
+            "card": 29,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9006,
+          "viewsSha256": "2bf7e58937b1836ca19249ebe9cbc718b806ea1b53d804c8a4d6d07dfbc8de3f",
+          "instances": {
+            "card": 32,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10271,
+          "viewsSha256": "2f65b4d52a9a2cd76ea0028c1694bda0eec96d1b27596e3e1ddd08c3dce85210",
+          "instances": {
+            "card": 21,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12980,
+          "viewsSha256": "729f1bd7415f25b1eb471d32e012a514d9a652158e09a153e51bb713df0a76dc",
+          "instances": {
+            "card": 23,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 13695,
+          "viewsSha256": "0fb88aa295640f3b04f802b66c7d954e92853d87c0cdb6d9573041da9b41b8f4",
+          "instances": {
+            "card": 31,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 16710,
+          "viewsSha256": "ffbb2d8a1abe1aaf12f52416e08f322032d927e1c8846bdcc47d9d3219d1297e",
+          "instances": {
+            "card": 50,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 100,
+        "scale": 4
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "39d360d23e191917634df76a291b276e241a9ee30ac0bf4e1836e7c274f05836",
+          "instances": {
+            "card": 100,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2757,
+          "viewsSha256": "6eb1aa0aed97c07d388e7297b80e4b8c00246a8ea82eba582eaf2d6048e974fb",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3272,
+          "viewsSha256": "aacbdf417e6cc390b5cf2d746fee7482712f6e1858790374de03680c3871a8fa",
+          "instances": {
+            "card": 57,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5481,
+          "viewsSha256": "4663b39314b8c950cfeebdfcd0d36270973d150952b9cbff3e79ef63ecce5f9e",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6676,
+          "viewsSha256": "d1508f226c61334750dee80a4fccfb3ff794f1a32166dc5ea94ddc6b14f204bf",
+          "instances": {
+            "card": 37,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8580,
+          "viewsSha256": "bbfb069310d8e88160c4a62232712100df4f1691fa6386f1eae5b518e35e669f",
+          "instances": {
+            "card": 29,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10619,
+          "viewsSha256": "7dbb6964af459edcc75b3f94e5c35fe79a324a3308eb0af85ee76ec1077fcc2c",
+          "instances": {
+            "card": 32,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12054,
+          "viewsSha256": "0baae320f21a3c00ba49b56b07807730814f195b888797ec8ba249eaf76c693e",
+          "instances": {
+            "card": 21,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15103,
+          "viewsSha256": "3a43be78cdbabcdbaae7f255a1d4a0196ef37dc36cea3e608a488bdf68b48cee",
+          "instances": {
+            "card": 23,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15903,
+          "viewsSha256": "dc54fc8e4bf149f9c1adf69e61d4302c66161b33bc88904c1069380473045790",
+          "instances": {
+            "card": 31,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 19260,
+          "viewsSha256": "c3583e5ac47ddae799064e09194b6fef92424b9ecdff6527f3197eaa6b1ceb2a",
+          "instances": {
+            "card": 50,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 400,
+        "scale": 1
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "1ed3ad6cd04b869d69e6b929b4937a9caea6434cbaa47d57d4cabf4c8ef7d98e",
+          "instances": {
+            "card": 400,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "bfbe8b5494c796a93fb2de834ce18964c0c3c082cfeb9642a5edc381d60343c2",
+          "instances": {
+            "card": 213,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "19e43dcbd54a9b2754c5930899fe1080331bbc50a9bf73adf1111717ed9bf8a1",
+          "instances": {
+            "card": 209,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "b75660e188752b3bfebb275f9672c36a526a88926ed294d2c6b84ada9291cad9",
+          "instances": {
+            "card": 155,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "2efd73772b7fae877614fb9fafbbee05f442deff5a5164030ca1cae638a8bffe",
+          "instances": {
+            "card": 158,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "2b76d345f226e737e98247b91d8e8fb96bbab710e5309d4f23dd686e07bf0154",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "f9e29aaff8d54d6f281fd682768fba769ab023fc41a4a7c0ff6fcf43369b6fbc",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6704,
+          "viewsSha256": "f582c0cb3d520c08a1a419eccfdaf5aa29742ecb1cc916e981afa4ccb5775da9",
+          "instances": {
+            "card": 60,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8733,
+          "viewsSha256": "0c75b87bfa05e5442ddbf56be54d20be4a3e9a31720a7373f3241846c4fa2f11",
+          "instances": {
+            "card": 61,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9278,
+          "viewsSha256": "b62b2db6fbf6cd32708ef83e5613218bb9dd8f9129bdd3fdc9f94e96b4223f7e",
+          "instances": {
+            "card": 160,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11614,
+          "viewsSha256": "0ddff6c36ba917635d29809930db99b2d3a53ae80e0c434f9c4f5eeb76f39fcd",
+          "instances": {
+            "card": 216,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 400,
+        "scale": 2
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "eecc852adbdd69329ec643ce9f7469f114b0d19a38c06f94ac0eaabe835f0da2",
+          "instances": {
+            "card": 400,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1740,
+          "viewsSha256": "9fb9fa7fb932e4928fb1d5f5464cc399ba9372ef803a8c33f168ebdf525ac7dc",
+          "instances": {
+            "card": 213,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2085,
+          "viewsSha256": "c46c87c245c0bdd497be4e31bc80b85f8e2b8a5133646fbc677e54065e72be42",
+          "instances": {
+            "card": 209,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3614,
+          "viewsSha256": "7606eace3fe5d8a65d0e103ed44c419037d5033468368db3e420c404e1152d5d",
+          "instances": {
+            "card": 155,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4469,
+          "viewsSha256": "6cd0272823ddb91d7c6443e99cb3038dd051552431f8cd77ff02b44e98494e34",
+          "instances": {
+            "card": 158,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5863,
+          "viewsSha256": "bdaf223a60328654a1af8364ab99fe8770b0b03203dd36b3aaef04193ad15538",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7392,
+          "viewsSha256": "37c5f1798c93793d040c46e8b0c1be2d9bf6b001188d3c9235648bca62887b5a",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8487,
+          "viewsSha256": "d346cd7dfb069c424c8bab37987fc95d6cdcf54c34a3364dd6ab09b7ebcd9531",
+          "instances": {
+            "card": 60,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10856,
+          "viewsSha256": "4869aa98a7d50e0ed88a300d9c994bef4a25ea1a906942fa1319a8d50f272c3b",
+          "instances": {
+            "card": 61,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 11486,
+          "viewsSha256": "875f5a2a78998ceebe71b9e457aec32bcbec1db196f753deb1e1e1ac0349f567",
+          "instances": {
+            "card": 160,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 14163,
+          "viewsSha256": "abfa09af79c490f5b13dc1f6c06ac8c57a53d0f97afbf73864cdacf60dbf7303",
+          "instances": {
+            "card": 216,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 400,
+        "scale": 3
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "9712ece69fdc0671404a30e4acce739efaef3233348d9e479c3689a0e66b5c3a",
+          "instances": {
+            "card": 400,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2249,
+          "viewsSha256": "a211b57bf6396cdc8c4cea64e4aef1f8c95e3b08b1963e60fc2534d98a2ea65d",
+          "instances": {
+            "card": 213,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2679,
+          "viewsSha256": "c4c2742a3b003b4c33bec30c9b7f3781a12f06dea5ba711ee7ab07758d27542e",
+          "instances": {
+            "card": 209,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4548,
+          "viewsSha256": "853a71347c1d3b216b9bdedcc76a01b6d2a50a7c5f7686d0580658ac6ab2b7f5",
+          "instances": {
+            "card": 155,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5573,
+          "viewsSha256": "a2827272c9de7c83f639ca556cd789ed47329aeaf48988da31af9ed7b636f7a4",
+          "instances": {
+            "card": 158,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7222,
+          "viewsSha256": "0c9d8d4967bce4f673df279a0ec6dcfe23ca73a105a29fad24359244444c2f57",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9006,
+          "viewsSha256": "36e2a9e963b63c8c666d9884b47217ba17183b866de314a76429333a03f5137f",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10271,
+          "viewsSha256": "bf58281ce1c60e44100c74345ee924be4877cd5ed10c591ca919aad3447ec834",
+          "instances": {
+            "card": 60,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12980,
+          "viewsSha256": "c4e9b113f6ed4c11811a28cda320e2ef397539b2d9d1e112d9bc6d5be4c949c6",
+          "instances": {
+            "card": 61,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 13695,
+          "viewsSha256": "8440e2b97f983af5b2937bd737303b76ccddcf427a105b8efa254c9140cf75d9",
+          "instances": {
+            "card": 160,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 16710,
+          "viewsSha256": "62db392024adfd928d461f4d382a3928cc63c1b4fb6ee74007375fbe3cab3c4f",
+          "instances": {
+            "card": 216,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 400,
+        "scale": 4
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "46ad4b5a7a84231d41c3a27ca75fca86df56bc001c4ac491522d7d46baadf481",
+          "instances": {
+            "card": 400,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2757,
+          "viewsSha256": "e4f42a1b36fecd3b33113d23a9e0fcb2aa47f608b6261e59f065de733f617dd6",
+          "instances": {
+            "card": 213,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3272,
+          "viewsSha256": "250a999952974b005d66c0f77c8ebb697e45774739d061c8b5fa1891edc33588",
+          "instances": {
+            "card": 209,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5481,
+          "viewsSha256": "740e3238994943f3ee9d2a437de69e74f65cc54cd8dfc83559924c75958d9de0",
+          "instances": {
+            "card": 155,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6676,
+          "viewsSha256": "44e464a1b07527874afe6ec7648f1bf36844e791e3d1e07aa0043ecbf74d92e2",
+          "instances": {
+            "card": 158,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8580,
+          "viewsSha256": "3311e177586736ba57a4329ffc5e2d8e0ba9de7d37a330f4f7feccd93f507346",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10619,
+          "viewsSha256": "3c468d32b68b42f0f8151a2c0db92d43bdb71d75ae82738e44a6a0e2f2ea1fdf",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12054,
+          "viewsSha256": "446f8adafb94f1a6776b9fc19730932f2cc038afca1ca956e29d196fcf538fdf",
+          "instances": {
+            "card": 60,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15103,
+          "viewsSha256": "17c6fae10a01aec92ddbfeec2bf82f6bf85439867691c5a0b139498bacff1422",
+          "instances": {
+            "card": 61,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15903,
+          "viewsSha256": "634dead4569f9902d6a174eec9a43099b8cb0018c7fe2a32114969934d9465fa",
+          "instances": {
+            "card": 160,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 19260,
+          "viewsSha256": "382c3344c3bf70ac9aff8cf6fd72a3af1a359c9f4419faedd6730573dafdc5aa",
+          "instances": {
+            "card": 216,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 1600,
+        "scale": 1
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "27173e6aca22e83b32b248394364e585236a168bdf135a372623e6da8f486ae9",
+          "instances": {
+            "card": 1600,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "f50b09fd023d70c1ef7e830dbaed433bd17bdae0b462610eb30b33cc458e5482",
+          "instances": {
+            "card": 875,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "b7dc1fd0ee3871e4dc3feb0651abc3946d40fa0c64ff06ce5e3c3bb56de2b913",
+          "instances": {
+            "card": 871,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "cb3ab717af4ca90f906172a02ca8372bd204d1d8439195a13363dc8881275a05",
+          "instances": {
+            "card": 609,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "6fdfc2db9999c2cbf7a4946bb80ecdede0a2f1738b1ea28ba591ec9b6494d5dc",
+          "instances": {
+            "card": 612,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "c42aa8cc7fa37f1df1c939846f998f3fd9af0d9230785dd1d4fed9a9047833ec",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "481ee864a0c0e41e6fe00f4875922e17ef1334071cb761ba063f5bda5b906a75",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6704,
+          "viewsSha256": "19794d5c08323fed991f5a916b6a7c72d4d3538966e9765584362c21a0cbba69",
+          "instances": {
+            "card": 192,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8733,
+          "viewsSha256": "cf8b283864065a886cc6d1881643cf49c60b97c485a71a950bab35e02d4a54ef",
+          "instances": {
+            "card": 196,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9278,
+          "viewsSha256": "6ff748df2551da8ac65ce4975b0588aef64b8badc23e97bad3401178f61194aa",
+          "instances": {
+            "card": 642,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11614,
+          "viewsSha256": "43679227b48c08380225816838b63d0bc3567d4712ab16aa006b6633882f33f7",
+          "instances": {
+            "card": 860,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 1600,
+        "scale": 2
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "a4e08ae51df9a28d115a87e3933e00bcaf771105dbeea402e64848618900dbc5",
+          "instances": {
+            "card": 1600,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1740,
+          "viewsSha256": "f02663a29001d044b4ba6ae315b34cf5cdff10730e6331a23610c04db6914076",
+          "instances": {
+            "card": 875,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2085,
+          "viewsSha256": "d7e8524c07772108a785dfcd64fec9a17bafadb1f64348bb03861091678d7ff5",
+          "instances": {
+            "card": 871,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3614,
+          "viewsSha256": "77cbd5db0b1a235522160abbc1e3dc11534a37120e8fda8019a86350f3cc3cb4",
+          "instances": {
+            "card": 609,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4469,
+          "viewsSha256": "73e17d0d0b110f9f2442db8cf3b1de6ee58314ab32bb6fd963bd9fdb043c75e3",
+          "instances": {
+            "card": 612,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5863,
+          "viewsSha256": "9901e8e5b10a61e34fc300145970cada0c4b75761142c00dbdf46401fa9f574f",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7392,
+          "viewsSha256": "29cac885b5b33215b9f118a7cbabd4b7a34eefd323397bb9c91576b811e9b93c",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8487,
+          "viewsSha256": "28c1f096f44e859cae289f9ea16ef23c80c494c15ebb723dbc18f7c009fb54f8",
+          "instances": {
+            "card": 192,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10856,
+          "viewsSha256": "851c80adfd0ff7f387323dc23eac85f075da8f56d3a82cdd2851b345b283dc9c",
+          "instances": {
+            "card": 196,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 11486,
+          "viewsSha256": "b9be529f9aa6dc5652909158bcda632fd69b8884d32188ea22b731e89edc53c1",
+          "instances": {
+            "card": 642,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 14163,
+          "viewsSha256": "5a5747a6cdf1d1e17810fdba49fc57404cd59e0c97a0632eeaaadb38dd3aff1c",
+          "instances": {
+            "card": 860,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 1600,
+        "scale": 3
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "189bd0edff2b655ac68fca483169194b9e69d8d9f4f24925ef812fbd87a9259b",
+          "instances": {
+            "card": 1600,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2249,
+          "viewsSha256": "6cd673057d1cef12a2e3a7ffa8f68beb1d375b8e7c56048752f1b3b67b14ec9e",
+          "instances": {
+            "card": 875,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2679,
+          "viewsSha256": "4688e48c1a4b81ac61cb4b7e9c4e77db7a478986c09b4e42c5072ed1548b1166",
+          "instances": {
+            "card": 871,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4548,
+          "viewsSha256": "dc743a8d386b75a229366fd114c8e294e70bb1048a06a653d02710f9e5f61f28",
+          "instances": {
+            "card": 609,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5573,
+          "viewsSha256": "2f5187f91fd3c431a06b8aefc4f38a086cc7bcb77440918559fdc84676d681d9",
+          "instances": {
+            "card": 612,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7222,
+          "viewsSha256": "0ed40bb0cff9fbc2bf63c56f7d9a8840fe250a28b08b02503604d2dd677682f3",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9006,
+          "viewsSha256": "8641d6131c471b1c2a93de9f881eeac07fa195b0f755275907345d823249247a",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10271,
+          "viewsSha256": "660eb55b21bebd45fc6862bcfd55718d2439b564a31d50a733a66d44abcab441",
+          "instances": {
+            "card": 192,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12980,
+          "viewsSha256": "477644f8cbe5cb328cafabdfe596efd922eff14309dd02f3a8ed3ba39c75b2c9",
+          "instances": {
+            "card": 196,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 13695,
+          "viewsSha256": "b742bf8420e6eba3f07413f89ed2ffb19fe3429ca64564866cc13b5ce3e7a20f",
+          "instances": {
+            "card": 642,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 16710,
+          "viewsSha256": "830d86deb3517333f2faee984c6e4b4c07c15231d6d1a305f403d750da1715eb",
+          "instances": {
+            "card": 860,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "userCount": 1600,
+        "scale": 4
+      },
+      "states": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "2f569ecc86434786458ac8c261c65865ccd63b2468a63b0c7e9e87bd12a64925",
+          "instances": {
+            "card": 1600,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2757,
+          "viewsSha256": "ea993e057fbd503f5e2cf4487f587291f54aaab154ca70ec090f1bf3d702bb3a",
+          "instances": {
+            "card": 875,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3272,
+          "viewsSha256": "9f4afbe2988b9301e803342dc07f680ebe5b32a7b65f23eedcdf3066f9c38edb",
+          "instances": {
+            "card": 871,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5481,
+          "viewsSha256": "a8f7a73f3b8292e599fb0e9a47b2d9bb0d3386a173f957abb85026151a0b126e",
+          "instances": {
+            "card": 609,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6676,
+          "viewsSha256": "8453823f6e425a611e43040757434ede8915a40af79b92852f9a97a2999421aa",
+          "instances": {
+            "card": 612,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8580,
+          "viewsSha256": "8ff255d0a5586d83e4036fec318e781f53b4fe8e5be8ffb4ac8d63266eb254cf",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10619,
+          "viewsSha256": "a80903834e18b0d91e7fa7f0e35c6ef8288b3bf49455fc8dadf9d19e0e2f06a2",
+          "instances": {
+            "card": 42,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 12054,
+          "viewsSha256": "9d738b288e990e716817d08fde9c991de2544c7a6cd234ce8e5f217238b68dd2",
+          "instances": {
+            "card": 192,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15103,
+          "viewsSha256": "6863046bc79ed3d019ae385a6c4d36753110a8db93479e655cd15ddec5afb03b",
+          "instances": {
+            "card": 196,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 15903,
+          "viewsSha256": "14e1ea87ae7f90e75efdb218becb506708f8609e1f89e197114064fea5cb3f8a",
+          "instances": {
+            "card": 642,
+            "leaderboardRow": 5,
+            "appComponent": 5200
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 19260,
+          "viewsSha256": "78a58fa0bccfaa7ba7197ea0d163cf73f2363d1e3a1f0b04d042fcef45630b1d",
+          "instances": {
+            "card": 860,
+            "leaderboardRow": 0,
+            "appComponent": 5200
+          }
+        }
+      ]
+    }
+  ]
+}

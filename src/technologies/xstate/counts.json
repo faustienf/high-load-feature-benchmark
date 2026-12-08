@@ -1,0 +1,750 @@
+{
+  "schemaVersion": 1,
+  "technology": "xstate",
+  "scenario": {
+    "durationMs": 30000,
+    "startScoreRate": 50,
+    "endScoreRate": 500,
+    "cpuSlowdown": 1
+  },
+  "cells": [
+    {
+      "users": 100,
+      "scale": 1,
+      "counts": {
+        "scheduled": 11614,
+        "delivered": 11614,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 11614,
+          "sideEffects": 64,
+          "mounts": 170,
+          "renders": 31121,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8309,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 39,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 2153,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 967,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 146,
+            "renders": 3986,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 28,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 24,
+            "renders": 251,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 123,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 14504,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 4066
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 2279
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 123
+          }
+        },
+        "sideEffects": {
+          "actual": 64,
+          "reference": 64
+        }
+      }
+    },
+    {
+      "users": 400,
+      "scale": 1,
+      "counts": {
+        "scheduled": 11614,
+        "delivered": 11614,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 11614,
+          "sideEffects": 64,
+          "mounts": 416,
+          "renders": 29884,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8314,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 25,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 702,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 1653,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 384,
+            "renders": 3677,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 32,
+            "renders": 134,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 14504,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 3741
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 857
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 57
+          }
+        },
+        "sideEffects": {
+          "actual": 64,
+          "reference": 64
+        }
+      }
+    },
+    {
+      "users": 400,
+      "scale": 2,
+      "counts": {
+        "scheduled": 14163,
+        "delivered": 14163,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 14163,
+          "sideEffects": 140,
+          "mounts": 416,
+          "renders": 43110,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8314,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 25,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 702,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 1653,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 384,
+            "renders": 3677,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 32,
+            "renders": 134,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 27730,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 3741
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 857
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 57
+          }
+        },
+        "sideEffects": {
+          "actual": 140,
+          "reference": 140
+        }
+      }
+    },
+    {
+      "users": 400,
+      "scale": 3,
+      "counts": {
+        "scheduled": 16710,
+        "delivered": 16710,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 16710,
+          "sideEffects": 207,
+          "mounts": 416,
+          "renders": 56452,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8314,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 25,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 702,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 1653,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 384,
+            "renders": 3677,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 32,
+            "renders": 134,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 41072,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 3741
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 857
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 57
+          }
+        },
+        "sideEffects": {
+          "actual": 207,
+          "reference": 207
+        }
+      }
+    },
+    {
+      "users": 400,
+      "scale": 4,
+      "counts": {
+        "scheduled": 19260,
+        "delivered": 19260,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 19260,
+          "sideEffects": 283,
+          "mounts": 416,
+          "renders": 70199,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8314,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 25,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 702,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 1653,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 384,
+            "renders": 3677,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 32,
+            "renders": 134,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 54819,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 3741
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 857
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 57
+          }
+        },
+        "sideEffects": {
+          "actual": 283,
+          "reference": 283
+        }
+      }
+    },
+    {
+      "users": 1600,
+      "scale": 1,
+      "counts": {
+        "scheduled": 11614,
+        "delivered": 11614,
+        "deliveredBoardEvents": 9066,
+        "totals": {
+          "events": 11614,
+          "sideEffects": 64,
+          "mounts": 1254,
+          "renders": 29886,
+          "wastedRenders": 0,
+          "recomputes": 72528
+        },
+        "renders": {
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8319,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 22,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 241,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 2316,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 1232,
+            "renders": 3642,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 21,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 22,
+            "renders": 36,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 24,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "appComponent": {
+            "mounts": 0,
+            "renders": 14504,
+            "wastedRenders": 0
+          }
+        },
+        "recomputes": {
+          "visibleIds": {
+            "actual": 18132,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 9066,
+            "reference": 3709
+          },
+          "presenceCounts": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "totalScore": {
+            "actual": 9066,
+            "reference": 8368
+          },
+          "topIds": {
+            "actual": 9066,
+            "reference": 4230
+          },
+          "followedOnline": {
+            "actual": 9066,
+            "reference": 229
+          },
+          "selectedDetails": {
+            "actual": 9066,
+            "reference": 24
+          }
+        },
+        "sideEffects": {
+          "actual": 64,
+          "reference": 64
+        }
+      }
+    }
+  ]
+}

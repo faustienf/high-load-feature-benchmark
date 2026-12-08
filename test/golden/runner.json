@@ -1,0 +1,3382 @@
+{
+  "schemaVersion": 1,
+  "source": "Original live-board runner on a virtual clock, driven by a scripted fake technology over the original registry; per case the run summary (without mismatch texts), every per-second sample, the validation points and the virtual finish time, with every key mapped to the neutral domain.",
+  "fixturesSha256": "25775e6fdb0532f563841e6a34c2db7e0b12aa15879fae560f53b42d7469637b",
+  "fixtureFiles": {
+    "src/core/viewDiff.ts": "e19cf296396250401beb502e6843ad5633605ee1a40cf2c1fdac3bb3b6a77831",
+    "src/harness/testing/fakeTechnology.ts": "69db56e86ef8f3c34f1d9db002b87816ca38fb58756f800ff8227f4c3cf1874c",
+    "src/harness/testing/runnerCases.ts": "2ac36090e7096d8d98638fbc3cce4357d908eee82b5eb1e0e43c94e04a7bea57",
+    "src/harness/testing/virtualHost.ts": "2830db0c016aa81fb4dfcce0ad84a6f82777ceb0d55e5b99d259cec447aa8549"
+  },
+  "clock": {
+    "originMs": 4096,
+    "frameMs": 16.6875,
+    "heapBytes": "67108864 + 1024 * floor(now) when the case enables the heap"
+  },
+  "canonicalization": {
+    "fixturesSha256": "sha256 of the per-file sha256 hex digests of fixtureFiles, in the listed order, joined by \"\\n\"",
+    "json": "JSON.stringify semantics (ECMAScript Number::toString for numbers, shortest round-trip form), no whitespace, object keys sorted recursively by UTF-16 code unit order (JavaScript default sort), array order kept",
+    "comparison": "canonical JSON of {summary, samples, validations, doneAtMs} per case, compared as strings; virtual times and costs are multiples of 2^-10 ms, so the sums are exact",
+    "summary": "run summary without the mismatches texts; mismatchCount kept",
+    "validations": "checkpoint: index into schedule.checkpoints and its atMs; final: the final state; replay: delivered events and the sha256 of the canonical neutral replayed state"
+  },
+  "cases": [
+    {
+      "definition": {
+        "name": "nominal",
+        "scenario": {
+          "users": 60,
+          "scale": 1,
+          "seconds": 8,
+          "rate": 100
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "fullDelivery"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 1494,
+          "deliveredBoardEvents": 816,
+          "scheduled": 1494
+        },
+        "deriveMs": 11.9,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.16,
+          "filterSortEventTimeMs": 1.15,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.14,
+          "peakLoadPercent": 3
+        },
+        "maxLagMs": 3,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 35.8
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 301,
+            "reference": 301
+          },
+          "presenceCounts": {
+            "actual": 631,
+            "reference": 631
+          },
+          "selectedDetails": {
+            "actual": 10,
+            "reference": 10
+          },
+          "topIds": {
+            "actual": 267,
+            "reference": 267
+          },
+          "totalScore": {
+            "actual": 631,
+            "reference": 631
+          },
+          "visibleIds": {
+            "actual": 633,
+            "reference": 633
+          },
+          "visibleStats": {
+            "actual": 561,
+            "reference": 561
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 3939,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 160,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 7,
+            "renders": 563,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 8,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 15,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 151,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 9,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 6,
+            "renders": 48,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 32,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 10,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 621,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 278,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 13,
+          "reference": 13
+        },
+        "totals": {
+          "events": 1494,
+          "mounts": 13,
+          "recomputes": 3034,
+          "renders": 5836,
+          "sideEffects": 13,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 3,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 159,
+          "lagMs": 1,
+          "loadPercent": 2.2,
+          "mounts": 0,
+          "recomputes": 312,
+          "renders": 751,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.14,
+          "events": 174,
+          "lagMs": 2,
+          "loadPercent": 2.5,
+          "mounts": 0,
+          "recomputes": 356,
+          "renders": 903,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.13,
+          "events": 178,
+          "lagMs": 2,
+          "loadPercent": 2.4,
+          "mounts": 0,
+          "recomputes": 389,
+          "renders": 673,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 4005,
+          "eventTimeMs": 0.14,
+          "events": 184,
+          "lagMs": 2,
+          "loadPercent": 2.5,
+          "mounts": 1,
+          "recomputes": 422,
+          "renders": 764,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 5006,
+          "eventTimeMs": 0.13,
+          "events": 191,
+          "lagMs": 3,
+          "loadPercent": 2.6,
+          "mounts": 0,
+          "recomputes": 373,
+          "renders": 568,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 7,
+          "elapsedMs": 6008,
+          "eventTimeMs": 0.13,
+          "events": 190,
+          "lagMs": 1,
+          "loadPercent": 2.5,
+          "mounts": 1,
+          "recomputes": 364,
+          "renders": 666,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 7309,
+          "eventTimeMs": 0.14,
+          "events": 203,
+          "lagMs": 3,
+          "loadPercent": 2.8,
+          "mounts": 2,
+          "recomputes": 397,
+          "renders": 675,
+          "second": 7,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 8611,
+          "eventTimeMs": 0.14,
+          "events": 214,
+          "lagMs": 2,
+          "loadPercent": 3,
+          "mounts": 9,
+          "recomputes": 418,
+          "renders": 826,
+          "second": 8,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 1,
+          "atMs": 7000
+        },
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 14074.75
+    },
+    {
+      "definition": {
+        "name": "default",
+        "scenario": {
+          "users": 400,
+          "scale": 1,
+          "seconds": 30,
+          "rate": 500
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "fullDelivery"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 11614,
+          "deliveredBoardEvents": 9066,
+          "scheduled": 11614
+        },
+        "deriveMs": 132.8,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.16,
+          "filterSortEventTimeMs": 1.63,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.14,
+          "peakLoadPercent": 9.1
+        },
+        "maxLagMs": 4,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 38.4
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 857,
+            "reference": 857
+          },
+          "presenceCounts": {
+            "actual": 8368,
+            "reference": 8368
+          },
+          "selectedDetails": {
+            "actual": 57,
+            "reference": 57
+          },
+          "topIds": {
+            "actual": 4230,
+            "reference": 4230
+          },
+          "totalScore": {
+            "actual": 8368,
+            "reference": 8368
+          },
+          "visibleIds": {
+            "actual": 8384,
+            "reference": 8384
+          },
+          "visibleStats": {
+            "actual": 3741,
+            "reference": 3741
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 14504,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 600,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 384,
+            "renders": 3677,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 30,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 25,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 1653,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 32,
+            "renders": 134,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 57,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 8314,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 702,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 64,
+          "reference": 64
+        },
+        "totals": {
+          "events": 11614,
+          "mounts": 416,
+          "recomputes": 34005,
+          "renders": 29884,
+          "sideEffects": 64,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 0,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 166,
+          "lagMs": 1,
+          "loadPercent": 2.3,
+          "mounts": 0,
+          "recomputes": 308,
+          "renders": 757,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.14,
+          "events": 184,
+          "lagMs": 1,
+          "loadPercent": 2.6,
+          "mounts": 0,
+          "recomputes": 388,
+          "renders": 929,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.14,
+          "events": 200,
+          "lagMs": 1,
+          "loadPercent": 2.7,
+          "mounts": 1,
+          "recomputes": 463,
+          "renders": 721,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 4005,
+          "eventTimeMs": 0.14,
+          "events": 215,
+          "lagMs": 1,
+          "loadPercent": 3,
+          "mounts": 0,
+          "recomputes": 544,
+          "renders": 866,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 5006,
+          "eventTimeMs": 0.14,
+          "events": 230,
+          "lagMs": 4,
+          "loadPercent": 3.3,
+          "mounts": 0,
+          "recomputes": 496,
+          "renders": 660,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 7,
+          "elapsedMs": 6008,
+          "eventTimeMs": 0.14,
+          "events": 238,
+          "lagMs": 1,
+          "loadPercent": 3.3,
+          "mounts": 2,
+          "recomputes": 516,
+          "renders": 786,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 7309,
+          "eventTimeMs": 0.14,
+          "events": 260,
+          "lagMs": 2,
+          "loadPercent": 3.6,
+          "mounts": 0,
+          "recomputes": 595,
+          "renders": 756,
+          "second": 7,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 8611,
+          "eventTimeMs": 0.14,
+          "events": 281,
+          "lagMs": 2,
+          "loadPercent": 4,
+          "mounts": 7,
+          "recomputes": 659,
+          "renders": 923,
+          "second": 8,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1,
+          "elapsedMs": 9612,
+          "eventTimeMs": 0.14,
+          "events": 289,
+          "lagMs": 1,
+          "loadPercent": 4.1,
+          "mounts": 2,
+          "recomputes": 884,
+          "renders": 816,
+          "second": 9,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 10613,
+          "eventTimeMs": 0.14,
+          "events": 305,
+          "lagMs": 4,
+          "loadPercent": 4.4,
+          "mounts": 35,
+          "recomputes": 952,
+          "renders": 741,
+          "second": 10,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 11615,
+          "eventTimeMs": 0.15,
+          "events": 315,
+          "lagMs": 1,
+          "loadPercent": 4.6,
+          "mounts": 2,
+          "recomputes": 963,
+          "renders": 1098,
+          "second": 11,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 12916,
+          "eventTimeMs": 0.14,
+          "events": 342,
+          "lagMs": 3,
+          "loadPercent": 4.9,
+          "mounts": 2,
+          "recomputes": 1060,
+          "renders": 802,
+          "second": 12,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 13901,
+          "eventTimeMs": 0.14,
+          "events": 343,
+          "lagMs": 1,
+          "loadPercent": 5,
+          "mounts": 2,
+          "recomputes": 874,
+          "renders": 1091,
+          "second": 13,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 15202,
+          "eventTimeMs": 0.15,
+          "events": 370,
+          "lagMs": 1,
+          "loadPercent": 5.4,
+          "mounts": 1,
+          "recomputes": 928,
+          "renders": 1200,
+          "second": 14,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3,
+          "elapsedMs": 16204,
+          "eventTimeMs": 0.15,
+          "events": 378,
+          "lagMs": 1,
+          "loadPercent": 5.5,
+          "mounts": 24,
+          "recomputes": 977,
+          "renders": 1162,
+          "second": 15,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 6,
+          "elapsedMs": 17205,
+          "eventTimeMs": 0.14,
+          "events": 391,
+          "lagMs": 4,
+          "loadPercent": 5.5,
+          "mounts": 0,
+          "recomputes": 906,
+          "renders": 698,
+          "second": 16,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 18506,
+          "eventTimeMs": 0.14,
+          "events": 416,
+          "lagMs": 2,
+          "loadPercent": 5.9,
+          "mounts": 8,
+          "recomputes": 1298,
+          "renders": 976,
+          "second": 17,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 19508,
+          "eventTimeMs": 0.14,
+          "events": 425,
+          "lagMs": 2,
+          "loadPercent": 6.1,
+          "mounts": 6,
+          "recomputes": 1356,
+          "renders": 823,
+          "second": 18,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 20509,
+          "eventTimeMs": 0.14,
+          "events": 433,
+          "lagMs": 1,
+          "loadPercent": 6,
+          "mounts": 1,
+          "recomputes": 1387,
+          "renders": 724,
+          "second": 19,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 21811,
+          "eventTimeMs": 0.14,
+          "events": 461,
+          "lagMs": 4,
+          "loadPercent": 6.6,
+          "mounts": 59,
+          "recomputes": 1472,
+          "renders": 753,
+          "second": 20,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 6,
+          "elapsedMs": 22812,
+          "eventTimeMs": 0.14,
+          "events": 464,
+          "lagMs": 2,
+          "loadPercent": 6.4,
+          "mounts": 0,
+          "recomputes": 1203,
+          "renders": 895,
+          "second": 21,
+          "sideEffects": 1,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 24113,
+          "eventTimeMs": 0.14,
+          "events": 491,
+          "lagMs": 2,
+          "loadPercent": 6.8,
+          "mounts": 1,
+          "recomputes": 1246,
+          "renders": 982,
+          "second": 22,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 25115,
+          "eventTimeMs": 0.14,
+          "events": 499,
+          "lagMs": 2,
+          "loadPercent": 7,
+          "mounts": 1,
+          "recomputes": 1323,
+          "renders": 941,
+          "second": 23,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 26116,
+          "eventTimeMs": 0.14,
+          "events": 516,
+          "lagMs": 2,
+          "loadPercent": 7.4,
+          "mounts": 6,
+          "recomputes": 1367,
+          "renders": 1075,
+          "second": 24,
+          "sideEffects": 4,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 6,
+          "elapsedMs": 27101,
+          "eventTimeMs": 0.15,
+          "events": 523,
+          "lagMs": 2,
+          "loadPercent": 7.6,
+          "mounts": 3,
+          "recomputes": 1839,
+          "renders": 1083,
+          "second": 25,
+          "sideEffects": 3,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 6,
+          "elapsedMs": 28402,
+          "eventTimeMs": 0.16,
+          "events": 545,
+          "lagMs": 4,
+          "loadPercent": 8.5,
+          "mounts": 169,
+          "recomputes": 2031,
+          "renders": 1504,
+          "second": 26,
+          "sideEffects": 4,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1,
+          "elapsedMs": 29704,
+          "eventTimeMs": 0.15,
+          "events": 565,
+          "lagMs": 1,
+          "loadPercent": 8.5,
+          "mounts": 10,
+          "recomputes": 2120,
+          "renders": 1501,
+          "second": 27,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1,
+          "elapsedMs": 30705,
+          "eventTimeMs": 0.15,
+          "events": 574,
+          "lagMs": 1,
+          "loadPercent": 8.7,
+          "mounts": 9,
+          "recomputes": 2228,
+          "renders": 1485,
+          "second": 28,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1,
+          "elapsedMs": 31706,
+          "eventTimeMs": 0.15,
+          "events": 589,
+          "lagMs": 2,
+          "loadPercent": 8.9,
+          "mounts": 7,
+          "recomputes": 1788,
+          "renders": 1705,
+          "second": 29,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 32708,
+          "eventTimeMs": 0.15,
+          "events": 603,
+          "lagMs": 4,
+          "loadPercent": 9.1,
+          "mounts": 57,
+          "recomputes": 1827,
+          "renders": 1427,
+          "second": 30,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 1,
+          "atMs": 7000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 2,
+          "atMs": 11000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 3,
+          "atMs": 13000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 4,
+          "atMs": 16000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 5,
+          "atMs": 19000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 6,
+          "atMs": 21000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 7,
+          "atMs": 25000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 8,
+          "atMs": 26000
+        },
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 38171.5
+    },
+    {
+      "definition": {
+        "name": "short",
+        "scenario": {
+          "users": 100,
+          "scale": 1,
+          "seconds": 3,
+          "rate": 500
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "shortCostWindow"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 1156,
+          "deliveredBoardEvents": 903,
+          "scheduled": 1156
+        },
+        "deriveMs": 17.4,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.17,
+          "filterSortEventTimeMs": null,
+          "windowMs": 3000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.15,
+          "peakLoadPercent": 8.3
+        },
+        "maxLagMs": 2,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 36.1
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 270,
+            "reference": 270
+          },
+          "presenceCounts": {
+            "actual": 835,
+            "reference": 835
+          },
+          "selectedDetails": {
+            "actual": 13,
+            "reference": 13
+          },
+          "topIds": {
+            "actual": 835,
+            "reference": 835
+          },
+          "totalScore": {
+            "actual": 835,
+            "reference": 835
+          },
+          "visibleIds": {
+            "actual": 835,
+            "reference": 835
+          },
+          "visibleStats": {
+            "actual": 835,
+            "reference": 835
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 1685,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 60,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 0,
+            "renders": 842,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 3,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 3,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 342,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 13,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 4,
+            "renders": 68,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 12,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 13,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 831,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 216,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 3,
+          "reference": 3
+        },
+        "totals": {
+          "events": 1156,
+          "mounts": 4,
+          "recomputes": 4458,
+          "renders": 4088,
+          "sideEffects": 3,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 1,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 4,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.15,
+          "events": 229,
+          "lagMs": 1,
+          "loadPercent": 3.3,
+          "mounts": 0,
+          "recomputes": 678,
+          "renders": 936,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.16,
+          "events": 391,
+          "lagMs": 2,
+          "loadPercent": 6.1,
+          "mounts": 0,
+          "recomputes": 1480,
+          "renders": 1501,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.16,
+          "events": 535,
+          "lagMs": 1,
+          "loadPercent": 8.3,
+          "mounts": 4,
+          "recomputes": 2294,
+          "renders": 1646,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 8467.75
+    },
+    {
+      "definition": {
+        "name": "deferred",
+        "scenario": {
+          "users": 100,
+          "scale": 1,
+          "seconds": 8,
+          "rate": 500
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "deferred",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "deferredOwners"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 3093,
+          "deliveredBoardEvents": 2415,
+          "scheduled": 3093
+        },
+        "deriveMs": 39.8,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.16,
+          "filterSortEventTimeMs": 1.21,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.15,
+          "peakLoadPercent": 8.8
+        },
+        "maxLagMs": 3,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 36.1
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 778,
+            "reference": 778
+          },
+          "presenceCounts": {
+            "actual": 2230,
+            "reference": 2230
+          },
+          "selectedDetails": {
+            "actual": 20,
+            "reference": 20
+          },
+          "topIds": {
+            "actual": 667,
+            "reference": 667
+          },
+          "totalScore": {
+            "actual": 2230,
+            "reference": 2230
+          },
+          "visibleIds": {
+            "actual": 2232,
+            "reference": 2232
+          },
+          "visibleStats": {
+            "actual": 2030,
+            "reference": 2030
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 3939,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 160,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 4,
+            "renders": 2032,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 8,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 12,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 530,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 3,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 5,
+            "renders": 29,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 32,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 20,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 2216,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 558,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 13,
+          "reference": 13
+        },
+        "totals": {
+          "events": 3093,
+          "mounts": 9,
+          "recomputes": 10187,
+          "renders": 9541,
+          "sideEffects": 13,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 0,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 186,
+          "lagMs": 1,
+          "loadPercent": 2.6,
+          "mounts": 0,
+          "recomputes": 428,
+          "renders": 799,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.15,
+          "events": 247,
+          "lagMs": 2,
+          "loadPercent": 3.7,
+          "mounts": 0,
+          "recomputes": 736,
+          "renders": 1078,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.15,
+          "events": 302,
+          "lagMs": 2,
+          "loadPercent": 4.4,
+          "mounts": 0,
+          "recomputes": 1032,
+          "renders": 970,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 4005,
+          "eventTimeMs": 0.15,
+          "events": 360,
+          "lagMs": 1,
+          "loadPercent": 5.4,
+          "mounts": 0,
+          "recomputes": 1347,
+          "renders": 1222,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 5006,
+          "eventTimeMs": 0.15,
+          "events": 416,
+          "lagMs": 3,
+          "loadPercent": 6.2,
+          "mounts": 0,
+          "recomputes": 1349,
+          "renders": 1119,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 7,
+          "elapsedMs": 6008,
+          "eventTimeMs": 0.15,
+          "events": 465,
+          "lagMs": 1,
+          "loadPercent": 7,
+          "mounts": 1,
+          "recomputes": 1520,
+          "renders": 1366,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 7309,
+          "eventTimeMs": 0.15,
+          "events": 529,
+          "lagMs": 3,
+          "loadPercent": 8,
+          "mounts": 1,
+          "recomputes": 1776,
+          "renders": 1384,
+          "second": 7,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 8611,
+          "eventTimeMs": 0.15,
+          "events": 584,
+          "lagMs": 2,
+          "loadPercent": 8.8,
+          "mounts": 7,
+          "recomputes": 1980,
+          "renders": 1588,
+          "second": 8,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 1,
+          "atMs": 7000
+        },
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 14074.75
+    },
+    {
+      "definition": {
+        "name": "saturated",
+        "scenario": {
+          "users": 400,
+          "scale": 2,
+          "seconds": 12,
+          "rate": 500
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 4,
+            "app": 2,
+            "filterSort": 32
+          },
+          "commitCostMs": 0.25,
+          "deriveCostMs": 0.125,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "cutOffWindowDelivered"
+      },
+      "summary": {
+        "app": {
+          "components": 2600,
+          "features": 300,
+          "sideEffects": 140,
+          "subscriptions": 13000
+        },
+        "delivery": {
+          "delivered": 3859,
+          "deliveredBoardEvents": 2297,
+          "scheduled": 5662
+        },
+        "deriveMs": 1155.3,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 3.38,
+          "boardEventTimeMs": 5.18,
+          "filterSortEventTimeMs": 55.38,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 4.39,
+          "peakLoadPercent": 100
+        },
+        "maxLagMs": 7788,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 779
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 155,
+            "reference": 155
+          },
+          "presenceCounts": {
+            "actual": 2085,
+            "reference": 2085
+          },
+          "selectedDetails": {
+            "actual": 12,
+            "reference": 12
+          },
+          "topIds": {
+            "actual": 971,
+            "reference": 971
+          },
+          "totalScore": {
+            "actual": 2085,
+            "reference": 2085
+          },
+          "visibleIds": {
+            "actual": 2087,
+            "reference": 2087
+          },
+          "visibleStats": {
+            "actual": 1847,
+            "reference": 1847
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 8329,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 184,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 10,
+            "renders": 1847,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 9,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 700,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 11,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 9,
+            "renders": 24,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 36,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 12,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 2076,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 156,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 42,
+          "reference": 42
+        },
+        "totals": {
+          "events": 3859,
+          "mounts": 19,
+          "recomputes": 9242,
+          "renders": 13397,
+          "sideEffects": 42,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 7775,
+          "p50": 2051,
+          "p95": 7026
+        }
+      },
+      "samples": [
+        {
+          "backlog": 36,
+          "elapsedMs": 1001,
+          "eventTimeMs": 4.09,
+          "events": 227,
+          "lagMs": 106,
+          "loadPercent": 92.4,
+          "mounts": 0,
+          "recomputes": 313,
+          "renders": 1147,
+          "second": 1,
+          "sideEffects": 3,
+          "uiLatencyMs": 104,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 98,
+          "elapsedMs": 2003,
+          "eventTimeMs": 4.13,
+          "events": 240,
+          "lagMs": 292,
+          "loadPercent": 99.1,
+          "mounts": 0,
+          "recomputes": 412,
+          "renders": 1024,
+          "second": 2,
+          "sideEffects": 2,
+          "uiLatencyMs": 290,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 204,
+          "elapsedMs": 3004,
+          "eventTimeMs": 4.3,
+          "events": 234,
+          "lagMs": 578,
+          "loadPercent": 100,
+          "mounts": 1,
+          "recomputes": 486,
+          "renders": 985,
+          "second": 3,
+          "sideEffects": 5,
+          "uiLatencyMs": 563,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 355,
+          "elapsedMs": 4005,
+          "eventTimeMs": 4.38,
+          "events": 229,
+          "lagMs": 927,
+          "loadPercent": 100,
+          "mounts": 1,
+          "recomputes": 519,
+          "renders": 964,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 923,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 540,
+          "elapsedMs": 5006,
+          "eventTimeMs": 4.27,
+          "events": 233,
+          "lagMs": 1296,
+          "loadPercent": 99.3,
+          "mounts": 0,
+          "recomputes": 565,
+          "renders": 858,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 1294,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 765,
+          "elapsedMs": 6008,
+          "eventTimeMs": 4.41,
+          "events": 229,
+          "lagMs": 1727,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 544,
+          "renders": 832,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1718,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1029,
+          "elapsedMs": 7009,
+          "eventTimeMs": 4.43,
+          "events": 226,
+          "lagMs": 2187,
+          "loadPercent": 99.9,
+          "mounts": 0,
+          "recomputes": 492,
+          "renders": 883,
+          "second": 7,
+          "sideEffects": 4,
+          "uiLatencyMs": 2168,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1339,
+          "elapsedMs": 8010,
+          "eventTimeMs": 4.55,
+          "events": 220,
+          "lagMs": 2689,
+          "loadPercent": 100,
+          "mounts": 1,
+          "recomputes": 484,
+          "renders": 631,
+          "second": 8,
+          "sideEffects": 3,
+          "uiLatencyMs": 2665,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1669,
+          "elapsedMs": 9011,
+          "eventTimeMs": 4.19,
+          "events": 239,
+          "lagMs": 3161,
+          "loadPercent": 99.9,
+          "mounts": 2,
+          "recomputes": 542,
+          "renders": 629,
+          "second": 9,
+          "sideEffects": 5,
+          "uiLatencyMs": 3111,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2049,
+          "elapsedMs": 10313,
+          "eventTimeMs": 4.47,
+          "events": 224,
+          "lagMs": 3698,
+          "loadPercent": 99.9,
+          "mounts": 1,
+          "recomputes": 515,
+          "renders": 677,
+          "second": 10,
+          "sideEffects": 2,
+          "uiLatencyMs": 3690,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2463,
+          "elapsedMs": 11314,
+          "eventTimeMs": 4.4,
+          "events": 227,
+          "lagMs": 4230,
+          "loadPercent": 99.8,
+          "mounts": 1,
+          "recomputes": 547,
+          "renders": 713,
+          "second": 11,
+          "sideEffects": 1,
+          "uiLatencyMs": 4207,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2898,
+          "elapsedMs": 12616,
+          "eventTimeMs": 4.25,
+          "events": 236,
+          "lagMs": 4774,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 571,
+          "renders": 591,
+          "second": 12,
+          "sideEffects": 2,
+          "uiLatencyMs": 4717,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2682,
+          "elapsedMs": 13600,
+          "eventTimeMs": 4.55,
+          "events": 219,
+          "lagMs": 5347,
+          "loadPercent": 99.9,
+          "mounts": 2,
+          "recomputes": 547,
+          "renders": 769,
+          "second": 13,
+          "sideEffects": 3,
+          "uiLatencyMs": 5347,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2465,
+          "elapsedMs": 14602,
+          "eventTimeMs": 4.61,
+          "events": 217,
+          "lagMs": 5949,
+          "loadPercent": 99.9,
+          "mounts": 7,
+          "recomputes": 557,
+          "renders": 785,
+          "second": 14,
+          "sideEffects": 0,
+          "uiLatencyMs": 5877,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2248,
+          "elapsedMs": 15603,
+          "eventTimeMs": 4.61,
+          "events": 217,
+          "lagMs": 6557,
+          "loadPercent": 100,
+          "mounts": 1,
+          "recomputes": 692,
+          "renders": 720,
+          "second": 15,
+          "sideEffects": 2,
+          "uiLatencyMs": 6511,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2022,
+          "elapsedMs": 16604,
+          "eventTimeMs": 4.43,
+          "events": 226,
+          "lagMs": 7160,
+          "loadPercent": 100,
+          "mounts": 2,
+          "recomputes": 739,
+          "renders": 550,
+          "second": 16,
+          "sideEffects": 1,
+          "uiLatencyMs": 7109,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1803,
+          "elapsedMs": 17605,
+          "eventTimeMs": 4.55,
+          "events": 219,
+          "lagMs": 7788,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 710,
+          "renders": 635,
+          "second": 17,
+          "sideEffects": 2,
+          "uiLatencyMs": 7775,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 1,
+          "atMs": 7000
+        },
+        {
+          "kind": "replay",
+          "delivered": 3859,
+          "stateSha256": "e3273801fa4dbc9d03aceee6b21c839a04a4978c7a5f28bef7f4fdaa6c950318"
+        }
+      ],
+      "doneAtMs": 23803.5625
+    },
+    {
+      "definition": {
+        "name": "overloaded",
+        "scenario": {
+          "users": 400,
+          "scale": 4,
+          "seconds": 8,
+          "rate": 500
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 8,
+            "app": 4,
+            "filterSort": 64
+          },
+          "commitCostMs": 0.5,
+          "deriveCostMs": 0.25,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "cutOffWindowMissed"
+      },
+      "summary": {
+        "app": {
+          "components": 5200,
+          "features": 600,
+          "sideEffects": 280,
+          "subscriptions": 26000
+        },
+        "delivery": {
+          "delivered": 1616,
+          "deliveredBoardEvents": 532,
+          "scheduled": 5129
+        },
+        "deriveMs": 580,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": null,
+          "boardEventTimeMs": null,
+          "filterSortEventTimeMs": null,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 8.06,
+          "peakLoadPercent": 100
+        },
+        "maxLagMs": 9789,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 2833
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 18,
+            "reference": 18
+          },
+          "presenceCounts": {
+            "actual": 460,
+            "reference": 460
+          },
+          "selectedDetails": {
+            "actual": 2,
+            "reference": 2
+          },
+          "topIds": {
+            "actual": 460,
+            "reference": 460
+          },
+          "totalScore": {
+            "actual": 460,
+            "reference": 460
+          },
+          "visibleIds": {
+            "actual": 460,
+            "reference": 460
+          },
+          "visibleStats": {
+            "actual": 460,
+            "reference": 460
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 6284,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 64,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 0,
+            "renders": 467,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 3,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 339,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 5,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 2,
+            "renders": 15,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 12,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 457,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 36,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 28,
+          "reference": 28
+        },
+        "totals": {
+          "events": 1616,
+          "mounts": 2,
+          "recomputes": 2320,
+          "renders": 7686,
+          "sideEffects": 28,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 9773,
+          "p50": 4121,
+          "p95": 9179
+        }
+      },
+      "samples": [
+        {
+          "backlog": 292,
+          "elapsedMs": 1001,
+          "eventTimeMs": 6.71,
+          "events": 146,
+          "lagMs": 614,
+          "loadPercent": 97.2,
+          "mounts": 0,
+          "recomputes": 110,
+          "renders": 542,
+          "second": 1,
+          "sideEffects": 1,
+          "uiLatencyMs": 597,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 669,
+          "elapsedMs": 2003,
+          "eventTimeMs": 7.78,
+          "events": 130,
+          "lagMs": 1332,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 122,
+          "renders": 681,
+          "second": 2,
+          "sideEffects": 2,
+          "uiLatencyMs": 1327,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1101,
+          "elapsedMs": 3020,
+          "eventTimeMs": 7.8,
+          "events": 127,
+          "lagMs": 2052,
+          "loadPercent": 98.9,
+          "mounts": 0,
+          "recomputes": 139,
+          "renders": 635,
+          "second": 3,
+          "sideEffects": 3,
+          "uiLatencyMs": 1931,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1580,
+          "elapsedMs": 4005,
+          "eventTimeMs": 7.82,
+          "events": 131,
+          "lagMs": 2797,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 153,
+          "renders": 572,
+          "second": 4,
+          "sideEffects": 2,
+          "uiLatencyMs": 2792,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2123,
+          "elapsedMs": 5006,
+          "eventTimeMs": 7.86,
+          "events": 127,
+          "lagMs": 3536,
+          "loadPercent": 99.7,
+          "mounts": 1,
+          "recomputes": 171,
+          "renders": 580,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 3485,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 2738,
+          "elapsedMs": 6008,
+          "eventTimeMs": 8.3,
+          "events": 119,
+          "lagMs": 4291,
+          "loadPercent": 98.7,
+          "mounts": 0,
+          "recomputes": 167,
+          "renders": 671,
+          "second": 6,
+          "sideEffects": 3,
+          "uiLatencyMs": 4287,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3389,
+          "elapsedMs": 7009,
+          "eventTimeMs": 7.88,
+          "events": 129,
+          "lagMs": 5057,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 197,
+          "renders": 507,
+          "second": 7,
+          "sideEffects": 2,
+          "uiLatencyMs": 5053,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 4105,
+          "elapsedMs": 8010,
+          "eventTimeMs": 8.7,
+          "events": 115,
+          "lagMs": 5844,
+          "loadPercent": 99.9,
+          "mounts": 1,
+          "recomputes": 189,
+          "renders": 639,
+          "second": 8,
+          "sideEffects": 3,
+          "uiLatencyMs": 5762,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3972,
+          "elapsedMs": 9011,
+          "eventTimeMs": 7.53,
+          "events": 133,
+          "lagMs": 6600,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 225,
+          "renders": 439,
+          "second": 9,
+          "sideEffects": 2,
+          "uiLatencyMs": 6582,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3849,
+          "elapsedMs": 10013,
+          "eventTimeMs": 8.12,
+          "events": 123,
+          "lagMs": 7375,
+          "loadPercent": 99.8,
+          "mounts": 0,
+          "recomputes": 221,
+          "renders": 519,
+          "second": 10,
+          "sideEffects": 3,
+          "uiLatencyMs": 7279,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3738,
+          "elapsedMs": 11014,
+          "eventTimeMs": 9.02,
+          "events": 111,
+          "lagMs": 8183,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 202,
+          "renders": 648,
+          "second": 11,
+          "sideEffects": 1,
+          "uiLatencyMs": 8086,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3628,
+          "elapsedMs": 12032,
+          "eventTimeMs": 9.07,
+          "events": 108,
+          "lagMs": 8998,
+          "loadPercent": 98.1,
+          "mounts": 0,
+          "recomputes": 199,
+          "renders": 670,
+          "second": 12,
+          "sideEffects": 2,
+          "uiLatencyMs": 8953,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 3513,
+          "elapsedMs": 13016,
+          "eventTimeMs": 8.58,
+          "events": 117,
+          "lagMs": 9789,
+          "loadPercent": 100,
+          "mounts": 0,
+          "recomputes": 224,
+          "renders": 569,
+          "second": 13,
+          "sideEffects": 2,
+          "uiLatencyMs": 9773,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "replay",
+          "delivered": 1616,
+          "stateSha256": "b01fbbf1cfbfbe726500a15fa7f349166989c729e339303cbcfe14e0b7e00ae5"
+        }
+      ],
+      "doneAtMs": 21283.75
+    },
+    {
+      "definition": {
+        "name": "throws",
+        "scenario": {
+          "users": 60,
+          "scale": 1,
+          "seconds": 8,
+          "rate": 100
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": 300,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "dispatchThrow"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 301,
+          "deliveredBoardEvents": 148,
+          "scheduled": 1494
+        },
+        "deriveMs": 2.4,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": null,
+          "boardEventTimeMs": null,
+          "filterSortEventTimeMs": null,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.14,
+          "peakLoadPercent": 2.2
+        },
+        "maxLagMs": 2,
+        "mismatchCount": 1,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 35.8
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 57,
+            "reference": 57
+          },
+          "presenceCounts": {
+            "actual": 109,
+            "reference": 109
+          },
+          "selectedDetails": {
+            "actual": 2,
+            "reference": 2
+          },
+          "topIds": {
+            "actual": 109,
+            "reference": 109
+          },
+          "totalScore": {
+            "actual": 109,
+            "reference": 109
+          },
+          "visibleIds": {
+            "actual": 109,
+            "reference": 109
+          },
+          "visibleStats": {
+            "actual": 109,
+            "reference": 109
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 1123,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 36,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 0,
+            "renders": 112,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 1,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 33,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 3,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 0,
+            "renders": 18,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 7,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 105,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 44,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 3,
+          "reference": 3
+        },
+        "totals": {
+          "events": 301,
+          "mounts": 0,
+          "recomputes": 604,
+          "renders": 1484,
+          "sideEffects": 3,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 3,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 159,
+          "lagMs": 1,
+          "loadPercent": 2.2,
+          "mounts": 0,
+          "recomputes": 312,
+          "renders": 751,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 32,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.14,
+          "events": 142,
+          "lagMs": 2,
+          "loadPercent": 2,
+          "mounts": 0,
+          "recomputes": 292,
+          "renders": 731,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 210,
+          "elapsedMs": 3004,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 394,
+          "elapsedMs": 4005,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 4,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 585,
+          "elapsedMs": 5006,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 5,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 782,
+          "elapsedMs": 6008,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 6,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 984,
+          "elapsedMs": 7009,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 7,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 1193,
+          "elapsedMs": 8010,
+          "eventTimeMs": null,
+          "events": 0,
+          "lagMs": 0,
+          "loadPercent": 0,
+          "mounts": 0,
+          "recomputes": 0,
+          "renders": 0,
+          "second": 8,
+          "sideEffects": 0,
+          "uiLatencyMs": null,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "replay",
+          "delivered": 301,
+          "stateSha256": "dd83ee73cc4aa9fc99261f10eb9260df4fb2375253922df9c87c3d3a795b0dce"
+        }
+      ],
+      "doneAtMs": 13474
+    },
+    {
+      "definition": {
+        "name": "faults",
+        "scenario": {
+          "users": 60,
+          "scale": 1,
+          "seconds": 8,
+          "rate": 100
+        },
+        "host": {
+          "hiddenAtMs": null,
+          "hasHeap": false
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 25,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": "followedOnline",
+          "skipSideEffectId": 0
+        },
+        "property": "faults"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 1494,
+          "deliveredBoardEvents": 816,
+          "scheduled": 1494
+        },
+        "deriveMs": 10.7,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": false,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": false,
+          "wasHidden": false
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.16,
+          "filterSortEventTimeMs": 1.15,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.14,
+          "peakLoadPercent": 2.9
+        },
+        "maxLagMs": 2,
+        "mismatchCount": 2,
+        "mount": {
+          "heapMb": null,
+          "timeMs": 35.8
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 0,
+            "reference": 301
+          },
+          "presenceCounts": {
+            "actual": 631,
+            "reference": 631
+          },
+          "selectedDetails": {
+            "actual": 10,
+            "reference": 10
+          },
+          "topIds": {
+            "actual": 267,
+            "reference": 267
+          },
+          "totalScore": {
+            "actual": 631,
+            "reference": 631
+          },
+          "visibleIds": {
+            "actual": 633,
+            "reference": 633
+          },
+          "visibleStats": {
+            "actual": 561,
+            "reference": 561
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 3939,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 160,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 7,
+            "renders": 563,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 8,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 15,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 151,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 9,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 6,
+            "renders": 48,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 32,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 10,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 621,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 278,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 12,
+          "reference": 13
+        },
+        "totals": {
+          "events": 1494,
+          "mounts": 13,
+          "recomputes": 2733,
+          "renders": 5836,
+          "sideEffects": 12,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 2,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 160,
+          "lagMs": 1,
+          "loadPercent": 2.2,
+          "mounts": 0,
+          "recomputes": 285,
+          "renders": 752,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.14,
+          "events": 173,
+          "lagMs": 1,
+          "loadPercent": 2.5,
+          "mounts": 0,
+          "recomputes": 317,
+          "renders": 902,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.13,
+          "events": 178,
+          "lagMs": 1,
+          "loadPercent": 2.4,
+          "mounts": 0,
+          "recomputes": 352,
+          "renders": 673,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 4005,
+          "eventTimeMs": 0.14,
+          "events": 184,
+          "lagMs": 2,
+          "loadPercent": 2.5,
+          "mounts": 1,
+          "recomputes": 380,
+          "renders": 764,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 5006,
+          "eventTimeMs": 0.13,
+          "events": 191,
+          "lagMs": 2,
+          "loadPercent": 2.5,
+          "mounts": 0,
+          "recomputes": 331,
+          "renders": 568,
+          "second": 5,
+          "sideEffects": 1,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 7,
+          "elapsedMs": 6008,
+          "eventTimeMs": 0.13,
+          "events": 190,
+          "lagMs": 1,
+          "loadPercent": 2.5,
+          "mounts": 1,
+          "recomputes": 325,
+          "renders": 666,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 5,
+          "elapsedMs": 7309,
+          "eventTimeMs": 0.14,
+          "events": 203,
+          "lagMs": 2,
+          "loadPercent": 2.8,
+          "mounts": 2,
+          "recomputes": 355,
+          "renders": 675,
+          "second": 7,
+          "sideEffects": 1,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 8611,
+          "eventTimeMs": 0.14,
+          "events": 214,
+          "lagMs": 2,
+          "loadPercent": 2.9,
+          "mounts": 9,
+          "recomputes": 386,
+          "renders": 826,
+          "second": 8,
+          "sideEffects": 2,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "checkpoint",
+          "index": 1,
+          "atMs": 7000
+        },
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 14074.75
+    },
+    {
+      "definition": {
+        "name": "hiddenHeap",
+        "scenario": {
+          "users": 60,
+          "scale": 1,
+          "seconds": 6,
+          "rate": 100
+        },
+        "host": {
+          "hiddenAtMs": 3000,
+          "hasHeap": true
+        },
+        "profile": {
+          "dispatchCostMs": {
+            "board": 0.125,
+            "app": 0.0625,
+            "filterSort": 1
+          },
+          "commitCostMs": 0.0078125,
+          "deriveCostMs": 0.00390625,
+          "mountCostMs": 160,
+          "commits": "microtask",
+          "throwAtEvent": null,
+          "skipRecompute": null,
+          "skipSideEffectId": null
+        },
+        "property": "hiddenWithHeap"
+      },
+      "summary": {
+        "app": {
+          "components": 1300,
+          "features": 150,
+          "sideEffects": 70,
+          "subscriptions": 6500
+        },
+        "delivery": {
+          "delivered": 1120,
+          "deliveredBoardEvents": 612,
+          "scheduled": 1120
+        },
+        "deriveMs": 9.4,
+        "environment": {
+          "buildMode": "production",
+          "isGcExposed": true,
+          "isHighlighting": false,
+          "isPreciseMemoryInfo": true,
+          "wasHidden": true
+        },
+        "eventCost": {
+          "appEventTimeMs": 0.11,
+          "boardEventTimeMs": 0.16,
+          "filterSortEventTimeMs": 1.13,
+          "windowMs": 5000
+        },
+        "mainThread": {
+          "eventTimeMs": 0.14,
+          "peakLoadPercent": 2.7
+        },
+        "maxLagMs": 3,
+        "mismatchCount": 0,
+        "mount": {
+          "heapMb": 0.2,
+          "timeMs": 170.8
+        },
+        "recomputes": {
+          "followedOnline": {
+            "actual": 238,
+            "reference": 238
+          },
+          "presenceCounts": {
+            "actual": 473,
+            "reference": 473
+          },
+          "selectedDetails": {
+            "actual": 10,
+            "reference": 10
+          },
+          "topIds": {
+            "actual": 283,
+            "reference": 283
+          },
+          "totalScore": {
+            "actual": 473,
+            "reference": 473
+          },
+          "visibleIds": {
+            "actual": 475,
+            "reference": 475
+          },
+          "visibleStats": {
+            "actual": 448,
+            "reference": 448
+          }
+        },
+        "renders": {
+          "appComponent": {
+            "mounts": 0,
+            "renders": 2943,
+            "wastedRenders": 0
+          },
+          "badge": {
+            "mounts": 0,
+            "renders": 120,
+            "wastedRenders": 0
+          },
+          "board": {
+            "mounts": 0,
+            "renders": 0,
+            "wastedRenders": 0
+          },
+          "card": {
+            "mounts": 3,
+            "renders": 456,
+            "wastedRenders": 0
+          },
+          "clock": {
+            "mounts": 0,
+            "renders": 6,
+            "wastedRenders": 0
+          },
+          "filterBar": {
+            "mounts": 0,
+            "renders": 2,
+            "wastedRenders": 0
+          },
+          "followedOnline": {
+            "mounts": 0,
+            "renders": 8,
+            "wastedRenders": 0
+          },
+          "grid": {
+            "mounts": 0,
+            "renders": 162,
+            "wastedRenders": 0
+          },
+          "leaderboard": {
+            "mounts": 0,
+            "renders": 6,
+            "wastedRenders": 0
+          },
+          "leaderboardRow": {
+            "mounts": 0,
+            "renders": 31,
+            "wastedRenders": 0
+          },
+          "presenceCounts": {
+            "mounts": 0,
+            "renders": 24,
+            "wastedRenders": 0
+          },
+          "selected": {
+            "mounts": 0,
+            "renders": 10,
+            "wastedRenders": 0
+          },
+          "totalScore": {
+            "mounts": 0,
+            "renders": 461,
+            "wastedRenders": 0
+          },
+          "visibleStats": {
+            "mounts": 0,
+            "renders": 171,
+            "wastedRenders": 0
+          }
+        },
+        "sideEffects": {
+          "actual": 10,
+          "reference": 10
+        },
+        "totals": {
+          "events": 1120,
+          "mounts": 3,
+          "recomputes": 2400,
+          "renders": 4400,
+          "sideEffects": 10,
+          "wastedRenders": 0
+        },
+        "uiLatencyMs": {
+          "max": 2,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "samples": [
+        {
+          "backlog": 0,
+          "elapsedMs": 1001,
+          "eventTimeMs": 0.14,
+          "events": 163,
+          "lagMs": 1,
+          "loadPercent": 2.2,
+          "mounts": 0,
+          "recomputes": 319,
+          "renders": 762,
+          "second": 1,
+          "sideEffects": 0,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 2003,
+          "eventTimeMs": 0.14,
+          "events": 174,
+          "lagMs": 2,
+          "loadPercent": 2.5,
+          "mounts": 0,
+          "recomputes": 370,
+          "renders": 906,
+          "second": 2,
+          "sideEffects": 3,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 3004,
+          "eventTimeMs": 0.13,
+          "events": 183,
+          "lagMs": 1,
+          "loadPercent": 2.4,
+          "mounts": 0,
+          "recomputes": 413,
+          "renders": 681,
+          "second": 3,
+          "sideEffects": 0,
+          "uiLatencyMs": 2,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 4005,
+          "eventTimeMs": 0.14,
+          "events": 191,
+          "lagMs": 2,
+          "loadPercent": 2.6,
+          "mounts": 0,
+          "recomputes": 456,
+          "renders": 769,
+          "second": 4,
+          "sideEffects": 3,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 0,
+          "elapsedMs": 5006,
+          "eventTimeMs": 0.13,
+          "events": 201,
+          "lagMs": 3,
+          "loadPercent": 2.7,
+          "mounts": 0,
+          "recomputes": 418,
+          "renders": 579,
+          "second": 5,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        },
+        {
+          "backlog": 7,
+          "elapsedMs": 6008,
+          "eventTimeMs": 0.13,
+          "events": 201,
+          "lagMs": 1,
+          "loadPercent": 2.7,
+          "mounts": 2,
+          "recomputes": 413,
+          "renders": 689,
+          "second": 6,
+          "sideEffects": 2,
+          "uiLatencyMs": 1,
+          "wastedRenders": 0
+        }
+      ],
+      "validations": [
+        {
+          "kind": "checkpoint",
+          "index": 0,
+          "atMs": 6000
+        },
+        {
+          "kind": "final"
+        }
+      ],
+      "doneAtMs": 11905.375
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: pnpm verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm from packageManager
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify
+        run: pnpm verify
+
+  chrome:
+    name: Chrome count gate and site checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm from packageManager
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Google Chrome for the Playwright chrome channel
+        run: pnpm exec playwright install --with-deps chrome
+      - name: Build
+        run: pnpm build
+      - name: Count gate of every technology
+        run: pnpm exec playwright test --project=deadline --project=counts --project=library-timer
+      - name: Site checks
+        run: pnpm exec playwright test --project=site --no-deps
+
+  technology:
+    name: verify:tech of changed technologies
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out the repository with the base branch history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List the files and the technology folders this pull request changes
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base=$(git merge-base HEAD "origin/$BASE_REF")
+          git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/changed"
+          { grep '^src/technologies/[^/]*/' "$RUNNER_TEMP/changed" || true; } | cut -d/ -f3 | sort -u > "$RUNNER_TEMP/touched"
+          ids=""
+          while read -r id; do
+            if [ -f "src/technologies/$id/meta.ts" ]; then
+              ids="$ids $id"
+            fi
+          done < "$RUNNER_TEMP/touched"
+          ids="${ids# }"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "Changed technologies: ${ids:-none}"
+      - name: Check that the pull request changes one technology and nothing else
+        if: steps.changed.outputs.ids != ''
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.labels[].name')
+          if grep -qx 'cross-cutting' <<< "$labels"; then
+            echo "Labeled cross-cutting: the one-technology scope does not apply"
+            exit 0
+          fi
+          folders=$(wc -l < "$RUNNER_TEMP/touched")
+          outside=$(grep -vx -e 'package\.json' -e 'pnpm-lock\.yaml' -e 'src/technologies/[^/]*/.*' "$RUNNER_TEMP/changed" || true)
+          if [ "$folders" -le 1 ] && [ -z "$outside" ]; then
+            echo "Only src/technologies/$(cat "$RUNNER_TEMP/touched")/, package.json and pnpm-lock.yaml changed"
+            exit 0
+          fi
+          if [ "$folders" -gt 1 ]; then
+            echo "The pull request changes more than one technology folder:"
+            sed 's/^/- /' "$RUNNER_TEMP/touched"
+          fi
+          if [ -n "$outside" ]; then
+            echo "Changed outside src/technologies/<id>/, package.json and pnpm-lock.yaml:"
+            sed 's/^/- /' <<< "$outside"
+          fi
+          echo "::error::A technology pull request changes one src/technologies/<id>/ folder, package.json and pnpm-lock.yaml only; see \"What a technology pull request never touches\" in CONTRIBUTING.md"
+          exit 1
+      - name: Set up pnpm from packageManager
+        if: steps.changed.outputs.ids != ''
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node from .nvmrc
+        if: steps.changed.outputs.ids != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        if: steps.changed.outputs.ids != ''
+        run: pnpm install --frozen-lockfile
+      - name: Install Google Chrome for the Playwright chrome channel
+        if: steps.changed.outputs.ids != ''
+        run: pnpm exec playwright install --with-deps chrome
+      - name: Run verify:tech for each changed technology
+        if: steps.changed.outputs.ids != ''
+        env:
+          IDS: ${{ steps.changed.outputs.ids }}
+        run: |
+          read -r -a ids <<< "$IDS"
+          for id in "${ids[@]}"; do
+            pnpm verify:tech "$id"
+          done
+      - name: Check that verify:tech left the tree as committed
+        if: steps.changed.outputs.ids != ''
+        run: |
+          changes=$(git status --porcelain)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::verify:tech changed files that the pull request should commit, such as a new counts.json"
+            exit 1
+          fi

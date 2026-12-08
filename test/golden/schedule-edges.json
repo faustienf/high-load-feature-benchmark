@@ -1,0 +1,4993 @@
+{
+  "schemaVersion": 1,
+  "generator": "Original schedule builder and view validator on small user counts and non-default seconds, rate and CPU slowdown; same digests as schedule.json and views.json.",
+  "canonicalization": "see schedule.json (schedule) and views.json (views)",
+  "cases": [
+    {
+      "params": {
+        "users": 1,
+        "scale": 1
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 1,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 10147,
+        "boardEvents": 7599,
+        "boardTicks": 9066,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 6781,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1137,
+            "atMs": 6000,
+            "stateSha256": "ddd6282970e9418c937fc807baad0338d1ce55bd7817ec9ec2e82dbf3a8175b6"
+          },
+          {
+            "eventIndex": 1360,
+            "atMs": 7000,
+            "stateSha256": "1e1539ef52cec8a54a260b93256124b3f7ef11652fa76fd464aa99bedbb69242"
+          },
+          {
+            "eventIndex": 2509,
+            "atMs": 11000,
+            "stateSha256": "e242a86d9174f64fae72317e6d80641e0529987ec056a166c4a11234850caec9"
+          },
+          {
+            "eventIndex": 3077,
+            "atMs": 13000,
+            "stateSha256": "b382a0ef2acd6ece7e1a118e163b3942a273a101897768014581b65b61216eb1"
+          },
+          {
+            "eventIndex": 4084,
+            "atMs": 16000,
+            "stateSha256": "f78da4671e4695b7fb5ab9fdc66a11eb8dc54cfb23dbd19a0e7d42fc96f45bc5"
+          },
+          {
+            "eventIndex": 5044,
+            "atMs": 19000,
+            "stateSha256": "028e2698c0a36779b4be8a22873c71168e7c890f555ca793c1347e39b99f7b50"
+          },
+          {
+            "eventIndex": 5969,
+            "atMs": 21000,
+            "stateSha256": "2a76c6946f59c2a31768e6b8dd1925059bf282743f88fd7ac47ab437acc667c4"
+          },
+          {
+            "eventIndex": 7709,
+            "atMs": 25000,
+            "stateSha256": "93b821713bef28ed0b5462b3a42ca582ab56325525eee902574a2f1f98f34b2e"
+          },
+          {
+            "eventIndex": 8038,
+            "atMs": 26000,
+            "stateSha256": "1cb16d956898d30d23dcb7d02311b8f4831845a782afa4dfc9114d3aba2e7502"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 6917,
+          "visibleStats": 3560,
+          "presenceCounts": 6901,
+          "totalScore": 6901,
+          "topIds": 3437,
+          "followedOnline": 3408,
+          "selectedDetails": 6931
+        },
+        "referenceRecomputesTotal": 38055,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 1,
+          "presenceCounts": {
+            "available": 0,
+            "away": 0,
+            "offline": 1
+          },
+          "totalScore": 0,
+          "usersSha256": "905e6607ea8216d85528cc2b66fc9969b71bd2662ac88b63392b5e8654ecf1b8",
+          "followedCount": 1,
+          "followedIdsSha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "cae643374217f32089770d5b232e4f4cd3cb162b0dab47115c38ebc7a83a6beb",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            0
+          ]
+        },
+        "finalState": {
+          "userCount": 1,
+          "presenceCounts": {
+            "available": 0,
+            "away": 0,
+            "offline": 1
+          },
+          "totalScore": 0,
+          "usersSha256": "905e6607ea8216d85528cc2b66fc9969b71bd2662ac88b63392b5e8654ecf1b8",
+          "followedCount": 1,
+          "followedIdsSha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 0,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "6b84a1b3c1c0fe8a6ced761758857e0e388adc68f365e04695191094bf3793b6"
+        },
+        "streamSha256": "a7615a80707ac9898a41cc59b17213377d1356fd20275958b622d0759529f25c",
+        "eventPayloadSha256": "7242d37bb4a1bc91479d763f5a6fdf71878a6ede2d028aedb8d5b82a5d2e3039",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 150,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 160,
+            "event": {
+              "type": "featureCounter",
+              "id": 115,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 173.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 7,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 186.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 76,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 200,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 200,
+            "event": {
+              "type": "featureCounter",
+              "id": 13,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 200,
+            "event": {
+              "type": "requestStart",
+              "id": 44
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "b51bb01dbbc7a310f29e2a78e9249df8541743c50507b78fb36b6444749a6e5a",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1137,
+          "viewsSha256": "78c6196b4b9ca934ff763a9c2d05d2293aeb8ed5aed2e8ec38660d8115ce614c",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1360,
+          "viewsSha256": "fc7684e3545849056bd2fb562137e2e18a4ed60831cd891a04dfbe5121b65a40",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2509,
+          "viewsSha256": "a43105bc6d871dc21a11841e8d7511b22218caa9d4c7b90cfad0f037dbed42c0",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3077,
+          "viewsSha256": "f00d7a5692908369be22c21fb2a2836df98d78d64a08271e2be08219854e21d9",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4084,
+          "viewsSha256": "812b7cce64853e479b6d088307fd011e2119bfe69fac541d78af40781d3bfd22",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5044,
+          "viewsSha256": "dd48097d606adcae02a6cbc36c54f66d266849299250a072b05bf5dcd502f545",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5969,
+          "viewsSha256": "5994774a67804dae632cdbe8f0cbf081d3596736bad7bd000745ee8cd24f67d8",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7709,
+          "viewsSha256": "c0e6a41c092e0de2cacbc35b9f72421434fdcb878d8bd74b11f1e38430010a69",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8038,
+          "viewsSha256": "5531f4487a376f64c11bbe63368aca1d60e2e0d23377eba59e6f1a0d99db5e4a",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 10147,
+          "viewsSha256": "e5020493049f0e9f34d7f726398849fcc88beb8c217a3c81e8442bef0dd32a68",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 2,
+        "scale": 1
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 2,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 11076,
+        "boardEvents": 8528,
+        "boardTicks": 9066,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 7710,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1150,
+            "atMs": 6000,
+            "stateSha256": "ab268e9600c90614ad81e95b4b271c8a3e64929038cdf8172e32f55474a6821c"
+          },
+          {
+            "eventIndex": 1373,
+            "atMs": 7000,
+            "stateSha256": "9d53031280e6fb7ae8f4e2b62132206ee5382573e941922c345aef23a3de6030"
+          },
+          {
+            "eventIndex": 2562,
+            "atMs": 11000,
+            "stateSha256": "aafa7c79ddd0804f2ee12c75523b0fd03ebb6034a99076c175e4b6d8965e2c78"
+          },
+          {
+            "eventIndex": 3247,
+            "atMs": 13000,
+            "stateSha256": "141c186f99c6e005b20fd7fc1862454534836054e8daa5388f9338b2b9eba2bf"
+          },
+          {
+            "eventIndex": 4386,
+            "atMs": 16000,
+            "stateSha256": "083b979ece97c77a6742857919cd82720eee86332e067943653d612d7778c090"
+          },
+          {
+            "eventIndex": 5660,
+            "atMs": 19000,
+            "stateSha256": "f4fd64b0224e71998b58a2ddc1fbd8084337521f3136ecc8240df8ea01cdb5f3"
+          },
+          {
+            "eventIndex": 6500,
+            "atMs": 21000,
+            "stateSha256": "a2cec61373fe6adbf8c5ed439eb0c997e3131cbbc853e0574bbd2566619a87dc"
+          },
+          {
+            "eventIndex": 8431,
+            "atMs": 25000,
+            "stateSha256": "a8824bf8179bb87317d876d22ac1960dda5023b170e7867799e2e944213cd099"
+          },
+          {
+            "eventIndex": 8976,
+            "atMs": 26000,
+            "stateSha256": "8a805c8495b715e3a8c9a7dc69d089998a0302f7437e1022e3721e4d7e6a43ec"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 7846,
+          "visibleStats": 3880,
+          "presenceCounts": 7830,
+          "totalScore": 7830,
+          "topIds": 3981,
+          "followedOnline": 2809,
+          "selectedDetails": 4143
+        },
+        "referenceRecomputesTotal": 38319,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 2,
+          "presenceCounts": {
+            "available": 1,
+            "away": 0,
+            "offline": 1
+          },
+          "totalScore": 1147,
+          "usersSha256": "6b32e60adf749404c943e1901b4ff6c8eefa4c77e466d308478c2ea3e57efea4",
+          "followedCount": 2,
+          "followedIdsSha256": "463f2998327eb3a694145e6014444480b2235be84aa6cfd57871cc64f1cd816c",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "124a9ad2b9c85480674995f01e936c54eb09771c1cbd77ceff49fc67eb2f7583",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            }
+          ],
+          "followedIds": [
+            0,
+            1
+          ]
+        },
+        "finalState": {
+          "userCount": 2,
+          "presenceCounts": {
+            "available": 1,
+            "away": 1,
+            "offline": 0
+          },
+          "totalScore": 798,
+          "usersSha256": "ecf965c8c552d8e081dd6c2474774532017d30003809917317f21b0a02cb3157",
+          "followedCount": 0,
+          "followedIdsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 0,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "55534913451f62494a8e250500d7a38857589f713b56dc2edd42b7a2f9267d5c"
+        },
+        "streamSha256": "8fbd89e69cdaeb886aa0d5b14f2d30517d86eb423c0d36cce13104a7b7f2a828",
+        "eventPayloadSha256": "dd04888f40724757b737c8be3a60f0fa04d748219974bd37fbbed2930bc62362",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -31
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.88071570576541,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -28
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.64426041341818,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -35
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.29268567550454,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -15
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.82798379939018,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 40
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 118.25209021708064,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 27
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 137.56688573446672,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -10
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "7d897c89b39f4f0c9352f3f65a3a0757bfa1b6c65694ecb47ee29f6879f1e5c5",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1150,
+          "viewsSha256": "f63b6972a39bb56edd8449b657703a35ed93f18bbea5569cdd25232c9affd016",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1373,
+          "viewsSha256": "f91741b8f9ad4ca41cd8d091b5f0278f0f418a72063e36562e87451ff63478a4",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2562,
+          "viewsSha256": "f1b28f80303326c915080035805a58381460c5f88a69ff8c69ce4232d07a7c10",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3247,
+          "viewsSha256": "5b9154026ff9f8d75351b6ddca9e1030efad1fad0b694e732f80e3665211a12d",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4386,
+          "viewsSha256": "2d42a226b02cdedf389b2962aba79a7788eb6ca9c90f3067923ac6f377ede4b4",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5660,
+          "viewsSha256": "1357bbd19865d78d591e054259f56ff9d5d321cd37671754d1d5c6c716e0900c",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6500,
+          "viewsSha256": "6acd7375438c7cebc20debf0c08ba0b78ab08c2434e858545ac601b04035f032",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8431,
+          "viewsSha256": "e1a06b1397bf499e51ee365bfe4b702427900440703e0eddf2ae7fd17282c98b",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8976,
+          "viewsSha256": "48b32a3b180456267772379747982b497349e79d3168118fd2d38d12e124192d",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11076,
+          "viewsSha256": "d4a8bdbf0357de60352af5bf985a10c0163596ef01870a831c3306e8309512f1",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 3,
+        "scale": 1
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 3,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 11529,
+        "boardEvents": 8981,
+        "boardTicks": 9066,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 8163,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1232,
+            "atMs": 6000,
+            "stateSha256": "3e05b66113a1794fea92a6a4a4fbadc137d50716a85e6cc5a6e077a1a2da7646"
+          },
+          {
+            "eventIndex": 1492,
+            "atMs": 7000,
+            "stateSha256": "378dea7ef4da10c55b4beac86eab1b9fd7c6b867295ff993845999ad6a79882b"
+          },
+          {
+            "eventIndex": 2681,
+            "atMs": 11000,
+            "stateSha256": "5deb35f87628efd6794e97e86105012a214853f180f4c2c64d15b0c368a604a0"
+          },
+          {
+            "eventIndex": 3366,
+            "atMs": 13000,
+            "stateSha256": "1dccf959457ab8524fe550995c487d6fd6be54933d41c2290bd605445e2c84fa"
+          },
+          {
+            "eventIndex": 4505,
+            "atMs": 16000,
+            "stateSha256": "82f4f22ab1a8cac286aa88a7872e6ebf48b82f192b355302b7043125be1fbda7"
+          },
+          {
+            "eventIndex": 5779,
+            "atMs": 19000,
+            "stateSha256": "d6d77400ccce81e1e9552a86eb7b4bc448589d2229c21b6894bc2d4ae95572ee"
+          },
+          {
+            "eventIndex": 6619,
+            "atMs": 21000,
+            "stateSha256": "b7c8dfed071a8353ac549afd620a1cd57c8c2b6228e023bf4ea4e1abd5c885bc"
+          },
+          {
+            "eventIndex": 8648,
+            "atMs": 25000,
+            "stateSha256": "78d3e01f8064a5ca4472a556ff424983e71487fb4a6dff863145d4e9ff6e0c7a"
+          },
+          {
+            "eventIndex": 9193,
+            "atMs": 26000,
+            "stateSha256": "334006ffb674a2a0997309e1e41284eb37f6e4c25f7705910c2d319e0e76359c"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 8299,
+          "visibleStats": 4330,
+          "presenceCounts": 8283,
+          "totalScore": 8283,
+          "topIds": 4145,
+          "followedOnline": 3757,
+          "selectedDetails": 2666
+        },
+        "referenceRecomputesTotal": 39763,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 3,
+          "presenceCounts": {
+            "available": 1,
+            "away": 0,
+            "offline": 2
+          },
+          "totalScore": 1147,
+          "usersSha256": "6cfea747067e49f6ea12c653f8ba9bdf45d2fb4cd2a4ffd2586b8354c7b1602d",
+          "followedCount": 3,
+          "followedIdsSha256": "434026bd98ff2d8a2fb346c89ae9de006d1e2a6862832b6b3cd86e51de36d5c5",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "5b45d94c7a471fa53a4d307ede3f80ef69174929ad6462610faa1c1fefbbcc00",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            0,
+            1,
+            2
+          ]
+        },
+        "finalState": {
+          "userCount": 3,
+          "presenceCounts": {
+            "available": 1,
+            "away": 0,
+            "offline": 2
+          },
+          "totalScore": 883,
+          "usersSha256": "71de2dfb7838b2ad0aa84b6c7ee650585badb2943c688edecb793786c4ceabef",
+          "followedCount": 1,
+          "followedIdsSha256": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 2,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "860bc3df147f398db99cf70812d651c57e66d649bc0937149496be35c7a87d33"
+        },
+        "streamSha256": "c334d758f538b29ed9e05c4664f02409329226ce246595a65fbb512b99a6055e",
+        "eventPayloadSha256": "44dab4fe2415864ebbfa8444a2dd3af43a3743dc6ee8d5986437560e6917cfce",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 4
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.88071570576541,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -33
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.64426041341818,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 24
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.29268567550454,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 34
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.82798379939018,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -27
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 118.25209021708064,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 7
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 137.56688573446672,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -4
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "51f2f96dd82f4457043f60b287f11539370f5acbdee8f3a197c76d2feb39e0d9",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 1,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "deda905f10e104e5bc5a00eb1953592e6db8d4ae704552d4c348bc6ba24b28ff",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "100d408a1b600000a953bee41363a944934048680e5723e7d566e65f1a6d1330",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "0d4ef4d609ce31a49fded35ac64816efa5104660ea4d694b0ea4ac49dbbb6772",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "233c385b669e497689c888d79bcdbd8a9e3634ef00d8c10e1ae94aafa2d1ec16",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "cca3cb74e0eaee332d3ec0f406194905fa141370d8386a0461c4949714828159",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "1bd7882d1b00f56de2624ca7815e444b481fe9c42d8c0dc15c797b8b9267a41f",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6619,
+          "viewsSha256": "233a60aa4eea28a86f572ac2146e95012f3c511e553479b4e916d80daeeeea6a",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8648,
+          "viewsSha256": "f9a93cf4481164a58dc3c7166fc870a4ef79e2f26797571bed8501c3c938d240",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 2,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9193,
+          "viewsSha256": "6a9b3ef0dbe98eeed663c209e6fb86265db3a420d37dda12031e630658cba5d3",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 3,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11529,
+          "viewsSha256": "bcab6a60ddc7b9dfd844b75a3ba16eeae7bd5c2f937fcca26d28ff1579e5da7f",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 5,
+        "scale": 2
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 5,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 2,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 14163,
+        "boardEvents": 9066,
+        "boardTicks": 9066,
+        "appEvents": 5097,
+        "eventCountsByType": {
+          "score": 8248,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 4500,
+          "requestStart": 300,
+          "requestDone": 297
+        },
+        "requestsInFlightAtEnd": 3,
+        "checkpoints": [
+          {
+            "eventIndex": 1740,
+            "atMs": 6000,
+            "stateSha256": "6a2badc3bfa7a6017317cb8ed58c759a60326b1ef6db963f471f82542578c10c"
+          },
+          {
+            "eventIndex": 2085,
+            "atMs": 7000,
+            "stateSha256": "09a82344a85a47d884e77ad57d4fa03ca90bf3b9e93786f03327e385841657f8"
+          },
+          {
+            "eventIndex": 3614,
+            "atMs": 11000,
+            "stateSha256": "1e0c5cbf6745e063220f4864ca25100afc6d77a9ed0d63c1ce7a9a0879f30a4e"
+          },
+          {
+            "eventIndex": 4469,
+            "atMs": 13000,
+            "stateSha256": "6bdcc28ecd52169fea774fbd526894b89573966c8a53be54fd9d3b492cacc68d"
+          },
+          {
+            "eventIndex": 5863,
+            "atMs": 16000,
+            "stateSha256": "ccf18df148356847da03320259dbfc605157fda2becc12a7a96ebd5a547c6f06"
+          },
+          {
+            "eventIndex": 7392,
+            "atMs": 19000,
+            "stateSha256": "6acb0e712cfca44a17525d80b02f23eb18fc9e1c4b656da4f93918c359768cec"
+          },
+          {
+            "eventIndex": 8487,
+            "atMs": 21000,
+            "stateSha256": "cf3c0bb82bd5b3ee517434842f9a92a53ccb35709546c876e9b866a5058ed1a1"
+          },
+          {
+            "eventIndex": 10856,
+            "atMs": 25000,
+            "stateSha256": "779db17c3614bc75980c9e53bbb36133c52b68598350dfd567e628821e00457f"
+          },
+          {
+            "eventIndex": 11486,
+            "atMs": 26000,
+            "stateSha256": "175708ef918eee7db215049de79a1ce805b571afd265e9a4c0771ea27e4ad442"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 8384,
+          "visibleStats": 3860,
+          "presenceCounts": 8368,
+          "totalScore": 8368,
+          "topIds": 4230,
+          "followedOnline": 4812,
+          "selectedDetails": 2011
+        },
+        "referenceRecomputesTotal": 40033,
+        "sideEffects": {
+          "count": 140,
+          "byKind": {
+            "before": 16,
+            "after": 68,
+            "onSelectorChange": 18,
+            "onTransition": 34,
+            "async": 4
+          },
+          "sha256": "38eb2c9eb7a583bb9573cdc4f1dd2dd298ea0ddb3c58779ddc589cb20cff5eaa",
+          "expectedRuns": 140
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 5,
+          "presenceCounts": {
+            "available": 3,
+            "away": 0,
+            "offline": 2
+          },
+          "totalScore": 6274,
+          "usersSha256": "2f791ea060499c5ee349c1e3c1b9caebd6eb4b1de11b6830b0b4c3f642084c50",
+          "followedCount": 5,
+          "followedIdsSha256": "7f2c5f390b0c7e30e5a644380decea0554bbb62cfc03eff193d13a8c1a117708",
+          "featureCount": 300,
+          "featuresSha256": "0b95590661574a06e9eb9a4c7aee45e2bdb33c9f7b1c0213702e45f48cffd02d",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "748106ed4a5963d5ebbb824546be3c7a7a34284ce325cbee2884b7eca5650124",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "finalState": {
+          "userCount": 5,
+          "presenceCounts": {
+            "available": 1,
+            "away": 4,
+            "offline": 0
+          },
+          "totalScore": 4935,
+          "usersSha256": "b5c2e3445429275dfe7b6ce17ea7e278aeab7692b45b44237bc90d1eb9ee23ad",
+          "followedCount": 3,
+          "followedIdsSha256": "691d778c8c5dc451df4c9612e3481bfff21e92bb8aecb980ae0f8e50737f8322",
+          "featureCount": 300,
+          "featuresSha256": "0836f41212bbe4468bb5d20b87f6ef15f24b6cb61944687942a2b20280ce2efb",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 1,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "80c02f290467aae643350d69dc018dc4261ee55772573186f2abbd7df1b60e6b"
+        },
+        "streamSha256": "ca4776e7ac3ebdcb488871ef868ba0d35b31c16ca053bc47d28a50b66e62a761",
+        "eventPayloadSha256": "5588f10ce3a8e9e79971df1fdb2eb3fef317d013c7bbf07775a82baa4f4b3144",
+        "firstEvents": [
+          {
+            "atMs": 6.666666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 199,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 116,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 3,
+              "delta": -4
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "featureCounter",
+              "id": 150,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 115,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 33.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 192,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.88071570576541,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -1
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 115,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 46.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 169,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 3,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.64426041341818,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -11
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 60,
+            "event": {
+              "type": "featureCounter",
+              "id": 223,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 77,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 73.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 90,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.29268567550454,
+            "event": {
+              "type": "score",
+              "id": 3,
+              "delta": -26
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 251,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 86.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 161,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.82798379939018,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 28
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "49beaffc40b33ee7ad8e1cada273d3c91052b56bb24356fdf460d84f317f579a",
+          "instances": {
+            "card": 5,
+            "leaderboardRow": 3,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1740,
+          "viewsSha256": "5d9bc87143064efc5ff53fdf55536aca00a7c6379b177d006024de3832db00ef",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2085,
+          "viewsSha256": "78a9a0503d0c70655ce832a2f3121d4b07d9d7f7b61e23e6941a60180990674c",
+          "instances": {
+            "card": 4,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3614,
+          "viewsSha256": "9a40bac6cd3b1b10e6db769390e8aa4daf0f9e2b329f0d69e8e2d037992b4e6e",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 4,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4469,
+          "viewsSha256": "7aadbf6f6c0225315abc143783037a1cc21fa7aca799297b5e0beb503d703b3f",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5863,
+          "viewsSha256": "c931ed188a19d48fc40452a87bae4e9725e6ef1c3de8a37ee5a40672d9e4300a",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7392,
+          "viewsSha256": "5508b0d600cb1d26f2303a44b59def63d8da4c3bf7d75fbfdb9e00b9ab9d692e",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8487,
+          "viewsSha256": "a3dcba7c45bdd5eb3a573bbe78ba5b38fa71be0388cd2a9794676fd4cfc9f689",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 10856,
+          "viewsSha256": "2b374a5e6964d623be3080963232fc114ff6c063fc631d49730a09edd2533002",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 4,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 11486,
+          "viewsSha256": "2dce26b3e14d55cb19ae7cf09e05e2cf3d9abb8cf846ce3c0d8a09b0fa688ad4",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 4,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 14163,
+          "viewsSha256": "a980f96301cc09248585a172dd0bf57461bdaab83ba30ed7842d082408907ee6",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 7,
+        "scale": 1
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 7,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 11614,
+        "boardEvents": 9066,
+        "boardTicks": 9066,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 8248,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1232,
+            "atMs": 6000,
+            "stateSha256": "1ac60eae7c142f1b55db21dbaec8d2df49694033702316f3d2f3e6b37e9162d9"
+          },
+          {
+            "eventIndex": 1492,
+            "atMs": 7000,
+            "stateSha256": "72f827c2161b99f3932a1c2914e4495bea7142ac891099aa55139d98fe2e58f6"
+          },
+          {
+            "eventIndex": 2681,
+            "atMs": 11000,
+            "stateSha256": "ddd71493cb25f895dc671153884176eaed9187b032693c48b9c8f59a74e94216"
+          },
+          {
+            "eventIndex": 3366,
+            "atMs": 13000,
+            "stateSha256": "507a8ab7d1dc83388ba24406d9454ccab158320a3b615180a8523e66c854077b"
+          },
+          {
+            "eventIndex": 4505,
+            "atMs": 16000,
+            "stateSha256": "fd97d0acf77f8453007fea06cdfb27275f7cad63c34aeeb04522e0578fc135e6"
+          },
+          {
+            "eventIndex": 5779,
+            "atMs": 19000,
+            "stateSha256": "d18345ab897aca822f4459d65c3e5138fe4b9640fce02e61575e2b32483fa44d"
+          },
+          {
+            "eventIndex": 6704,
+            "atMs": 21000,
+            "stateSha256": "77b3c7a8a5da7663cc366195f99d2cb80210406c50b3b82fd7b689632104a9fd"
+          },
+          {
+            "eventIndex": 8733,
+            "atMs": 25000,
+            "stateSha256": "a1a18e0dbde2ba1df096d54767e4ba01373fe43e8e0bb0902dd18486edfb8404"
+          },
+          {
+            "eventIndex": 9278,
+            "atMs": 26000,
+            "stateSha256": "f4ab403d3bd91e7f8a5ff16c4e259f070a65b7dd72b437fa84c05380d483e1e0"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 8384,
+          "visibleStats": 5051,
+          "presenceCounts": 8368,
+          "totalScore": 8368,
+          "topIds": 4230,
+          "followedOnline": 3941,
+          "selectedDetails": 1466
+        },
+        "referenceRecomputesTotal": 39808,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 7,
+          "presenceCounts": {
+            "available": 4,
+            "away": 0,
+            "offline": 3
+          },
+          "totalScore": 6955,
+          "usersSha256": "62cd97aedeea022f4c1d6831bc0a5098cda3c4c0045441e2860a4287a9962937",
+          "followedCount": 7,
+          "followedIdsSha256": "d71a595b6e83e7180caf80e813a0e1b08c48963fd436c20da78927c8f489902a",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "8613c6c835bd92a41c0f559618da295b6987b1ebf28bd1f6918b107a26bf74b9",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "finalState": {
+          "userCount": 7,
+          "presenceCounts": {
+            "available": 0,
+            "away": 4,
+            "offline": 3
+          },
+          "totalScore": 5038,
+          "usersSha256": "7fee54e36a01b2406cef29f702d5dbc1ade6d77410757860e51cbde50ca7dded",
+          "followedCount": 5,
+          "followedIdsSha256": "a4679e721a4b50604cdc2c598783141dc263a80b5b3abc63c5bb257a8b534a0e",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 1,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "360f743317e53151bcff0333b31cf63d8bb40806243c114b0f045378c1373afc"
+        },
+        "streamSha256": "01f336b1403b32b192d18926507b1e72fc6654057d97f27e372b1d9f2fab76e7",
+        "eventPayloadSha256": "13268616f857e66c0879fd19fc39490a822bc1403c6f0e66f2e844f64b388223",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 15
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.88071570576541,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": -14
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.64426041341818,
+            "event": {
+              "type": "score",
+              "id": 3,
+              "delta": -4
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.29268567550454,
+            "event": {
+              "type": "score",
+              "id": 3,
+              "delta": -4
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.82798379939018,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 1
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 118.25209021708064,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 14
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 137.56688573446672,
+            "event": {
+              "type": "score",
+              "id": 1,
+              "delta": 35
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "769a3d11ff0aadc868fcc612abbf33c5f213ef5edccc4ff40e8cc973b4a4d44e",
+          "instances": {
+            "card": 7,
+            "leaderboardRow": 4,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "ed18d9fbc38d3b15fe7abf41b8331af1d8922b34a0706769a88ad30a655fd3f5",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "237c7728b66e11557cd7bdf2fff4db06e52280cd6dd0b04c132adfc697fdc523",
+          "instances": {
+            "card": 1,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "2170840678335a7b76fffd4b2c746a9bea78553607c6e4e9dd16199012f907bc",
+          "instances": {
+            "card": 4,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "543fc60adb68436080b1055b47a23bc937bdaa1c4f933fdee6fc3ab4f25663be",
+          "instances": {
+            "card": 4,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "1c00fb296ea84201a7ef72013789a7d5b126f32deff11886c2a7c9b82a04d6b1",
+          "instances": {
+            "card": 2,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "730fd3d3b09c4ba6d2a889135d5d38709486f2fedbd3e2e357edbf3873a72e18",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6704,
+          "viewsSha256": "0aec705a19d8163ffad016db1c1fe1abe2cf1eee44218631699b3230ee35d793",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8733,
+          "viewsSha256": "90f61845cd1110319380e22130e0a1f65e8faebee54b6610ac49d3a07248306e",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9278,
+          "viewsSha256": "844735fc9fe45ad4d2165ad498f5ae4eee133a37cec2c8897a5267d5586fac18",
+          "instances": {
+            "card": 3,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11614,
+          "viewsSha256": "b7269cf825ba604c5fea37c072f06958ec05b541014c8a294ed797b2b8529d3f",
+          "instances": {
+            "card": 0,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 23,
+        "scale": 1
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 23,
+          "startScoreRate": 50,
+          "endScoreRate": 500,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 11614,
+        "boardEvents": 9066,
+        "boardTicks": 9066,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 8248,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1232,
+            "atMs": 6000,
+            "stateSha256": "60468c8c520d66a6ab17e2adebf3585803c05e7de92ee73a418b7105fc46a1f6"
+          },
+          {
+            "eventIndex": 1492,
+            "atMs": 7000,
+            "stateSha256": "44af03ad0da375f1ce38888c2031257150f6c597c7fa8633782ed9c16dcb326a"
+          },
+          {
+            "eventIndex": 2681,
+            "atMs": 11000,
+            "stateSha256": "2e3eae29d0351b8cb664d30bddd85efcc41c084d6df87a8f9fffdee455d3eb54"
+          },
+          {
+            "eventIndex": 3366,
+            "atMs": 13000,
+            "stateSha256": "04bbef9f2cb6f2910fb5649f11db2c01d6f251c49b9411c3dd55584674ce3057"
+          },
+          {
+            "eventIndex": 4505,
+            "atMs": 16000,
+            "stateSha256": "b3b544b656fcfa67a760de6ef64e36ca22e2b975ef6283923a1ea95fe71b3f41"
+          },
+          {
+            "eventIndex": 5779,
+            "atMs": 19000,
+            "stateSha256": "25b8b32e4533f3b182fa3951c2f84adf762610cdac33435d2124a33462071b60"
+          },
+          {
+            "eventIndex": 6704,
+            "atMs": 21000,
+            "stateSha256": "8cfeae46c850256904215627157d7d3c792beeddc7efc907928836b58aafefc8"
+          },
+          {
+            "eventIndex": 8733,
+            "atMs": 25000,
+            "stateSha256": "d9d8698f72a34813408292be7c6ef2618b591ec8204c9dbe1f5acffc312ae73e"
+          },
+          {
+            "eventIndex": 9278,
+            "atMs": 26000,
+            "stateSha256": "15785d6a035daf59a4400001df5a0cbf1abef8194ba1c650e539b6db4943d865"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 8384,
+          "visibleStats": 4717,
+          "presenceCounts": 8368,
+          "totalScore": 8368,
+          "topIds": 4230,
+          "followedOnline": 5347,
+          "selectedDetails": 588
+        },
+        "referenceRecomputesTotal": 40002,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 23,
+          "presenceCounts": {
+            "available": 12,
+            "away": 2,
+            "offline": 9
+          },
+          "totalScore": 17706,
+          "usersSha256": "6e900bba327e0b0bf2cd8405715f0233e59d54937dd28455e799a41e0e128ff2",
+          "followedCount": 23,
+          "followedIdsSha256": "40c1130abddfda2f14450d5c3ec3046cee84e7e1094ceab67f98df8bc0280c9f",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "d7c040668ec1b2204b3e35261b7d7d75c650b8cf40fbb58dd32078408d38e6e0",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "finalState": {
+          "userCount": 23,
+          "presenceCounts": {
+            "available": 10,
+            "away": 8,
+            "offline": 5
+          },
+          "totalScore": 13833,
+          "usersSha256": "a5caa3bcda61ad72ae85ca9bb89a0fccb6f0e094f46c77a5ee0b33ac2c7e5d72",
+          "followedCount": 9,
+          "followedIdsSha256": "d09687f2d84f712f2fecececfa3099c4fab0cc0204fcfacaba272628b8280b02",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 20,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "44bc5488ac96be163352a03e00c56041f19e27ed635bc9d75129ebea4883a088"
+        },
+        "streamSha256": "07239237869c220aafaceefe212f5402c24a5983f5dd9756eebe99bd8f0966c7",
+        "eventPayloadSha256": "8731196daeb3507b6a28deb1d32335bb5e3f46cdb8007e15054ad1a92055f9c1",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 4,
+              "delta": -5
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.88071570576541,
+            "event": {
+              "type": "score",
+              "id": 12,
+              "delta": 1
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.64426041341818,
+            "event": {
+              "type": "score",
+              "id": 8,
+              "delta": 2
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.29268567550454,
+            "event": {
+              "type": "score",
+              "id": 14,
+              "delta": -3
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.82798379939018,
+            "event": {
+              "type": "score",
+              "id": 7,
+              "delta": 26
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 118.25209021708064,
+            "event": {
+              "type": "score",
+              "id": 20,
+              "delta": -30
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 137.56688573446672,
+            "event": {
+              "type": "score",
+              "id": 9,
+              "delta": 7
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "1017ecfdd70e573010381b0ea7ac4a1a250ea6f2e11cdfbdc59062164ef33519",
+          "instances": {
+            "card": 23,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1232,
+          "viewsSha256": "51323eb06eb9e724bb193830ecfb5591853c16a4262897ff123dd8ed3a48a09d",
+          "instances": {
+            "card": 11,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1492,
+          "viewsSha256": "e33567d15432afcf0973974985e29e9734042b42c4a2b970151909617b2b121a",
+          "instances": {
+            "card": 13,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2681,
+          "viewsSha256": "3cc23ff40dc984281986ab991afcf4eceaee1244b42878fd42eaac7b0f5899df",
+          "instances": {
+            "card": 9,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3366,
+          "viewsSha256": "81230fc9972d9efc0f516609046acdcfca4ec7a8772c8a126f2859de37a97df2",
+          "instances": {
+            "card": 7,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4505,
+          "viewsSha256": "e817f4a990c0fe460ca42f15fe1472130e25a5b050535bf67dbb4e147b292adb",
+          "instances": {
+            "card": 14,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5779,
+          "viewsSha256": "9b71c28b475a1aae5975f6798e07acbd639ac40c6bf7ae56c85f3c6c41f73d93",
+          "instances": {
+            "card": 13,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 6704,
+          "viewsSha256": "8b7c864ff392ba0a6c789ff44fc0439e4d40b65cfac4fe34ea880180e7d3b224",
+          "instances": {
+            "card": 6,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 8733,
+          "viewsSha256": "3629214991958c409dd9ce3fbd54b92941842087117568f54f8e4d12466c7700",
+          "instances": {
+            "card": 6,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 9278,
+          "viewsSha256": "bc42a78b512c1d390bfd9478e7392ea6349f6678e011bdbbfc0ec6b359930dbf",
+          "instances": {
+            "card": 9,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 11614,
+          "viewsSha256": "b9c5271b9128acff46fec2a380b8906eac00ceaacfb17e1d02574881bb73f54e",
+          "instances": {
+            "card": 10,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 400,
+        "scale": 1,
+        "seconds": 18,
+        "rate": 419
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 18000,
+          "userCount": 400,
+          "startScoreRate": 50,
+          "endScoreRate": 419,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 6237,
+        "boardEvents": 4709,
+        "boardTicks": 4709,
+        "appEvents": 1528,
+        "eventCountsByType": {
+          "score": 4219,
+          "presence": 72,
+          "follow": 18,
+          "filter": 3,
+          "sort": 3,
+          "select": 12,
+          "leaderboard": 4,
+          "clock": 18,
+          "unread": 360,
+          "featureCounter": 1350,
+          "requestStart": 90,
+          "requestDone": 88
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 1331,
+            "atMs": 6000,
+            "stateSha256": "ffa9f6d0dc6fb06e6cd50703a275326ee71dbea5cc09104735c30cfdd6c900dd"
+          },
+          {
+            "eventIndex": 1627,
+            "atMs": 7000,
+            "stateSha256": "c4a63a45ed84177451eb7d03886dd5e546964a2195aba71dee5dcfc69d482fed"
+          },
+          {
+            "eventIndex": 3014,
+            "atMs": 11000,
+            "stateSha256": "426c7a550a51b7b950ff18e60399287096f04a08516ede7e21d637b6e134dd6c"
+          },
+          {
+            "eventIndex": 3831,
+            "atMs": 13000,
+            "stateSha256": "a9d1d79d2de16586c4b9202a167e79b909d1deca0d27424aa485b86f510f8c1b"
+          },
+          {
+            "eventIndex": 5208,
+            "atMs": 16000,
+            "stateSha256": "2010ea8a0468846a8b93b37549627771369ed674efd071e340e7de505b4cf08f"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 4300,
+          "visibleStats": 2366,
+          "presenceCounts": 4291,
+          "totalScore": 4291,
+          "topIds": 2224,
+          "followedOnline": 344,
+          "selectedDetails": 27
+        },
+        "referenceRecomputesTotal": 17843,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 36
+        },
+        "unreadAtMs": {
+          "count": 360,
+          "sha256": "5bff617538545a0955fb01b372136c873358312901b28107434d8d2a93f0b55e"
+        },
+        "initialState": {
+          "userCount": 400,
+          "presenceCounts": {
+            "available": 218,
+            "away": 45,
+            "offline": 137
+          },
+          "totalScore": 264579,
+          "usersSha256": "3a433884d9fd5d7a01d81d08dc12566f52f5ff3add8a67ed48480a84f40b951b",
+          "followedCount": 24,
+          "followedIdsSha256": "d9d7ba3c117e10744c990f5982f369d4904482639e5021cc60f64461d12186c7",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "d329eb34cb4e614c7a30219e4b0668a51d09c2134b1441609007aa7e9d30fc96",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            44,
+            64,
+            113,
+            116,
+            126,
+            161,
+            187,
+            212,
+            216,
+            219,
+            234,
+            235,
+            241,
+            246,
+            249,
+            254,
+            277,
+            291,
+            318,
+            325,
+            328,
+            352,
+            356,
+            377
+          ]
+        },
+        "finalState": {
+          "userCount": 400,
+          "presenceCounts": {
+            "available": 208,
+            "away": 59,
+            "offline": 133
+          },
+          "totalScore": 256994,
+          "usersSha256": "706f8fe85d06e116ce5e259dd0fb0b93d77e7980bf9e6cf830f66a8e131b2f17",
+          "followedCount": 40,
+          "followedIdsSha256": "ceb476b38599620aba7671c395186de9a69ddb5b42669b19fc87663fdf2933e4",
+          "featureCount": 150,
+          "featuresSha256": "3b9be4924792d954f424406e54648ce04be34c6ef73a17413c5009ce2353a840",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": true
+          },
+          "sort": "name",
+          "selectedId": 306,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 18,
+          "unread": 360,
+          "stateSha256": "ab4a4253cbd8895db72eda67589b4802c5a9073bd56d1dcb269737fe37504310"
+        },
+        "streamSha256": "c44bf41d0bc4262481f86976db206d3f17d3cdde9940bbb9bdebadcaa71a70ed",
+        "eventPayloadSha256": "45cfb1587e40098631494558cc001a7dfa9755d11f7104a3fd09b68718a30304",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 45,
+              "delta": -16
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.837333862328904,
+            "event": {
+              "type": "score",
+              "id": 207,
+              "delta": 25
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 59.51591751647208,
+            "event": {
+              "type": "score",
+              "id": 283,
+              "delta": 6
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 79.03951201417445,
+            "event": {
+              "type": "score",
+              "id": 170,
+              "delta": -25
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 98.41173198092513,
+            "event": {
+              "type": "score",
+              "id": 209,
+              "delta": -22
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 117.63605348309845,
+            "event": {
+              "type": "score",
+              "id": 166,
+              "delta": -26
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 136.7158213594175,
+            "event": {
+              "type": "score",
+              "id": 333,
+              "delta": 39
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "1ed3ad6cd04b869d69e6b929b4937a9caea6434cbaa47d57d4cabf4c8ef7d98e",
+          "instances": {
+            "card": 400,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1331,
+          "viewsSha256": "ddc2cde67522fa1c1428b4af3a10bec1863980380d7b35b769bbd2c1dabba394",
+          "instances": {
+            "card": 211,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1627,
+          "viewsSha256": "18e3835d049dd343e10cde2e7789a7778f36a39875a105d6142e1adb2170bbf3",
+          "instances": {
+            "card": 213,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3014,
+          "viewsSha256": "11dced2c17fe56ca88a785791560ce283cb151dd7b59e1ce803f872c1a907cff",
+          "instances": {
+            "card": 153,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3831,
+          "viewsSha256": "b6a99461881e10337e1ea9d56bf392ca243e3545d42ec001be0ea63264b9a013",
+          "instances": {
+            "card": 155,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 5208,
+          "viewsSha256": "6a5b0ddfeda89d4cd342e545eec190ffa8cf1d851a4b1e0001cab990d92c7100",
+          "instances": {
+            "card": 39,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 6237,
+          "viewsSha256": "c6fb2df562c4fccb18a692638d3671c6a1bbb4a5422ef0350b07030cc2abe050",
+          "instances": {
+            "card": 40,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 100,
+        "scale": 1,
+        "rate": 50
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 30000,
+          "userCount": 100,
+          "startScoreRate": 50,
+          "endScoreRate": 50,
+          "scale": 1,
+          "cpuSlowdown": 1
+        },
+        "totalEvents": 4865,
+        "boardEvents": 2317,
+        "boardTicks": 2317,
+        "appEvents": 2548,
+        "eventCountsByType": {
+          "score": 1499,
+          "presence": 120,
+          "follow": 30,
+          "filter": 6,
+          "sort": 5,
+          "select": 20,
+          "leaderboard": 7,
+          "clock": 30,
+          "unread": 600,
+          "featureCounter": 2250,
+          "requestStart": 150,
+          "requestDone": 148
+        },
+        "requestsInFlightAtEnd": 2,
+        "checkpoints": [
+          {
+            "eventIndex": 962,
+            "atMs": 6000,
+            "stateSha256": "e3b10c95ff4e5eb6c7c536518eed1ab79c9d2807dd5db3e7a3c7306ea011109d"
+          },
+          {
+            "eventIndex": 1125,
+            "atMs": 7000,
+            "stateSha256": "045c7fa91ac89e93c4fb4d86c2747f13f36d1928af47b21537c67feaaac4497d"
+          },
+          {
+            "eventIndex": 1774,
+            "atMs": 11000,
+            "stateSha256": "73694bf7e598901f826d621c7758b7f1beba386a10783217769362b337f46c67"
+          },
+          {
+            "eventIndex": 2099,
+            "atMs": 13000,
+            "stateSha256": "b181d7c6a13c1f05b926184416e590524cadfb7299583eb4587b756f474110ff"
+          },
+          {
+            "eventIndex": 2585,
+            "atMs": 16000,
+            "stateSha256": "8a9ec4d98bf768d29d5e75e326170b905f0a60b02ba9475bdadd4399c6717b6b"
+          },
+          {
+            "eventIndex": 3072,
+            "atMs": 19000,
+            "stateSha256": "635770453e8d74ed094c3c978b216a848b6e76c2cfb8e56be68779fb881bd6ca"
+          },
+          {
+            "eventIndex": 3397,
+            "atMs": 21000,
+            "stateSha256": "5c5c292ea1e3028d8d5451ca18f204d50db34e7331ea9fdb719a199a4538457a"
+          },
+          {
+            "eventIndex": 4046,
+            "atMs": 25000,
+            "stateSha256": "0e5f39739dfeddfd77ba9b9b0cd8b6120d26a29c2d615c2f11051c516b3ee672"
+          },
+          {
+            "eventIndex": 4209,
+            "atMs": 26000,
+            "stateSha256": "338d14ba4b5b656472781b80bb1ee215d73939fade42eaa1d9aca8da7d63b23d"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 1635,
+          "visibleStats": 947,
+          "presenceCounts": 1619,
+          "totalScore": 1619,
+          "topIds": 871,
+          "followedOnline": 520,
+          "selectedDetails": 39
+        },
+        "referenceRecomputesTotal": 7250,
+        "sideEffects": {
+          "count": 70,
+          "byKind": {
+            "before": 8,
+            "after": 34,
+            "onSelectorChange": 9,
+            "onTransition": 17,
+            "async": 2
+          },
+          "sha256": "e7431b0f4e91679a675de2f37012e08a46e4092ea96d6ee1ad0a3ed85f997eb8",
+          "expectedRuns": 64
+        },
+        "unreadAtMs": {
+          "count": 600,
+          "sha256": "09e72dbf0ceba851b0f6c79960968b3084a1453da33c171b13472431b7445588"
+        },
+        "initialState": {
+          "userCount": 100,
+          "presenceCounts": {
+            "available": 54,
+            "away": 11,
+            "offline": 35
+          },
+          "totalScore": 64912,
+          "usersSha256": "3e412a65a49ea9bba0a890021402100e80f7788335662c0129143bc322eed3bc",
+          "followedCount": 24,
+          "followedIdsSha256": "722eb5323d0f1b88df68d882ff19455345080a0f6c802aa284cf57df71a037ac",
+          "featureCount": 150,
+          "featuresSha256": "ae1822b6632c024e59ed2ed301325cafc5c3bbe5b0317e1734dbc83a5b3dfed2",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "67f257523801ad850d5596f06fb7fc4b3fc18a912dd2fa2d727da22e96295f6f",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            1,
+            2,
+            6,
+            8,
+            13,
+            14,
+            15,
+            19,
+            20,
+            27,
+            38,
+            48,
+            52,
+            55,
+            56,
+            57,
+            62,
+            67,
+            68,
+            72,
+            78,
+            79,
+            81,
+            94
+          ]
+        },
+        "finalState": {
+          "userCount": 100,
+          "presenceCounts": {
+            "available": 44,
+            "away": 25,
+            "offline": 31
+          },
+          "totalScore": 52384,
+          "usersSha256": "198dec12c6177133decad56dc0dcaeb5f79cd9c2c6a1fd64788125304e80f290",
+          "followedCount": 36,
+          "followedIdsSha256": "e4184f45feaea56c2816a0e230506d1e19ea3e190b56735288027f97ae17dd43",
+          "featureCount": 150,
+          "featuresSha256": "beba438f9a683fad6a6897f7391469af95a750aada70cc00d61e8484044b505d",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 44,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 30,
+          "unread": 600,
+          "stateSha256": "f22b5fc1cdfa06fa9a6b6ed0ec4e94c421ad56e43c6c3cbc325945205522f557"
+        },
+        "streamSha256": "4218a7b1d79f2f712a7db38af12f7bc437e47f541dbd5f6ceebb33c24b466871",
+        "eventPayloadSha256": "f58e913fe6f2de8b3f1f4bdb29c457ae001fae8b1169781318376cd15b8e9354",
+        "firstEvents": [
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 129,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 16,
+              "delta": -23
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 55,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "score",
+              "id": 23,
+              "delta": 15
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 127,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 132,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 60,
+            "event": {
+              "type": "score",
+              "id": 95,
+              "delta": -33
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 38,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "score",
+              "id": 51,
+              "delta": -40
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 125,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 35,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "score",
+              "id": 12,
+              "delta": 39
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 100,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 106.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "score",
+              "id": 71,
+              "delta": -35
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 120,
+            "event": {
+              "type": "featureCounter",
+              "id": 104,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 133.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 31,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 140,
+            "event": {
+              "type": "score",
+              "id": 61,
+              "delta": 18
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 146.66666666666669,
+            "event": {
+              "type": "featureCounter",
+              "id": 87,
+              "delta": -3
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "07af075c8619f586e1c31c706d67e315270a1076cc8e40ceb15d27c126467a7f",
+          "instances": {
+            "card": 100,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 962,
+          "viewsSha256": "4d544ec137ea5cc54163b3abb35516160209d92d661e7a78e0f6b75af5a3ea10",
+          "instances": {
+            "card": 53,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1125,
+          "viewsSha256": "eceff8cd480779f767c134bc726ac4b55da6d3b6678e15da17d52d10336b7ec5",
+          "instances": {
+            "card": 55,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1774,
+          "viewsSha256": "d9993bf94e4a4b536525f2c6837dee413eb4990e81ad9bac5fc54561f009a7ab",
+          "instances": {
+            "card": 38,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2099,
+          "viewsSha256": "2954f985bbdfcdacc520004f96b60b7eca202ce9c1fa2d6a3be4b0a3e8a7b6f3",
+          "instances": {
+            "card": 41,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2585,
+          "viewsSha256": "041bbbd39246fd435073096b096e6c0745606887080f9dea0000a9e133bff2db",
+          "instances": {
+            "card": 31,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3072,
+          "viewsSha256": "1b75c82918a4fcc5e0bd82910658e4eb7e6e6d2e09e5f5f7a70cb59776bcc75f",
+          "instances": {
+            "card": 30,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3397,
+          "viewsSha256": "57c7a7acaddb8e991194df58aad1bdf16dd3208b31f53ae82d7ee792ff5ca6f5",
+          "instances": {
+            "card": 25,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4046,
+          "viewsSha256": "da375b27c45eea8d0e23ef2f17a1e49544e5e021cba5a3a30d74fa0c5454a4fd",
+          "instances": {
+            "card": 24,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 4209,
+          "viewsSha256": "2a5395f0b6cb31e20c7f0b8cb9ae324d673699fafa48fbee583f57b8b63fd315",
+          "instances": {
+            "card": 35,
+            "leaderboardRow": 5,
+            "appComponent": 1300
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 4865,
+          "viewsSha256": "ac8569954ab3a2c79e3e475bf1fa1a24d1ad40d38331398f762a6b2d3924a530",
+          "instances": {
+            "card": 44,
+            "leaderboardRow": 0,
+            "appComponent": 1300
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 250,
+        "scale": 3,
+        "seconds": 7,
+        "rate": 1,
+        "cpu": 4
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 7000,
+          "userCount": 250,
+          "startScoreRate": 50,
+          "endScoreRate": 1,
+          "scale": 3,
+          "cpuSlowdown": 4
+        },
+        "totalEvents": 2148,
+        "boardEvents": 369,
+        "boardTicks": 369,
+        "appEvents": 1779,
+        "eventCountsByType": {
+          "score": 180,
+          "presence": 28,
+          "follow": 7,
+          "filter": 1,
+          "sort": 1,
+          "select": 4,
+          "leaderboard": 1,
+          "clock": 7,
+          "unread": 140,
+          "featureCounter": 1575,
+          "requestStart": 104,
+          "requestDone": 100
+        },
+        "requestsInFlightAtEnd": 4,
+        "checkpoints": [
+          {
+            "eventIndex": 1854,
+            "atMs": 6000,
+            "stateSha256": "c6da34437da2635cedd626a34b7ece5b9c4ae09ba83cfe7403a06e0dd3069819"
+          },
+          {
+            "eventIndex": 2143,
+            "atMs": 7000,
+            "stateSha256": "60d6bba916168bfc14b96cf893764d13281769f4d77191825c5332dc329790fb"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 210,
+          "visibleStats": 206,
+          "presenceCounts": 208,
+          "totalScore": 208,
+          "topIds": 161,
+          "followedOnline": 37,
+          "selectedDetails": 4
+        },
+        "referenceRecomputesTotal": 1034,
+        "sideEffects": {
+          "count": 210,
+          "byKind": {
+            "before": 24,
+            "after": 102,
+            "onSelectorChange": 27,
+            "onTransition": 51,
+            "async": 6
+          },
+          "sha256": "4adef3ed36aeaec63dd9074de127ba967ec416e5e6cc8a2566bedf9ad1a4c274",
+          "expectedRuns": 47
+        },
+        "unreadAtMs": {
+          "count": 140,
+          "sha256": "b405b7e184d497f8737fb148175a4cbe5f0864ce9e4954d03a4a11bca4c95c12"
+        },
+        "initialState": {
+          "userCount": 250,
+          "presenceCounts": {
+            "available": 133,
+            "away": 30,
+            "offline": 87
+          },
+          "totalScore": 168174,
+          "usersSha256": "16c042432b47acdb878753ac91e7314c0f4b9b185047f4275fd595fed745140d",
+          "followedCount": 24,
+          "followedIdsSha256": "2685d26388dcf3cf808ee1a522a5fdabca49128ea2c412b1a511883f842197b6",
+          "featureCount": 450,
+          "featuresSha256": "4e85f8428da37ab40cde963efcdbe07dfb399b04d0d406422e1f9274954d7652",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "682e64106680d6772caf71dd67837d377e52c0a058c723d406145b9e32aad0a5",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            18,
+            28,
+            38,
+            56,
+            60,
+            80,
+            83,
+            84,
+            86,
+            91,
+            107,
+            126,
+            137,
+            138,
+            140,
+            156,
+            174,
+            176,
+            177,
+            193,
+            203,
+            209,
+            213,
+            217
+          ]
+        },
+        "finalState": {
+          "userCount": 250,
+          "presenceCounts": {
+            "available": 125,
+            "away": 37,
+            "offline": 88
+          },
+          "totalScore": 167345,
+          "usersSha256": "6297cab8fed50b0cc3707d12a071c485038af25300d12470d1250d617f52ff87",
+          "followedCount": 29,
+          "followedIdsSha256": "1288fedf00f22038aa6eb9510cc3767965d625a303b9a0bd01bbede13504821e",
+          "featureCount": 450,
+          "featuresSha256": "dbe2d7885f091cb84d179e7002b191a52ac234416bd3802b322104b67052f2d6",
+          "filter": {
+            "presence": "available",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "name",
+          "selectedId": 107,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 7,
+          "unread": 140,
+          "stateSha256": "a47b2bf9c8cefd3729cfbd7c73604e490941cc9b7692a603ab243b686a61adf8"
+        },
+        "streamSha256": "92637e3a13a08360f4e384eb434e49e2ab2d0ddd78025d66b6da3b6df20eec39",
+        "eventPayloadSha256": "9785ce802a5842001f74aaa4823e6d4779279d2067d4fe0baf6d45fa5d40e2ff",
+        "firstEvents": [
+          {
+            "atMs": 4.444444444444445,
+            "event": {
+              "type": "featureCounter",
+              "id": 233,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 8.88888888888889,
+            "event": {
+              "type": "featureCounter",
+              "id": 234,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 80,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 17.77777777777778,
+            "event": {
+              "type": "featureCounter",
+              "id": 292,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 15,
+              "delta": 34
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 22.22222222222222,
+            "event": {
+              "type": "featureCounter",
+              "id": 422,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 396,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 31.111111111111114,
+            "event": {
+              "type": "featureCounter",
+              "id": 107,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 35.55555555555556,
+            "event": {
+              "type": "featureCounter",
+              "id": 433,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 180,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 40.05615724027277,
+            "event": {
+              "type": "score",
+              "id": 38,
+              "delta": 27
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds",
+              "followedOnline"
+            ]
+          },
+          {
+            "atMs": 44.44444444444444,
+            "event": {
+              "type": "featureCounter",
+              "id": 29,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 48.88888888888889,
+            "event": {
+              "type": "featureCounter",
+              "id": 120,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 316,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 57.77777777777778,
+            "event": {
+              "type": "featureCounter",
+              "id": 43,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 60.16894698989798,
+            "event": {
+              "type": "score",
+              "id": 63,
+              "delta": 21
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 62.22222222222223,
+            "event": {
+              "type": "featureCounter",
+              "id": 436,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 358,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "requestStart",
+              "id": 293
+            },
+            "touches": []
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "c8b280302f0f51a4f06e2b1f8e0711c4816a5a1f26b09b7d771c7ed2b4636f25",
+          "instances": {
+            "card": 250,
+            "leaderboardRow": 5,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 1854,
+          "viewsSha256": "58244c2e7ce6fda135e4dcefc1c9b66e91f3cd43b07fe5124e2ab0514fb086b7",
+          "instances": {
+            "card": 128,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2143,
+          "viewsSha256": "5523cc029533484cb6f992c5cbbfad725cc9f13e1a36668e100924b3981c2d48",
+          "instances": {
+            "card": 126,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 2148,
+          "viewsSha256": "6054f25293a08959d2264bc692047683a76fbcd7eeda80055faea7fd1f88d0bb",
+          "instances": {
+            "card": 125,
+            "leaderboardRow": 0,
+            "appComponent": 3900
+          }
+        }
+      ]
+    },
+    {
+      "params": {
+        "users": 600,
+        "scale": 2,
+        "seconds": 12,
+        "rate": 1000,
+        "cpu": 20
+      },
+      "schedule": {
+        "scenario": {
+          "warmupMs": 1000,
+          "durationMs": 12000,
+          "userCount": 600,
+          "startScoreRate": 50,
+          "endScoreRate": 1000,
+          "scale": 2,
+          "cpuSlowdown": 20
+        },
+        "totalEvents": 8662,
+        "boardEvents": 6625,
+        "boardTicks": 6625,
+        "appEvents": 2037,
+        "eventCountsByType": {
+          "score": 6298,
+          "presence": 48,
+          "follow": 12,
+          "filter": 2,
+          "sort": 2,
+          "select": 8,
+          "leaderboard": 3,
+          "clock": 12,
+          "unread": 240,
+          "featureCounter": 1800,
+          "requestStart": 120,
+          "requestDone": 117
+        },
+        "requestsInFlightAtEnd": 3,
+        "checkpoints": [
+          {
+            "eventIndex": 2894,
+            "atMs": 6000,
+            "stateSha256": "dd90327548c9f8bcdce9fc59a0a970a7e90b5e78153b6329429023fbb15117b4"
+          },
+          {
+            "eventIndex": 3657,
+            "atMs": 7000,
+            "stateSha256": "22b52bf4f84a903acb572436192c27b2de81960724b735a2eec1784b8f8d1da5"
+          },
+          {
+            "eventIndex": 7496,
+            "atMs": 11000,
+            "stateSha256": "2c2871d83e7490bb5dc9b5d9555fe71ea380d9ee60b30322df9eacd44260a124"
+          }
+        ],
+        "referenceRecomputes": {
+          "visibleIds": 6350,
+          "visibleStats": 5031,
+          "presenceCounts": 6346,
+          "totalScore": 6346,
+          "topIds": 4233,
+          "followedOnline": 349,
+          "selectedDetails": 15
+        },
+        "referenceRecomputesTotal": 28670,
+        "sideEffects": {
+          "count": 140,
+          "byKind": {
+            "before": 16,
+            "after": 68,
+            "onSelectorChange": 18,
+            "onTransition": 34,
+            "async": 4
+          },
+          "sha256": "38eb2c9eb7a583bb9573cdc4f1dd2dd298ea0ddb3c58779ddc589cb20cff5eaa",
+          "expectedRuns": 55
+        },
+        "unreadAtMs": {
+          "count": 240,
+          "sha256": "2a8c191ee20edb3d131d5a03ec35e2fe6199dd0f8358d28844bc13cccfc10668"
+        },
+        "initialState": {
+          "userCount": 600,
+          "presenceCounts": {
+            "available": 326,
+            "away": 65,
+            "offline": 209
+          },
+          "totalScore": 386462,
+          "usersSha256": "30c72f8f018739eb581737c4906871f2ccc108089c44decb379c78c05f7865c9",
+          "followedCount": 24,
+          "followedIdsSha256": "18abd9d298ee85ba44c93e4692d5c2369a141362659cfb4a16555cf2ab0f9451",
+          "featureCount": 300,
+          "featuresSha256": "0b95590661574a06e9eb9a4c7aee45e2bdb33c9f7b1c0213702e45f48cffd02d",
+          "filter": {
+            "presence": "all",
+            "minScore": 0,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 0,
+          "isLeaderboardOpen": true,
+          "clockSeconds": 0,
+          "unread": 0,
+          "stateSha256": "d547d103e4761e344b0fefbed31bde1529100c503e9191459d5de641b9cd253a",
+          "firstUsers": [
+            {
+              "id": 0,
+              "name": "Visora",
+              "score": 0,
+              "presence": "offline"
+            },
+            {
+              "id": 1,
+              "name": "Domilu",
+              "score": 1147,
+              "presence": "available"
+            },
+            {
+              "id": 2,
+              "name": "Rido",
+              "score": 0,
+              "presence": "offline"
+            }
+          ],
+          "followedIds": [
+            59,
+            73,
+            100,
+            149,
+            200,
+            232,
+            256,
+            258,
+            271,
+            296,
+            301,
+            318,
+            370,
+            392,
+            394,
+            396,
+            399,
+            438,
+            463,
+            482,
+            499,
+            505,
+            514,
+            592
+          ]
+        },
+        "finalState": {
+          "userCount": 600,
+          "presenceCounts": {
+            "available": 328,
+            "away": 78,
+            "offline": 194
+          },
+          "totalScore": 395996,
+          "usersSha256": "d27fade0feefab1ee4c70e47fce2997bd4bc743b193c907eb1f61ef6d6287b24",
+          "followedCount": 34,
+          "followedIdsSha256": "4be4c088b418190fae632270555adfb7548ab454fe1ba77f8cd30d112c748df2",
+          "featureCount": 300,
+          "featuresSha256": "d16fe080ad00b68bb28c42679e06c2c25da1ed522294542bfcc6e373bce9f868",
+          "filter": {
+            "presence": "all",
+            "minScore": 500,
+            "isFollowedOnly": false
+          },
+          "sort": "score",
+          "selectedId": 357,
+          "isLeaderboardOpen": false,
+          "clockSeconds": 12,
+          "unread": 240,
+          "stateSha256": "e34f0347940842d9bae0f973dd35f5088e6729948a25bfb6aba1ffe5d93ecec3"
+        },
+        "streamSha256": "9ba7e5a349b4280fc770ac06cd0b125d2366aa339f314ad20942e2b09be53d3a",
+        "eventPayloadSha256": "37815d589f860041a84cdc5c9406d5334750309130167cbb417a5af9c8628061",
+        "firstEvents": [
+          {
+            "atMs": 6.666666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 199,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 13.333333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 116,
+              "delta": -1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "score",
+              "id": 108,
+              "delta": -9
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 20,
+            "event": {
+              "type": "featureCounter",
+              "id": 150,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 26.666666666666668,
+            "event": {
+              "type": "featureCounter",
+              "id": 115,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 33.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 192,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 39.38610662358643,
+            "event": {
+              "type": "score",
+              "id": 14,
+              "delta": -39
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 40,
+            "event": {
+              "type": "featureCounter",
+              "id": 115,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 46.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 169,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 50,
+            "event": {
+              "type": "unread",
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 53.333333333333336,
+            "event": {
+              "type": "featureCounter",
+              "id": 3,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 58.2120929729722,
+            "event": {
+              "type": "score",
+              "id": 347,
+              "delta": -37
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 60,
+            "event": {
+              "type": "featureCounter",
+              "id": 223,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 66.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 77,
+              "delta": -3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 73.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 90,
+              "delta": 1
+            },
+            "touches": []
+          },
+          {
+            "atMs": 76.52427479127584,
+            "event": {
+              "type": "score",
+              "id": 203,
+              "delta": -6
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          },
+          {
+            "atMs": 80,
+            "event": {
+              "type": "featureCounter",
+              "id": 251,
+              "delta": 2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 86.66666666666667,
+            "event": {
+              "type": "featureCounter",
+              "id": 130,
+              "delta": -2
+            },
+            "touches": []
+          },
+          {
+            "atMs": 93.33333333333334,
+            "event": {
+              "type": "featureCounter",
+              "id": 161,
+              "delta": 3
+            },
+            "touches": []
+          },
+          {
+            "atMs": 94.36288723091766,
+            "event": {
+              "type": "score",
+              "id": 226,
+              "delta": -35
+            },
+            "touches": [
+              "visibleIds",
+              "visibleStats",
+              "presenceCounts",
+              "totalScore",
+              "topIds"
+            ]
+          }
+        ]
+      },
+      "views": [
+        {
+          "at": "initial",
+          "eventIndex": 0,
+          "viewsSha256": "3b15c23076c2fec5a31dc687ad831ad38a557f64e207ad7152e65b1ebe302073",
+          "instances": {
+            "card": 600,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 2894,
+          "viewsSha256": "dfa289452d8892417afbd06000e6f433d1a566a5a6a6c2ea74c0ef72423fc41e",
+          "instances": {
+            "card": 327,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 3657,
+          "viewsSha256": "bc6d21058b59ec78b7e0ada776d31ffb85e1a7c6771d559b2858756692367127",
+          "instances": {
+            "card": 325,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "checkpoint",
+          "eventIndex": 7496,
+          "viewsSha256": "f45d3e11bc4a3f781da5b9f6a42c8bba0cbbfbbf7a914ed364b494adb19b64fc",
+          "instances": {
+            "card": 241,
+            "leaderboardRow": 5,
+            "appComponent": 2600
+          }
+        },
+        {
+          "at": "final",
+          "eventIndex": 8662,
+          "viewsSha256": "edd841a9685b0f868ff4c7999f25a96eaa941846005f7438e7b118827178e024",
+          "instances": {
+            "card": 243,
+            "leaderboardRow": 0,
+            "appComponent": 2600
+          }
+        }
+      ]
+    }
+  ]
+}

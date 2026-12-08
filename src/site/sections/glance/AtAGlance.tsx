@@ -1,0 +1,353 @@
+import { useId, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent } from 'react'
+import { scaleScoreOf } from '../../../analysis/scaleScore.ts'
+import type { ScoreCell, ScoreRow } from '../../../analysis/scoreboard.ts'
+import { formatScore, scaleCoverageNote } from '../../../analysis/scoreboard.ts'
+import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { subscriptionsShortText } from '../../data/scaleText.ts'
+import { scoreboardFor } from '../../data/scenarioData.ts'
+import { heatChipFor } from '../../palette/heat.ts'
+import { HeatScaleKey } from '../../palette/HeatScaleKey.tsx'
+import { Marker } from '../../palette/Marker.tsx'
+import type { TechnologyStyle } from '../../palette/palette.ts'
+import { useScoreFactors } from '../../state/pageState.ts'
+import { isDefaultSelection } from '../../state/scoreFactors.ts'
+import { Button } from '../../ui/Button.tsx'
+import { EmptyState } from '../../ui/EmptyState.tsx'
+import { TimedOutIcon } from '../../ui/icons.tsx'
+import type { GridPosition } from '../../ui/rovingGrid.ts'
+import { firstFocusable, isGridKey, stepInGrid } from '../../ui/rovingGrid.ts'
+import { Section } from '../../ui/Section.tsx'
+import { TextLink } from '../../ui/TextLink.tsx'
+import type { SectionProps } from '../sectionProps.ts'
+import { factorCountText, factorList } from '../heatmap/factorText.ts'
+import { lostText } from '../../format/numberText.ts'
+import { lostShareOf } from '../heatmap/deliveredShare.ts'
+import { heatmapSectionId, showColorBy, showInHeatmap } from '../heatmap/heatmapRequest.ts'
+import { resultsSections } from '../../results/resultsSections.ts'
+import { ScoreChip } from '../../palette/ScoreChip.tsx'
+import { MethodLink } from '../MethodLink.tsx'
+
+function cellSummary(cell: ScoreCell) {
+  const score = scaleScoreOf(cell)
+  const parts = [score === null ? 'no Score' : `Score ${formatScore(score)}`]
+  const lost = lostShareOf(cell)
+  if (lost !== null) parts.push(`${lostText(lost)} lost`)
+  if (cell.state === 'timedOut') parts.push('every run timed out')
+  if (cell.state === 'hidden') parts.push('every run was hidden')
+  return parts.join(', ')
+}
+
+function EmptyCell({ text }: { text: string }) {
+  return (
+    <span className="grid h-9 place-items-center rounded-md hatched text-ink-muted ring-1 ring-line ring-inset">
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">{text}</span>
+    </span>
+  )
+}
+
+type CellAddress = {
+  technology: string
+  scale: number
+}
+
+type ScoreCellButtonProps = {
+  domId: string
+  style: TechnologyStyle
+  cell: ScoreCell | null
+  scale: number
+  isTabStop: boolean
+  onFocus: () => void
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
+}
+
+function ScoreCellButton({
+  domId,
+  style,
+  cell,
+  scale,
+  isTabStop,
+  onFocus,
+  onKeyDown,
+}: ScoreCellButtonProps) {
+  if (cell === null) return <EmptyCell text="no runs" />
+  const score = scaleScoreOf(cell)
+  const lost = lostShareOf(cell)
+  const label = `${style.label}, scale ${scale}: ${cellSummary(cell)}. Show in the heatmap`
+  const printed = score === null ? null : formatScore(score)
+  const look =
+    score === null
+      ? 'hatched text-ink-muted ring-1 ring-line ring-inset'
+      : 'hover:brightness-95 active:brightness-90'
+  return (
+    <button
+      id={domId}
+      type="button"
+      tabIndex={isTabStop ? 0 : -1}
+      aria-label={label}
+      onClick={() => showInHeatmap(style.technology, scale)}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+      className={`flex h-9 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md leading-none ${look}`}
+      style={printed === null ? undefined : heatChipFor(printed)}
+    >
+      <span aria-hidden="true" className="text-sm font-semibold">
+        {printed ?? '–'}
+      </span>{' '}
+      {cell.state === 'timedOut' ? <TimedOutIcon className="size-2.5" /> : null}
+      {lost === null ? null : (
+        <span aria-hidden="true" className="text-[0.6875rem] font-medium whitespace-nowrap">
+          {lostText(lost)}
+          <span className="hidden sm:inline"> lost</span>
+        </span>
+      )}
+    </button>
+  )
+}
+
+function countedText(factors: readonly CurrentFactor[], isDefault: boolean) {
+  const names = factorList(factors)
+  if (isDefault) return names
+  if (factors.length === 1) return `only ${names}, not the default`
+  return `${factorCountText(factors.length)}, not the default: ${names}`
+}
+
+function followColorByLink(event: MouseEvent<HTMLAnchorElement>) {
+  if (showColorBy()) event.preventDefault()
+}
+
+type CountedFactorsProps = {
+  factors: readonly CurrentFactor[]
+  onRestore: () => void
+}
+
+function CountedFactors({ factors, onRestore }: CountedFactorsProps) {
+  const textRef = useRef<HTMLParagraphElement>(null)
+  const isDefault = isDefaultSelection(factors)
+
+  function restore() {
+    onRestore()
+    textRef.current?.focus()
+  }
+
+  return (
+    <div className="space-y-2">
+      <p ref={textRef} tabIndex={-1} className="rounded-sm">
+        The <MethodLink to="score">Score</MethodLink> counts {countedText(factors, isDefault)}.
+      </p>
+      <p>
+        Pick factors with{' '}
+        <TextLink href={`#${heatmapSectionId}`} onClick={followColorByLink}>
+          Color by in the heatmap
+        </TextLink>
+        .
+      </p>
+      {isDefault ? null : (
+        <Button size="compact" onClick={restore}>
+          Reset to default
+        </Button>
+      )}
+    </div>
+  )
+}
+
+type GlanceKeyProps = CountedFactorsProps & {
+  showsLost: boolean
+  showsTimedOut: boolean
+}
+
+function GlanceKey({ showsLost, showsTimedOut, factors, onRestore }: GlanceKeyProps) {
+  return (
+    <div className="space-y-2 text-xs text-ink-muted">
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <HeatScaleKey />
+        {showsLost ? (
+          <span>
+            <span className="font-medium text-ink">
+              %<span className="hidden sm:inline"> lost</span>
+            </span>{' '}
+            events <MethodLink to="delivered-share">not delivered by the deadline</MethodLink>
+          </span>
+        ) : null}
+        {showsTimedOut ? (
+          <span className="inline-flex items-center gap-1">
+            <TimedOutIcon className="size-2.5 text-ink" /> every run timed out
+          </span>
+        ) : null}
+      </p>
+      <CountedFactors factors={factors} onRestore={onRestore} />
+    </div>
+  )
+}
+
+function OverallCell({ row }: { row: ScoreRow }) {
+  const note = row.score === null ? null : scaleCoverageNote(row.score)
+  return (
+    <span className="flex h-9 flex-col items-start justify-center">
+      <ScoreChip score={row.score} />
+      {note === null ? null : <span className="text-[0.6875rem] text-ink-muted">{note}</span>}
+    </span>
+  )
+}
+
+function PhoneOverall({ row }: { row: ScoreRow }) {
+  const note = row.score === null ? null : scaleCoverageNote(row.score)
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 sm:hidden">
+      <ScoreChip size="small" score={row.score} />
+      {note === null ? null : (
+        <span className="text-[0.6875rem] font-normal text-ink-muted">{note}</span>
+      )}
+    </span>
+  )
+}
+
+function ScaleColumnHeader({ scale }: { scale: number }) {
+  return (
+    <th
+      scope="col"
+      className="px-0.5 text-center align-bottom text-[0.6875rem] font-medium whitespace-nowrap sm:text-xs"
+    >
+      <span className="text-ink-muted">Scale </span>
+      {scale}
+      <span className="hidden text-[0.6875rem] font-normal text-ink-muted sm:block">
+        {subscriptionsShortText(scale)}
+      </span>
+    </th>
+  )
+}
+
+function GlanceHead({ scales }: { scales: readonly number[] }) {
+  const scaleHeaders = scales.map((scale) => <ScaleColumnHeader key={scale} scale={scale} />)
+  return (
+    <thead>
+      <tr>
+        <th
+          scope="col"
+          className="w-[36%] px-1 text-left align-bottom text-xs font-medium text-ink-muted sm:w-44"
+        >
+          Library<span className="sm:hidden"> · Score</span>
+        </th>
+        <th
+          scope="col"
+          className="hidden w-20 px-1 text-left align-bottom text-xs font-medium text-ink-muted sm:table-cell"
+        >
+          Score
+        </th>
+        {scaleHeaders}
+      </tr>
+    </thead>
+  )
+}
+
+const glance = resultsSections.glance
+
+function cellDomId(idPrefix: string, { technology, scale }: CellAddress) {
+  return `${idPrefix}-${technology}-${scale}`
+}
+
+export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl }: SectionProps) {
+  const idPrefix = useId()
+  const [focused, setFocused] = useState<CellAddress | null>(null)
+  const [factors, factorSelection] = useScoreFactors()
+  const board = scoreboardFor(data, factors)
+  const rows = board.rows.filter((row) => visibleTechnologies.includes(row.technology))
+  const lead = '0 is best, 4 is worst. Tap a cell to see why.'
+
+  if (rows.length === 0) {
+    return (
+      <Section id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+        <EmptyState title="No Score for the libraries shown">
+          None of the selected libraries has runs in this scenario.
+        </EmptyState>
+      </Section>
+    )
+  }
+
+  const size = { rows: rows.length, columns: board.scales.length }
+  const cellAt = ({ row, column }: GridPosition) => rows[row]?.cells[column] ?? null
+  const isFocusable = (position: GridPosition) => cellAt(position) !== null
+  const addressAt = ({ row, column }: GridPosition): CellAddress | null => {
+    const technology = rows[row]?.technology
+    const scale = board.scales[column]
+    return technology === undefined || scale === undefined ? null : { technology, scale }
+  }
+  const focusedPosition =
+    focused === null
+      ? null
+      : {
+          row: rows.findIndex((row) => row.technology === focused.technology),
+          column: board.scales.indexOf(focused.scale),
+        }
+  const tabStop =
+    focusedPosition !== null && isFocusable(focusedPosition)
+      ? focusedPosition
+      : firstFocusable(size, isFocusable)
+  const visibleCells = rows.flatMap((row) => row.cells)
+  const showsLost = visibleCells.some((cell) => lostShareOf(cell) !== null)
+  const showsTimedOut = visibleCells.some((cell) => cell?.state === 'timedOut')
+
+  function stepFrom(event: KeyboardEvent<HTMLButtonElement>, from: GridPosition) {
+    if (!isGridKey(event.key)) return
+    event.preventDefault()
+    const next = addressAt(stepInGrid(from, event.key, size, isFocusable))
+    if (next !== null) document.getElementById(cellDomId(idPrefix, next))?.focus()
+  }
+
+  return (
+    <Section id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <table className="-mx-1 w-[calc(100%+0.5rem)] table-fixed border-separate border-spacing-1">
+          <caption className="sr-only">
+            Score by library and app scale, {data.scenario.userCount} users, CPU ×{cpu}. Use the
+            arrow keys to move between cells.
+          </caption>
+          <GlanceHead scales={board.scales} />
+          <tbody>
+            {rows.map((row, rowIndex) => {
+              const style = palette.of(row.technology)
+              return (
+                <tr key={row.technology} data-tech={row.technology}>
+                  <th scope="row" className="px-1 text-left font-medium">
+                    <span className="flex items-center gap-1.5 text-sm leading-tight">
+                      <Marker slot={style} />
+                      <span className="min-w-0 break-words">{style.label}</span>
+                    </span>
+                    <PhoneOverall row={row} />
+                  </th>
+                  <td className="hidden px-1 sm:table-cell">
+                    <OverallCell row={row} />
+                  </td>
+                  {board.scales.map((scale, column) => {
+                    const position = { row: rowIndex, column }
+                    const address = { technology: row.technology, scale }
+                    return (
+                      <td key={scale} className="p-0">
+                        <ScoreCellButton
+                          domId={cellDomId(idPrefix, address)}
+                          style={style}
+                          cell={row.cells[column] ?? null}
+                          scale={scale}
+                          isTabStop={tabStop?.row === rowIndex && tabStop.column === column}
+                          onFocus={() => setFocused(address)}
+                          onKeyDown={(event) => stepFrom(event, position)}
+                        />
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        <GlanceKey
+          showsLost={showsLost}
+          showsTimedOut={showsTimedOut}
+          factors={factors}
+          onRestore={factorSelection.restoreDefault}
+        />
+      </div>
+    </Section>
+  )
+}

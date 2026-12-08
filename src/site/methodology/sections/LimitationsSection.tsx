@@ -1,0 +1,89 @@
+import type { ReactNode } from 'react'
+import { defaultScenario } from '../../../core/scenario.ts'
+import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
+import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
+import { MethodSection } from '../prose.tsx'
+import { TextLink } from '../../ui/TextLink.tsx'
+
+const anchors = methodologyAnchors
+
+type Limitation = { name: string; body: ReactNode }
+
+const limitations: readonly Limitation[] = [
+  {
+    name: 'A stress test',
+    body: `${defaultScenario.endScoreRate} score events a second plus app traffic is far denser than most products.`,
+  },
+  {
+    name: 'One machine, one browser',
+    body: 'Desktop Chrome on one laptop; other engines, phones and heat may reorder libraries.',
+  },
+  {
+    name: 'Load is a lower bound',
+    body: (
+      <>
+        It counts only the <TextLink href={`#${anchors.mainThreadLoad}`}>event windows</TextLink>.
+      </>
+    ),
+  },
+  {
+    name: `CPU ×${emulatedCpuSlowdown} is emulated`,
+    body: 'Fast caches and memory stay, and the page cannot verify it was on.',
+  },
+  {
+    name: 'Coarse timers',
+    body: 'Derive time is approximate; short event times are averages of many readings.',
+  },
+  {
+    name: 'Per-second views: one run',
+    body: (
+      <>
+        Only the <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> keeps them.
+      </>
+    ),
+  },
+  {
+    name: 'The Score saturates',
+    body: (
+      <>
+        Far past the last anchor, libraries look alike (
+        <TextLink href={`#${anchors.scoreCaveats}`}>caveats</TextLink>).
+      </>
+    ),
+  },
+  {
+    name: 'Instrumentation in the windows',
+    body: 'Render tracking costs all the same; timing derived values costs more for heavier recomputers.',
+  },
+  {
+    name: 'A plain board',
+    body: 'Heavier cards would shrink the store’s share of time, and the gaps.',
+  },
+  {
+    name: 'Deferred work must be declared',
+    body: (
+      <>
+        Unwrapped later-task rendering looks faster; the{' '}
+        <TextLink href={`#${anchors.countGate}`}>count gate</TextLink> catches it.
+      </>
+    ),
+  },
+]
+
+export function LimitationsSection() {
+  return (
+    <MethodSection
+      section={methodologySections.limitations}
+      takeaway="A stress test on one machine: compare the cost per event and the shape of the curves, not absolute numbers."
+    >
+      <dl className="grid gap-x-6 gap-y-4 text-sm leading-6 md:grid-cols-2">
+        {limitations.map((limitation) => (
+          <div key={limitation.name} className="border-l-2 border-warn/50 pl-3">
+            <dt className="font-semibold">{limitation.name}</dt>
+            <dd className="text-pretty">{limitation.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </MethodSection>
+  )
+}

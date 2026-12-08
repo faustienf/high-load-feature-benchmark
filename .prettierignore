@@ -1,0 +1,5 @@
+/dist
+/pnpm-lock.yaml
+/public/data
+/results
+/test/golden
