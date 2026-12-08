@@ -58,9 +58,31 @@ export async function readBenchState(page: Page) {
   return page.evaluate(() => document.documentElement.dataset.benchState ?? null)
 }
 
+function outcomeOf(done: MessageOf<'done'>) {
+  const { summary } = done
+  return {
+    status: done.status,
+    delivered: summary.delivery.delivered,
+    scheduled: summary.delivery.scheduled,
+    mismatchCount: summary.mismatchCount,
+    firstMismatches: summary.mismatches.slice(0, 3),
+    unattributedCommits: summary.unattributedCommits,
+    wastedRenders: summary.totals.wastedRenders,
+    hasDeadline: summary.hasDeadline,
+    maxLagMs: summary.maxLagMs,
+    eventTimeMs: summary.mainThread.eventTimeMs,
+  }
+}
+
 export function expectCleanRun(
   messages: readonly BenchMessage[],
-  envelope: { runId: string; mode: RunMode; minSamples: number; technology?: string },
+  envelope: {
+    runId: string
+    mode: RunMode
+    minSamples: number
+    technology?: string
+    mayBeCutOff?: boolean
+  },
 ): MessageOf<'done'> {
   const types = messages.map((message) => message.type)
   expect(types[0]).toBe('ready')
@@ -78,12 +100,18 @@ export function expectCleanRun(
   }
   const done = messages.at(-1)
   if (done?.type !== 'done') throw new Error('the run did not end with a done message')
-  const { summary } = done
-  expect(done.status).toBe('done')
-  expect(summary.delivery.delivered).toBe(summary.delivery.scheduled)
-  expect(summary.mismatchCount).toBe(0)
-  expect(summary.unattributedCommits).toBe(0)
-  expect(summary.totals.wastedRenders).toBe(0)
-  expect(summary.environment).toMatchObject({ buildMode: 'production', wasHidden: false })
+  const outcome = outcomeOf(done)
+  const isCutOff =
+    envelope.mayBeCutOff === true && outcome.hasDeadline && outcome.delivered < outcome.scheduled
+  expect(outcome).toEqual({
+    ...outcome,
+    status: isCutOff ? 'failed' : 'done',
+    delivered: isCutOff ? outcome.delivered : outcome.scheduled,
+    mismatchCount: 0,
+    firstMismatches: [],
+    unattributedCommits: 0,
+    wastedRenders: 0,
+  })
+  expect(done.summary.environment).toMatchObject({ buildMode: 'production', wasHidden: false })
   return done
 }

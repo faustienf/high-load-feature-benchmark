@@ -209,8 +209,8 @@ renders flash, and the queue builds no pass and saves nothing.
 - **gc and precise memory** come from the environment probe of the lab page. A visitor's Chrome
   runs without the bench flags, so both are false, and the harness check of every run agrees (see
   Environment); the validator wants the pass and its runs to agree.
-- **Saving**: the full pass is validated by `validateLabPass` (the shared `validatePass` with
-  drafts allowed, and a lab pass only), then the details stay on the picked run of each cell
+- **Saving**: the full pass is validated by `validateLabPass` (a lab pass only, then the checks
+  of the shared `validatePass` with drafts allowed), then the details stay on the picked run of each cell
   (`keepDetailsOfPickedRun`), the trimmed pass is validated again and stored in IndexedDB
   (database `state-bench`, store `datasets`, key `this-device`). A new queue replaces the stored
   one; a stopped or failed queue saves the runs that finished. When the browser blocks site

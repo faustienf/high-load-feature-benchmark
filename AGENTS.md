@@ -134,12 +134,12 @@ Never:
   `src/kit/tech.ts`, its own folder, `react` and the packages in its `meta.packages`, and nothing
   outside that technology imports those packages. `src/importBoundaries.test.ts` enforces the
   layers on the sources and `pnpm check:run-page` on the built `/run/` graph and site pages.
-- Kit components call technology hooks through the installed hook slot (`activeHooks`), never a
-  hook read from context: the React Compiler rejects dynamic hooks, and `pnpm check:compiler`
-  fails on any compile error.
+- Kit components call technology hooks via the installed slot (`activeHooks`), never from context:
+  the React Compiler rejects dynamic hooks, and `pnpm check:compiler` fails on any compile error.
 - `src/core`, `src/results` and `src/analysis` are plain TypeScript: no React or DOM, relative
   imports with the `.ts` extension, so scripts can run them with node.
-- Numbers must match `test/golden` bit for bit; moving a golden number changes the benchmark.
+- Numbers must match `test/golden` bit for bit (`Math.log` severities to 12 decimals: Node on
+  macOS and Linux differ in the last bit); moving a golden number changes the benchmark.
 - Pin dependencies exactly (`pnpm add -E`); `minimumReleaseAge` keeps packages under 7 days out.
 - Write code here; do not copy files from other repositories.
 

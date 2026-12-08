@@ -322,19 +322,28 @@ function requireMeasuredRules(
   if (options.isPublished) requirePublishedRules(pass)
 }
 
-export function validatePass(json: unknown, options: ValidationOptions): Pass {
+function loadKnownPass(json: unknown): Pass {
   const pass = loadPass(json)
   requireNoPrivateText(json, rootPath)
   requireLegacyIdentity(pass)
+  return pass
+}
+
+function requireConsistentPass(pass: Pass, options: ValidationOptions) {
   requireRunnableScenarios(pass)
   const runs = runsOf(pass)
   requireRunsOfTheirScenario(pass, runs)
   if (pass.schemaVersion === 2) requireMeasuredRules(pass, runs, options)
+}
+
+export function validatePass(json: unknown, options: ValidationOptions): Pass {
+  const pass = loadKnownPass(json)
+  requireConsistentPass(pass, options)
   return pass
 }
 
 export function validateLabPass(json: unknown): MeasuredPass {
-  const pass = validatePass(json, { allowDraft: true, isPublished: false })
+  const pass = loadKnownPass(json)
   if (pass.schemaVersion === 1) {
     throw new PassFormatError(
       rootPath,
@@ -347,5 +356,6 @@ export function validateLabPass(json: unknown): MeasuredPass {
       `this is a ${pass.harness} pass of pnpm bench; This device takes only results measured in the lab`,
     )
   }
+  requireConsistentPass(pass, { allowDraft: true, isPublished: false })
   return pass
 }

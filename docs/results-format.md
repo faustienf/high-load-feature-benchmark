@@ -98,9 +98,10 @@ The lab (`/lab/`, see [harness.md](harness.md#the-lab)) writes the same schema 2
   the rest from the environment probe of the lab page; `isGcExposed` and `isPreciseMemoryInfo`
   agree with the harness check of every run (both false without the bench flags).
 
-The lab validates with `validateLabPass`: `validatePass` with drafts allowed, then schema 2 and
-`harness: "lab"` only, so an import of the published legacy pass or of a `pnpm bench` pass is
-refused. A lab pass lives in the visitor's browser and never goes into `results/passes`, which
+The lab validates with `validateLabPass`: it loads the pass, refuses anything but schema 2 with
+`harness: "lab"`, then runs the checks of `validatePass` with drafts allowed. An import of the
+published legacy pass or of a `pnpm bench` pass is refused before the checks that build every
+schedule, so the refusal is instant. A lab pass lives in the visitor's browser and never goes into `results/passes`, which
 takes `pnpm bench` passes only (see What results:check rejects).
 
 ## Workload fingerprint

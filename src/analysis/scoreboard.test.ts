@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest'
+import { recordFromKeys } from '../core/recordFromKeys.ts'
 import type { Baseline, Score, ScoreCell, Scoreboard } from './scoreboard.ts'
 import { blockScheduleOf, buildScoreboard, formatScore, scaleCoverageNote } from './scoreboard.ts'
 import { originalRules } from './scoringRules.ts'
+import type { OriginalFactor } from './scoringRules.ts'
 import type { ScoreFactor } from './severity.ts'
-import type { BaselineFactor, GoldenScoreboard } from './testing/goldenCases.ts'
+import type { BaselineFactor, GoldenAnalysis, GoldenScoreboard } from './testing/goldenCases.ts'
 import {
   analysisGolden,
   goldenCases,
+  mapScaleCells,
   passScenarioLike,
   technologies,
 } from './testing/goldenCases.ts'
+
+const goldenDigits = 12
+
+function nearGolden(value: number | null) {
+  return value === null ? null : expect.closeTo(value, goldenDigits)
+}
 
 const baselineFactors: readonly BaselineFactor[] = [
   'eventTime',
@@ -37,6 +46,32 @@ function asGoldenScoreboard(board: Scoreboard): GoldenScoreboard {
       loadPercent: perBlock(cells, (cell) => cell.blocks.map((block) => block.loadPercent)),
     })),
   }
+}
+
+function withNearSeverities(golden: GoldenScoreboard | undefined) {
+  if (golden === undefined) throw new Error('the golden has no scoreboard for this factor set')
+  return {
+    ...golden,
+    rows: golden.rows.map((row) => ({
+      ...row,
+      score: row.score && { ...row.score, severity: nearGolden(row.score.severity) },
+      blocks: row.blocks.map((severities) => severities && severities.map(nearGolden)),
+    })),
+  }
+}
+
+function isLogarithmic(factor: OriginalFactor) {
+  return originalRules.factorRules[factor].scale.interpolation === 'logarithmic'
+}
+
+function withNearReadings(readings: GoldenAnalysis['readings']) {
+  return mapScaleCells(readings, (severitiesByFactor) =>
+    recordFromKeys(originalRules.factors, (factor) =>
+      isLogarithmic(factor)
+        ? severitiesByFactor[factor].map(nearGolden)
+        : severitiesByFactor[factor],
+    ),
+  )
 }
 
 function byTechnologyAndScale<Value>(board: Scoreboard, describe: (cell: ScoreCell) => Value) {
@@ -106,7 +141,7 @@ describe('Score and heatmap against the original', () => {
     ({ results, durationMs, cpuSlowdown, golden, setName, factors }) => {
       const scenario = { durationMs, cpuSlowdown }
       const board = buildScoreboard(results, scenario, factors, technologies, originalRules)
-      expect(asGoldenScoreboard(board)).toEqual(golden.scoreboards[setName])
+      expect(asGoldenScoreboard(board)).toEqual(withNearSeverities(golden.scoreboards[setName]))
     },
   )
 
@@ -123,7 +158,7 @@ describe('Score and heatmap against the original', () => {
       expect({
         readings: byTechnologyAndScale(board, factorSeverities),
         baselines: byTechnologyAndScale(board, baselineNames),
-      }).toEqual({ readings: golden.readings, baselines: golden.baselines })
+      }).toEqual({ readings: withNearReadings(golden.readings), baselines: golden.baselines })
     },
   )
 })

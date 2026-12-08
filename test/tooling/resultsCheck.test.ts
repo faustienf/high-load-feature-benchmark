@@ -220,6 +220,14 @@ describe('validateLabPass', () => {
         'pass.harness: this is a bench pass of pnpm bench; This device takes only results measured in the lab',
     })
   })
+
+  it('refuses a bench pass by its harness before it checks the runs against their scenario', () => {
+    const json = soundPassJson()
+    const runOfOtherScale = passDefects.find(({ defect }) => defect === 'a run of another scale')
+    if (runOfOtherScale === undefined) throw new Error('the defects have no run of another scale')
+    runOfOtherScale.inject(json)
+    expect(errorOf(() => validateLabPass(json)).path).toBe('pass.harness')
+  })
 })
 
 describe('published passes folder', () => {

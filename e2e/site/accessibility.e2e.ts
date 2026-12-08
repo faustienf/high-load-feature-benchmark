@@ -103,6 +103,7 @@ function readTargetSizes(): TargetReport {
     ...new Set([...document.querySelectorAll(interactive)].map(targetOf).filter(isRendered)),
   ]
   const rects = new Map(targets.map((target) => [target, target.getBoundingClientRect()]))
+  const lineBoxes = new Map(targets.map((target) => [target, [...target.getClientRects()]]))
 
   function centerOf(rect: DOMRect) {
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
@@ -122,7 +123,8 @@ function readTargetSizes(): TargetReport {
     const center = centerOf(rect)
     for (const [other, otherRect] of rects) {
       if (other === target || other.contains(target) || target.contains(other)) continue
-      if (circleTouchesRect(center, otherRect)) return false
+      const boxes = lineBoxes.get(other) ?? [otherRect]
+      if (boxes.some((box) => circleTouchesRect(center, box))) return false
       if (isUndersized(otherRect)) {
         const otherCenter = centerOf(otherRect)
         if (Math.hypot(center.x - otherCenter.x, center.y - otherCenter.y) < minimum) return false

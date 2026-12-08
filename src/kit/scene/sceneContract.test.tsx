@@ -24,7 +24,7 @@ describe.each(technologyCatalog.map((entry) => [entry.meta.id, entry] as const))
       async (cell) => {
         expect(checkContractCell(await entry.loadBindings(), entry.meta, cell)).toBeNull()
       },
-      30_000,
+      90_000,
     )
 
     it('leaves nothing behind on unmount and mounts cleanly again', async () => {

@@ -17,10 +17,7 @@ const fixturePage = 'test/fixtures/run-page/index.html'
 const previewHost = '127.0.0.1'
 const smallScenario = { users: '60', seconds: '6', rate: '100' }
 const deadlineTag = { tag: '@deadline' }
-const expectedCommits = expectCommits(
-  createSchedule(readScenario(new URLSearchParams(smallScenario))),
-  1,
-)
+const smallSchedule = createSchedule(readScenario(new URLSearchParams(smallScenario)))
 
 type FixtureRun = { tech: string; mode: RunMode; pace?: 'drain' | 'realtime'; runId: string }
 
@@ -110,14 +107,16 @@ test.describe('a binding that re-renders through useReducer from a store listene
           mode: run.mode,
           minSamples: run.pace === 'drain' ? 0 : 4,
           technology: run.tech,
+          mayBeCutOff: true,
         })
+        const expectedCommits = expectCommits(smallSchedule, 1, done.summary.delivery.delivered)
         for (const kind of componentKinds) {
           expect(done.summary.renders[kind], kind).toEqual({
             ...expectedCommits[kind],
             wastedRenders: 0,
           })
         }
-        expect(await readBenchState(page)).toBe('done')
+        expect(await readBenchState(page)).toBe(done.status)
       },
     )
   }

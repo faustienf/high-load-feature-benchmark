@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { limitScaleAt, originalRules, scoringRules } from './scoringRules.ts'
 import { maxSeverity, multipliedScale, severityOf } from './severity.ts'
+import type { FactorScale } from './severity.ts'
 import { analysisGolden, severityGridCases } from './testing/goldenCases.ts'
+
+const goldenDigits = 12
+
+function goldenSeverityOn(scale: FactorScale, severity: number) {
+  return scale.interpolation === 'logarithmic' ? expect.closeTo(severity, goldenDigits) : severity
+}
 
 const original = originalRules.factorRules
 
@@ -14,7 +21,9 @@ describe('severityOf under the original rules', () => {
 
   it.each(severityGridCases)('matches the original interpolation for $key', ({ key, grid }) => {
     const { scale } = original[key]
-    expect(grid.map(([value]) => [value, severityOf(value, scale)])).toEqual(grid)
+    expect(grid.map(([value]) => [value, severityOf(value, scale)])).toEqual(
+      grid.map(([value, severity]) => [value, goldenSeverityOn(scale, severity)]),
+    )
   })
 
   it('is 0 up to the first anchor and the maximum from the last one', () => {
