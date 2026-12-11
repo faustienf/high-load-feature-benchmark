@@ -21,10 +21,9 @@ default priority on a task of its own scheduler, so the views change after `disp
 ## Exceptions
 
 `no-input-memo`: every value is recomputed on every event, so each count is the number of events.
-The fixture pins no counts: it runs the browser-free steps and the Chrome runs of
-`e2e/fixture-runs.e2e.ts`, which check that every commit is credited to its event. The fixture is
-heavy, so on a slow machine its lab and manual runs may be cut off at the deadline; those runs
-then check the events delivered before the cut-off.
+The fixture pins no counts: it runs the browser-free steps and the drain and realtime count runs
+of `e2e/fixture-runs.e2e.ts`, which check its commits and that nearly every one is credited to its
+event.
 
 ## Expected recompute profile at 400 users, scale 1
 

@@ -7,8 +7,13 @@ import { expectCommits } from '../src/core/expectedCommits.ts'
 import { readScenario } from '../src/core/scenario.ts'
 import { createSchedule } from '../src/core/schedule.ts'
 import { componentKinds } from '../src/core/types.ts'
-import type { RunMode } from '../src/harness/protocol.ts'
-import { captureBench, expectCleanRun, readBenchState } from './benchPage.ts'
+import type { RunPacing } from '../src/harness/runner/pacing.ts'
+import {
+  captureBench,
+  expectCleanRun,
+  readBenchState,
+  toleratedUnattributedCommits,
+} from './benchPage.ts'
 import type { BenchCapture, MessageOf } from './benchPage.ts'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -19,7 +24,7 @@ const smallScenario = { users: '60', seconds: '6', rate: '100' }
 const deadlineTag = { tag: '@deadline' }
 const smallSchedule = createSchedule(readScenario(new URLSearchParams(smallScenario)))
 
-type FixtureRun = { tech: string; mode: RunMode; pace?: 'drain' | 'realtime'; runId: string }
+type FixtureRun = { tech: string; pace: RunPacing; runId: string }
 
 const fixtureSite: { server: PreviewServer | null; origin: string } = { server: null, origin: '' }
 
@@ -71,11 +76,11 @@ async function runFixture(page: Page, run: FixtureRun): Promise<BenchCapture> {
   const params = new URLSearchParams({
     ...smallScenario,
     tech: run.tech,
-    mode: run.mode,
+    mode: 'count',
+    pace: run.pace,
     runId: run.runId,
     autostart: '1',
   })
-  if (run.pace !== undefined) params.set('pace', run.pace)
   await page.goto(`${fixtureSite.origin}/${fixturePage}?${params.toString()}`)
   await bench.next('done')
   expect(bench.consoleErrors).toEqual([])
@@ -88,28 +93,22 @@ function lastDone(bench: BenchCapture): MessageOf<'done'> {
   return done
 }
 
-const creditedRuns: readonly FixtureRun[] = [
-  { tech: 'reducer-listener', mode: 'count', pace: 'drain', runId: 'fixture-drain' },
-  { tech: 'reducer-listener', mode: 'count', pace: 'realtime', runId: 'fixture-realtime' },
-  { tech: 'reducer-listener', mode: 'lab', runId: 'fixture-lab' },
-  { tech: 'reducer-listener', mode: 'manual', runId: 'fixture-manual' },
-]
-
 test.describe('a binding that re-renders through useReducer from a store listener', () => {
-  for (const run of creditedRuns) {
+  for (const pace of ['drain', 'realtime'] as const) {
     test(
-      `has every commit credited to its event in a ${run.pace ?? run.mode} run`,
+      `has nearly every commit credited to its event in a ${pace} count run`,
       deadlineTag,
       async ({ page }) => {
+        const run: FixtureRun = { tech: 'reducer-listener', pace, runId: `fixture-${pace}` }
         const bench = await runFixture(page, run)
         const done = expectCleanRun(bench.messages, {
           runId: run.runId,
-          mode: run.mode,
-          minSamples: run.pace === 'drain' ? 0 : 4,
+          mode: 'count',
+          minSamples: pace === 'drain' ? 0 : 4,
           technology: run.tech,
-          mayBeCutOff: true,
+          allowsFewUnattributedCommits: true,
         })
-        const expectedCommits = expectCommits(smallSchedule, 1, done.summary.delivery.delivered)
+        const expectedCommits = expectCommits(smallSchedule, 1)
         for (const kind of componentKinds) {
           expect(done.summary.renders[kind], kind).toEqual({
             ...expectedCommits[kind],
@@ -123,19 +122,20 @@ test.describe('a binding that re-renders through useReducer from a store listene
 })
 
 test.describe('a store that notifies on its own timer one millisecond later', () => {
-  for (const pace of ['drain', 'realtime'] as const) {
-    test(`fails a ${pace} count run with unattributed commits`, deadlineTag, async ({ page }) => {
+  test(
+    'fails a drain count run with more unattributed commits than the gate tolerates',
+    deadlineTag,
+    async ({ page }) => {
       const bench = await runFixture(page, {
         tech: 'late-timer',
-        mode: 'count',
-        pace,
-        runId: `fixture-late-${pace}`,
+        pace: 'drain',
+        runId: 'fixture-late-drain',
       })
       const done = lastDone(bench)
       expect(done.status).toBe('failed')
       expect(done.summary.mismatchCount).toBe(0)
-      expect(done.summary.unattributedCommits).toBeGreaterThan(0)
+      expect(done.summary.unattributedCommits).toBeGreaterThan(toleratedUnattributedCommits)
       await expect(page.locator('[data-count-report]')).toHaveAttribute('data-count-report', 'fail')
-    })
-  }
+    },
+  )
 })

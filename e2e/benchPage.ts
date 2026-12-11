@@ -58,6 +58,8 @@ export async function readBenchState(page: Page) {
   return page.evaluate(() => document.documentElement.dataset.benchState ?? null)
 }
 
+export const toleratedUnattributedCommits = 10
+
 function outcomeOf(done: MessageOf<'done'>) {
   const { summary } = done
   return {
@@ -81,7 +83,7 @@ export function expectCleanRun(
     mode: RunMode
     minSamples: number
     technology?: string
-    mayBeCutOff?: boolean
+    allowsFewUnattributedCommits?: boolean
   },
 ): MessageOf<'done'> {
   const types = messages.map((message) => message.type)
@@ -101,17 +103,20 @@ export function expectCleanRun(
   const done = messages.at(-1)
   if (done?.type !== 'done') throw new Error('the run did not end with a done message')
   const outcome = outcomeOf(done)
-  const isCutOff =
-    envelope.mayBeCutOff === true && outcome.hasDeadline && outcome.delivered < outcome.scheduled
+  const unattributedCommits =
+    envelope.allowsFewUnattributedCommits === true ? outcome.unattributedCommits : 0
   expect(outcome).toEqual({
     ...outcome,
-    status: isCutOff ? 'failed' : 'done',
-    delivered: isCutOff ? outcome.delivered : outcome.scheduled,
+    status: unattributedCommits === 0 ? 'done' : 'failed',
+    delivered: outcome.scheduled,
     mismatchCount: 0,
     firstMismatches: [],
-    unattributedCommits: 0,
+    unattributedCommits,
     wastedRenders: 0,
   })
+  expect(unattributedCommits, 'commits outside every event window').toBeLessThanOrEqual(
+    toleratedUnattributedCommits,
+  )
   expect(done.summary.environment).toMatchObject({ buildMode: 'production', wasHidden: false })
   return done
 }

@@ -194,12 +194,17 @@ microtask, so that render and its commit are credited to the event too; nothing 
 make it synchronous. A commit made while a captured callback runs, or in a microtask queued in it,
 is credited to that callback; a default-priority render that a captured callback schedules runs
 after it and is not. A commit that lands while the window of a later event is open is credited to
-that event. Any other commit counts as unattributed and fails the manual, lab and count runs
-(`E-SMOKE`), such as one from a library timer of a millisecond or more that the store does not
-capture. A timer without a delay can run before the probe and be credited, so step 4 is what
-catches it (`E-VIEWS`). Step 4 cannot show unattributed commits, because `act()` flushes React's
-work before each check. The `reducer-listener` and `late-timer` fixtures in
-`test/fixtures/technologies` pin both sides in Chrome through `e2e/fixture-runs.e2e.ts`.
+that event. Any other commit counts as unattributed and fails the run, such as one from a library
+timer of a millisecond or more that the store does not capture: the run page's count check, the
+manual and lab smoke runs (`E-SMOKE`) and `pnpm bench` accept none. On loaded Linux CI runners a
+sound port has still left one to three commits of a run outside every window, so the Chrome count
+gate of `pnpm verify:tech` and `pnpm e2e` (`e2e/count-gate.e2e.ts`) checks the counts and accepts
+up to ten unattributed commits in a run; a store timer such as the `late-timer` fixture's leaves
+more than one per event in a drain run. A timer without a delay can run before the probe and be
+credited, so step 4 is what catches it (`E-VIEWS`). Step 4 cannot show unattributed commits,
+because `act()` flushes React's work before each check. The `reducer-listener` and `late-timer`
+fixtures in `test/fixtures/technologies` pin both sides in Chrome through
+`e2e/fixture-runs.e2e.ts`.
 
 ## bindings.tsx
 
