@@ -9,12 +9,13 @@ import type {
   ScoreCell,
 } from '../../../analysis/scoreboard.ts'
 import { isBlockFactor } from '../../../analysis/scoreboard.ts'
-import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import type { FactorScale } from '../../../analysis/severity.ts'
 import { maxSeverity, severityOf } from '../../../analysis/severity.ts'
 import { itemAt } from '../../../core/itemAt.ts'
 import { formatFixed } from '../../format/alignedFormat.ts'
+import { capitalized } from '../../format/caseText.ts'
 import type { AmountFormat } from './factorAmounts.ts'
 import {
   amountFormatter,
@@ -32,7 +33,7 @@ import {
   isLimit,
   limitLabelOf,
 } from './factorScales.ts'
-import { capitalized, factorLabels, lowerCaseFactor } from './factorText.ts'
+import { factorLabels, lowerCaseFactor } from './factorText.ts'
 import { lostText, percentText } from '../../format/numberText.ts'
 import { exactSeverity, severityText } from '../../format/severityText.ts'
 import { deliveredShareOf } from './deliveredShare.ts'
@@ -319,7 +320,7 @@ function workingOf(
 }
 
 function enabledInOrder(enabled: readonly CurrentFactor[]) {
-  return scoringRules.factors.filter((factor) => enabled.includes(factor))
+  return shownFactors.filter((factor) => enabled.includes(factor))
 }
 
 const shortRatioLimit = 10

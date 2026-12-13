@@ -9,7 +9,7 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { Disclosure } from '../../ui/Disclosure.tsx'
 import { EmptyState } from '../../ui/EmptyState.tsx'
-import { Section } from '../../ui/Section.tsx'
+import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
@@ -71,9 +71,9 @@ function ScaleBody({ data, scale, scaleControl, visibleTechnologies, palette }: 
   const runs = passRuns.filter(({ technology }) => visibleTechnologies.includes(technology))
   if (runs.length === 0) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         {scaleControl}
-        <p className="grid min-h-50 place-items-center rounded-md border border-dashed border-line px-4 text-center text-sm text-ink-muted">
+        <p className="grid min-h-50 place-items-center rounded-sm border border-dashed border-line-strong px-4 text-center text-sm text-ink-muted">
           None of the selected libraries has per-second data at scale {scale}.
         </p>
       </div>
@@ -81,7 +81,7 @@ function ScaleBody({ data, scale, scaleControl, visibleTechnologies, palette }: 
   }
   const { view, charts } = perSecondCharts(passRuns, visibleTechnologies, data.scenario, palette)
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <MetricTabs
         idPrefix="per-second"
         switchLabel="Metric per second"
@@ -93,7 +93,7 @@ function ScaleBody({ data, scale, scaleControl, visibleTechnologies, palette }: 
       />
       <Disclosure look="boxed" summary={`Whole run at scale ${scale}`}>
         <div className="space-y-3">
-          <p className="max-w-prose text-sm text-ink-muted">
+          <p className="max-w-prose text-sm leading-6 text-ink-muted">
             The same runs as the chart. Mean per event is weighted by the events of each second; the
             other figures are the worst second of the run. Run tells which of the counted runs the
             lines show.
@@ -121,7 +121,7 @@ export function PerSecond({ data, visibleTechnologies, palette, cpuControl }: Se
       ? chosenScale
       : largestDetailsScale(data.results, data.technologies)
   return (
-    <Section id={id} title={title} lead={leadFor(data.scenario)} actions={cpuControl}>
+    <ResultsSection id={id} title={title} lead={leadFor(data.scenario)} actions={cpuControl}>
       {scale === null ? (
         <EmptyState title="No per-second data in this scenario">
           These results were saved without the samples of each second, so only the summaries above
@@ -148,6 +148,6 @@ export function PerSecond({ data, visibleTechnologies, palette, cpuControl }: Se
           }
         />
       )}
-    </Section>
+    </ResultsSection>
   )
 }

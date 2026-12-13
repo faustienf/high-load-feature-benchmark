@@ -25,7 +25,7 @@ function Track({ axis, row }: { axis: GrowthAxis; row: GrowthRow }) {
       {growth === null || growth.min === growth.max ? null : (
         <>
           <span
-            className="absolute top-1/2 h-1 -translate-y-1/2"
+            className="absolute top-1/2 h-1 -translate-y-1/2 opacity-60"
             style={{
               left: percent(positionOn(axis, growth.min)),
               width: percent(positionOn(axis, growth.max) - positionOn(axis, growth.min)),
@@ -35,7 +35,7 @@ function Track({ axis, row }: { axis: GrowthAxis; row: GrowthRow }) {
           {[growth.min, growth.max].map((end, index) => (
             <span
               key={index}
-              className="absolute inset-y-0 w-0.5 -translate-x-1/2"
+              className="absolute inset-y-0 w-0.5 -translate-x-1/2 opacity-60"
               style={{ left: percent(positionOn(axis, end)), backgroundColor: style.color }}
             />
           ))}
@@ -46,7 +46,7 @@ function Track({ axis, row }: { axis: GrowthAxis; row: GrowthRow }) {
           className="absolute top-1/2 grid -translate-1/2 place-items-center"
           style={{ left: percent(positionOn(axis, growth.median)) }}
         >
-          <Marker slot={style} />
+          <Marker slot={style} className="size-2.5 bg-chart-surface" />
         </span>
       )}
     </div>
@@ -68,7 +68,7 @@ function GrowthValue({
   const text = growthFormat.spread(growth.median, growth.min, growth.max)
   const runs = text.range === null ? 'the same in every run' : `across runs ${text.range}`
   return (
-    <span className="font-medium whitespace-nowrap">
+    <span className="font-bold whitespace-nowrap">
       {text.value}
       <span className="sr-only">{` per 100 users; ${runs}`}</span>
     </span>
@@ -137,10 +137,12 @@ export function GrowthPanel({
   return (
     <figure aria-labelledby={titleId} className={`min-w-0 ${className ?? ''}`}>
       <figcaption className="space-y-0.5">
-        <h4 id={titleId} className={hasTitle ? 'font-semibold tracking-tight' : 'sr-only'}>
+        <h4 id={titleId} className={hasTitle ? 'text-sm font-bold' : 'sr-only'}>
           {metric.title}
         </h4>
-        <p className="text-sm text-ink-muted">{metric.unit} per 100 users · lower is better ↓</p>
+        <p className="text-xs leading-6 text-ink-muted">
+          {metric.unit} per 100 users · lower is better ↓
+        </p>
       </figcaption>
       <ul className="mt-1 divide-y divide-line border-b border-line">
         {rows.map((row) => (

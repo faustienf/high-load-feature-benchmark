@@ -1,9 +1,9 @@
-import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { isLastFactorOn } from '../../state/scoreFactors.ts'
-import { CheckIcon } from '../../ui/sectionIcons.tsx'
+import { checkboxLook, labelFocusLook, toggleLook } from '../../ui/choiceLooks.ts'
 import { ScrollLane } from '../../ui/ScrollLane.tsx'
-import { factorChipLabels } from './factorDetails.ts'
+import { FactorTerm } from './FactorSymbol.tsx'
 import { factorLabels } from './factorText.ts'
 import { colorById } from './heatmapRequest.ts'
 
@@ -15,15 +15,15 @@ type ColorByProps = {
 export function ColorBy({ factors, onToggle }: ColorByProps) {
   return (
     <fieldset id={colorById} className="max-w-full min-w-0">
-      <legend className="mb-1 text-xs font-medium text-ink-muted">Color by</legend>
-      <ScrollLane className="-mx-1">
-        <div className="flex w-max gap-1.5 p-1">
-          {scoringRules.factors.map((factor) => {
+      <legend className="mb-1 text-xs text-ink-muted">Color by</legend>
+      <ScrollLane className="-mx-1 sm:overflow-visible sm:[mask-image:none]">
+        <div className="flex w-max gap-2 p-1 sm:w-auto sm:flex-wrap">
+          {shownFactors.map((factor) => {
             const isOn = factors.includes(factor)
             return (
               <label
                 key={factor}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-dashed border-line-strong px-3 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none has-checked:border-solid has-checked:border-ink-muted has-checked:bg-surface-raised has-checked:pl-2 has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed sm:text-sm"
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-2 text-[0.8125rem] whitespace-nowrap select-none has-disabled:cursor-not-allowed sm:text-sm ${toggleLook} ${labelFocusLook}`}
               >
                 <input
                   type="checkbox"
@@ -31,10 +31,9 @@ export function ColorBy({ factors, onToggle }: ColorByProps) {
                   disabled={isLastFactorOn(factors, factor)}
                   aria-label={factorLabels[factor]}
                   onChange={() => onToggle(factor)}
-                  className="sr-only"
+                  className={`${checkboxLook()} focus-visible:outline-none`}
                 />
-                {isOn ? <CheckIcon /> : null}
-                {factorChipLabels[factor]}
+                <FactorTerm factor={factor} />
               </label>
             )
           })}

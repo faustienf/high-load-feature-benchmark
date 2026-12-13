@@ -39,7 +39,7 @@ export const perSecondMetrics: readonly PerSecondMetric[] = [
   {
     id: 'event',
     tab: 'Per event',
-    title: 'Main-thread time per event',
+    title: 'Main thread per event',
     axis: { kind: 'log', unit: 'ms', minRange: 1 },
     read: readEventTime,
     wholeRun: { label: 'Mean per event', of: eventWeightedMeanMs },

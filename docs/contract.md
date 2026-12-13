@@ -23,11 +23,10 @@ files and any other file with `E-META`, because its checks read only these.
 The run page finds every folder through `import.meta.glob` in `src/technologies/metas.ts` and
 `src/technologies/catalog.ts`, and the smoke tests and the count gate list the folders with
 `readdirSync` in `e2e/gatePlan.ts`, so a new folder is picked up by itself. The site shows a
-technology once a published pass holds it, under the `label` and with the color and marker of the
-`paletteSlot` of its `meta.ts`, and lists its `equalityTools` and `notes` in Libraries as the
-current port's. The site reads `meta.ts` alone, through `src/technologies/metas.ts`, never a store,
-the bindings or a library package. A technology changes only its folder, `package.json` and the
-lockfile.
+technology once a published pass holds it, under the `label` and in the color of the `paletteSlot`
+of its `meta.ts`, and lists its `equalityTools` and `notes` in Libraries as the current port's. The
+site reads `meta.ts` alone, through `src/technologies/metas.ts`, never a store, the bindings or a
+library package. A technology changes only its folder, `package.json` and the lockfile.
 
 A file in the folder imports only `src/kit/tech.ts` (as `'../../kit/tech.ts'`), files of its own
 folder, `react` and the packages listed in `meta.packages`. Nothing outside the folder imports those
@@ -55,7 +54,7 @@ bundled without that (an optional peer such as `immer` behind a middleware) is a
 | `variantOf`        | variants             | the id this technology varies; `pnpm new-tech --from` writes it                                                                                                                                                                                                                                                                              |
 | `exceptions`       | no                   | `no-input-memo` or `fixed-inputs`, `no-memo` and `library-timer`, see [Exceptions](#exceptions)                                                                                                                                                                                                                                              |
 | `timerMovedValues` | with `library-timer` | the derived values the library timer moves, by name (`['selectedDetails']`); required with `library-timer`, refused without it, and exactly the values the owner approved for the id in `timerMovedApprovals` (`src/harness/goldenCounts.ts`); their recomputes are checked only to be at least the reference, see [Exceptions](#exceptions) |
-| `paletteSlot`      | yes                  | written by `pnpm new-tech`: for an id of a published pass, the slot the site already shows it in, else the first free slot of `src/site/palette/slots.ts` (0 to 9); the site's color and marker of the technology; leave it as it is                                                                                                         |
+| `paletteSlot`      | yes                  | written by `pnpm new-tech`: for an id of a published pass, the slot the site already shows it in, else the first free slot of `src/site/palette/slots.ts` (0 to 9); the site's color of the technology; leave it as it is                                                                                                                    |
 
 ## store.ts
 

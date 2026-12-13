@@ -5,6 +5,7 @@ import { judgeReading } from '../../../analysis/scoreboard.ts'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { maxSeverity, severityOf } from '../../../analysis/severity.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { itemAt } from '../../../core/itemAt.ts'
 import { SeverityChip } from '../../palette/SeverityChip.tsx'
 import { exactSeverity } from '../../format/severityText.ts'
@@ -16,7 +17,7 @@ import {
 } from '../../sections/heatmap/blockReadout.ts'
 import { amountFormatter, ratioText } from '../../sections/heatmap/factorAmounts.ts'
 import type { AmountFormat } from '../../sections/heatmap/factorAmounts.ts'
-import { factorChipLabels } from '../../sections/heatmap/factorDetails.ts'
+import { FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
 import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 import {
   factorScaleUses,
@@ -27,12 +28,14 @@ import {
   limitsGrowWithCpu,
   scaleLabelOf,
 } from '../../sections/heatmap/factorScales.ts'
-import { capitalized, factorLabels, lowerCaseFactor } from '../../sections/heatmap/factorText.ts'
+import { capitalized } from '../../format/caseText.ts'
+import { factorLabels, lowerCaseFactor } from '../../sections/heatmap/factorText.ts'
 import { Readout } from '../../ui/Readout.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
 import { ChoiceChips } from './ChoiceChips.tsx'
 import { JudgementGauges } from './JudgementGauges.tsx'
+import { blockCellsMask } from './diagramLooks.ts'
 import {
   bestDomainOf,
   domainOf,
@@ -160,6 +163,12 @@ function exploreOneWay(use: ScaleUse, value: number): Exploration {
   }
 }
 
+const sliderTrackLook =
+  '[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-line-strong [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-line-strong'
+
+const sliderThumbLook =
+  '[&::-webkit-slider-thumb]:-mt-2 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-xs [&::-webkit-slider-thumb]:bg-ink [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-xs [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-ink'
+
 type SliderProps = {
   step: number
   label: string
@@ -189,7 +198,7 @@ function Slider({ step, label, valueText, describedBy, anchorSteps = [], onStep 
       aria-label={label}
       aria-valuetext={valueText}
       aria-describedby={describedBy}
-      className="-mx-2 block h-11 w-[calc(100%+1rem)] cursor-pointer accent-accent"
+      className={`-mx-1.5 block h-11 w-[calc(100%+0.75rem)] cursor-pointer appearance-none bg-transparent ${sliderTrackLook} ${sliderThumbLook}`}
     />
   )
 }
@@ -223,9 +232,9 @@ export function SeverityExplorer() {
     <figure className="space-y-3">
       <ChoiceChips
         label="Factor"
-        options={scoringRules.factors.map((option) => ({
+        options={shownFactors.map((option) => ({
           value: option,
-          label: factorChipLabels[option],
+          label: <FactorTerm factor={option} />,
         }))}
         value={factor}
         onChange={chooseFactor}
@@ -245,8 +254,8 @@ export function SeverityExplorer() {
         )}
         <div
           aria-hidden="true"
-          className="h-3 rounded-full ring-1 ring-line ring-inset"
-          style={{ backgroundImage: trackGradient(use) }}
+          className="h-3"
+          style={{ backgroundImage: trackGradient(use), maskImage: blockCellsMask }}
         />
         <AnchorTicks use={use} />
         <Slider
@@ -261,7 +270,7 @@ export function SeverityExplorer() {
           <label className="block text-xs text-ink-muted">
             <span>
               Lowest {lowerCaseFactor(factor)} in the block:{' '}
-              <span className="font-medium whitespace-nowrap text-ink">
+              <span className="font-bold whitespace-nowrap text-ink">
                 {format(Math.min(best, value))}
               </span>
             </span>
@@ -284,7 +293,7 @@ export function SeverityExplorer() {
         </p>
         {exploration.reading === null ? (
           exploration.lines.map((line) => (
-            <p key={line} className="font-mono text-[0.8125rem] leading-6 break-words">
+            <p key={line} className="text-[0.8125rem] leading-6 break-words">
               {line}
             </p>
           ))

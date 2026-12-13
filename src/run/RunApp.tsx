@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Scenario } from '../core/types.ts'
 import { recomputeExceptionOf, timerMovedValuesOf } from '../kit/contractNames.ts'
 import { SceneRoot } from '../kit/scene/SceneRoot.tsx'
 import { BoardScaler } from './BoardScaler.tsx'
@@ -10,8 +11,11 @@ import { FailurePanel } from './FailurePanel.tsx'
 import { formatWhole } from './format.ts'
 import { useProgressValue } from './progressStore.ts'
 import { RunErrorBoundary } from './RunErrorBoundary.tsx'
+import { restartLinkLook, startButtonLook } from './runButtonLooks.ts'
+import { highlightCheckboxLook } from './runChoiceLooks.ts'
+import { RunPanel } from './RunPanel.tsx'
 import type { RunSession } from './runSession.ts'
-import { StatusBar } from './StatusBar.tsx'
+import { LiveReadings, StatusBar } from './StatusBar.tsx'
 import { SummaryTable } from './SummaryTable.tsx'
 
 type SessionProps = { session: RunSession }
@@ -54,6 +58,7 @@ function CountReportWhenDone({ session }: SessionProps) {
       exception={recomputeExceptionOf(session.meta.exceptions)}
       timerMovedValues={timerMovedValuesOf(session.meta)}
       check={recomputeCheckOf(session, summary)}
+      className="max-w-[980px]"
     />
   )
 }
@@ -79,6 +84,7 @@ function ResultsWhenDone({ session }: SessionProps) {
         exception={recomputeExceptionOf(session.meta.exceptions)}
         timerMovedValues={timerMovedValuesOf(session.meta)}
         check={recomputeCheckOf(session, summary)}
+        mark="5"
       />
     </>
   )
@@ -86,24 +92,36 @@ function ResultsWhenDone({ session }: SessionProps) {
 
 function MeasuredRun({ session }: SessionProps) {
   return (
-    <main className="flex flex-col gap-4 p-4">
+    <main className="flex flex-col gap-4 bg-canvas p-4">
       <RunScene session={session} />
       {session.params.mode === 'count' ? <CountReportWhenDone session={session} /> : null}
     </main>
   )
 }
 
-function scenarioLine({ params }: RunSession) {
-  const { userCount, scale, durationMs, startScoreRate, endScoreRate, cpuSlowdown } =
-    params.scenario
-  const parts = [
-    `${formatWhole(userCount)} users`,
-    `app scale ${scale}`,
-    `${formatWhole(durationMs / 1000)} s`,
-    `score events ${formatWhole(startScoreRate)}→${formatWhole(endScoreRate)} per second`,
-  ]
-  if (cpuSlowdown > 1) parts.push(`CPU ×${cpuSlowdown}`)
-  return parts.join(' · ')
+function ScenarioPair({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3 sm:justify-start sm:gap-2">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="font-bold">{value}</dd>
+    </div>
+  )
+}
+
+function ScenarioPairs({ scenario }: { scenario: Scenario }) {
+  const { userCount, scale, durationMs, startScoreRate, endScoreRate, cpuSlowdown } = scenario
+  return (
+    <dl className="grid w-full min-w-0 gap-y-0.5 text-sm leading-6 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-5">
+      <ScenarioPair label="Users" value={formatWhole(userCount)} />
+      <ScenarioPair label="App scale" value={formatWhole(scale)} />
+      <ScenarioPair label="Duration" value={`${formatWhole(durationMs / 1000)} s`} />
+      <ScenarioPair
+        label="Score events"
+        value={`${formatWhole(startScoreRate)}→${formatWhole(endScoreRate)} / s`}
+      />
+      <ScenarioPair label="CPU" value={`×${formatWhole(cpuSlowdown)}`} />
+    </dl>
+  )
 }
 
 function restartUrl() {
@@ -121,6 +139,7 @@ function rememberHighlight(isOn: boolean) {
 function ManualRun({ session }: SessionProps) {
   const [isStarted, setIsStarted] = useState(session.params.autostart)
   const [isHighlighting, setIsHighlighting] = useState(session.params.highlight)
+  const seconds = session.params.scenario.durationMs / 1000
 
   function start() {
     session.beginMount()
@@ -134,53 +153,65 @@ function ManualRun({ session }: SessionProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1012px] flex-col gap-4 px-4 py-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-ink-muted">Manual run</p>
-          <h1 className="text-xl font-semibold">{session.meta.label}</h1>
-          <p className="text-sm text-ink-muted">{scenarioLine(session)}</p>
+    <div className="flex min-h-dvh flex-col">
+      <div className="border-b border-line-strong bg-canvas text-ink scheme-dark">
+        <div className="mx-auto max-w-[1046px] p-4">
+          <RunPanel
+            as="header"
+            headingLevel={1}
+            tint={1}
+            mark="1"
+            title={session.meta.label}
+            actions="Manual run"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <ScenarioPairs scenario={session.params.scenario} />
+              <div className="flex w-full items-center justify-between gap-4 sm:ml-auto sm:w-auto">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm has-disabled:cursor-not-allowed has-disabled:text-ink-muted">
+                  <input
+                    type="checkbox"
+                    className={highlightCheckboxLook}
+                    checked={isHighlighting}
+                    disabled={isStarted}
+                    onChange={(event) => toggleHighlight(event.currentTarget.checked)}
+                  />
+                  Highlight renders
+                </label>
+                {isStarted ? (
+                  <a href={restartUrl()} className={restartLinkLook}>
+                    Restart
+                  </a>
+                ) : (
+                  <button type="button" onClick={start} className={startButtonLook}>
+                    Start
+                  </button>
+                )}
+              </div>
+            </div>
+          </RunPanel>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-accent"
-              checked={isHighlighting}
-              disabled={isStarted}
-              onChange={(event) => toggleHighlight(event.currentTarget.checked)}
-            />
-            Highlight renders
-          </label>
+      </div>
+      <main className="mx-auto flex w-full max-w-[1046px] flex-1 flex-col gap-3 px-4 py-4">
+        <LiveReadings progress={session.progress} seconds={seconds} />
+        <FailureWhenSetupFails session={session} />
+        <RunPanel title="App under test" tint="neutral" mark="3">
           {isStarted ? (
-            <a
-              href={restartUrl()}
-              className="rounded-md border border-line-strong px-4 py-2 text-sm font-medium hover:bg-surface-raised"
-            >
-              Restart
-            </a>
+            <RunScene session={session} />
           ) : (
-            <button
-              type="button"
-              onClick={start}
-              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
-            >
-              Start
-            </button>
+            <p className="rounded-sm border border-dashed border-line-strong p-4 text-sm leading-6 text-ink-muted sm:p-6">
+              Start mounts the board, warms up for a second and plays the scenario. Green flashes
+              mark renders that changed what a component shows, red flashes mark wasted renders.
+            </p>
           )}
-        </div>
-      </header>
-      <StatusBar progress={session.progress} seconds={session.params.scenario.durationMs / 1000} />
-      <FailureWhenSetupFails session={session} />
-      {isStarted ? (
-        <RunScene session={session} />
-      ) : (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-sm text-ink-muted">
-          Start mounts the board, warms up for a second and plays the scenario. Green flashes mark
-          renders that changed what a component shows, red flashes mark wasted renders.
-        </p>
-      )}
-      <ResultsWhenDone session={session} />
+        </RunPanel>
+        <ResultsWhenDone session={session} />
+      </main>
+      <StatusBar
+        progress={session.progress}
+        seconds={seconds}
+        mode={session.params.mode}
+        technology={session.meta.id}
+      />
     </div>
   )
 }

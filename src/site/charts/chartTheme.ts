@@ -10,7 +10,7 @@ export type ChartColors = {
 
 const colorTokens: Readonly<Record<keyof ChartColors, string>> = {
   text: '--color-ink-muted',
-  grid: '--color-line',
+  grid: '--color-line-strong',
   cursor: '--color-line-strong',
   surface: '--color-chart-surface',
   band: '--color-surface-raised',

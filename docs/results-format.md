@@ -110,9 +110,9 @@ takes `pnpm bench` passes only (see What results:check rejects).
 `src/core`, `src/harness`, `src/kit` and `src/run` (the run page: its status bar, board scaler,
 session and progress store), of the run page entry (`src/entries/run.tsx`, `run/index.html`), the
 technology loader (`src/technologies/catalog.ts`), the theme boot script that keeps measured
-boards light (`scripts/vite-theme-boot.ts`), the build config that shapes the `/run/` bundle
-(`vite.config.ts`, `scripts/react-compiler-options.ts`), and of `src/styles/run.css` and
-`src/styles/tokens.css` (`scripts/workloadFingerprint.ts`). The compiled run CSS takes its classes
+pages light (`scripts/vite-theme-boot.ts`), the build config that shapes the `/run/` bundle
+(`vite.config.ts`, `scripts/react-compiler-options.ts`), and of `src/styles/run.css`,
+`src/styles/tokens.css` and `src/styles/meters.css` (`scripts/workloadFingerprint.ts`). The compiled run CSS takes its classes
 from `src/run` and `src/kit` (`@source`), which the fingerprint covers. `pnpm bench` takes it
 before the build and again after the queue. When a pass carries the current `workload` version but
 another fingerprint, the workload changed without a version bump, and `results:check` fails until

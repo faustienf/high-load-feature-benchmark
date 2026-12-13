@@ -29,7 +29,7 @@ function SpreadCell({ spread, format }: SpreadCellProps) {
   const text = format.spread(spread.median, spread.min, spread.max)
   return (
     <>
-      <span className="block font-medium">{text.value}</span>
+      <span className="block">{text.value}</span>
       {text.range === null ? null : (
         <span className="block text-xs text-ink-muted">{text.range}</span>
       )}

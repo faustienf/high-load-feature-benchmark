@@ -18,7 +18,7 @@ type NumberStyle = {
 
 type ColumnStyle = NumberStyle & {
   isInSeconds: boolean
-  keepsTenthBelowWhole: boolean
+  keepsTenthAtEnds: boolean
   sharesRangeSign: boolean
 }
 
@@ -41,19 +41,38 @@ export function fixedNumber(value: number, digits: number, options: AlignedOptio
   return numberFormatOf({ digits, isSigned: options.isSigned ?? false }).format(value)
 }
 
-function withUnit(number: string, unit: ValueUnit, isInSeconds: boolean) {
+export type ColumnUnit = 'ms' | 's' | 'MB' | '%' | '×' | ''
+
+function columnUnitOf(unit: ValueUnit, isInSeconds: boolean): ColumnUnit {
   switch (unit) {
     case 'ms':
-      return isInSeconds ? `${number} s` : `${number} ms`
+      return isInSeconds ? 's' : 'ms'
+    case 'count':
+      return ''
     case 'MB':
-      return `${number} MB`
+    case '%':
+    case '×':
+      return unit
+  }
+}
+
+export function withColumnUnit(number: string, unit: ColumnUnit) {
+  switch (unit) {
+    case 'ms':
+    case 's':
+    case 'MB':
+      return `${number} ${unit}`
     case '%':
       return `${number}%`
     case '×':
       return `×${number}`
-    case 'count':
+    case '':
       return number
   }
+}
+
+function withUnit(number: string, unit: ValueUnit, isInSeconds: boolean) {
+  return withColumnUnit(number, columnUnitOf(unit, isInSeconds))
 }
 
 export function formatFixed(
@@ -67,6 +86,14 @@ export function formatFixed(
 
 export function isJustBelowWhole(percent: number) {
   return percent > 99 && percent < 100
+}
+
+function isJustAboveZero(percent: number) {
+  return percent > 0 && percent < 1
+}
+
+function isJustInsideEnds(percent: number) {
+  return isJustBelowWhole(percent) || isJustAboveZero(percent)
 }
 
 function millisecondDigits(high: number) {
@@ -115,11 +142,11 @@ function columnStyleOf(
     magnitudes.every((magnitude) => magnitude >= millisecondsPerSecond)
   const smallest = magnitudes.filter((magnitude) => magnitude > 0).sort((a, b) => a - b)[0]
   const keepsSmallest = unit === 'ms' || unit === 'MB' || unit === '×'
-  const keepsTenthBelowWhole = unit === '%'
+  const keepsTenthAtEnds = unit === '%'
   const digits = (() => {
     if (isInSeconds) return 1
     if (isWholeColumn(values, unit)) return 0
-    if (keepsTenthBelowWhole && values.some(isJustBelowWhole)) return 1
+    if (keepsTenthAtEnds && values.some(isJustInsideEnds)) return 1
     const base = baseDigits(unit, high)
     return keepsSmallest ? keepSmallestVisible(base, smallest) : base
   })()
@@ -128,23 +155,50 @@ function columnStyleOf(
     digits,
     isSigned,
     isInSeconds,
-    keepsTenthBelowWhole,
+    keepsTenthAtEnds,
     sharesRangeSign: isSigned && values.every((value) => value >= 0),
   }
 }
 
-function flooredTo(value: number, digits: number) {
+function roundedTo(value: number, digits: number, round: (value: number) => number) {
   const scale = 10 ** digits
-  return Math.floor(Number((value * scale).toPrecision(12))) / scale
+  return round(Number((value * scale).toPrecision(12))) / scale
+}
+
+type Printed = {
+  shown: number
+  digits: number
+}
+
+function printedOf(value: number, style: ColumnStyle): Printed {
+  if (style.isInSeconds) return { shown: value / millisecondsPerSecond, digits: style.digits }
+  const tenthDigits = Math.max(style.digits, 1)
+  if (style.keepsTenthAtEnds && isJustBelowWhole(value)) {
+    return { shown: roundedTo(value, tenthDigits, Math.floor), digits: tenthDigits }
+  }
+  if (style.keepsTenthAtEnds && isJustAboveZero(value)) {
+    const smallestShown = 10 ** -tenthDigits
+    return {
+      shown: Math.max(roundedTo(value, tenthDigits, Math.round), smallestShown),
+      digits: tenthDigits,
+    }
+  }
+  return { shown: value, digits: style.digits }
 }
 
 function numberText(value: number, style: ColumnStyle) {
-  if (style.isInSeconds) return fixedNumber(value / millisecondsPerSecond, style.digits, style)
-  if (style.keepsTenthBelowWhole && isJustBelowWhole(value)) {
-    const digits = Math.max(style.digits, 1)
-    return fixedNumber(flooredTo(value, digits), digits, style)
-  }
-  return fixedNumber(value, style.digits, style)
+  const { shown, digits } = printedOf(value, style)
+  return fixedNumber(shown, digits, style)
+}
+
+function roundHalfAway(value: number) {
+  return Math.sign(value) * Math.round(Math.abs(value))
+}
+
+function roundedNumber(value: number, style: ColumnStyle) {
+  const { shown, digits } = printedOf(value, style)
+  const rounded = roundedTo(shown, digits, roundHalfAway)
+  return style.isInSeconds ? rounded * millisecondsPerSecond : rounded
 }
 
 function rangeText(low: number, high: number, style: ColumnStyle, unit: ValueUnit) {
@@ -171,6 +225,9 @@ export type SpreadText = {
 
 export type AlignedColumn = {
   value: (value: number) => string
+  number: (value: number) => string
+  rounded: (value: number) => number
+  unit: ColumnUnit
   spread: (median: number, low: number, high: number) => SpreadText
 }
 
@@ -210,12 +267,14 @@ export function alignedColumn(
     ...baseStyle,
     digits: columnDigits(spreads, baseStyle) + (options.extraDigits ?? 0),
   }
-  const value = (shown: number) => withUnit(numberText(shown, style), unit, style.isInSeconds)
+  const number = (shown: number) => numberText(shown, style)
+  const value = (shown: number) => withUnit(number(shown), unit, style.isInSeconds)
   const spread = (median: number, low: number, high: number): SpreadText => {
-    const isOneValue = numberText(low, style) === numberText(high, style)
+    const isOneValue = number(low) === number(high)
     return { value: value(median), range: isOneValue ? null : rangeText(low, high, style, unit) }
   }
-  return { value, spread }
+  const rounded = (shown: number) => roundedNumber(shown, style)
+  return { value, number, rounded, unit: columnUnitOf(unit, style.isInSeconds), spread }
 }
 
 export function alignedFormatter(

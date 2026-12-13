@@ -10,6 +10,7 @@ import type { EventGroup, SecondCounts } from '../facts/scheduleFacts.ts'
 import { percentOf } from './cssShare.ts'
 import { clampIndex } from '../../ui/clampIndex.ts'
 import { useIndexScrub } from './indexScrub.ts'
+import { blockRowsMask } from './diagramLooks.ts'
 import {
   checkpointTimesMs,
   eventGroups,
@@ -86,17 +87,15 @@ function shortSummary(second: SecondCounts) {
 }
 
 function Swatch({ group }: { group: EventGroup }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-block size-2.5 rounded-sm ${groupLooks[group].swatch}`}
-    />
-  )
+  return <span aria-hidden="true" className={`inline-block size-2.5 ${groupLooks[group].swatch}`} />
 }
 
 function Legend() {
   return (
-    <ul aria-label="Legend" className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
+    <ul
+      aria-label="Legend"
+      className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-ink-muted"
+    >
       {eventGroups.map((group) => (
         <li key={group} className="inline-flex items-center gap-1.5">
           <Swatch group={group} />
@@ -119,26 +118,37 @@ function SecondReadout({ second }: { second: SecondCounts }) {
   const marks = [...windows, ...landing.map((atMs) => `Checkpoint at ${secondsText(atMs)}`)]
   return (
     <>
-      <p className="truncate">
-        <span className="font-semibold">{spanText(startMs, endMs)}</span>
-        <span className="text-ink-muted"> · </span>
-        {countText(second.total)} events
+      <p className="flex justify-between gap-3">
+        <span className="truncate font-bold">{spanText(startMs, endMs)}</span>
+        <span className="shrink-0">
+          <span className="font-bold">{countText(second.total)}</span>
+          <span className="text-ink-muted"> events</span>
+        </span>
       </p>
-      <p className="flex flex-wrap gap-x-2">
+      <p className="flex flex-wrap gap-x-3">
         {eventGroups.map((group) => (
-          <span key={group} className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span key={group} className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <Swatch group={group} />
-            {countText(second[group])}
             <span className="text-ink-muted">{groupLooks[group].shortLabel}</span>
+            {countText(second[group])}
           </span>
         ))}
       </p>
-      <p className="truncate text-ink-muted">
-        {filter === undefined ? null : `Filter: ${filterText(filter)}`}
+      <p className="truncate">
+        {filter === undefined ? null : (
+          <>
+            <span className="text-ink-muted">Filter </span>
+            {filterText(filter)}
+          </>
+        )}
       </p>
       <p className="truncate text-ink-muted">{marks.length === 0 ? '–' : marks.join(' · ')}</p>
     </>
   )
+}
+
+function secondColumns(count: number) {
+  return `repeat(${count}, minmax(0, 1fr))`
 }
 
 function Bars({ seconds, selected }: { seconds: readonly SecondCounts[]; selected: number }) {
@@ -146,22 +156,34 @@ function Bars({ seconds, selected }: { seconds: readonly SecondCounts[]; selecte
   return (
     <div
       className="relative grid h-full items-end gap-px"
-      style={{ gridTemplateColumns: `repeat(${seconds.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: secondColumns(seconds.length), maskImage: blockRowsMask }}
     >
       {seconds.map((second, index) => (
         <div
           key={second.second}
-          className={`flex h-full flex-col justify-end gap-px rounded-t-[2px] ${index === selected ? 'bg-ink/10' : ''}`}
+          className={`flex h-full flex-col justify-end ${index === selected ? 'bg-select' : ''}`}
         >
           {stackOrder.map((group) => (
             <span
               key={group}
-              className={`block w-full first:rounded-t-[2px] ${groupLooks[group].swatch}`}
+              className={`block w-full ${groupLooks[group].swatch}`}
               style={{ height: percentOf(second[group] / axis.max) }}
             />
           ))}
         </div>
       ))}
+    </div>
+  )
+}
+
+function SelectedSecondMark({ count, selected }: { count: number; selected: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-0.5 grid h-1 gap-px"
+      style={{ gridTemplateColumns: secondColumns(count) }}
+    >
+      <span className="bg-ink" style={{ gridColumnStart: clampIndex(selected, count) + 1 }} />
     </div>
   )
 }
@@ -174,7 +196,7 @@ function YAxis() {
         <span
           key={tick}
           aria-hidden="true"
-          className="absolute inset-x-0 border-t border-line"
+          className="absolute inset-x-0 border-t border-dashed border-line"
           style={{ bottom: percentOf(tick / axis.max) }}
         >
           <span className="absolute right-full mr-1.5 -translate-y-1/2 text-[0.6875rem] leading-none text-ink-muted">
@@ -191,12 +213,12 @@ function WindowBands() {
     <>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 rounded-sm bg-surface-raised"
+        className="absolute inset-y-0 left-0 bg-surface-raised"
         style={{ width: percentOf(eventWindowShare) }}
       />
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 rounded-sm bg-surface-raised"
+        className="absolute inset-y-0 right-0 bg-surface-raised"
         style={{ width: percentOf(loadWindowShare) }}
       />
     </>
@@ -250,11 +272,11 @@ function PhaseStrip() {
           />
         ))}
       </div>
-      <div className="flex overflow-hidden rounded-md border border-line text-[0.6875rem] leading-5 text-ink-muted">
+      <div className="flex overflow-hidden border border-line-strong text-[0.6875rem] leading-5 text-ink-muted">
         {phases.map((phase, index) => (
           <span
             key={phase.startMs}
-            className="border-l border-line text-center first:border-l-0 even:bg-surface-raised"
+            className="border-l border-line-strong text-center first:border-l-0 even:bg-surface-raised"
             style={{ width: percentOf((phase.endMs - phase.startMs) / durationMs) }}
           >
             {index + 1}
@@ -270,8 +292,8 @@ function PhaseList() {
     <ol className="grid gap-x-4 gap-y-0.5 text-xs leading-5 text-ink-muted sm:grid-cols-2 sm:text-[0.8125rem]">
       {phases.map((phase, index) => (
         <li key={phase.startMs} className="flex gap-2">
-          <span className="w-3 shrink-0 text-right font-medium text-ink">{index + 1}</span>
-          <span className="w-14 shrink-0">{spanText(phase.startMs, phase.endMs)}</span>
+          <span className="w-3 shrink-0 text-right font-bold text-ink">{index + 1}</span>
+          <span className="w-16 shrink-0">{spanText(phase.startMs, phase.endMs)}</span>
           <span className="min-w-0">{filterText(phase.filter)}</span>
         </li>
       ))}
@@ -300,7 +322,7 @@ export function RampChart() {
         />
         <Legend />
       </div>
-      <div className="pl-9">
+      <div className="pl-11">
         <WindowLabels />
         <div className="relative h-36 sm:h-44">
           <WindowBands />
@@ -314,12 +336,13 @@ export function RampChart() {
             aria-valuenow={selected + 1}
             aria-valuetext={current === undefined ? undefined : shortSummary(current)}
             aria-describedby={readoutId}
-            className="relative h-full cursor-pointer touch-pan-y rounded-sm select-none"
+            className="relative h-full cursor-pointer touch-pan-y select-none"
             {...scrub}
           >
             <Bars seconds={seconds} selected={selected} />
           </div>
         </div>
+        <SelectedSecondMark count={seconds.length} selected={selected} />
         <TimeAxis />
         <PhaseStrip />
       </div>

@@ -35,23 +35,6 @@ export function CheckIcon({ className }: IconProps) {
   )
 }
 
-export function SaturatedIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className={iconClass(className, 'size-3 shrink-0')}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M2.5 2.5h11M8 14V6M4.75 9.25 8 6l3.25 3.25" />
-    </svg>
-  )
-}
-
 export function DownloadIcon({ className }: IconProps) {
   return (
     <svg

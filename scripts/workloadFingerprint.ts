@@ -14,6 +14,7 @@ export const workloadPatterns = [
   'scripts/react-compiler-options.ts',
   'src/styles/run.css',
   'src/styles/tokens.css',
+  'src/styles/meters.css',
 ]
 
 const notWorkload = /\.test\.tsx?$|\/testing\//

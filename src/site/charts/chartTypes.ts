@@ -29,9 +29,15 @@ export type ReferenceLine = {
   label: string
 }
 
+export type LimitLines = {
+  lines: readonly ReferenceLine[]
+  summary: string
+}
+
 export type LineChartLook = {
   hasWhiskers?: boolean
   referenceLine?: ReferenceLine
+  limitLines?: LimitLines
   shadedFrom?: number
   marksSelectedOnly?: boolean
 }

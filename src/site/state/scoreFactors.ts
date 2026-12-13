@@ -1,5 +1,6 @@
 import { isDefaultFactorSet, scoringRules } from '../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../analysis/scoringRules.ts'
+import { inShownOrder, shownFactors } from '../data/factorOrder.ts'
 import type { UrlAccess } from './browserAccess.ts'
 import { readParam, withParam } from './browserAccess.ts'
 import { createExternalStore } from './externalStore.ts'
@@ -15,8 +16,10 @@ export type FactorSelectionState = {
   restoreDefault: () => void
 }
 
-function inRuleOrder(picked: ReadonlySet<string>): FactorSelection {
-  return scoringRules.factors.filter((factor) => picked.has(factor))
+const defaultSelection = inShownOrder(scoringRules.defaultFactors)
+
+function pickedInShownOrder(picked: ReadonlySet<string>): FactorSelection {
+  return shownFactors.filter((factor) => picked.has(factor))
 }
 
 export function isDefaultSelection(selection: FactorSelection) {
@@ -25,9 +28,9 @@ export function isDefaultSelection(selection: FactorSelection) {
 
 export function readFactorsParam(search: string): FactorSelection {
   const param = readParam(search, factorsParam)
-  if (param === null) return scoringRules.defaultFactors
-  const linked = inRuleOrder(new Set(param.split(',').map((item) => item.trim())))
-  return linked.length > 0 ? linked : scoringRules.defaultFactors
+  if (param === null) return defaultSelection
+  const linked = pickedInShownOrder(new Set(param.split(',').map((item) => item.trim())))
+  return linked.length > 0 ? linked : defaultSelection
 }
 
 export function factorsParamValue(selection: FactorSelection) {
@@ -37,7 +40,7 @@ export function factorsParamValue(selection: FactorSelection) {
 export function toggledSelection(selection: FactorSelection, factor: CurrentFactor) {
   const picked = new Set<string>(selection)
   if (!picked.delete(factor)) picked.add(factor)
-  const toggled = inRuleOrder(picked)
+  const toggled = pickedInShownOrder(picked)
   return toggled.length === 0 ? selection : toggled
 }
 
@@ -67,6 +70,6 @@ export function createFactorSelection(url: UrlAccess): FactorSelectionState {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
     toggle: (factor) => choose(toggledSelection(store.getSnapshot(), factor)),
-    restoreDefault: () => choose(scoringRules.defaultFactors),
+    restoreDefault: () => choose(defaultSelection),
   }
 }

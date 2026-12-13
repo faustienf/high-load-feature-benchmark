@@ -1,0 +1,32 @@
+@utility bracket-frame {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--bracket-inset, 0);
+    pointer-events: none;
+    border: 1px var(--bracket-style, solid) var(--bracket-color, var(--color-ink-muted));
+    mask-image: linear-gradient(
+      to right,
+      black var(--bracket-tick, 0.5rem),
+      transparent var(--bracket-tick, 0.5rem) calc(100% - var(--bracket-tick, 0.5rem)),
+      black calc(100% - var(--bracket-tick, 0.5rem))
+    );
+  }
+}
+
+@utility fill-inset {
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  --bracket-inset: -3px;
+}
+
+@utility block-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.3em;
+  vertical-align: -0.15em;
+  background-color: var(--cursor-color, var(--color-ink));
+}

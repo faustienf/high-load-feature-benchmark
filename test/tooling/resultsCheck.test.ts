@@ -255,7 +255,7 @@ describe('published passes folder', () => {
 })
 
 describe('workload fingerprint', () => {
-  it('covers the run page, its entry, its HTML, the theme boot script and the build config', () => {
+  it('covers the run page, its entry, its HTML, its stylesheets, the theme boot script and the build config', () => {
     const files = workloadFiles(repoRoot)
     for (const file of [
       'src/run/StatusBar.tsx',
@@ -268,6 +268,8 @@ describe('workload fingerprint', () => {
       'vite.config.ts',
       'scripts/react-compiler-options.ts',
       'src/styles/run.css',
+      'src/styles/tokens.css',
+      'src/styles/meters.css',
       'src/harness/runner/createRunner.ts',
     ]) {
       expect(files).toContain(file)

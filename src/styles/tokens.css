@@ -13,37 +13,77 @@
 @theme static {
   --color-*: initial;
 
-  --color-canvas: light-dark(#f6f6f3, #0e0e0d);
-  --color-surface: light-dark(#ffffff, #1a1a19);
-  --color-surface-raised: light-dark(#f0f0ec, #242422);
-  --color-chart-surface: light-dark(#ffffff, #1a1a19);
-  --color-ink: light-dark(#1c1c1a, #ededea);
-  --color-ink-muted: light-dark(#5e5e59, #a2a29c);
-  --color-line: light-dark(#e2e2dd, #2e2e2b);
-  --color-line-strong: light-dark(#c4c3bc, #4a4944);
-  --color-accent: light-dark(#2459c4, #82acff);
-  --color-accent-soft: light-dark(#eaf0fb, #1a2438);
-  --color-warn-soft: light-dark(#fbf3e2, #2a2213);
-  --color-focus: light-dark(#2459c4, #82acff);
-  --color-hatch: light-dark(#cfcdc5, #4a4944);
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
+    'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --font-board:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+
+  --color-canvas: light-dark(#f4f3ee, #0d0e0f);
+  --color-surface: light-dark(#f4f3ee, #0d0e0f);
+  --color-surface-raised: light-dark(#e9e8e1, #212427);
+  --color-plate: light-dark(#ffffff, #16191c);
+  --color-chart-surface: light-dark(#ffffff, #0d0e0f);
+  --color-ink: light-dark(#1b1d1a, #d6d6d1);
+  --color-ink-muted: light-dark(#565a54, #969a95);
+  --color-line: light-dark(#dcdbd3, #282b2f);
+  --color-line-strong: light-dark(#b8b6ab, #3f4348);
+  --color-accent: light-dark(#0a6b85, #56c8e0);
+  --color-accent-soft: light-dark(#e3f3f7, #0f2a33);
+  --color-warn-soft: light-dark(#fbf3dc, #2a2410);
+  --color-focus: light-dark(#0a6b85, #56c8e0);
+  --color-select: light-dark(#b5dbe8, #1f4652);
+  --color-select-ink: light-dark(#121412, #ecece6);
+  --color-hatch: light-dark(#d4d3cc, #3a3d40);
   --color-scrim: light-dark(#1c1c1a66, #000000a6);
+
+  --color-tint-1: light-dark(#276a3a, #79d18f);
+  --color-tint-2: light-dark(#725d00, #d9c26a);
+  --color-tint-3: light-dark(#5246b5, #9d96f0);
+  --color-tint-4: light-dark(#ab3333, #ef7f7f);
+  --color-frame-1: color-mix(in oklab, var(--color-tint-1) 70%, var(--color-canvas));
+  --color-frame-2: color-mix(in oklab, var(--color-tint-2) 70%, var(--color-canvas));
+  --color-frame-3: color-mix(in oklab, var(--color-tint-3) 70%, var(--color-canvas));
+  --color-frame-4: color-mix(in oklab, var(--color-tint-4) 70%, var(--color-canvas));
 
   --color-part-1: light-dark(#4a4945, #b9b8b2);
   --color-part-2: light-dark(#67665f, #95948e);
   --color-part-3: light-dark(#86857e, #75746e);
 
-  --color-ok: light-dark(#1d7a3a, #5ccb7f);
-  --color-warn: light-dark(#8f5b00, #e6a73e);
-  --color-bad: light-dark(#b8261b, #ff8b7d);
+  --color-ok: light-dark(#1a7136, #6fd08c);
+  --color-warn: light-dark(#8a5800, #e2b84f);
+  --color-bad: light-dark(#b8261b, #ff7a6e);
 
-  --color-heat-0: light-dark(#efeee9, #2c2b28);
-  --color-heat-1: light-dark(#f2d48a, #4f3c17);
-  --color-heat-2: light-dark(#e8a336, #8d5f0e);
-  --color-heat-3: light-dark(#b85320, #d9742c);
-  --color-heat-4: light-dark(#861b1b, #ff8a7a);
-  --color-on-heat-0: light-dark(#1c1c1a, #ededea);
-  --color-on-heat-1: light-dark(#1c1c1a, #ededea);
-  --color-on-heat-2: light-dark(#1c1c1a, #ffffff);
-  --color-on-heat-3: light-dark(#ffffff, #111110);
-  --color-on-heat-4: light-dark(#ffffff, #111110);
+  --color-heat-0: light-dark(#3dd169, #4ede76);
+  --color-heat-1: light-dark(#a0d441, #b0e053);
+  --color-heat-2: light-dark(#d9a700, #e8b300);
+  --color-heat-3: light-dark(#ed7f00, #fa8c23);
+  --color-heat-4: light-dark(#ec3e3d, #ef4c4b);
+  --color-on-heat-0: light-dark(#0d0e0f, #0d0e0f);
+  --color-on-heat-1: light-dark(#0d0e0f, #0d0e0f);
+  --color-on-heat-2: light-dark(#0d0e0f, #0d0e0f);
+  --color-on-heat-3: light-dark(#0d0e0f, #0d0e0f);
+  --color-on-heat-4: light-dark(#0d0e0f, #0d0e0f);
+  --color-heat-ink-0: light-dark(#137a35, #4ede76);
+  --color-heat-ink-1: light-dark(#4a7210, #b0e053);
+  --color-heat-ink-2: light-dark(#836000, #e8b300);
+  --color-heat-ink-3: light-dark(#a04f00, #fa8c23);
+  --color-heat-ink-4: light-dark(#b8261b, #ef4c4b);
+
+  --color-board-bg: #f3f1fb;
+  --color-board-panel: #ffffff;
+  --color-board-card: #f8f7fd;
+  --color-board-ink: #221a3d;
+  --color-board-ink-dim: #6b6585;
+  --color-board-rule: #e3dff3;
+  --color-board-rule-strong: #c9c2e6;
+  --color-board-brand: #6a3df0;
+  --color-board-on-brand: #ffffff;
+  --color-board-brand-soft: #ece6ff;
+  --color-board-available: #138a60;
+  --color-board-away: #b87700;
+  --color-board-offline: #857f9f;
+  --color-board-flash-commit: #12b76a;
+  --color-board-flash-wasted: #f04438;
 }

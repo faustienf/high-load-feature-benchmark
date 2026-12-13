@@ -34,15 +34,13 @@ export function WideUserCountCharts({
           palette={palette}
         />
       )}
-      <div className={growthMetrics.length === 0 ? undefined : 'border-t border-line pt-8'}>
-        <MetricTabs
-          idPrefix="users-count"
-          switchLabel="Metric by user count"
-          charts={metrics.map((metric) => userCountChartOf(metric, rows, passRows, palette))}
-          categories={userCountCategories(userCounts)}
-          hasSideReadout
-        />
-      </div>
+      <MetricTabs
+        idPrefix="users-count"
+        switchLabel="Metric by user count"
+        charts={metrics.map((metric) => userCountChartOf(metric, rows, passRows, palette))}
+        categories={userCountCategories(userCounts)}
+        hasSideReadout
+      />
     </>
   )
 }

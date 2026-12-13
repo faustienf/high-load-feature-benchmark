@@ -6,8 +6,9 @@ type ThemeSnapshot = { theme: string | null; colorScheme: string; canvas: string
 
 type ThemeTrace = { firstFrame: ThemeSnapshot | null; changesAfterFirstFrame: string[] }
 
-const lightCanvas = 'rgb(246, 246, 243)'
-const darkCanvas = 'rgb(14, 14, 13)'
+const lightCanvas = 'rgb(255, 255, 255)'
+const darkCanvas = 'rgb(13, 14, 15)'
+const boardBackground = 'rgb(243, 241, 251)'
 const shortRun = { tech: 'reference', users: '60', seconds: '2', rate: '100' }
 
 async function traceTheme(page: Page, storedTheme: string | null) {
@@ -63,7 +64,7 @@ test.describe('on a dark system', () => {
       })
       expect(trace.changesAfterFirstFrame).toEqual([])
       expect(await backgroundOf(page, 'body')).toBe(lightCanvas)
-      expect(await backgroundOf(page, '[data-board]')).toBe(lightCanvas)
+      expect(await backgroundOf(page, '[data-board]')).toBe(boardBackground)
     })
   }
 
@@ -75,7 +76,7 @@ test.describe('on a dark system', () => {
     expect(trace.firstFrame).toEqual({ theme: null, colorScheme: 'light dark', canvas: darkCanvas })
     expect(trace.changesAfterFirstFrame).toEqual([])
     expect(await backgroundOf(page, 'body')).toBe(darkCanvas)
-    expect(await backgroundOf(page, '[data-board]')).toBe(lightCanvas)
+    expect(await backgroundOf(page, '[data-board]')).toBe(boardBackground)
   })
 })
 
@@ -88,5 +89,5 @@ test('manual mode follows a stored dark theme on a light system, the board stays
   const trace = await readTrace(page)
   expect(trace.firstFrame).toEqual({ theme: 'dark', colorScheme: 'dark', canvas: darkCanvas })
   expect(trace.changesAfterFirstFrame).toEqual([])
-  expect(await backgroundOf(page, '[data-board]')).toBe(lightCanvas)
+  expect(await backgroundOf(page, '[data-board]')).toBe(boardBackground)
 })

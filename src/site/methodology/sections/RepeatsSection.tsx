@@ -43,7 +43,10 @@ export function RepeatsSection() {
 
       <SubSection id={anchors.noise} title="How far numbers move">
         <div id={anchors.runSpread}>
-          <PassFigure pickCpus={everyCpu} placeholderClass="min-h-[38rem] md:min-h-[26rem]">
+          <PassFigure
+            pickCpus={everyCpu}
+            placeholderClass="min-h-[45rem] min-[30rem]:min-h-[42.5rem] min-[35rem]:min-h-[39.5rem] sm:min-h-[31.5rem]"
+          >
             {(shown) => (
               <RunSpread
                 scenarios={shown.scenarios}

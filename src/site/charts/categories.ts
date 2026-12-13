@@ -13,7 +13,7 @@ export function scaleCategory(scale: number): ChartCategory {
   const subscriptions = subscriptionCount(scale)
   return {
     tick: [`Scale ${scale}`, `${subscriptions} subs`],
-    compactTick: [`Scale ${scale}`, subscriptions],
+    compactTick: [`S${scale}`, subscriptions],
     label: `Scale ${scale} · ${subscriptions} subs`,
     title: `Scale ${scale} · ${subscriptions} subscriptions`,
   }

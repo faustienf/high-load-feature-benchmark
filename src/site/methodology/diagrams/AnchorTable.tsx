@@ -2,12 +2,14 @@ import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { FactorScale } from '../../../analysis/severity.ts'
 import { maxSeverity } from '../../../analysis/severity.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { heatChipAt } from '../../palette/heat.ts'
 import { amountFormatter } from '../../sections/heatmap/factorAmounts.ts'
 import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 import { factorScaleUses, limitsGrowWithCpu } from '../../sections/heatmap/factorScales.ts'
 import { factorLabels } from '../../sections/heatmap/factorText.ts'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
+import { TitleRule } from '../../ui/TitleRule.tsx'
 import { FactorChip } from '../prose.tsx'
 
 const severityStops = Array.from({ length: maxSeverity + 1 }, (_, stop) => stop)
@@ -40,7 +42,7 @@ function rangeText({ scale, unit }: ScaleUse) {
 
 function ratioGroups(): AnchorGroup[] {
   const groups = new Map<string, { scale: FactorScale; use: ScaleUse; factors: CurrentFactor[] }>()
-  for (const factor of scoringRules.factors) {
+  for (const factor of shownFactors) {
     for (const use of factorScaleUses(factor, baseCpuSlowdown)) {
       if (use.role === 'limit') continue
       const key = anchorsKey(use.scale)
@@ -74,7 +76,7 @@ function limitRowsOf(factor: CurrentFactor): AnchorRow[] {
 }
 
 function limitGroups(): AnchorGroup[] {
-  return scoringRules.factors.flatMap((factor) => {
+  return shownFactors.flatMap((factor) => {
     const rows = limitRowsOf(factor)
     const [first] = rows
     if (first === undefined) return []
@@ -102,7 +104,7 @@ function AnchorCells({ use }: { use: ScaleUse }) {
       {anchors.map((anchor, stop) => (
         <td
           key={anchor}
-          className="h-8 rounded-md px-1 text-center text-[0.6875rem] font-medium whitespace-nowrap ring-1 ring-ink/15 ring-inset min-[400px]:text-xs sm:text-[0.8125rem]"
+          className="h-7 px-1 text-center text-[0.6875rem] font-bold whitespace-nowrap min-[400px]:text-xs sm:text-[0.8125rem]"
           style={heatChipAt(stop)}
         >
           {format(anchor)}
@@ -135,9 +137,12 @@ function GroupRows({ group }: { group: AnchorGroup }) {
           colSpan={severityStops.length}
           className="pt-4 pb-1.5 text-left align-bottom font-normal"
         >
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold">{group.title}</span>
-            <span className="text-xs text-ink-muted">{interpolationText(group.scale)}</span>
+          <span className="flex items-baseline gap-x-2">
+            <span className="min-w-0 font-bold">{group.title}</span>
+            <span className="shrink-0 text-xs text-ink-muted">
+              {interpolationText(group.scale)}
+            </span>
+            <TitleRule />
           </span>
           {group.factors.length === 0 ? null : (
             <span className="mt-1.5 flex flex-wrap gap-1">
@@ -173,7 +178,7 @@ export function AnchorTable() {
             <th
               key={stop}
               scope="col"
-              className="pb-0.5 text-center text-xs font-medium text-ink-muted"
+              className="pb-0.5 text-center text-xs font-normal text-ink-muted"
             >
               <span className="sr-only">Severity </span>
               {stop}

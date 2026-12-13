@@ -1,11 +1,17 @@
 @import 'tailwindcss' source(none);
 @import './tokens.css';
+@import './meters.css';
 @source '../run';
 @source '../kit';
 
 @layer base {
   body {
-    @apply bg-canvas text-ink antialiased;
+    @apply bg-canvas font-mono text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
   }
 
   [data-light-scope] {
@@ -13,6 +19,7 @@
     --color-canvas: --theme(--color-canvas inline);
     --color-surface: --theme(--color-surface inline);
     --color-surface-raised: --theme(--color-surface-raised inline);
+    --color-plate: --theme(--color-plate inline);
     --color-chart-surface: --theme(--color-chart-surface inline);
     --color-ink: --theme(--color-ink inline);
     --color-ink-muted: --theme(--color-ink-muted inline);
@@ -22,8 +29,14 @@
     --color-accent-soft: --theme(--color-accent-soft inline);
     --color-warn-soft: --theme(--color-warn-soft inline);
     --color-focus: --theme(--color-focus inline);
+    --color-select: --theme(--color-select inline);
+    --color-select-ink: --theme(--color-select-ink inline);
     --color-hatch: --theme(--color-hatch inline);
     --color-scrim: --theme(--color-scrim inline);
+    --color-tint-1: --theme(--color-tint-1 inline);
+    --color-tint-2: --theme(--color-tint-2 inline);
+    --color-tint-3: --theme(--color-tint-3 inline);
+    --color-tint-4: --theme(--color-tint-4 inline);
     --color-part-1: --theme(--color-part-1 inline);
     --color-part-2: --theme(--color-part-2 inline);
     --color-part-3: --theme(--color-part-3 inline);
@@ -40,5 +53,10 @@
     --color-on-heat-2: --theme(--color-on-heat-2 inline);
     --color-on-heat-3: --theme(--color-on-heat-3 inline);
     --color-on-heat-4: --theme(--color-on-heat-4 inline);
+    --color-heat-ink-0: --theme(--color-heat-ink-0 inline);
+    --color-heat-ink-1: --theme(--color-heat-ink-1 inline);
+    --color-heat-ink-2: --theme(--color-heat-ink-2 inline);
+    --color-heat-ink-3: --theme(--color-heat-ink-3 inline);
+    --color-heat-ink-4: --theme(--color-heat-ink-4 inline);
   }
 }

@@ -61,10 +61,7 @@ export function AppLoadSection() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <ol aria-label="One hidden component’s reads" className="flex flex-wrap gap-1.5">
             {readNames.map((name, index) => (
-              <li
-                key={index}
-                className="rounded-md border border-line bg-surface-raised px-2 py-0.5 font-mono text-xs"
-              >
+              <li key={index} className="border border-line-strong px-1.5 text-xs leading-5">
                 {name}
               </li>
             ))}
@@ -91,15 +88,13 @@ export function AppLoadSection() {
             deciding what runs. Per scale:
           </p>
         </Prose>
-        <ul className={`${measure} divide-y divide-line border-y border-line text-sm`}>
+        <ul className={`${measure} text-sm`}>
           {sideEffectKinds.map((kind) => (
             <li
               key={kind}
-              className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-2 py-1.5"
+              className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-3 py-0.5 leading-6"
             >
-              <span className="text-right font-semibold tabular-nums">
-                {sideEffectsPerScale[kind]}
-              </span>
+              <span className="text-right font-bold">{sideEffectsPerScale[kind]}</span>
               <span>
                 <Code>{kind}</Code> <span className="text-ink-muted">{kindMeanings[kind]}</span>
               </span>

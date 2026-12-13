@@ -7,6 +7,7 @@ import { EventLife } from '../diagrams/EventLife.tsx'
 import { LostEventsChart } from '../diagrams/LostEventsChart.tsx'
 import { RecomputeBars } from '../diagrams/RecomputeBars.tsx'
 import { RunTimeline } from '../diagrams/RunTimeline.tsx'
+import { buttonClassName } from '../../ui/buttonLooks.ts'
 import { listText } from '../../format/listText.ts'
 import { filterText, secondsText } from '../facts/describe.ts'
 import { countText } from '../../format/numberText.ts'
@@ -59,13 +60,10 @@ const megabytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 function MetricIndex() {
   return (
     <nav aria-label="Metrics in this section">
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-2">
         {metricLinks.map((link) => (
           <li key={link.anchor}>
-            <a
-              href={`#${link.anchor}`}
-              className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-3 text-sm hover:border-accent hover:text-accent"
-            >
+            <a href={`#${link.anchor}`} className={buttonClassName('outline', 'compact')}>
               {link.label}
             </a>
           </li>
@@ -124,7 +122,9 @@ export function MeasurementSection() {
             Board events in the first {eventWindow}: everyone shown, no filter or sort change yet.
             Empty unless all were delivered.
           </KeyFact>
-          <KeyFact term="App event time">The app’s events in the same {eventWindow}.</KeyFact>
+          <KeyFact term="Feature event time">
+            Feature updates (a counter, a request) in the same {eventWindow}; the board shows none.
+          </KeyFact>
           <KeyFact term="Filter & sort">
             Every filter and sort change in the run; each rebuilds the grid.
           </KeyFact>
@@ -138,7 +138,9 @@ export function MeasurementSection() {
         </Formula>
         <Prose>
           <p>
-            The results page shows the mean of the last <strong>{endLoadWindowSeconds} s</strong>.
+            The results page shows the mean of the last <strong>{endLoadWindowSeconds} s</strong>,
+            against the{' '}
+            <TextLink href={`#${methodologySections.headroom.id}`}>headroom bands</TextLink>.
             {loadWindowFilter === undefined
               ? null
               : ` The filter then shows ${filterText(loadWindowFilter)}: fewer cards than during event time.`}
@@ -164,7 +166,7 @@ export function MeasurementSection() {
         <div id={anchors.lostEvents}>
           <PassFigure
             pickCpus={slowestCpu}
-            placeholderClass="min-h-[35rem] md:min-h-[30rem] lg:min-h-[27rem]"
+            placeholderClass="min-h-[39rem] min-[24rem]:min-h-[37.5rem] min-[30rem]:min-h-[33.5rem] min-[35rem]:min-h-[30.5rem] sm:min-h-[35.5rem] md:min-h-[34rem] xl:min-h-[32.5rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]
@@ -255,7 +257,7 @@ export function MeasurementSection() {
         <div id={anchors.recomputes} className="space-y-3">
           <PassFigure
             pickCpus={fullSpeedCpu}
-            placeholderClass="min-h-[52rem] min-[30rem]:min-h-[44rem] sm:min-h-[43rem] md:min-h-[41rem]"
+            placeholderClass="min-h-[64rem] min-[24rem]:min-h-[61rem] min-[30rem]:min-h-[52rem] min-[35rem]:min-h-[48rem] sm:min-h-[40.5rem] md:min-h-[39rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]

@@ -3,15 +3,21 @@ import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
 import type { Spread } from '../../../analysis/spread.ts'
 import type { UserCountGrowth, UserCountRow } from '../../../analysis/userCountSweep.ts'
 import { growthPer100Users } from '../../../analysis/userCountSweep.ts'
-import type { ValueAxis } from '../../charts/chartTypes.ts'
+import type { LineChartLook, ValueAxis } from '../../charts/chartTypes.ts'
 import { secondsText } from '../../methodology/facts/describe.ts'
 import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import type { Palette } from '../../palette/palette.ts'
+import { resultsSections } from '../../results/resultsSections.ts'
 import type { MethodTarget } from '../MethodLink.tsx'
 import { directionNote } from '../metricCharts/directionNote.ts'
+import {
+  headroomHowToRead,
+  headroomLimitLines,
+  lostEventsRoomNote,
+} from '../metricCharts/headroomLines.ts'
 import type { MetricChart } from '../metricCharts/MetricCharts.tsx'
 
-export type UserCountMetricId = 'event' | 'load' | 'mount' | 'heap' | 'derive'
+export type UserCountMetricId = 'event' | 'load' | 'mount' | 'heap'
 
 export type UserCountMetric = {
   id: UserCountMetricId
@@ -21,6 +27,7 @@ export type UserCountMetric = {
   read: (stats: CellStats) => Spread | null
   howToRead: string
   method: MethodTarget
+  look?: LineChartLook
 }
 
 export type GrowthUnit = 'ms' | 'MB'
@@ -50,7 +57,8 @@ const endLoad: UserCountMetric = {
   axis: { kind: 'linear', unit: '%', minRange: 100 },
   read: (stats) => stats.endLoadPercent,
   method: 'main-thread-load',
-  howToRead: `How much of each second the main thread spends on events over the last ${endLoadWindowSeconds} s of the ramp, the same reading as in Headroom. Lower leaves more room; 100% means the library cannot keep up. By then a filter hides part of the board, so fewer rows are on screen than in Time per board event.`,
+  howToRead: `How much of each second the main thread spends on events over the last ${endLoadWindowSeconds} s of the ramp, the same reading as Main-thread load in ${resultsSections.keyMetrics.title}. By then a filter hides part of the board, so fewer rows are on screen than in Time per board event. ${headroomHowToRead}`,
+  look: { limitLines: headroomLimitLines },
 }
 
 const mountTime: UserCountMetric = {
@@ -75,23 +83,11 @@ const retainedHeap: UserCountMetric = {
     'How much the JS heap grew while the page started, read after a forced garbage collection before and after. It grows with the number of atoms, stores and subscriptions a library keeps per user, so a lower and flatter line uses less memory. Readings that look like a failed measurement are left out of the median and the range.',
 }
 
-const deriveTime: UserCountMetric = {
-  id: 'derive',
-  tab: 'Derive',
-  title: 'Derive time per run',
-  axis: { kind: 'log', unit: 'ms', minRange: 1 },
-  read: (stats) => stats.deriveMs,
-  method: 'derive-time',
-  howToRead:
-    'Total time a run spent computing derived values. Filtering, sorting and sums over the board grow with the users for every library, and extra recomputes repeat that work. A library that delivered fewer events also computed less, so its total reads low. Logarithmic scale.',
-}
-
 export const userCountMetrics: readonly UserCountMetric[] = [
   eventTime,
   endLoad,
   mountTime,
   retainedHeap,
-  deriveTime,
 ]
 
 export const growthMetrics: readonly GrowthMetric[] = [
@@ -147,5 +143,12 @@ export function userCountChartOf(
       points: pointsOf(row, metric.read),
     })),
     passSeries: passRows.map((row) => ({ points: pointsOf(row, metric.read) })),
+    footnote:
+      metric.id === 'load'
+        ? lostEventsRoomNote(
+            rows.map((row) => ({ technology: row.technology, cells: row.byUserCount })),
+            palette,
+          )
+        : null,
   }
 }

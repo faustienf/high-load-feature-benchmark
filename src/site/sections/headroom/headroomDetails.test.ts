@@ -21,7 +21,7 @@ import {
   headroomRows,
   issueRows,
   latencySummary,
-  loadSummary,
+  loadLines,
   lostShareText,
   readoutLineCount,
   readoutRows,
@@ -86,12 +86,30 @@ describe('headroom cell texts', () => {
     expect(bandOf(busy)).toEqual(['saturated', 'no room left'])
   })
 
-  it('prints the load median with the run range, and only the median when the runs agree', () => {
-    expect(loadSummary(measuredCell())).toBe('42% · runs 38–47%')
-    expect(loadSummary(measuredCell({ endLoadPercent: { median: 30, min: 30, max: 30 } }))).toBe(
-      '30%',
-    )
-    expect(loadSummary(measuredCell({ endLoadPercent: null }))).toBe('no reading')
+  it('puts the load median in the table cell with the run range under it, and only the median when the runs agree', () => {
+    expect(loadLines(measuredCell())).toEqual({ value: '42%', note: 'runs 38–47%' })
+    expect(loadLines(measuredCell({ endLoadPercent: { median: 30, min: 30, max: 30 } }))).toEqual({
+      value: '30%',
+      note: null,
+    })
+  })
+
+  it('puts a missing reading or a timeout under an empty load cell', () => {
+    expect(loadLines(measuredCell({ endLoadPercent: null }))).toEqual({
+      value: null,
+      note: 'no load reading',
+    })
+    expect(loadLines(measuredCell({ band: null, endLoadPercent: null }))).toEqual({
+      value: null,
+      note: 'no load reading',
+    })
+    expect(loadLines(measuredCell({ band: 'saturated', endLoadPercent: null }))).toEqual({
+      value: null,
+      note: 'no load reading',
+    })
+    expect(
+      loadLines(measuredCell({ band: 'saturated', isTimedOut: true, endLoadPercent: null })),
+    ).toEqual({ value: null, note: 'every run timed out' })
   })
 
   it('flags the latency as a lower bound when events were lost', () => {
@@ -175,9 +193,10 @@ describe('headroom readout', () => {
               load.min,
               load.max,
             )
-            const chartText =
-              chart.range === null ? chart.value : `${chart.value} · runs ${chart.range}`
-            expect(loadSummary(cell, formats.load(cell.scale))).toBe(chartText)
+            expect(loadLines(cell, formats.load(cell.scale))).toEqual({
+              value: chart.value,
+              note: chart.range === null ? null : `runs ${chart.range}`,
+            })
           }
           if (cell.uiLatencyP95Ms !== null) {
             expect(latencySummary(cell, formats.latency(cell.scale))).toContain(
@@ -224,7 +243,7 @@ describe('headroom readout', () => {
               ? texts
               : [
                   ...texts,
-                  loadSummary(point.cell, formats.load(point.cell.scale)),
+                  JSON.stringify(loadLines(point.cell, formats.load(point.cell.scale))),
                   latencySummary(point.cell, formats.latency(point.cell.scale)),
                   deliveredSummary(point.cell, formats.delivered(point.cell.scale)),
                   ...readoutRows(point, formats).map(rowText),

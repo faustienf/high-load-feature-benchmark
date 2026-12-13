@@ -17,8 +17,9 @@ import {
 import type { ScenarioData } from '../../data/scenarioData.ts'
 import type { Palette } from '../../palette/palette.ts'
 import { Code } from '../../ui/Code.tsx'
+import { ReferenceMeterList, ReferenceMeterRow } from '../../ui/ReferenceMeterRow.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
-import { LibraryPicker } from '../data/LibraryPicker.tsx'
+import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
 import {
   countChangeText,
   highestRatioTechnologyOf,
@@ -28,7 +29,7 @@ import {
 } from '../data/recomputeCounts.ts'
 import type { RatioFormat } from '../../format/numberText.ts'
 import { countText } from '../../format/numberText.ts'
-import { percentOf } from './cssShare.ts'
+import { countsOverReferenceText } from '../../format/referenceChange.ts'
 
 const mechanismTexts: Readonly<Record<RecomputeMechanism, string>> = {
   tracked:
@@ -141,7 +142,7 @@ function LegacyPortExplanation({ technology, summary }: ExplanationProps) {
   if (idiom === undefined || mechanism === undefined) return null
   return (
     <p className="max-w-[68ch] text-sm leading-6">
-      <LibraryName technology={technology} /> · <span className="font-semibold">{idiom.api}:</span>{' '}
+      <LibraryName technology={technology} /> · <span className="font-bold">{idiom.api}:</span>{' '}
       derived values are {mechanismTexts[mechanism]}.
       {legacyNotesOf(technology, summary).map((note, index) => (
         <Fragment key={index}> {note}</Fragment>
@@ -170,27 +171,14 @@ type RowProps = {
 
 function RecomputeRow({ name, counts, largest, color, ratioText }: RowProps) {
   return (
-    <li className="space-y-1">
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-        <span className="font-mono text-[0.8125rem] font-medium">{name}</span>
-        <span className="tabular-nums">
-          <span className="text-ink-muted">
-            {countText(counts.actual)} / {countText(counts.reference)}
-          </span>{' '}
-          <span className="font-semibold">{countChangeText(counts, ratioText)}</span>
-        </span>
-      </p>
-      <div aria-hidden="true" className="relative h-2.5 rounded-full bg-surface-raised">
-        <span
-          className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: percentOf(counts.actual / largest), backgroundColor: color }}
-        />
-        <span
-          className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-ink ring-2 ring-surface"
-          style={{ left: percentOf(counts.reference / largest) }}
-        />
-      </div>
-    </li>
+    <ReferenceMeterRow
+      label={name}
+      actual={counts.actual}
+      reference={counts.reference}
+      largest={largest}
+      fill={color}
+      changeText={<span className="font-bold">{countChangeText(counts, ratioText)}</span>}
+    />
   )
 }
 
@@ -218,10 +206,7 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
         <p className="text-sm text-ink-muted">This library has no counts here.</p>
       ) : (
         <>
-          <ul
-            aria-label="Recomputes per derived value, actual over reference"
-            className="max-w-2xl space-y-2.5"
-          >
+          <ReferenceMeterList label="Recomputes per derived value, actual over reference">
             {derivedNames.map((name) => (
               <RecomputeRow
                 key={name}
@@ -232,12 +217,14 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
                 ratioText={ratioText}
               />
             ))}
-          </ul>
-          <p className="max-w-2xl border-t border-line pt-2 text-sm">
-            <span className="font-semibold">All derived values: </span>
-            {countText(totals.actual)} / {countText(totals.reference)}{' '}
-            <span className="font-semibold">
-              {totals.ratio === null ? '' : countChangeText(totals, ratioText)}
+          </ReferenceMeterList>
+          <p className="flex max-w-2xl flex-wrap justify-between gap-x-3 border-t border-line pt-2 text-sm leading-6">
+            <span className="font-bold">All derived values</span>
+            <span>
+              <span className="text-ink-muted">{countsOverReferenceText(totals)}</span>{' '}
+              <span className="font-bold">
+                {totals.ratio === null ? '' : countChangeText(totals, ratioText)}
+              </span>
             </span>
           </p>
           {ranEarlierPorts(data.pass.id) ? (

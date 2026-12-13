@@ -1,5 +1,6 @@
+import { listText } from '../format/listText.ts'
 import type { ChartColumns } from './chartColumns.ts'
-import type { ChartCategory, ChartSeries, ValueAxis } from './chartTypes.ts'
+import type { ChartCategory, ChartSeries, LineChartLook, ValueAxis } from './chartTypes.ts'
 
 type Reading = { label: string; value: number }
 
@@ -7,7 +8,7 @@ const unitNames: Readonly<Record<ValueAxis['unit'], string>> = {
   ms: 'milliseconds',
   MB: 'megabytes',
   '%': 'percent',
-  '×': 'times the baseline',
+  '×': 'times the first measured scale',
   count: 'count',
 }
 
@@ -30,9 +31,13 @@ function extremesText(readings: readonly Reading[], format: (value: number) => s
   const lowest = sorted.at(0)
   const highest = sorted.at(-1)
   if (lowest === undefined || highest === undefined) return ''
-  const lowText = `${lowest.label} ${format(lowest.value)}`
-  if (sorted.length === 1) return lowText
-  return `lowest ${lowText}, highest ${highest.label} ${format(highest.value)}`
+  const lowText = format(lowest.value)
+  const highText = format(highest.value)
+  if (sorted.length === 1) return `${lowest.label} ${lowText}`
+  if (lowText === highText) return `all ${sorted.length} libraries ${lowText}`
+  const labelsPrinting = (text: string) =>
+    listText(sorted.filter(({ value }) => format(value) === text).map(({ label }) => label))
+  return `lowest ${labelsPrinting(lowText)} ${lowText}, highest ${labelsPrinting(highText)} ${highText}`
 }
 
 export function describeLineChart(
@@ -41,6 +46,7 @@ export function describeLineChart(
   categories: readonly ChartCategory[],
   series: readonly ChartSeries[],
   columns: ChartColumns,
+  look: LineChartLook = {},
 ) {
   const scaleNote = axis.kind === 'log' ? ', logarithmic axis' : ''
   const heading = `${title}, in ${unitNames[axis.unit]}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}`
@@ -48,5 +54,6 @@ export function describeLineChart(
   const category = index === null ? undefined : categories[index]
   if (index === null || category === undefined) return `${heading}. No data.`
   const format = columns(index).value
-  return `${heading}. ${category.title}: ${extremesText(readingsAt(series, index), format)}. Use the arrow keys to move between points.`
+  const limits = look.limitLines === undefined ? '' : ` ${look.limitLines.summary}`
+  return `${heading}. ${category.title}: ${extremesText(readingsAt(series, index), format)}.${limits} Use the arrow keys to move between points.`
 }

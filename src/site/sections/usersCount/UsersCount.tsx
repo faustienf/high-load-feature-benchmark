@@ -13,7 +13,7 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { Button } from '../../ui/Button.tsx'
 import { EmptyState } from '../../ui/EmptyState.tsx'
-import { Section } from '../../ui/Section.tsx'
+import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import { useMediaQuery } from '../../ui/useMediaQuery.ts'
@@ -73,9 +73,9 @@ function ErrorBody({ message, published }: { message: string; published: Publish
   return (
     <div
       role="alert"
-      className="grid min-h-400 content-center justify-items-start gap-3 lg:min-h-340"
+      className="grid min-h-400 grid-cols-[minmax(0,1fr)] content-center justify-items-start gap-3 lg:min-h-340"
     >
-      <p className="font-semibold text-bad">The user-count results did not load</p>
+      <p className="font-bold text-bad">The user-count results did not load</p>
       <p className="text-sm break-words text-ink-muted">{message}</p>
       <Button onClick={() => retryUserCountScenarios(published)}>Try again</Button>
     </div>
@@ -112,7 +112,7 @@ function SweepBody({ sweep, visibleTechnologies, palette }: SweepBodyProps) {
     palette,
   }
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4">
       {isWide ? <WideUserCountCharts {...chartProps} /> : <NarrowUserCountCharts {...chartProps} />}
       {unmeasured.length === 0 ? null : (
         <p className="text-sm text-ink-muted">
@@ -137,8 +137,8 @@ export function UsersCount({ data, published, visibleTechnologies, palette }: Se
   }
 
   return (
-    <Section id={id} title={title} lead={leadFor(sweep)}>
+    <ResultsSection id={id} title={title} lead={leadFor(sweep)}>
       {renderBody()}
-    </Section>
+    </ResultsSection>
   )
 }

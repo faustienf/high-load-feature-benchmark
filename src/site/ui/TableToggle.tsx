@@ -1,4 +1,5 @@
 import { Button } from './Button.tsx'
+import { pressedLook } from './choiceLooks.ts'
 
 type TableToggleProps = {
   isTable: boolean
@@ -11,7 +12,7 @@ export function TableToggle({ isTable, onToggle }: TableToggleProps) {
       size="compact"
       aria-pressed={isTable}
       onClick={onToggle}
-      className="aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface"
+      className={`max-sm:px-2 max-sm:text-xs ${pressedLook}`}
     >
       Table
     </Button>

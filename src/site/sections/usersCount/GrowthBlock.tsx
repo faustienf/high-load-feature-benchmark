@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { UserCountRow } from '../../../analysis/userCountSweep.ts'
+import { plotPlateLook } from '../../charts/plotPlate.ts'
 import { Marker } from '../../palette/Marker.tsx'
 import type { Palette, TechnologyStyle } from '../../palette/palette.ts'
-import { TableToggle } from '../../ui/TableToggle.tsx'
 import { DataTable } from '../../ui/DataTable.tsx'
+import { Panel } from '../../ui/Panel.tsx'
+import { TableToggle } from '../../ui/TableToggle.tsx'
 import type { DataColumn } from '../../ui/DataTable.tsx'
 import { GrowthPanel } from './GrowthPanel.tsx'
 import type { GrowthFormats, GrowthPoints, GrowthRow } from './growthText.ts'
@@ -96,7 +98,7 @@ function tableColumns({
           const text = metricFormats.growth.spread(growth.median, growth.min, growth.max)
           return (
             <>
-              <span className="block font-medium">{text.value}</span>
+              <span className="block font-bold">{text.value}</span>
               {text.range === null ? null : (
                 <span className="block text-xs text-ink-muted">{text.range}</span>
               )}
@@ -138,19 +140,23 @@ export function GrowthBlock({ userCounts, rows, passRows, metrics, palette }: Gr
   const [onlyFormats] = formats
   const isSingle = metrics.length === 1 && onlyMetric !== undefined && onlyFormats !== undefined
   return (
-    <div className="space-y-3">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
-        <h3 className="font-semibold tracking-tight">
+    <Panel
+      title={
+        <>
           Growth per 100 users
           {isSingle ? <span className="sr-only">, {onlyMetric.title}</span> : null}
-        </h3>
-        <TableToggle isTable={isTable} onToggle={() => setIsTable(!isTable)} />
-        <p className="col-span-2 max-w-prose text-sm text-ink-muted">
-          How much each value grows with every 100 more users, between the fewest and the most users
-          measured. The dot comes from the medians; the line is the widest estimate from the lowest
-          and highest runs, so overlapping lines are within the noise.
-        </p>
-      </header>
+        </>
+      }
+      headingLevel={3}
+      actions={<TableToggle isTable={isTable} onToggle={() => setIsTable(!isTable)} />}
+      actionHeight="compact"
+      bodyClassName="space-y-3 p-3"
+    >
+      <p className="max-w-prose text-sm leading-6 text-ink-muted">
+        How much each value grows with every 100 more users, between the fewest and the most users
+        measured. The square comes from the medians; the line is the widest estimate from the lowest
+        and highest runs, so overlapping lines are within the noise.
+      </p>
       {isTable ? (
         <GrowthTable metrics={metrics} panels={panels} formats={formats} />
       ) : isSingle ? (
@@ -159,9 +165,10 @@ export function GrowthBlock({ userCounts, rows, passRows, metrics, palette }: Gr
           rows={panels[0] ?? []}
           formats={onlyFormats}
           hasTitle={false}
+          className={`px-3 pt-2 pb-1.5 ${plotPlateLook}`}
         />
       ) : (
-        <div className="grid grid-cols-3 gap-4">
+        <div className={`grid grid-cols-3 divide-x divide-line ${plotPlateLook}`}>
           {metrics.map((metric, index) => {
             const metricFormats = formats[index]
             return metricFormats === undefined ? null : (
@@ -170,12 +177,12 @@ export function GrowthBlock({ userCounts, rows, passRows, metrics, palette }: Gr
                 metric={metric}
                 rows={panels[index] ?? []}
                 formats={metricFormats}
-                className="rounded-lg border border-line p-4"
+                className="px-3 pt-2 pb-1.5"
               />
             )
           })}
         </div>
       )}
-    </div>
+    </Panel>
   )
 }
