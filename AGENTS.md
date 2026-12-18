@@ -145,6 +145,6 @@ Never:
 
 ## Git
 
-- Commit only when the human asks; one technology per PR. Never push, never use `--no-verify`,
+- Commit and push only when the human asks; one technology per PR. Never use `--no-verify`,
   never change the git identity, signing or hooks configuration.
 - No issue tracker keys or employer names in branches, commits, code or data.
