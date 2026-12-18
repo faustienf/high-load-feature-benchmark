@@ -1,8 +1,6 @@
 import { subscriptionCount } from '../data/scaleText.ts'
 import type { ChartCategory } from './chartTypes.ts'
 
-const userCountText = new Intl.NumberFormat('en-US')
-
 export function scaleCategory(scale: number): ChartCategory {
   const subscriptions = subscriptionCount(scale)
   return {
@@ -15,14 +13,4 @@ export function scaleCategory(scale: number): ChartCategory {
 
 export function scaleCategories(scales: readonly number[]) {
   return scales.map(scaleCategory)
-}
-
-export function userCountCategory(userCount: number): ChartCategory {
-  const count = userCountText.format(userCount)
-  const users = `${count} users`
-  return { tick: [users], compactTick: [count], label: users, title: users }
-}
-
-export function userCountCategories(userCounts: readonly number[]) {
-  return userCounts.map(userCountCategory)
 }

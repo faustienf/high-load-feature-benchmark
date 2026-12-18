@@ -13,6 +13,7 @@ export type ArrowValue = {
 export type ArrowPart = {
   scale: number
   value: ArrowValue | null
+  missingText?: string
 }
 
 const missingMark = '–'
@@ -23,12 +24,20 @@ function sharedUnitOf(parts: readonly ArrowPart[]) {
   return units.size === 1 && only !== undefined ? only : null
 }
 
-function speechOf(parts: readonly ArrowPart[], missingText: string) {
+function scalePointText(scale: number) {
+  return `scale ${scale}`
+}
+
+function speechOf(
+  parts: readonly ArrowPart[],
+  missingText: string,
+  pointText: (scale: number) => string,
+) {
   return listText(
-    parts.map(({ scale, value }) =>
+    parts.map(({ scale, value, missingText: partMissingText }) =>
       value === null
-        ? `${missingText} at scale ${scale}`
-        : `${value.spoken ?? withColumnUnit(value.number, value.unit)} at scale ${scale}`,
+        ? `${partMissingText ?? missingText} at ${pointText(scale)}`
+        : `${value.spoken ?? withColumnUnit(value.number, value.unit)} at ${pointText(scale)}`,
     ),
   )
 }
@@ -36,11 +45,18 @@ function speechOf(parts: readonly ArrowPart[], missingText: string) {
 type ArrowLineProps = {
   parts: readonly ArrowPart[]
   missingText: string
+  pointText?: (scale: number) => string
   lead?: ReactNode
   className?: string
 }
 
-export function ArrowLine({ parts, missingText, lead, className = '' }: ArrowLineProps) {
+export function ArrowLine({
+  parts,
+  missingText,
+  pointText = scalePointText,
+  lead,
+  className = '',
+}: ArrowLineProps) {
   const sharedUnit = sharedUnitOf(parts)
   const last = parts.length - 1
   return (
@@ -56,7 +72,9 @@ export function ArrowLine({ parts, missingText, lead, className = '' }: ArrowLin
                   ? value.number
                   : withColumnUnit(value.number, value.unit)
             const tail =
-              sharedUnit !== null && index === last && value === null ? ` ${sharedUnit}` : ''
+              sharedUnit !== null && index === last && value === null
+                ? withColumnUnit('', sharedUnit)
+                : ''
             return (
               <span key={scale}>
                 <span className="whitespace-nowrap">
@@ -71,7 +89,7 @@ export function ArrowLine({ parts, missingText, lead, className = '' }: ArrowLin
             )
           })}
         </span>
-        <span className="sr-only">{speechOf(parts, missingText)}</span>
+        <span className="sr-only">{speechOf(parts, missingText, pointText)}</span>
       </span>
     </p>
   )

@@ -25,7 +25,12 @@ type ScaleTableProps<Row> = {
   nameHeader: string
   nameCell: (row: Row) => ReactNode
   scaleCell: (row: Row, scale: number) => ReactNode
+  columnHeader?: (scale: number) => ReactNode
   summary?: ScaleTableSummary<Row>
+}
+
+function scaleHeader(scale: number) {
+  return `Scale ${scale}`
 }
 
 function remText(rem: number) {
@@ -47,11 +52,12 @@ export function ScaleTable<Row>({
   nameHeader,
   nameCell,
   scaleCell,
+  columnHeader = scaleHeader,
   summary,
 }: ScaleTableProps<Row>) {
   const scaleColumns = scales.map((scale): DataColumn<Row> => ({
     id: `scale-${scale}`,
-    header: `Scale ${scale}`,
+    header: columnHeader(scale),
     align: 'end',
     cell: (row) => <div className="space-y-1 whitespace-normal">{scaleCell(row, scale)}</div>,
   }))

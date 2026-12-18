@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
@@ -22,6 +21,7 @@ import {
   captionScalesText,
   compactScaleText,
   missingRunNotes,
+  missingRunText,
   scaleSpanText,
 } from './internalsText.ts'
 import { cardsOnlyLook, Legend, LegendItem } from './Legend.tsx'
@@ -48,6 +48,8 @@ import {
 import { LostKeyMark } from './LostMark.tsx'
 import { ScaleCards } from './ScaleCards.tsx'
 import { ScaleTable } from './ScaleTable.tsx'
+import { DottedLineMark, StripTrack } from './StripTrack.tsx'
+import { Unbroken } from './Unbroken.tsx'
 
 const problemLooks: Readonly<Record<WaitStatus, string>> = {
   under: '',
@@ -56,34 +58,6 @@ const problemLooks: Readonly<Record<WaitStatus, string>> = {
 }
 
 const decadeLineShares = decadeLinesMs.map((ms) => waitPosition(ms))
-
-const missingRunText = 'no run'
-
-function Unbroken({ children }: { children: ReactNode }) {
-  return <span className="whitespace-nowrap">{children}</span>
-}
-
-type StripTrackProps = {
-  tickShares: readonly number[]
-  className: string
-  children: ReactNode
-}
-
-function StripTrack({ tickShares, className, children }: StripTrackProps) {
-  return (
-    <span aria-hidden="true" className={className}>
-      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line" />
-      {tickShares.map((share) => (
-        <span
-          key={share}
-          className="absolute inset-y-0 border-l border-dotted border-line-strong"
-          style={positionStyle(share)}
-        />
-      ))}
-      {children}
-    </span>
-  )
-}
 
 type WaitMark = {
   waitMs: number
@@ -205,10 +179,6 @@ function WaitCardLine({ row, column }: { row: WaitRow; column: AlignedColumn }) 
 
 function DashedLineMark() {
   return <span className="block h-3 border-l border-dashed border-ink-muted" />
-}
-
-function DottedLineMark() {
-  return <span className="block h-3 border-l border-dotted border-line-strong" />
 }
 
 type WaitLegendProps = {

@@ -326,6 +326,47 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     compared, as no library delivered every event at any scale", "matched the state in every
     library" (the library's name when one is shown), "exactly as often as the delivered events
     needed at every scale". The block lead qualifies the rule: for the same delivered events.
+- **User count** (`src/site/sections/usersCount`): the Internals grammar over user counts instead
+  of app scales, read from the sweep at app scale 1, CPU ×1 (`buildUserCountSweep` in
+  `src/analysis/userCountSweep.ts`: each cell's statistics and its headroom cell, `headroomAt` in
+  `src/analysis/scaleVerdicts.ts`, the golden-tested band of the scale verdicts, so a user count
+  whose every run timed out stays). No CPU switch and no charts: under the section lead a muted
+  conditions line (at 400 users these are the runs Key metrics shows at scale 1, CPU ×1, and the
+  Score reads no other user count), one muted note per visible library with no runs at a user count
+  (said once for the section; a library with none leaves every block) and one per visible library
+  whose every run timed out (it leaves the time and memory blocks), then three neutral
+  `InternalsBlock`s whose `ScaleTable` columns are user counts ("1,600 users", `columnHeader`) and
+  whose `ArrowLine`s speak "at 1,600 users" (`pointText`). Every format, axis, `ch` width and
+  shared verdict comes from the whole sweep, so the filter changes neither a digit nor a bar.
+  - Load at the end of the ramp (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: each cell
+    is the median end load of the counted runs on a linear 0–100% strip (`StripTrack`, shared
+    with Longest wait) with dotted lines at `headroomLoadLimits` (33, 50, 80, 95%), the slot mark
+    hollow when the median run lost events, then the value in a fixed `ch` width (`loadValueCh`,
+    the longest text of the pass; `loadBlockOf` takes it, the columns and the shared verdict from
+    every library). The status is `roomStatusOf` on the headroom cell: plain with room left (up
+    to 80%), bold `warn` "almost no room" under 95%, bold `bad` "no room" from 95%, "fell behind"
+    when the median run lost events and "timed out" when no run finished. Only under a deviating
+    cell a second `text-xs` line names the share lost in bold `bad` ("5% lost") and a UI latency
+    p95 of `noticeableDelayMs` or more in bold `warn` ("p95 4,486 ms"). The verdict sits under the
+    name as in Longest wait ("fell behind at 1,600 users", the bare word when it holds at every
+    user count with a cell) and is said once above the table when every library of the pass
+    shares it. A note names each cell whose runs fall on both sides of a room line
+    (`isBandUncertain`). Cards: the verdict as the headline, the strip at the row's highest load,
+    the loads as an arrow line (a user count with no run reads "no run" as in the table, through
+    the part's own `missingText`), then one line per deviating user count.
+  - Time per board event (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time
+    at each user count, every column through `alignedColumn` over the pass like the Event time
+    column of Key metrics (so 400 users prints its scale 1 digits), bars on the largest median of
+    the pass, with no number in the legend; a non-zero median draws at least one cell
+    (`showsAnyValue`). A growth column, the time at the last user count ÷ the time at the first,
+    through one `ratioFormatter`, its bar from 0 to the ratio of the user counts (×16), bold
+    `warn` only when a time grows faster than the users. Cards: the growth as the headline and
+    bar, the times as an arrow line.
+  - Memory per user (`MemoryPerUser.tsx`, `memoryPerUser.ts`): the Memory after mount cells
+    (`MemoryCell`, `memoryAxisOf`, `memoryFormatOf`) at each user count and KB per user, the
+    least-squares slope of the medians over the user counts in KiB, the same fit as KB per
+    component (`memoryRowsOf`), on its own bar scale (the largest figure of the pass). Card
+    headlines stay plain.
 
 - **Factor order**: the site always lists the six factors in one order, from building the
   board to losing events: mount time, filter & sort, event time, UI latency, main-thread load,
@@ -583,7 +624,7 @@ keeps a picked index inside a list. Charts go through `LineChartFigure` (it draw
 shows one at a time behind tabs. Key metrics holds one chart per Score factor: four plot the value
 the Score judges, while load and UI latency, which the Score judges per block, show each run's end
 load and p95. Retained heap, which no factor reads, is the Memory after mount block of Internals
-over app scales and the Heap chart of User count over user counts.
+over app scales and the Memory per user block of User count over user counts.
 Methodology prose uses `MethodSection`, `SubSection`, `Prose`, `Formula`, `Callout` and `More`
 from `src/site/methodology/prose.tsx`; a title followed by a rule takes
 `TitleRule` (`src/site/ui/TitleRule.tsx`). The run page cannot import `src/site`: it mirrors the
@@ -630,10 +671,10 @@ panel, the block meter and the checkbox with `RunPanel`, `BlockMeter` and `highl
   description gives the unit as "times the first measured scale". Its
   how-to-read says that a flat line can still belong to a slow library, since it compares a
   library only with itself.
-- Headroom bands live on the two main-thread load charts (Key metrics "Main-thread load", User
-  count "Load at the end of the ramp"), not in a section of their own. A chart look's
-  `limitLines` (`src/site/charts/chartTypes.ts`) adds a right-hand Chart.js scale: its grid
-  draws each limit as a dashed (4 on, 3 off) `line-strong` line across the plot, under the
+- Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
+  strips, in the User count "Load at the end of the ramp" block, not in a section of their own. A
+  chart look's `limitLines` (`src/site/charts/chartTypes.ts`) adds a right-hand Chart.js scale: its
+  grid draws each limit as a dashed (4 on, 3 off) `line-strong` line across the plot, under the
   whiskers, points and cursor, and its ticks print short `ink-muted` labels in a gutter of their
   own right of the plot, so no label meets a point, a whisker, the off-scale cues or the y ticks.
   The limits are `headroomLoadLimits` (33, 50, 80, 95%), and each label names the room of the

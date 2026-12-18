@@ -96,6 +96,17 @@ function headroomOf(entry: ScaleEntry) {
   return isMeasured(entry) ? measuredHeadroom(entry) : timedOutHeadroom(entry.scale)
 }
 
+export function headroomAt(
+  results: ResultsByScale,
+  scale: number,
+  technology: string,
+): HeadroomCell | null {
+  const cell = cellAt(results, scale, technology)
+  if (cell === null) return null
+  const [entry] = entryOf({ scale, cell })
+  return entry === undefined ? null : headroomOf(entry)
+}
+
 function boardMedianOf(entry: MeasuredEntry | undefined) {
   return entry?.stats.boardEventTimeMs?.median ?? null
 }

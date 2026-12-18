@@ -3,7 +3,7 @@ import { headroomLoadLimits } from '../../analysis/headroom.ts'
 
 const { large, medium, small } = headroomLoadLimits
 
-const fullLoadPercent = 100
+export const fullLoadPercent = 100
 
 const quartersPerWhole = 4
 

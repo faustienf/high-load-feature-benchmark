@@ -30,7 +30,6 @@ type LineChartFigureProps = {
   look?: LineChartLook
   selectedIndex: number
   onSelectIndex: (index: number) => void
-  hasSideReadout?: boolean
   readoutNote?: string
   viewSwitch?: ReactNode
   reservesSwitchRow?: boolean
@@ -60,11 +59,6 @@ function useReadoutLiveness(selectedIndex: number) {
   return { isLive, setIsLive, markChartPick: setPickedIndex }
 }
 
-const plotLayouts = {
-  stacked: 'space-y-3',
-  side: 'space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4 lg:space-y-0',
-} as const
-
 export function LineChartFigure({
   chartId,
   title,
@@ -77,7 +71,6 @@ export function LineChartFigure({
   look,
   selectedIndex,
   onSelectIndex,
-  hasSideReadout = false,
   readoutNote,
   viewSwitch,
   reservesSwitchRow = false,
@@ -117,7 +110,7 @@ export function LineChartFigure({
           )}
         </>
       ) : (
-        <div className={plotLayouts[hasSideReadout ? 'side' : 'stacked']}>
+        <div className="space-y-3">
           <ChartPane note={note}>
             <LazyLineChart
               chartId={chartId}

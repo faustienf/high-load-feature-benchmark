@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { ReactNode } from 'react'
 import type { ValueUnit } from '../../../analysis/formatValue.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { ChartPoints } from '../../charts/chartColumns.ts'
@@ -74,7 +73,6 @@ type FigureProps = {
   onSelectIndex: (index: number) => void
   view: ValueView
   onViewChange: (view: ValueView) => void
-  hasSideReadout?: boolean
   reservesSwitchRow?: boolean
 }
 
@@ -86,7 +84,6 @@ export function MetricFigure({
   onSelectIndex,
   view,
   onViewChange,
-  hasSideReadout,
   reservesSwitchRow,
 }: FigureProps) {
   const { growth } = chart
@@ -111,7 +108,6 @@ export function MetricFigure({
       look={shown.look}
       selectedIndex={selectedIndex}
       onSelectIndex={onSelectIndex}
-      hasSideReadout={hasSideReadout}
       readoutNote={shown.readoutNote}
       reservesSwitchRow={reservesSwitchRow}
       viewSwitch={
@@ -157,24 +153,19 @@ type MetricTabsProps<Id extends string> = {
   switchLabel: string
   charts: readonly MetricChart<Id>[]
   categories: readonly ChartCategory[]
-  hasSideReadout?: boolean
-  leadOf?: (id: Id) => ReactNode
 }
 
-export function MetricTabs<Id extends string>({
+function MetricTabs<Id extends string>({
   idPrefix,
   switchLabel,
   charts,
   categories,
-  hasSideReadout = false,
-  leadOf,
 }: MetricTabsProps<Id>) {
   const [chosenId, setChosenId] = useState<Id | null>(null)
   const [selectedIndex, setSelectedIndex] = useChosenIndex(categories.length)
   const [views, setViews] = useState<Partial<Record<Id, ValueView>>>({})
   const chart = charts.find((candidate) => candidate.id === chosenId) ?? charts[0]
   if (chart === undefined) return null
-  const lead = leadOf === undefined ? null : leadOf(chart.id)
   return (
     <div className="space-y-3">
       <ViewSwitch
@@ -186,7 +177,6 @@ export function MetricTabs<Id extends string>({
         value={chart.id}
         onChange={setChosenId}
       />
-      {lead}
       <MetricFigure
         idPrefix={idPrefix}
         chart={chart}
@@ -195,7 +185,6 @@ export function MetricTabs<Id extends string>({
         onSelectIndex={setSelectedIndex}
         view={views[chart.id] ?? 'measured'}
         onViewChange={(view) => setViews({ ...views, [chart.id]: view })}
-        hasSideReadout={hasSideReadout}
       />
     </div>
   )

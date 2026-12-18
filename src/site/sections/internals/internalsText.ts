@@ -33,6 +33,8 @@ export type NameOf = (technology: string) => string
 
 export const noReadingText = 'no reading'
 
+export const missingRunText = 'no run'
+
 const noBreakSpace = '\u00a0'
 
 function isNextScale(allScales: readonly number[], previous: number, scale: number) {

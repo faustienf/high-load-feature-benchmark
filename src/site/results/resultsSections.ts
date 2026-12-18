@@ -31,7 +31,8 @@ export const resultsSections = {
   usersCount: {
     id: 'users-count',
     title: 'User count',
-    summary: 'Costs as the board holds more users',
+    summary:
+      'Load at the end of the ramp, time per board event and memory per user at every user count',
   },
   internals: {
     id: 'internals',

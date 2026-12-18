@@ -13,7 +13,13 @@ import { ArrowLine } from './ArrowLine.tsx'
 import type { ScaleColumns } from './internalsData.ts'
 import { everySummaryOf, hasRunsAt, runsOf, technologiesWithDetails } from './internalsData.ts'
 import { barLook, noteLook } from './internalsLooks.ts'
-import { captionScalesText, derivedLabels, missingRunNotes, scaleRunText } from './internalsText.ts'
+import {
+  captionScalesText,
+  derivedLabels,
+  missingRunNotes,
+  missingRunText,
+  scaleRunText,
+} from './internalsText.ts'
 import { Legend, LegendItem } from './Legend.tsx'
 import { LostKey, LostKeyMark } from './LostMark.tsx'
 import type { RecomputeNote } from './recomputeNote.ts'
@@ -175,7 +181,7 @@ function ChangeArrows({ changes, className }: ChangeArrowsProps) {
                 spoken: mark.spoken,
               },
       }))}
-      missingText="no run"
+      missingText={missingRunText}
       className={className}
     />
   )

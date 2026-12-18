@@ -12,7 +12,13 @@ import { InternalsBlock } from './InternalsBlock.tsx'
 import { barLook, missingLook, noteLook } from './internalsLooks.ts'
 import { captionScalesText, noReadingText, scaleSpanText } from './internalsText.ts'
 import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from './Legend.tsx'
-import type { MemoryAxis, MemoryFormat, MemoryRow, ShownValue } from './memoryAfterMount.ts'
+import type {
+  MemoryAxis,
+  MemoryFormat,
+  MemoryRow,
+  ShownValue,
+  UnitFormat,
+} from './memoryAfterMount.ts'
 import {
   componentsPerScaleStepText,
   heapUnmeasuredNote,
@@ -34,14 +40,14 @@ import { ScaleCards } from './ScaleCards.tsx'
 import { ScaleTable } from './ScaleTable.tsx'
 import { ShareBar } from './ShareBar.tsx'
 
-function ShownValueText({ value }: { value: ShownValue }) {
+export function ShownValueText({ value }: { value: ShownValue }) {
   return <span className={value.isMissing ? missingLook : ''}>{value.text}</span>
 }
 
 type MemoryCellProps = {
-  row: MemoryRow
+  row: Pick<MemoryRow, 'readings'>
   scale: number
-  format: MemoryFormat
+  megabytes: UnitFormat
   axis: MemoryAxis
   color: string
 }
@@ -69,7 +75,7 @@ function PerComponentCell({ row, format, largestKilobytes, color }: PerComponent
   )
 }
 
-function MemoryCell({ row, scale, format, axis, color }: MemoryCellProps) {
+export function MemoryCell({ row, scale, megabytes, axis, color }: MemoryCellProps) {
   const reading = readingAt(row, scale)
   if (reading === null) {
     return (
@@ -81,7 +87,7 @@ function MemoryCell({ row, scale, format, axis, color }: MemoryCellProps) {
   }
   return (
     <>
-      <p>{format.megabytes.text(reading.megabytes)}</p>
+      <p>{megabytes.text(reading.megabytes)}</p>
       <Meter share={memoryShare(reading.megabytes, axis)} fill={color} className={barLook} />
     </>
   )
@@ -207,7 +213,7 @@ export function MemoryAfterMount({ grid, visibleTechnologies, palette }: MemoryA
               <MemoryCell
                 row={row}
                 scale={scale}
-                format={format}
+                megabytes={format.megabytes}
                 axis={axis}
                 color={colorOf(row.technology)}
               />

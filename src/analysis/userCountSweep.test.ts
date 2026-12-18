@@ -1,33 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import type { ResultsByScale } from '../results/passTypes.ts'
-import type { CellStats } from './cellStats.ts'
+import { buildScaleVerdicts } from './scaleVerdicts.ts'
 import { analysisGolden, passScenarioLike, technologies } from './testing/goldenCases.ts'
-import {
-  buildUserCountSweep,
-  growthPer100Users,
-  isSweepComparable,
-  userCountSweepScale,
-} from './userCountSweep.ts'
+import { buildUserCountSweep, isSweepComparable, userCountSweepScale } from './userCountSweep.ts'
 import type { UserCountResults } from './userCountSweep.ts'
 
-const { userCounts, byTechnology, scale } = analysisGolden.userCountSlopes
+const { userCounts, scale } = analysisGolden.userCountSlopes
 
 const sweepEntries: UserCountResults[] = userCounts.map((userCount) => ({
   userCount,
   results: passScenarioLike({ userCount, cpuSlowdown: 1 }).resultsByScale,
 }))
 
-const readBoardTime = (stats: CellStats) => stats.boardEventTimeMs
-
-function rowOf(technology: string, entries: readonly UserCountResults[] = sweepEntries) {
-  const sweep = buildUserCountSweep(entries, technologies)
-  const row = sweep.rows.find((candidate) => candidate.technology === technology)
-  if (row === undefined) throw new Error(`no row for ${technology}`)
-  return { sweep, row }
-}
-
 function withoutScaleOne(results: ResultsByScale): ResultsByScale {
   return Object.fromEntries(Object.entries(results).filter(([key]) => key !== '1'))
+}
+
+function timedOutAtScaleOne(results: ResultsByScale): ResultsByScale {
+  const timedOut = Object.fromEntries(
+    technologies.map((technology) => [technology, { runs: [], failedRuns: 3 }]),
+  )
+  return { ...results, 1: timedOut }
 }
 
 describe('user count sweep', () => {
@@ -39,14 +32,29 @@ describe('user count sweep', () => {
     expect(isSweepComparable(sweep)).toBe(true)
   })
 
-  it('gives the original slope per 100 users and the medians at both ends', () => {
-    const { sweep, row } = rowOf('reatom')
-    const growth = growthPer100Users(sweep.userCounts, row.byUserCount, readBoardTime)
-    expect(growth).toEqual({
-      ...byTechnology.reatom?.boardEventTimeMs,
-      firstMedian: 0.43,
-      lastMedian: 2.09,
-    })
+  it('gives every cell the headroom of the golden scale verdicts at the sweep scale', () => {
+    const sweep = buildUserCountSweep(sweepEntries, technologies)
+    for (const row of sweep.rows) {
+      sweep.userCounts.forEach((userCount, index) => {
+        const entry = sweepEntries.find((candidate) => candidate.userCount === userCount)
+        if (entry === undefined) throw new Error(`no entry for ${userCount} users`)
+        const [verdict] = buildScaleVerdicts(entry.results, [row.technology])
+        const expected = verdict?.headroom.find((cell) => cell.scale === userCountSweepScale)
+        expect(row.headroomByUserCount[index]).toEqual(expected ?? null)
+      })
+    }
+  })
+
+  it('keeps a user count whose every run timed out, as timed-out headroom without stats', () => {
+    const [fewest, middle, most] = sweepEntries
+    if (fewest === undefined || middle === undefined || most === undefined) throw new Error()
+    const timedOut = { ...most, results: timedOutAtScaleOne(most.results) }
+    const sweep = buildUserCountSweep([fewest, middle, timedOut], technologies)
+    expect(sweep.userCounts).toEqual([100, 400, 1600])
+    for (const row of sweep.rows) {
+      expect(row.byUserCount[2]).toBeNull()
+      expect(row.headroomByUserCount[2]).toMatchObject({ isTimedOut: true, band: 'saturated' })
+    }
   })
 
   it('drops user counts without a single measured cell and stops comparing below two', () => {
@@ -58,15 +66,16 @@ describe('user count sweep', () => {
     expect(isSweepComparable(buildUserCountSweep([middle, empty], technologies))).toBe(false)
   })
 
-  it('has no growth for a library measured at one user count only', () => {
+  it('leaves a library without a cell at one user count empty there', () => {
     const [fewest, middle] = sweepEntries
     if (fewest === undefined || middle === undefined) throw new Error()
     const { reatom: _dropped, ...otherCells } = fewest.results['1'] ?? {}
     const entries = [{ ...fewest, results: { ...fewest.results, 1: otherCells } }, middle]
-    const { sweep, row } = rowOf('reatom', entries)
-    expect(row.byUserCount[0]).toBeNull()
-    expect(growthPer100Users(sweep.userCounts, row.byUserCount, readBoardTime)).toBeNull()
-    const redux = rowOf('redux', entries).row
-    expect(growthPer100Users(sweep.userCounts, redux.byUserCount, readBoardTime)).not.toBeNull()
+    const reatom = buildUserCountSweep(entries, technologies).rows.find(
+      (row) => row.technology === 'reatom',
+    )
+    expect(reatom?.byUserCount[0]).toBeNull()
+    expect(reatom?.headroomByUserCount[0]).toBeNull()
+    expect(reatom?.byUserCount[1]).not.toBeNull()
   })
 })

@@ -7,7 +7,7 @@ import { countText } from '../../format/numberText.ts'
 import type { NameOf } from './internalsText.ts'
 import { noReadingText } from './internalsText.ts'
 
-const kibibytesPerMebibyte = 1024
+export const kibibytesPerMebibyte = 1024
 
 const firstScale = 1
 
@@ -171,7 +171,7 @@ export function largestKilobytesOf(grid: StatsByScale) {
   return Math.max(0, ...rows.map(({ kilobytesPerComponent }) => kilobytesPerComponent ?? 0))
 }
 
-type UnitFormat = {
+export type UnitFormat = {
   digits: number
   text: (value: number) => string
 }
@@ -183,7 +183,7 @@ export type MemoryFormat = {
 
 const wholeNumbersFrom = 100
 
-function unitFormatOf(values: readonly number[], unit: string): UnitFormat {
+export function unitFormatOf(values: readonly number[], unit: string): UnitFormat {
   const digits = Math.max(0, ...values.map(Math.abs)) < wholeNumbersFrom ? 1 : 0
   return { digits, text: (value) => `${fixedNumber(value, digits)} ${unit}` }
 }
@@ -201,7 +201,7 @@ export function memoryFormatOf(grid: StatsByScale): MemoryFormat {
   }
 }
 
-export function readingAt(row: MemoryRow, scale: number) {
+export function readingAt(row: Pick<MemoryRow, 'readings'>, scale: number) {
   return row.readings.find((reading) => reading.scale === scale) ?? null
 }
 
@@ -214,9 +214,9 @@ function shownValue(text: string): ShownValue {
   return { text, isMissing: false }
 }
 
-const noReading: ShownValue = { text: noReadingText, isMissing: true }
+export const noReading: ShownValue = { text: noReadingText, isMissing: true }
 
-const noFigure: ShownValue = { text: noFigureText, isMissing: true }
+export const noFigure: ShownValue = { text: noFigureText, isMissing: true }
 
 export function megabytesAt(row: MemoryRow, scale: number, format: MemoryFormat): ShownValue {
   const reading = readingAt(row, scale)
