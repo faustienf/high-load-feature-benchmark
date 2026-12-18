@@ -33,11 +33,6 @@ export const resultsSections = {
     title: 'User count',
     summary: 'Costs as the board holds more users',
   },
-  perSecond: {
-    id: 'per-second',
-    title: 'Per second',
-    summary: 'Inside one run, second by second',
-  },
   internals: {
     id: 'internals',
     title: 'Internals',
@@ -62,7 +57,6 @@ export const sectionOrder: readonly ResultsSectionEntry[] = [
   resultsSections.factorProfile,
   resultsSections.keyMetrics,
   resultsSections.usersCount,
-  resultsSections.perSecond,
   resultsSections.internals,
   resultsSections.libraries,
   resultsSections.footer,

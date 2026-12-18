@@ -140,15 +140,16 @@ function TabLabel({ tab, factor }: Pick<MetricChart, 'tab' | 'factor'>) {
   return <FactorTerm factor={factor} name={tab} nameClassName="sr-only" />
 }
 
-function useChosenIndex(defaultIndex: number, count: number) {
+function useChosenIndex(count: number) {
+  const lastIndex = count - 1
   const [choice, setChoice] = useState<{ index: number | null; from: number }>({
     index: null,
-    from: defaultIndex,
+    from: lastIndex,
   })
-  if (choice.from !== defaultIndex) setChoice({ index: null, from: defaultIndex })
-  const chosen = choice.from === defaultIndex ? choice.index : null
-  const select = (index: number) => setChoice({ index, from: defaultIndex })
-  return [clampIndex(chosen ?? defaultIndex, count), select] as const
+  if (choice.from !== lastIndex) setChoice({ index: null, from: lastIndex })
+  const chosen = choice.from === lastIndex ? choice.index : null
+  const select = (index: number) => setChoice({ index, from: lastIndex })
+  return [clampIndex(chosen ?? lastIndex, count), select] as const
 }
 
 type MetricTabsProps<Id extends string> = {
@@ -156,9 +157,7 @@ type MetricTabsProps<Id extends string> = {
   switchLabel: string
   charts: readonly MetricChart<Id>[]
   categories: readonly ChartCategory[]
-  defaultIndex?: number
   hasSideReadout?: boolean
-  aside?: ReactNode
   leadOf?: (id: Id) => ReactNode
 }
 
@@ -167,41 +166,26 @@ export function MetricTabs<Id extends string>({
   switchLabel,
   charts,
   categories,
-  defaultIndex,
   hasSideReadout = false,
-  aside,
   leadOf,
 }: MetricTabsProps<Id>) {
   const [chosenId, setChosenId] = useState<Id | null>(null)
-  const [selectedIndex, setSelectedIndex] = useChosenIndex(
-    defaultIndex ?? categories.length - 1,
-    categories.length,
-  )
+  const [selectedIndex, setSelectedIndex] = useChosenIndex(categories.length)
   const [views, setViews] = useState<Partial<Record<Id, ValueView>>>({})
   const chart = charts.find((candidate) => candidate.id === chosenId) ?? charts[0]
   if (chart === undefined) return null
   const lead = leadOf === undefined ? null : leadOf(chart.id)
-  const tabs = (
-    <ViewSwitch
-      label={switchLabel}
-      options={charts.map((candidate) => ({
-        value: candidate.id,
-        label: <TabLabel tab={candidate.tab} factor={candidate.factor} />,
-      }))}
-      value={chart.id}
-      onChange={setChosenId}
-    />
-  )
   return (
     <div className="space-y-3">
-      {aside === undefined ? (
-        tabs
-      ) : (
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="self-start">{aside}</div>
-          <div className="min-w-0 md:flex-1">{tabs}</div>
-        </div>
-      )}
+      <ViewSwitch
+        label={switchLabel}
+        options={charts.map((candidate) => ({
+          value: candidate.id,
+          label: <TabLabel tab={candidate.tab} factor={candidate.factor} />,
+        }))}
+        value={chart.id}
+        onChange={setChosenId}
+      />
       {lead}
       <MetricFigure
         idPrefix={idPrefix}
@@ -221,12 +205,11 @@ type GridCardProps = {
   idPrefix: string
   chart: MetricChart
   categories: readonly ChartCategory[]
-  defaultIndex: number
   reservesSwitchRow: boolean
 }
 
-function GridCard({ idPrefix, chart, categories, defaultIndex, reservesSwitchRow }: GridCardProps) {
-  const [selectedIndex, setSelectedIndex] = useChosenIndex(defaultIndex, categories.length)
+function GridCard({ idPrefix, chart, categories, reservesSwitchRow }: GridCardProps) {
+  const [selectedIndex, setSelectedIndex] = useChosenIndex(categories.length)
   const [view, setView] = useState<ValueView>('measured')
   return (
     <MetricFigure
@@ -265,7 +248,6 @@ export function MetricCharts<Id extends string>(props: MetricChartsProps<Id>) {
           idPrefix={idPrefix}
           chart={chart}
           categories={categories}
-          defaultIndex={categories.length - 1}
           reservesSwitchRow={
             chart.growth === undefined && rowPartnerOf(charts, index)?.growth !== undefined
           }

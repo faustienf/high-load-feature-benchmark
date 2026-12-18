@@ -38,14 +38,10 @@ function stackedLinesStyle(lines: number): CSSProperties {
   return variables
 }
 
-function missingText({ finishedFrom }: ChartSeries, index: number) {
-  return finishedFrom !== undefined && index >= finishedFrom ? 'finished' : 'no reading'
-}
-
 function ReadoutValues({ item, index, format }: Omit<ReadoutRowProps, 'stackedLines'>) {
   const spread = item.points[index] ?? null
   if (spread === null) {
-    return <span className="text-right text-ink-muted">{missingText(item, index)}</span>
+    return <span className="text-right text-ink-muted">no reading</span>
   }
   const text = format.spread(spread.median, spread.min, spread.max)
   return (

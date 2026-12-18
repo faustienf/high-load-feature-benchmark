@@ -28,8 +28,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     plot area and a chart readout take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`:
     `bg-chart-surface` with a `line` hairline).
   - `surface-raised` is a step off the page (darker paper in light, lighter in dark): hover (a
-    table row under the pointer included), inline `Code`, the status line band and the charts'
-    trailing band.
+    table row under the pointer included), inline `Code` and the status line band.
   - `select` and `select-ink` are btop's selection bar (`selected_bg`): a muted cyan fill (light
     `#b5dbe8`, dark `#1f4652`) under bold `select-ink` text (12.6:1 in light, 8.6:1 in dark). It
     marks the one chosen item (States below) and `::selection`, and stays apart from `canvas`,
@@ -609,9 +608,8 @@ panel, the block meter and the checkbox with `RunPanel`, `BlockMeter` and `highl
   first line is the axis note ("ms · log scale · lower is better ↓"). Chart readouts print
   `Label: value range` rows like `column -t`; from a 24 rem readout the range has its own column,
   below that it sits under the value. A readout is a polite live region for picks made on its own
-  chart; when the selected point moves for any other reason (a default point that changes, such
-  as the last scheduled second of Per second when another scale is picked) it updates with
-  `aria-live="off"` (`LineChartFigure`).
+  chart; when the selected point moves for any other reason (a default point that changes) it
+  updates with `aria-live="off"` (`LineChartFigure`).
 - Growth is a view of the Key metrics Mount time and Event time charts, not a section of its own
   (old `/#scaling` links land on `#key-metrics`, `movedSectionIds` in `sectionNavigation.ts`). A
   `MetricChart` with a `growth` view gets a compact `Segmented` named "<title> values" with

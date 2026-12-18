@@ -8,7 +8,6 @@ export type ValueAxis = {
   kind: AxisKind
   unit: ValueUnit
   minRange: number
-  countNoun?: string
 }
 
 export type ChartCategory = {
@@ -21,7 +20,6 @@ export type ChartCategory = {
 export type ChartSeries = {
   style: TechnologyStyle
   points: readonly (Spread | null)[]
-  finishedFrom?: number
 }
 
 export type ReferenceLine = {
@@ -38,8 +36,6 @@ export type LineChartLook = {
   hasWhiskers?: boolean
   referenceLine?: ReferenceLine
   limitLines?: LimitLines
-  shadedFrom?: number
-  marksSelectedOnly?: boolean
 }
 
 export type ReadoutTrigger = 'announce' | 'silent'

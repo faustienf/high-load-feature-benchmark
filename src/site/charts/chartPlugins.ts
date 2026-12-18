@@ -101,11 +101,6 @@ export type ReferencePluginOptions = {
   fontSize: number
 }
 
-export type TrailingBandOptions = {
-  from: number | null
-  color: string
-}
-
 const referenceLabelGapPx = 4
 
 export const referencePlugin: Plugin<'line', ReferencePluginOptions> = {
@@ -129,22 +124,6 @@ export const referencePlugin: Plugin<'line', ReferencePluginOptions> = {
       ctx.textBaseline = 'bottom'
       ctx.fillText(options.label, chartArea.left + referenceLabelGapPx, y - referenceLabelGapPx / 2)
     }
-    ctx.restore()
-  },
-}
-
-export const trailingBandPlugin: Plugin<'line', TrailingBandOptions> = {
-  id: 'benchTrailingBand',
-  beforeDatasetsDraw(chart, _args, options) {
-    const xScale = chart.scales.x
-    if (options.from === null || xScale === undefined) return
-    const { ctx, chartArea } = chart
-    const start = xScale.getPixelForValue(options.from - 0.5)
-    const left = Math.max(chartArea.left, start)
-    if (left >= chartArea.right) return
-    ctx.save()
-    ctx.fillStyle = options.color
-    ctx.fillRect(left, chartArea.top, chartArea.right - left, chartArea.bottom - chartArea.top)
     ctx.restore()
   },
 }

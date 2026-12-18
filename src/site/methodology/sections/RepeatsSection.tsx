@@ -34,9 +34,9 @@ export function RepeatsSection() {
         <Prose>
           <p>
             One run per cell keeps per-second samples and the full summary: the one with the median
-            event time (even count: the slower middle one). Heatmap blocks, per-second charts,
-            renders and recomputes come from it, so per-second views have no spread; counts are the
-            same in any run that delivered every event.
+            event time (even count: the slower middle one). The load and UI latency of each heatmap
+            block, renders and recomputes come from it, so block load and latency have no spread;
+            counts are the same in any run that delivered every event.
           </p>
         </Prose>
       </SubSection>

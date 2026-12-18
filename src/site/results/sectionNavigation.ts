@@ -11,6 +11,7 @@ const nothingRequested = -1
 const movedSectionIds: ReadonlyMap<string, string> = new Map([
   ['headroom', resultsSections.keyMetrics.id],
   ['scaling', resultsSections.keyMetrics.id],
+  ['per-second', resultsSections.heatmap.id],
 ])
 
 const requestedThrough = createExternalStore<number>(nothingRequested)

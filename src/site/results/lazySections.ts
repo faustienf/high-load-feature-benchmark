@@ -73,9 +73,6 @@ export const deferredSections: readonly LazySection[] = [
   lazySection(resultsSections.usersCount, () =>
     import('../sections/usersCount/UsersCount.tsx').then((module) => module.UsersCount),
   ),
-  lazySection(resultsSections.perSecond, () =>
-    import('../sections/perSecond/PerSecond.tsx').then((module) => module.PerSecond),
-  ),
   lazySection(resultsSections.internals, () =>
     import('../sections/internals/Internals.tsx').then((module) => module.Internals),
   ),

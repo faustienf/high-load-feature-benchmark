@@ -35,10 +35,12 @@ const limitations: readonly Limitation[] = [
     body: 'Derive time is approximate; short event times are averages of many readings.',
   },
   {
-    name: 'Per-second views: one run',
+    name: 'Block load and latency: one run',
     body: (
       <>
-        Only the <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> keeps them.
+        Each heatmap block takes them from the{' '}
+        <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> alone, so they have no
+        spread.
       </>
     ),
   },

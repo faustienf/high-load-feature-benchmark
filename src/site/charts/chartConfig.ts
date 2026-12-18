@@ -15,7 +15,6 @@ import type {
   CursorPluginOptions,
   OffScaleOptions,
   ReferencePluginOptions,
-  TrailingBandOptions,
   WhiskerPoint,
 } from './chartPlugins.ts'
 import type { ChartColors } from './chartTheme.ts'
@@ -31,7 +30,6 @@ declare module 'chart.js' {
   interface PluginOptionsByType<TType extends ChartType> {
     benchCursor?: TType extends 'line' ? CursorPluginOptions : never
     benchReference?: TType extends 'line' ? ReferencePluginOptions : never
-    benchTrailingBand?: TType extends 'line' ? TrailingBandOptions : never
     benchOffScale?: TType extends 'line' ? OffScaleOptions : never
   }
 }
@@ -74,12 +72,6 @@ function pointsOf({ points }: ChartSeries, hasWhiskers: boolean): WhiskerPoint[]
   }))
 }
 
-function pointSizes(marksSelectedOnly: boolean) {
-  return marksSelectedOnly
-    ? { pointRadius: 0, pointHoverRadius: pointRadius }
-    : { pointRadius, pointHoverRadius: selectedPointRadius }
-}
-
 function datasetOf(
   series: ChartSeries,
   colors: ChartColors,
@@ -95,7 +87,8 @@ function datasetOf(
     borderCapStyle: 'round',
     borderJoinStyle: 'round',
     ...pointPaint(style, colors),
-    ...pointSizes(look.marksSelectedOnly ?? false),
+    pointRadius,
+    pointHoverRadius: selectedPointRadius,
     pointHitRadius: pointRadius,
     clip: { top: 0, right: pointOverflowPx, bottom: pointOverflowPx, left: pointOverflowPx },
     spanGaps: false,
@@ -252,7 +245,6 @@ export function buildLineOptions({
         textColor: colors.text,
         fontSize: tickFontSize,
       },
-      benchTrailingBand: { from: look.shadedFrom ?? null, color: colors.band },
       benchOffScale: { outline: colors.surface },
     },
     scales: {
