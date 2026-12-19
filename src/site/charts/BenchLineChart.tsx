@@ -6,17 +6,10 @@ import { buildLineData, buildLineOptions } from './chartConfig.ts'
 import type { LineChartInstance } from './chartConfig.ts'
 import { clampIndex } from '../ui/clampIndex.ts'
 import { indexAfterKey } from './chartKeys.ts'
-import {
-  cursorPlugin,
-  offScalePlugin,
-  referencePlugin,
-  trailingBandPlugin,
-  whiskerPlugin,
-} from './chartPlugins.ts'
+import { cursorPlugin, offScalePlugin, referencePlugin, whiskerPlugin } from './chartPlugins.ts'
 import { setUpCharts } from './chartSetup.ts'
 import { useChartTheme } from './chartTheme.ts'
 import type { ChartSeries, LineChartLook, LineChartProps } from './chartTypes.ts'
-import { highestText } from './offScaleNote.ts'
 import { OffScaleNote } from './OffScaleNote.tsx'
 import { chartRangesOf } from './outlierRange.ts'
 import type { ChartRanges } from './outlierRange.ts'
@@ -26,7 +19,6 @@ import { useChartBinding, useIndexFeed } from './useChartBinding.ts'
 setUpCharts()
 
 const chartPlugins: Plugin<'line'>[] = [
-  trailingBandPlugin,
   referencePlugin,
   whiskerPlugin,
   cursorPlugin,
@@ -112,7 +104,7 @@ export default function BenchLineChart({
       {fitted === null ? null : (
         <OffScaleNote
           fitted={fitted}
-          highest={highestText(fitted, axis, formatValueAt)}
+          highest={formatValueAt(fitted.highestIndex, fitted.highest)}
           showsAll={showsAll}
           onToggle={() => setScaleChoice({ key: shownKey, showsAll: !showsAll })}
         />
@@ -126,7 +118,7 @@ export default function BenchLineChart({
         onKeyDown={handleKeyDown}
         {...scrubHandlers}
         data-chart-id={chartId}
-        className="relative min-h-0 flex-1 cursor-crosshair touch-pan-y rounded-md select-none"
+        className="relative min-h-0 flex-1 cursor-crosshair touch-pan-y rounded-sm select-none"
       >
         <Chart
           type="line"

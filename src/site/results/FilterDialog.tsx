@@ -3,6 +3,7 @@ import { SeriesKey } from '../palette/Marker.tsx'
 import type { Palette } from '../palette/palette.ts'
 import type { TechnologyFilter, TechnologySelection } from '../state/technologyFilter.ts'
 import { Button } from '../ui/Button.tsx'
+import { checkboxLook } from '../ui/choiceLooks.ts'
 import { Sheet } from '../ui/Sheet.tsx'
 
 export type FilterDialogProps = {
@@ -52,14 +53,14 @@ export default function FilterDialog({
         {palette.styles.map((style) => (
           <li
             key={style.technology}
-            className="flex items-center gap-1 rounded-lg pr-1 hover:bg-surface-raised"
+            className="flex items-center gap-1 pr-1 hover:bg-surface-raised"
           >
             <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 px-2">
               <input
                 type="checkbox"
                 checked={visible.includes(style.technology)}
                 onChange={() => filter.toggle(style.technology)}
-                className="size-5 shrink-0 accent-accent"
+                className={checkboxLook('large')}
               />
               <SeriesKey slot={style} />
               <span className="truncate">{style.label}</span>

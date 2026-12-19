@@ -9,6 +9,7 @@ import { themedColor, themes } from './testing/themeTokens.ts'
 
 const seriesContrastMin = 3
 const textContrastMin = 4.5
+const tintContrastMin = 5
 const deficientDeltaMin = 8
 const normalDeltaMin = 15
 const ordinalLightnessStepMin = 0.06
@@ -169,6 +170,19 @@ describe('status colors', () => {
       expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
         textContrastMin,
       )
+    }
+  })
+})
+
+describe('panel tints', () => {
+  test.each(themes)('every tint reads as text on the %s surfaces', (theme) => {
+    const surfaces = [themedColor('surface')[theme], themedColor('surface-raised')[theme]]
+    for (const name of ['tint-1', 'tint-2', 'tint-3', 'tint-4']) {
+      for (const surface of surfaces) {
+        expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
+          tintContrastMin,
+        )
+      }
     }
   })
 })

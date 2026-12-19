@@ -3,13 +3,20 @@ import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor, CurrentFactorRule } from '../../../analysis/scoringRules.ts'
 import type { MethodTarget } from '../MethodLink.tsx'
 
-export const factorChipLabels: Readonly<Record<CurrentFactor, string>> = {
-  eventTime: 'Event',
-  load: 'Load',
-  uiLatency: 'Latency',
-  mountTime: 'Mount',
-  filterSort: 'Filter & sort',
-  lostEvents: 'Lost events',
+export type FactorSymbolParts = { operator: string; quantity: string; subject: string }
+
+export const factorSymbols: Readonly<Record<CurrentFactor, FactorSymbolParts>> = {
+  eventTime: { operator: '', quantity: 't', subject: 'event' },
+  load: { operator: '%', quantity: '', subject: 'busy' },
+  uiLatency: { operator: 'Δ', quantity: 't', subject: 'UI' },
+  mountTime: { operator: '', quantity: 't', subject: 'mount' },
+  filterSort: { operator: '', quantity: 't', subject: 'filter' },
+  lostEvents: { operator: '%', quantity: '', subject: 'lost' },
+}
+
+export function factorSymbolChars(factor: CurrentFactor) {
+  const { operator, quantity, subject } = factorSymbols[factor]
+  return operator.length + quantity.length + subject.length
 }
 
 export const factorMethods: Readonly<Record<CurrentFactor, MethodTarget>> = {

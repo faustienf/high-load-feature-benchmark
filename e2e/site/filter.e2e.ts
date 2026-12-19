@@ -13,6 +13,7 @@ const resultsParts = [
   '#glance',
   '#heatmap',
   '#key-metrics',
+  '#users-count',
   '#headroom',
   '#internals',
   '#libraries',

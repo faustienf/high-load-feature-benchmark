@@ -1,37 +1,35 @@
 import type { ReactNode } from 'react'
+import { Panel } from './Panel.tsx'
+import type { PanelTint } from './panelTint.ts'
 
 type SectionProps = {
   id: string
   title: string
   lead?: ReactNode
   actions?: ReactNode
+  tint?: PanelTint
+  mark?: string
   children?: ReactNode
 }
 
-export function Section({ id, title, lead, actions, children }: SectionProps) {
+export function Section({ id, title, lead, actions, tint, mark, children }: SectionProps) {
   const titleId = `${id}-title`
   return (
-    <section
+    <Panel
+      as="section"
       id={id}
-      aria-labelledby={titleId}
-      className="rounded-xl border border-line bg-surface p-4 sm:p-6"
+      titleId={titleId}
+      title={title}
+      tint={tint}
+      mark={mark}
+      actions={actions}
     >
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5">
-        <h2 id={titleId} className="text-lg font-semibold tracking-tight text-balance sm:text-xl">
-          {title}
-        </h2>
-        {lead === undefined ? null : (
-          <p className="col-span-2 max-w-prose text-sm text-ink-muted sm:col-span-1 sm:col-start-1 sm:text-base">
-            {lead}
-          </p>
-        )}
-        {actions === undefined ? null : (
-          <div className="col-start-2 row-start-1 flex items-center gap-2 self-start sm:row-end-3">
-            {actions}
-          </div>
-        )}
-      </header>
-      {children === undefined ? null : <div className="mt-4 sm:mt-5">{children}</div>}
-    </section>
+      {lead === undefined ? null : (
+        <p className="max-w-prose text-sm leading-6 text-ink-muted">{lead}</p>
+      )}
+      {children === undefined ? null : (
+        <div className={lead === undefined ? undefined : 'mt-3 sm:mt-4'}>{children}</div>
+      )}
+    </Panel>
   )
 }

@@ -58,7 +58,7 @@ describe('x categories', () => {
     expect(scaleCategories([1])).toEqual([
       {
         tick: ['Scale 1', '6.5K subs'],
-        compactTick: ['Scale 1', '6.5K'],
+        compactTick: ['S1', '6.5K'],
         label: 'Scale 1 · 6.5K subs',
         title: expect.any(String),
       },
@@ -69,22 +69,22 @@ describe('x categories', () => {
     ])
   })
 
-  it('drops the unit from every tick once two neighbouring full ticks come closer than 6 px', () => {
+  it('drops the unit from every tick once two neighbouring full ticks come closer than 14 px', () => {
     const sixPxPerCharacter = (line: string) => line.length * 6
     const scales = scaleCategories([1, 2, 3, 4])
-    const roomy = fittingTickOf(scales, 60, sixPxPerCharacter)
+    const roomy = fittingTickOf(scales, 68, sixPxPerCharacter)
     expect(scales.map(roomy)).toEqual([
       ['Scale 1', '6.5K subs'],
       ['Scale 2', '13K subs'],
       ['Scale 3', '19.5K subs'],
       ['Scale 4', '26K subs'],
     ])
-    const narrow = fittingTickOf(scales, 59, sixPxPerCharacter)
+    const narrow = fittingTickOf(scales, 67, sixPxPerCharacter)
     expect(scales.map(narrow)).toEqual([
-      ['Scale 1', '6.5K'],
-      ['Scale 2', '13K'],
-      ['Scale 3', '19.5K'],
-      ['Scale 4', '26K'],
+      ['S1', '6.5K'],
+      ['S2', '13K'],
+      ['S3', '19.5K'],
+      ['S4', '26K'],
     ])
     const seconds = secondCategories(10, { scheduleSeconds: 30 })
     expect(seconds.map(fittingTickOf(seconds, 4, sixPxPerCharacter))[1]).toEqual(['2 s'])

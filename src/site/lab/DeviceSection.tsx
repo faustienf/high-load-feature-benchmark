@@ -9,11 +9,15 @@ import { LibraryName } from '../palette/LibraryName.tsx'
 import { deviceResultsPath } from '../state/datasetChoice.ts'
 import { Button } from '../ui/Button.tsx'
 import { buttonClassName } from '../ui/buttonLooks.ts'
+import { labelFocusLook } from '../ui/choiceLooks.ts'
 import { ArrowRightIcon, UploadIcon } from '../ui/icons.tsx'
+import { Note } from '../ui/Note.tsx'
 import { DownloadIcon } from '../ui/sectionIcons.tsx'
 import { Section } from '../ui/Section.tsx'
 import { TextLink } from '../ui/TextLink.tsx'
 import { datasetFactsOf, runsText } from './datasetFacts.ts'
+import { noticeLineLook } from './noticeLooks.ts'
+import { NoticeTag } from './NoticeTag.tsx'
 import { downloadPass } from './passFile.ts'
 
 const base = import.meta.env.BASE_URL
@@ -32,7 +36,7 @@ function messageOf(error: unknown) {
 
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="grid gap-x-4 gap-y-0.5 sm:col-span-2 sm:grid-cols-subgrid">
+    <div className="grid gap-x-6 gap-y-0.5 py-0.5 first:pt-0 max-sm:pb-2 sm:col-span-2 sm:grid-cols-subgrid">
       <dt className="text-ink-muted">{term}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
@@ -42,10 +46,10 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
 function DatasetSummary({ pass }: { pass: Pass }) {
   const facts = datasetFactsOf(pass)
   return (
-    <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+    <dl className="grid text-sm leading-6 sm:grid-cols-[auto_minmax(0,1fr)]">
       <Fact term="Pass">
-        {pass.label}
-        <span className="block font-mono text-xs text-ink-muted">{pass.id}</span>
+        <span className="font-bold">{pass.label}</span>
+        <span className="block text-xs leading-5 text-ink-muted">{pass.id}</span>
       </Fact>
       {facts.saved === null ? null : <Fact term="Measured">{facts.saved}</Fact>}
       <Fact term="Runs">{runsText(facts)}</Fact>
@@ -86,7 +90,7 @@ function ImportButton({ isDisabled, onFile }: ImportButtonProps) {
 
   return (
     <label
-      className={`${buttonClassName('outline', 'main')} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-40`}
+      className={`${buttonClassName('outline', 'main')} cursor-pointer ${labelFocusLook} has-disabled:cursor-not-allowed has-disabled:opacity-40`}
     >
       <UploadIcon />
       Import JSON
@@ -105,22 +109,27 @@ function OutcomeNotice({ outcome }: { outcome: ImportOutcome }) {
   switch (outcome.kind) {
     case 'imported':
       return (
-        <p role="status" className="text-sm">
-          Imported {outcome.runs}, measured in {outcome.measuredIn}. The import replaced the results
-          of this device.
-          {outcome.storage === 'tab' ? ' It stays in this tab only.' : ''}
+        <p role="status" className={`text-sm ${noticeLineLook}`}>
+          <NoticeTag tone="done" />
+          <span>
+            Imported {outcome.runs}, measured in {outcome.measuredIn}. The import replaced the
+            results of this device.
+            {outcome.storage === 'tab' ? ' It stays in this tab only.' : ''}
+          </span>
         </p>
       )
     case 'rejected':
       return (
-        <p role="alert" className="text-sm break-words text-bad">
-          This file was not imported: {outcome.message}
+        <p role="alert" className={`text-sm text-bad ${noticeLineLook}`}>
+          <NoticeTag tone="bad" />
+          <span className="break-words">This file was not imported: {outcome.message}</span>
         </p>
       )
     case 'removed':
       return (
-        <p role="status" className="text-sm">
-          The results of this device are removed from this browser.
+        <p role="status" className={`text-sm ${noticeLineLook}`}>
+          <NoticeTag tone="done" />
+          <span>The results of this device are removed from this browser.</span>
         </p>
       )
   }
@@ -198,40 +207,49 @@ export function DeviceSection({ isBusy, canRun }: DeviceSectionProps) {
     <Section
       id="device"
       title="This device"
+      tint={3}
+      mark="2"
       lead="Your results, kept in this browser only. The results page shows them instead of the published pass when you pick This device."
     >
       <div className="space-y-4">
         {device.status === 'loading' ? (
-          <p role="status" className="text-sm text-ink-muted">
+          <p role="status" className="text-sm leading-6 text-ink-muted">
             Reading the saved results…
           </p>
         ) : null}
         {device.status === 'error' ? (
-          <div role="alert" className="grid justify-items-start gap-2 text-sm">
-            <p className="font-medium text-bad">
-              The saved results do not pass the check of this version of the site.
-            </p>
-            <p className="break-words text-ink-muted">{device.message}</p>
-            <p className="text-ink-muted">Remove them, or import a file to replace them.</p>
+          <div role="alert" className={`text-sm ${noticeLineLook}`}>
+            <NoticeTag tone="bad" />
+            <div className="grid justify-items-start gap-1.5">
+              <p className="font-bold text-bad">
+                The saved results do not pass the check of this version of the site.
+              </p>
+              <p className="break-words text-ink-muted">{device.message}</p>
+              <p className="text-ink-muted">Remove them, or import a file to replace them.</p>
+            </div>
           </div>
         ) : null}
         {device.status === 'ready' && pass === null ? (
-          <p className="max-w-prose text-sm text-ink-muted">
+          <p className="max-w-prose text-sm leading-6 text-ink-muted">
             {canRun
               ? 'Nothing is saved yet. Finish a queue above, or import a file you exported before.'
               : 'Nothing is saved yet. Import a file you exported from this page on a desktop browser.'}
           </p>
         ) : null}
         {device.status === 'ready' && storage === 'tab' ? (
-          <p role="note" className="max-w-prose text-sm text-warn">
-            {blockedStorageText}
-          </p>
+          <Note tone="caveat" label="Storage blocked" className="max-w-prose">
+            <p>{blockedStorageText}</p>
+          </Note>
         ) : null}
         {pass === null ? null : <DatasetSummary pass={pass} />}
         <div className="flex flex-wrap items-center gap-2">
           {pass === null ? null : (
             <>
-              <TextLink look="action" href={deviceResultsPath(base)} className="min-h-11 pr-2">
+              <TextLink
+                look="action"
+                href={deviceResultsPath(base)}
+                className="min-h-11 pr-2 text-sm"
+              >
                 See them on the results page
                 <ArrowRightIcon />
               </TextLink>

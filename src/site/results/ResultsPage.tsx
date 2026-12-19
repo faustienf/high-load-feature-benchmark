@@ -38,6 +38,7 @@ import { DeferredSection, LoadedSection } from './DeferredSection.tsx'
 import { Hero } from './Hero.tsx'
 import {
   deferredSections,
+  factorProfileSection,
   keyMetricsSection,
   preloadLazySections,
   scoreHeatmapSection,
@@ -105,13 +106,14 @@ function ScenarioSections({
   return (
     <div
       aria-busy={shown.isStale}
-      className={`space-y-4 sm:space-y-8 ${shown.isStale ? 'opacity-60 motion-safe:transition-opacity' : ''}`}
+      className={`space-y-4 sm:space-y-6 ${shown.isStale ? 'opacity-60' : ''}`}
     >
       <p role="status" className="sr-only">
         {shown.isStale ? `Loading the CPU ×${cpu} results` : ''}
       </p>
       <AtAGlance {...sectionProps} />
       <LoadedSection entry={scoreHeatmapSection} props={sectionProps} />
+      <LoadedSection entry={factorProfileSection} props={sectionProps} />
       <LoadedSection entry={keyMetricsSection} props={sectionProps} />
       {deferredSections.map((entry) => (
         <DeferredSection key={entry.section.id} entry={entry} props={sectionProps} />
@@ -301,7 +303,7 @@ export function ResultsPage() {
         </ToolbarFrame>
       }
     >
-      <div className="space-y-4 sm:space-y-8">
+      <div className="space-y-4 sm:space-y-6">
         <div className="md:hidden">
           <DatasetSwitch value={dataset} onChange={chooseDataset} isFullWidth />
         </div>

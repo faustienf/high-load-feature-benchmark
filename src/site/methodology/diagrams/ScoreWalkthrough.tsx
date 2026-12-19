@@ -5,32 +5,39 @@ import type { ScoreBlock, ScoreCell, ScoreRow } from '../../../analysis/scoreboa
 import { formatScore } from '../../../analysis/scoreboard.ts'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { passNameOf } from '../../data/legacyPass.ts'
 import { severityText } from '../../format/severityText.ts'
-import { heatChipFor } from '../../palette/heat.ts'
+import { heatBarStyle, heatChipFor, heatTrackStyle } from '../../palette/heat.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
-import { factorChipLabels } from '../../sections/heatmap/factorDetails.ts'
-import { factorLabels } from '../../sections/heatmap/factorText.ts'
+import { FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
+import { TitleRule } from '../../ui/TitleRule.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
-import { LibraryPicker } from '../data/LibraryPicker.tsx'
+import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
 import type { ShownScenarios } from '../data/passData.ts'
 import { scenarioAtCpu } from '../data/passData.ts'
 import { blockLength, tellingCellOf } from '../data/walkthrough.ts'
+import { methodologySections } from '../methodologySections.ts'
 import { Op, Var } from '../prose.tsx'
+import { sectionLookOf } from '../sectionLook.ts'
 
-const shownFactors = scoringRules.factors.filter((factor) =>
-  scoringRules.defaultFactors.includes(factor),
-)
+const walkedFactors = shownFactors.filter((factor) => scoringRules.defaultFactors.includes(factor))
+
+const stepLook = sectionLookOf(methodologySections.severity)
 
 function HeatValue({ severity, isStrong }: { severity: number | null; isStrong: boolean }) {
   if (severity === null) {
-    return <span className="grid h-full place-items-center rounded-[3px] hatched">–</span>
+    return (
+      <span className="grid h-full place-items-center hatched text-ink-muted ring-1 ring-line-strong ring-inset">
+        –
+      </span>
+    )
   }
   const printed = severityText(severity)
   return (
     <span
-      className={`grid h-full place-items-center rounded-[3px] ${isStrong ? 'relative z-1 font-semibold ring-2 inset-ring-2 ring-ink inset-ring-surface' : ''}`}
+      className={`grid h-full place-items-center ${isStrong ? 'relative z-1 font-bold ring-2 inset-ring-1 ring-ink inset-ring-canvas min-[25rem]:inset-ring-2' : ''}`}
       style={heatChipFor(printed)}
     >
       {printed}
@@ -38,23 +45,38 @@ function HeatValue({ severity, isStrong }: { severity: number | null; isStrong: 
   )
 }
 
+const blockBarRowCount = 6
+
+function BlockBar({ severity }: { severity: number | null }) {
+  return (
+    <span aria-hidden="true" className="relative mb-0.5 block h-6" style={heatTrackStyle}>
+      {severity === null ? null : (
+        <span
+          className="absolute inset-x-0 bottom-0"
+          style={heatBarStyle(severity, blockBarRowCount)}
+        />
+      )}
+    </span>
+  )
+}
+
 function BlockGrid({ cell }: { cell: ScoreCell }) {
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0.5 text-[0.6875rem] tracking-tight sm:text-xs sm:tracking-normal">
+    <table className="w-full table-fixed border-separate border-spacing-0.5 text-[0.625rem] min-[25rem]:text-[0.6875rem] sm:text-xs">
       <caption className="sr-only">
         Severity of each factor in every block, the deciding factor outlined, and the block’s
         severity
       </caption>
       <colgroup>
-        <col className="w-14 sm:w-32" />
+        <col className="w-12 min-[25rem]:w-14 sm:w-32" />
       </colgroup>
       <thead>
         <tr>
-          <th scope="col" className="text-left font-medium text-ink-muted">
+          <th scope="col" className="text-left font-normal text-ink-muted">
             Seconds
           </th>
           {cell.blocks.map((block) => (
-            <th key={block.startSecond} scope="col" className="font-medium text-ink-muted">
+            <th key={block.startSecond} scope="col" className="font-normal text-ink-muted">
               <span className="sr-only">From {block.startSecond} to </span>
               {block.endSecond}
             </th>
@@ -62,16 +84,22 @@ function BlockGrid({ cell }: { cell: ScoreCell }) {
         </tr>
       </thead>
       <tbody>
-        {shownFactors.map((factor) => (
+        {walkedFactors.map((factor) => (
           <FactorRow key={factor} factor={factor} blocks={cell.blocks} />
         ))}
         <tr>
-          <th scope="row" className="pt-1 pr-1 text-left text-xs font-semibold">
-            Block
+          <th
+            scope="row"
+            className="pt-1 pr-1 text-left align-bottom text-[0.6875rem] font-bold sm:text-xs"
+          >
+            <span className="flex h-8 items-center sm:h-9">Block</span>
           </th>
           {cell.blocks.map((block) => (
-            <td key={block.startSecond} className="h-8 p-0 pt-1 sm:h-9">
-              <HeatValue severity={block.severity} isStrong={false} />
+            <td key={block.startSecond} className="p-0 pt-1">
+              <BlockBar severity={block.severity} />
+              <span className="block h-8 sm:h-9">
+                <HeatValue severity={block.severity} isStrong={false} />
+              </span>
             </td>
           ))}
         </tr>
@@ -83,9 +111,11 @@ function BlockGrid({ cell }: { cell: ScoreCell }) {
 function FactorRow({ factor, blocks }: { factor: CurrentFactor; blocks: readonly ScoreBlock[] }) {
   return (
     <tr>
-      <th scope="row" className="pr-1 text-left text-xs leading-tight font-medium">
-        <span className="sm:hidden">{factorChipLabels[factor]}</span>
-        <span className="hidden sm:inline">{factorLabels[factor]}</span>
+      <th
+        scope="row"
+        className="pr-1 text-left text-[0.6875rem] leading-tight font-normal sm:text-xs"
+      >
+        <FactorTerm factor={factor} nameClassName="max-sm:sr-only" />
       </th>
       {blocks.map((block) => (
         <td key={block.startSecond} className="h-7 p-0 sm:h-8">
@@ -108,7 +138,7 @@ function ScaleScoreLine({ cell, scale }: { cell: ScoreCell; scale: number }) {
   const [onlyLength] = lengths
   const terms = blocks.map((block) => severityText(block.severity ?? 0)).join(' + ')
   return (
-    <p className="font-mono text-[0.8125rem] leading-6 break-words sm:text-sm">
+    <p className="text-[0.8125rem] leading-6 break-words sm:text-sm">
       <Var>scale {scale}</Var> <Op>=</Op> ({terms})
       {lengths.size === 1 && onlyLength !== undefined ? (
         <>
@@ -118,7 +148,7 @@ function ScaleScoreLine({ cell, scale }: { cell: ScoreCell; scale: number }) {
       ) : (
         <Op> weighted by seconds</Op>
       )}{' '}
-      <Op>=</Op> <span className="font-semibold">{formatScore(score)}</span>
+      <Op>=</Op> <span className="font-bold">{formatScore(score)}</span>
     </p>
   )
 }
@@ -134,9 +164,9 @@ function ScaleScoreItem({
 }) {
   return (
     <li
-      className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-xs ${isPicked ? 'ring-2 ring-ink' : 'ring-1 ring-line'}`}
+      className={`flex min-w-0 flex-col items-center gap-0.5 px-2 py-1 text-xs ${isPicked ? 'ring-2 ring-ink' : 'ring-1 ring-line-strong'}`}
     >
-      <span className="text-ink-muted">{label}</span>
+      <span className={isPicked ? 'font-bold' : 'text-ink-muted'}>{label}</span>
       <ScoreChip size="item" score={cell === null ? null : scaleScoreOf(cell)} />
     </li>
   )
@@ -167,7 +197,7 @@ function OverallLine({
         →
       </span>
       <p className="flex items-center gap-1.5 text-sm">
-        <span aria-hidden="true" className="font-semibold">
+        <span aria-hidden="true" className="font-bold">
           Score
         </span>
         <ScoreChip size="large" score={row.score} />
@@ -178,15 +208,15 @@ function OverallLine({
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
-    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2 gap-y-2">
-      <span
-        aria-hidden="true"
-        className="grid size-6 place-items-center rounded-full bg-ink text-xs font-semibold text-surface"
-      >
-        {number}
-      </span>
-      <p className="self-center text-sm font-semibold">{title}</p>
-      <div className="col-span-2 min-w-0 space-y-2 sm:col-span-1 sm:col-start-2">{children}</div>
+    <li className="space-y-2">
+      <div className="flex items-start gap-2 text-sm leading-6">
+        <span aria-hidden="true" className={`shrink-0 font-bold ${stepLook.text}`}>
+          {number}
+        </span>
+        <p className="min-w-0 font-bold">{title}</p>
+        <TitleRule className="hidden sm:block" />
+      </div>
+      <div className="min-w-0 space-y-2">{children}</div>
     </li>
   )
 }

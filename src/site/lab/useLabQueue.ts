@@ -47,7 +47,7 @@ export type QueueView =
   | { phase: 'idle' }
   | { phase: 'preparing'; total: number; frame: Viewport }
   | { phase: 'running'; tickets: readonly RunTicket[]; index: number; frame: Viewport }
-  | { phase: 'saving'; total: number; frame: Viewport }
+  | { phase: 'saving'; total: number; finishedRuns: number; frame: Viewport }
   | { phase: 'finished'; result: QueueResult }
 
 export type LabQueue = {
@@ -144,7 +144,7 @@ export function useLabQueue(): LabQueue {
     session.isOver = true
     clearRunTimer(session)
     const { tickets, frame } = session.request
-    setView({ phase: 'saving', total: tickets.length, frame })
+    setView({ phase: 'saving', total: tickets.length, finishedRuns: session.finishedRuns, frame })
     void saveSession(session).then((save) => {
       setView({
         phase: 'finished',

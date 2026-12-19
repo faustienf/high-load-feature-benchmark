@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Button } from '../ui/Button.tsx'
-import { Section } from '../ui/Section.tsx'
+import { ResultsSection } from './ResultsSection.tsx'
 
 export function LoadingPanel({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="rounded-xl border border-line bg-surface px-4 py-10 text-center text-sm text-ink-muted"
+      className="rounded-sm border border-dashed border-line-strong px-4 py-10 text-center text-sm text-ink-muted"
     >
       {label}…
     </div>
@@ -20,11 +20,11 @@ type SectionPlaceholderProps = {
 
 export function SectionPlaceholder({ id, title }: SectionPlaceholderProps) {
   return (
-    <Section id={id} title={title}>
+    <ResultsSection id={id} title={title}>
       <p role="status" className="grid min-h-96 place-items-center text-sm text-ink-muted">
         Loading this section…
       </p>
-    </Section>
+    </ResultsSection>
   )
 }
 
@@ -37,9 +37,9 @@ export function ErrorPanel({ title, message, onRetry, action }: ErrorPanelProps)
   return (
     <div
       role="alert"
-      className="grid justify-items-start gap-3 rounded-xl border border-line bg-surface p-4 sm:p-6"
+      className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3 rounded-sm border border-line-strong p-3 sm:p-4"
     >
-      <p className="font-semibold text-bad">{title}</p>
+      <p className="font-bold text-bad">{title}</p>
       <p className="text-sm break-words text-ink-muted">{message}</p>
       {onRetry === undefined ? action : <Button onClick={onRetry}>Try again</Button>}
     </div>

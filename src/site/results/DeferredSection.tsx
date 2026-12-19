@@ -1,11 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { SectionProps } from '../sections/sectionProps.ts'
 import { LoadBoundary } from '../ui/LoadBoundary.tsx'
-import { Section } from '../ui/Section.tsx'
 import { useIsNearViewport } from '../ui/useIsNearViewport.ts'
 import type { LazySection } from './lazySections.ts'
 import { subscribeSectionLoads } from './lazySections.ts'
 import { useIsSectionRequested } from './sectionNavigation.ts'
+import { ResultsSection } from './ResultsSection.tsx'
 import { SectionPlaceholder } from './StatusPanels.tsx'
 
 type DeferredSectionProps = {
@@ -26,11 +26,11 @@ function useSectionLoad(entry: LazySection, isWanted: boolean) {
 function SectionLoadFailure({ entry }: { entry: LazySection }) {
   const { id, title } = entry.section
   return (
-    <Section id={id} title={title}>
+    <ResultsSection id={id} title={title}>
       <p role="alert" className="text-sm text-ink-muted">
         This section did not load. Reload the page to try again.
       </p>
-    </Section>
+    </ResultsSection>
   )
 }
 

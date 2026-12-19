@@ -1,185 +1,134 @@
-import { useId, useState } from 'react'
-import type { ReactNode } from 'react'
+import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
+import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { EmptyState } from '../../ui/EmptyState.tsx'
-import { Section } from '../../ui/Section.tsx'
-import { Segmented } from '../../ui/Segmented.tsx'
-import { useMediaQuery } from '../../ui/useMediaQuery.ts'
-import { HowToRead } from '../HowToRead.tsx'
+import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
-import type { DetailsColumn } from './internalsData.ts'
-import { detailsColumnsAt, effectiveScale, scalesWithDetails } from './internalsData.ts'
-import { MarksKey } from './MarkGlyph.tsx'
-import { hasWastedRenders, recomputeMarksOf } from './marks.ts'
-import { RecomputeNotes } from './RecomputeNotes.tsx'
-import { RendersByComponent } from './RendersByComponent.tsx'
+import { AppUpdates } from './AppUpdates.tsx'
+import type { ScaleColumns } from './internalsData.ts'
+import { detailsByScale } from './internalsData.ts'
+import { InternalsBlock } from './InternalsBlock.tsx'
+import { LongestWait } from './LongestWait.tsx'
+import { MemoryAfterMount } from './MemoryAfterMount.tsx'
+import { RenderCheck } from './RenderCheck.tsx'
 import { RunConditions } from './RunConditions.tsx'
-import { Totals } from './Totals.tsx'
+import { SideEffectsCheck } from './SideEffectsCheck.tsx'
 import { UiCheck } from './UiCheck.tsx'
 import { WorkPerEvent } from './WorkPerEvent.tsx'
 
 const { id, title } = resultsSections.internals
 
-type BlockProps = {
-  title: string
-  lead: ReactNode
-  children: ReactNode
-}
-
-function Block({ title: blockTitle, lead, children }: BlockProps) {
-  const titleId = useId()
-  return (
-    <section aria-labelledby={titleId} className="space-y-3 py-6 first:pt-0 last:pb-0">
-      <div className="space-y-1">
-        <h3 id={titleId} className="text-base font-semibold tracking-tight">
-          {blockTitle}
-        </h3>
-        <p className="max-w-prose text-sm text-ink-muted">{lead}</p>
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function WorkHowToRead() {
-  return (
-    <HowToRead method="render-counting">
-      <p>
-        These are calls, not milliseconds; Derive time in Totals has the time. A library that
-        delivered every event repeats the same counts in every run.
-      </p>
-      <p>
-        Total adds up the seven values. Its second line compares the sum with the reference, and the
-        third spreads the extra calls over the board events that were delivered.
-      </p>
-      <p>
-        When the libraries delivered different numbers of events, their references differ too.
-        Reference is compared across every measured library, shown or hidden. It reads “varies” when
-        they differ, or drops out when every row differs, and each cell then carries its own
-        reference after the slash. A red triangle up marks more recomputes than needed, an amber
-        triangle down fewer.
-      </p>
-    </HowToRead>
-  )
-}
-
 type BlocksProps = SectionProps & {
-  columns: readonly DetailsColumn[]
-  measuredColumns: readonly DetailsColumn[]
-  scale: number
+  grid: StatsByScale
+  shown: readonly ScaleColumns[]
+  measured: readonly ScaleColumns[]
 }
 
-function InternalsBlocks({ columns, measuredColumns, scale, palette, data }: BlocksProps) {
-  const isWide = useMediaQuery('wide')
-  const tableProps = { columns, palette, scale }
+function InternalsBlocks({
+  grid,
+  shown,
+  measured,
+  palette,
+  data,
+  visibleTechnologies,
+}: BlocksProps) {
   return (
-    <div className="divide-y divide-line">
-      <Block
+    <div className="space-y-3">
+      <InternalsBlock
         title="Work per event"
         lead={
           <>
-            How much derived work each library does with its own memoization tools: a diagnostic,
-            not part of the Score. Each count sits next to{' '}
-            <MethodLink to="render-counting">the reference</MethodLink>, how many times the data the
-            value reads changed. Bold green means no extra work.
+            Calls of each derived value next to{' '}
+            <MethodLink to="render-counting">the reference</MethodLink>, in{' '}
+            <MethodLink to="details-run">the median run of each cell</MethodLink>.
           </>
         }
       >
-        <WorkPerEvent {...tableProps} measuredColumns={measuredColumns} />
-        <MarksKey marks={recomputeMarksOf(columns)} />
-        <RecomputeNotes columns={columns} passId={data.pass.id} scenario={data.scenario} />
-        <WorkHowToRead />
-      </Block>
-      <Block
-        title="Renders by component"
+        <WorkPerEvent
+          shown={shown}
+          measured={measured}
+          results={data.results}
+          scales={data.scales}
+          visibleTechnologies={visibleTechnologies}
+          technologies={data.technologies}
+          palette={palette}
+          passId={data.pass.id}
+          scenario={data.scenario}
+        />
+      </InternalsBlock>
+      <AppUpdates
+        grid={grid}
+        visibleTechnologies={visibleTechnologies}
+        palette={palette}
+        measured={measured}
+      />
+      <LongestWait
+        shown={shown}
+        measured={measured}
+        scales={data.scales}
+        visibleTechnologies={visibleTechnologies}
+        palette={palette}
+        results={data.results}
+      />
+      <MemoryAfterMount grid={grid} visibleTechnologies={visibleTechnologies} palette={palette} />
+      <InternalsBlock
+        title="Checks"
         lead={
           <>
-            Commits of each tracked component, then how many of them were{' '}
-            <MethodLink to="render-counting">wasted</MethodLink> because the view came out the same
-            as before.
+            For the same delivered events, every library must make the same{' '}
+            <MethodLink to="render-counting">renders</MethodLink>, show the same{' '}
+            <MethodLink to="correctness-checks">views</MethodLink> and run the same{' '}
+            <MethodLink to="side-effects">side effects</MethodLink>.
           </>
         }
       >
-        <RendersByComponent {...tableProps} />
-        <MarksKey marks={hasWastedRenders(columns) ? ['over'] : []} />
-      </Block>
-      <Block
-        title="Totals"
-        lead={
-          isWide
-            ? 'Everything one run cost, one row per library.'
-            : 'Everything one run cost. Pick a metric to compare, or open a library for all of its totals.'
-        }
-      >
-        <Totals {...tableProps} measuredColumns={measuredColumns} />
-      </Block>
-      <Block
-        title="UI check"
-        lead={
-          <>
-            After every filter or sort change and at the end of the run, the views on screen are{' '}
-            <MethodLink to="correctness-checks">
-              compared with the views the state expects
-            </MethodLink>
-            .
-          </>
-        }
-      >
-        <UiCheck columns={columns} palette={palette} />
-      </Block>
+        <div className="space-y-2">
+          <RenderCheck shown={shown} palette={palette} />
+          <UiCheck shown={shown} palette={palette} />
+          <SideEffectsCheck shown={shown} palette={palette} />
+        </div>
+      </InternalsBlock>
     </div>
   )
 }
 
+function sectionLead(isMultiScale: boolean, onlyScale: number | undefined) {
+  return isMultiScale
+    ? 'What each library did inside a run, every app scale side by side.'
+    : `What each library did inside a run at app scale ${onlyScale ?? 1}, the only one measured.`
+}
+
 export function Internals(props: SectionProps) {
   const { data, visibleTechnologies, palette, cpuControl } = props
-  const [requestedScale, setRequestedScale] = useState<number | null>(null)
-  const options = scalesWithDetails(data.results, data.scales, visibleTechnologies)
-  const scale = effectiveScale(options, requestedScale)
-  const lead = (
-    <>
-      What each library did inside one run: renders, recomputes and totals. Every column is{' '}
-      <MethodLink to="details-run">the median run of its cell</MethodLink>.
-    </>
-  )
+  const grid = buildStatsByScale(data.results, data.technologies)
+  const shown = detailsByScale(data.results, data.scales, visibleTechnologies)
+  const measured = detailsByScale(data.results, data.scales, data.technologies)
+  const lead = sectionLead(data.scales.length > 1, data.scales[0])
 
-  if (scale === null) {
+  if (shown.length === 0) {
     return (
-      <Section id={id} title={title} lead={lead} actions={cpuControl}>
-        <EmptyState title="No run details for the libraries shown">
-          This scenario saved no per-run details for the selected libraries.
-        </EmptyState>
-      </Section>
+      <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+        <div className="space-y-3">
+          <EmptyState title="No run details for the libraries shown">
+            This scenario saved no per-run details for the selected libraries.
+          </EmptyState>
+          <MemoryAfterMount
+            grid={grid}
+            visibleTechnologies={visibleTechnologies}
+            palette={palette}
+          />
+        </div>
+      </ResultsSection>
     )
   }
 
-  const columns = detailsColumnsAt(data.results, scale, visibleTechnologies)
-  const measuredColumns = detailsColumnsAt(data.results, scale, data.technologies)
   return (
-    <Section id={id} title={title} lead={lead} actions={cpuControl}>
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <Segmented
-            label="App scale"
-            prefix="Scale"
-            options={data.scales.map((option) => ({
-              value: option,
-              label: String(option),
-              isDisabled: !options.includes(option),
-            }))}
-            value={scale}
-            onChange={setRequestedScale}
-          />
-          <RunConditions columns={columns} palette={palette} scale={scale} />
-        </div>
-        <InternalsBlocks
-          {...props}
-          columns={columns}
-          measuredColumns={measuredColumns}
-          scale={scale}
-        />
+    <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+      <div className="space-y-3">
+        <RunConditions shown={shown} scales={data.scales} palette={palette} />
+        <InternalsBlocks {...props} grid={grid} shown={shown} measured={measured} />
       </div>
-    </Section>
+    </ResultsSection>
   )
 }

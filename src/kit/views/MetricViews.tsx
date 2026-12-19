@@ -4,9 +4,9 @@ import { formatCount } from './viewProps.ts'
 import type { RootRef, ViewProps } from './viewProps.ts'
 
 const presenceDotClass: Readonly<Record<Presence, string>> = {
-  available: 'bg-ok',
-  away: 'bg-warn',
-  offline: 'bg-line-strong',
+  available: 'bg-board-available',
+  away: 'bg-board-away',
+  offline: 'bg-board-offline',
 }
 
 export function PresenceDot({ presence }: { presence: Presence }) {
@@ -28,8 +28,11 @@ function MetricTile({
   children: ReactNode
 }) {
   return (
-    <div ref={rootRef} className="flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1.5">
-      <span className="text-ink-muted">{label}</span>
+    <div
+      ref={rootRef}
+      className="flex items-center gap-1.5 rounded-full bg-board-panel px-3 py-1 whitespace-nowrap"
+    >
+      <span className="text-board-ink-dim">{label}</span>
       <span className="font-semibold tabular-nums">{children}</span>
     </div>
   )
@@ -37,16 +40,19 @@ function MetricTile({
 
 export function PresenceCountsView({ view, rootRef }: ViewProps<'presenceCounts'>) {
   return (
-    <div ref={rootRef} className="flex items-center gap-3 rounded-lg bg-surface px-2.5 py-1.5">
-      <span className="flex items-center gap-1 tabular-nums">
+    <div
+      ref={rootRef}
+      className="flex items-center gap-3 rounded-full bg-board-panel px-3 py-1 whitespace-nowrap"
+    >
+      <span className="flex items-center gap-1.5 tabular-nums">
         <PresenceDot presence="available" />
         {formatCount(view.available)} available
       </span>
-      <span className="flex items-center gap-1 tabular-nums">
+      <span className="flex items-center gap-1.5 tabular-nums">
         <PresenceDot presence="away" />
         {formatCount(view.away)} away
       </span>
-      <span className="flex items-center gap-1 tabular-nums">
+      <span className="flex items-center gap-1.5 tabular-nums">
         <PresenceDot presence="offline" />
         {formatCount(view.offline)} offline
       </span>
@@ -82,10 +88,10 @@ export function BadgeView({ view, rootRef }: ViewProps<'badge'>) {
   return (
     <div
       ref={rootRef}
-      className="flex items-center gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5"
+      className="flex items-center gap-1.5 rounded-full bg-board-brand-soft py-1 pr-1 pl-3 whitespace-nowrap"
     >
-      <span className="text-ink-muted">Unread</span>
-      <span className="rounded-full bg-accent px-1.5 font-semibold text-surface tabular-nums">
+      <span className="font-medium text-board-brand">Unread</span>
+      <span className="rounded-full bg-board-brand px-2 font-semibold text-board-on-brand tabular-nums">
         {formatCount(view.unread)}
       </span>
     </div>

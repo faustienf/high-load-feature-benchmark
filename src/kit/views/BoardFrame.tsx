@@ -26,13 +26,13 @@ export function BoardFrame({
     <div
       ref={rootRef}
       data-board
-      className="flex w-[980px] flex-col gap-2 rounded-xl border border-line bg-canvas p-3 text-xs text-ink [overflow-anchor:none]"
+      className="flex w-[980px] flex-col gap-2 rounded-2xl border border-board-rule bg-board-bg p-3 font-board text-xs text-board-ink [overflow-anchor:none]"
     >
-      <header className="flex items-stretch gap-2">
-        <div className="flex flex-1 items-stretch gap-2">{metrics}</div>
-        <div className="flex items-stretch gap-2">{tickers}</div>
-      </header>
-      {filters}
+      <header className="flex items-stretch gap-2">{metrics}</header>
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">{filters}</div>
+        <div className="flex shrink-0 items-center gap-2">{tickers}</div>
+      </div>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">{grid}</div>
         <aside className="flex w-[248px] shrink-0 flex-col gap-2">{aside}</aside>

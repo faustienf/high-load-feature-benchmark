@@ -1,5 +1,6 @@
 import type { HarnessSummary, RunStatus } from '../harness/runner/createRunner.ts'
 import { formatFine, formatMs, formatPercent, formatWhole } from './format.ts'
+import { RunPanel } from './RunPanel.tsx'
 
 type SummaryRow = { label: string; value: string }
 
@@ -51,24 +52,32 @@ const statusText: Readonly<Record<RunStatus, string>> = {
   failed: 'Run failed',
 }
 
+const statusTones: Readonly<Record<RunStatus, string>> = {
+  done: 'text-ok',
+  failed: 'text-bad',
+}
+
 export function SummaryTable({ summary, status }: { summary: HarnessSummary; status: RunStatus }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-3">
-      <h2 className={`text-base font-semibold ${status === 'done' ? 'text-ok' : 'text-bad'}`}>
-        {statusText[status]}
-      </h2>
-      <p className="text-xs text-ink-muted">Manual runs are only shown here and never saved.</p>
-      <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+    <RunPanel
+      title={<span className={statusTones[status]}>{statusText[status]}</span>}
+      tint={status === 'done' ? 'neutral' : 'bad'}
+      mark="4"
+    >
+      <p className="text-xs leading-5 text-ink-muted">
+        Manual runs are only shown here and never saved.
+      </p>
+      <dl className="mt-2 grid gap-x-6 gap-y-0.5 text-sm leading-6 sm:grid-cols-2">
         {summaryRows(summary).map((row) => (
-          <div key={row.label} className="flex justify-between gap-3 border-b border-line py-1">
-            <dt className="text-ink-muted">{row.label}</dt>
-            <dd className="text-right tabular-nums">{row.value}</dd>
+          <div key={row.label} className="flex justify-between gap-3">
+            <dt className="shrink-0 text-ink-muted">{row.label}</dt>
+            <dd className="min-w-0 text-right">{row.value}</dd>
           </div>
         ))}
       </dl>
       {summary.mismatches.length === 0 ? null : (
-        <details className="mt-3 text-sm">
-          <summary className="cursor-pointer">
+        <details className="mt-3 text-sm leading-6">
+          <summary className="w-fit cursor-pointer font-bold text-bad">
             Mismatches ({formatWhole(summary.mismatchCount)})
           </summary>
           <ul className="mt-1 list-disc pl-5 break-words text-ink-muted">
@@ -78,6 +87,6 @@ export function SummaryTable({ summary, status }: { summary: HarnessSummary; sta
           </ul>
         </details>
       )}
-    </section>
+    </RunPanel>
   )
 }

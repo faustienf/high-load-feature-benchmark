@@ -2,11 +2,17 @@ import { useSyncExternalStore } from 'react'
 import { createExternalStore } from '../state/externalStore.ts'
 import { scrollBehavior } from '../ui/useMediaQuery.ts'
 import { loadSectionsThrough } from './lazySections.ts'
-import { sectionPosition } from './resultsSections.ts'
+import { resultsSections, sectionPosition } from './resultsSections.ts'
 
 const settleFrames = 2
 
 const nothingRequested = -1
+
+const movedSectionIds: ReadonlyMap<string, string> = new Map([
+  ['headroom', resultsSections.keyMetrics.id],
+  ['scaling', resultsSections.keyMetrics.id],
+  ['per-second', resultsSections.heatmap.id],
+])
 
 const requestedThrough = createExternalStore<number>(nothingRequested)
 
@@ -59,6 +65,7 @@ export async function revealSection(id: string, { movesFocus = true } = {}) {
 export function followSectionHash() {
   if (hasFollowedHash) return
   hasFollowedHash = true
-  const id = decodeURIComponent(window.location.hash.slice(1))
+  const hashId = decodeURIComponent(window.location.hash.slice(1))
+  const id = movedSectionIds.get(hashId) ?? hashId
   if (sectionPosition(id) >= 0) void revealSection(id, { movesFocus: false })
 }

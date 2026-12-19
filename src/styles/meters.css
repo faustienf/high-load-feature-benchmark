@@ -1,0 +1,41 @@
+@utility meter-blocks {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--meter-fill, var(--color-ink)) 0 var(--meter-cell, 0.375rem),
+      transparent var(--meter-cell, 0.375rem) var(--meter-pitch, 0.5rem)
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--meter-track, var(--color-line)) 0 var(--meter-cell, 0.375rem),
+      transparent var(--meter-cell, 0.375rem) var(--meter-pitch, 0.5rem)
+    );
+  background-repeat: no-repeat;
+  background-size:
+    var(--meter-value, 0%) 100%,
+    100% 100%;
+
+  @supports (width: round(1px, 1px)) {
+    background-size:
+      min(
+          round(nearest, var(--meter-value, 0%), var(--meter-pitch, 0.5rem)),
+          round(down, 100%, var(--meter-pitch, 0.5rem))
+        )
+        100%,
+      round(down, 100%, var(--meter-pitch, 0.5rem)) 100%;
+  }
+}
+
+@utility meter-tick {
+  left: var(--meter-tick, 0%);
+
+  @supports (width: round(1px, 1px)) {
+    left: calc(
+      min(
+          round(nearest, var(--meter-tick, 0%), var(--meter-pitch, 0.5rem)),
+          round(down, 100%, var(--meter-pitch, 0.5rem))
+        ) -
+        (var(--meter-pitch, 0.5rem) - var(--meter-cell, 0.375rem)) / 2
+    );
+  }
+}

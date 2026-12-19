@@ -30,7 +30,7 @@ export function FilterSheet({ palette, visible, filter }: FilterSheetProps) {
         className="min-w-11 px-3"
       >
         <FilterIcon />
-        <span className="hidden sm:inline">Filter</span>
+        <span className="hidden lg:inline">Filter</span>
         {isPartial ? (
           <>
             {' '}

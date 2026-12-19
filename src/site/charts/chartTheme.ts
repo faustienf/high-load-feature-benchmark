@@ -5,15 +5,13 @@ export type ChartColors = {
   grid: string
   cursor: string
   surface: string
-  band: string
 }
 
 const colorTokens: Readonly<Record<keyof ChartColors, string>> = {
   text: '--color-ink-muted',
-  grid: '--color-line',
+  grid: '--color-line-strong',
   cursor: '--color-line-strong',
   surface: '--color-chart-surface',
-  band: '--color-surface-raised',
 }
 
 const darkSchemeQuery = '(prefers-color-scheme: dark)'
@@ -42,7 +40,6 @@ function resolveColors(): ChartColors {
     grid: resolveToken(element, colorTokens.grid),
     cursor: resolveToken(element, colorTokens.cursor),
     surface: resolveToken(element, colorTokens.surface),
-    band: resolveToken(element, colorTokens.band),
   }
 }
 

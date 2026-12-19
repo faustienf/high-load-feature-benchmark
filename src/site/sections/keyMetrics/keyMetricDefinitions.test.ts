@@ -81,7 +81,7 @@ describe('labels', () => {
   it('names a scale with its subscription count', () => {
     expect(scaleCategory(4)).toEqual({
       tick: ['Scale 4', '26K subs'],
-      compactTick: ['Scale 4', '26K'],
+      compactTick: ['S4', '26K'],
       label: 'Scale 4 · 26K subs',
       title: 'Scale 4 · 26K subscriptions',
     })

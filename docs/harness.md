@@ -20,8 +20,9 @@ experiments that are designed but not run yet.
   DOM while a run is going: samples go to a ref and the progress updates between runs (see The
   lab). Its runs share one page and one heap, which is what the lab-vs-iframe experiment below
   measures.
-- **The board.** Measured modes (`lab`, `embed`, `count`) always draw the board in the light theme;
-  a viewport narrower than the board scales it with `transform` instead of a new layout.
+- **The board.** The board has its own fixed palette, identical in every theme and mode, and
+  measured modes (`lab`, `embed`, `count`) keep the page around it light; a viewport narrower than
+  the board scales it with `transform` instead of a new layout.
 
 ## Protocol
 
@@ -296,10 +297,10 @@ a scratch `--out`, never to `results/passes`.
 - **Run, scale**: `--viewport 390x844` (the board is scaled down) against the default viewport, the
   same cells, 3 repeats each.
 - **Run, theme**: the board dark against light, the same cells.
-- **Missing**: the theme half. Measured modes force the light theme (`src/run`, the theme boot
-  script), so a dark board needs a run-page parameter honored in measured modes and a bench option
-  to pass it; that changes the run page and needs the full end-to-end run. The scale half needs only
-  the comparison report.
+- **Missing**: the theme half. The board palette is fixed and measured modes force the light page
+  (`src/run`, the theme boot script), so a dark board needs a dark board palette, a run-page
+  parameter honored in measured modes and a bench option to pass it; that changes the run page and
+  needs the full end-to-end run. The scale half needs only the comparison report.
 
 ### Results
 

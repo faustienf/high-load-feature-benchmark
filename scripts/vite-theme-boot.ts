@@ -4,7 +4,9 @@ import type { HtmlTagDescriptor, Plugin } from 'vite'
 
 const tokensFile = resolve(import.meta.dirname, '..', 'src', 'styles', 'tokens.css')
 
-const themeColorToken = 'surface'
+const pageColorToken = 'canvas'
+
+const hexColor = '#[0-9a-fA-F]{3,8}'
 
 const storedThemeBoot = `try {
   const theme = localStorage.getItem('theme')
@@ -41,48 +43,59 @@ export type LightPage = {
 
 function themedToken(name: string): ThemeColors {
   const css = readFileSync(tokensFile, 'utf8')
-  const match = css.match(new RegExp(`--color-${name}:\\s*light-dark\\(([^,]+),\\s*([^)]+)\\)`))
-  const light = match?.[1]?.trim()
-  const dark = match?.[2]?.trim()
+  const declaration = new RegExp(
+    `(?<![\\w-])--color-${name}\\s*:\\s*light-dark\\(\\s*(${hexColor})\\s*,\\s*(${hexColor})\\s*\\)`,
+  )
+  const match = css.match(declaration)
+  const light = match?.[1]
+  const dark = match?.[2]
   if (light === undefined || dark === undefined) {
-    throw new Error(`tokens.css has no light-dark() value for --color-${name}`)
+    throw new Error(`tokens.css has no light-dark() pair of hex colors for --color-${name}`)
   }
   return { light, dark }
+}
+
+function topBarColors(page: ThemeColors): ThemeColors {
+  return { light: page.dark, dark: page.dark }
 }
 
 function colorSchemeMeta(content: string): HtmlTagDescriptor {
   return { tag: 'meta', attrs: { name: 'color-scheme', content }, injectTo: 'head-prepend' }
 }
 
-function themeColorMeta(scheme: Scheme, colors: ThemeColors, shown: Scheme): HtmlTagDescriptor {
+function themeColorMeta(scheme: Scheme, themed: ThemeColors, content: string): HtmlTagDescriptor {
   return {
     tag: 'meta',
     attrs: {
       name: 'theme-color',
       media: `(prefers-color-scheme: ${scheme})`,
-      content: colors[shown],
+      content,
       'data-scheme': scheme,
-      'data-light': colors.light,
-      'data-dark': colors.dark,
+      'data-light': themed.light,
+      'data-dark': themed.dark,
     },
     injectTo: 'head',
   }
 }
 
-function sitePageTags(colors: ThemeColors): HtmlTagDescriptor[] {
+function sitePageTags(topBar: ThemeColors): HtmlTagDescriptor[] {
   return [
     colorSchemeMeta('light dark'),
-    themeColorMeta('light', colors, 'light'),
-    themeColorMeta('dark', colors, 'dark'),
+    themeColorMeta('light', topBar, topBar.light),
+    themeColorMeta('dark', topBar, topBar.dark),
     { tag: 'script', children: storedThemeBoot, injectTo: 'head' },
   ]
 }
 
-function lightPageTags(colors: ThemeColors, lightModes: readonly string[]): HtmlTagDescriptor[] {
+function lightPageTags(
+  page: ThemeColors,
+  topBar: ThemeColors,
+  lightModes: readonly string[],
+): HtmlTagDescriptor[] {
   return [
     colorSchemeMeta('light'),
-    themeColorMeta('light', colors, 'light'),
-    themeColorMeta('dark', colors, 'light'),
+    themeColorMeta('light', topBar, page.light),
+    themeColorMeta('dark', topBar, page.light),
     { tag: 'script', children: lightPageBoot(lightModes), injectTo: 'head' },
   ]
 }
@@ -91,10 +104,11 @@ export function themeBootScript(lightPage: LightPage): Plugin {
   return {
     name: 'theme-boot-script',
     transformIndexHtml: (_html, context) => {
-      const colors = themedToken(themeColorToken)
+      const page = themedToken(pageColorToken)
+      const topBar = topBarColors(page)
       return context.path === lightPage.path
-        ? lightPageTags(colors, lightPage.lightModes)
-        : sitePageTags(colors)
+        ? lightPageTags(page, topBar, lightPage.lightModes)
+        : sitePageTags(topBar)
     },
   }
 }

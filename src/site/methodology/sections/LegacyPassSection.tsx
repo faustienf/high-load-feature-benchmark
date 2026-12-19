@@ -10,7 +10,11 @@ const PassRecord = lazy(() => import('../PassRecord.tsx'))
 const anchors = methodologyAnchors
 
 function RecordPlaceholder({ text }: { text: string }) {
-  return <p className="grid min-h-48 place-items-center text-sm text-ink-muted">{text}</p>
+  return (
+    <p className="grid min-h-48 place-items-center rounded-sm border border-dashed border-line-strong text-sm text-ink-muted">
+      {text}
+    </p>
+  )
 }
 
 export function LegacyPassSection() {

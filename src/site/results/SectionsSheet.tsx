@@ -24,7 +24,7 @@ export function SectionsSheet() {
         className="min-w-11 px-3"
       >
         <SectionsIcon />
-        <span className="hidden sm:inline">Sections</span>
+        <span className="hidden lg:inline">Sections</span>
       </Button>
       {request === null ? null : (
         <LoadBoundary fallback={null}>

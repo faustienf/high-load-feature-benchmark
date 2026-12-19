@@ -54,16 +54,20 @@ const boardTypes = eventTypes.filter((type) => !appTypes.has(type))
 function EventList({ label, types }: { label: string; types: readonly EventType[] }) {
   return (
     <div className="space-y-1">
-      <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{label}</p>
-      <dl className="divide-y divide-line border-y border-line">
+      <p className="border-b border-line-strong pb-1 text-xs leading-5 font-bold text-ink-muted">
+        {label}
+      </p>
+      <dl>
         {types.map((type) => (
           <div
             key={type}
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 py-1.5 text-sm"
+            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-1.5 text-sm leading-6"
           >
-            <dt className="font-mono text-[0.8125rem] font-medium">{type}</dt>
-            <dd className="text-right font-medium tabular-nums">{paceText(type)}</dd>
-            <dd className="col-span-2 leading-5 text-ink-muted">{eventMeanings[type]}</dd>
+            <dt>{type}</dt>
+            <dd className="text-right font-bold">{paceText(type)}</dd>
+            <dd className="col-span-2 text-[0.8125rem] leading-5 text-ink-muted">
+              {eventMeanings[type]}
+            </dd>
           </div>
         ))}
       </dl>

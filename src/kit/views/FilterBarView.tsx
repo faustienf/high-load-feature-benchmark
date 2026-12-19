@@ -16,7 +16,7 @@ const sortChoices: readonly { value: SortKey; label: string }[] = [
 function Chip({ isOn, label }: { isOn: boolean; label: string }) {
   return (
     <span
-      className={`rounded-md border px-2 py-0.5 ${isOn ? 'border-accent bg-accent-soft text-ink' : 'border-line text-ink-muted'}`}
+      className={`rounded-full border px-2.5 py-0.5 ${isOn ? 'border-board-brand bg-board-brand text-board-on-brand' : 'border-board-rule bg-board-card text-board-ink-dim'}`}
     >
       {label}
     </span>
@@ -27,21 +27,21 @@ export function FilterBarView({ view, rootRef }: ViewProps<'filterBar'>) {
   return (
     <div
       ref={rootRef}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-surface px-2.5 py-1.5"
+      className="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl bg-board-panel px-3 py-1.5"
     >
       <span className="flex items-center gap-1">
-        <span className="mr-1 text-ink-muted">Presence</span>
+        <span className="mr-1 text-board-ink-dim">Presence</span>
         {presenceChoices.map((choice) => (
           <Chip key={choice.value} isOn={view.presence === choice.value} label={choice.label} />
         ))}
       </span>
       <span className="flex items-center gap-1">
-        <span className="text-ink-muted">Min score</span>
+        <span className="mr-1 text-board-ink-dim">Min score</span>
         <span className="font-semibold tabular-nums">{formatCount(view.minScore)}</span>
       </span>
       <Chip isOn={view.isFollowedOnly} label="Following only" />
       <span className="flex items-center gap-1">
-        <span className="mr-1 text-ink-muted">Sort by</span>
+        <span className="mr-1 text-board-ink-dim">Sort by</span>
         {sortChoices.map((choice) => (
           <Chip key={choice.value} isOn={view.sort === choice.value} label={choice.label} />
         ))}

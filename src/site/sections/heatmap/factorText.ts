@@ -1,5 +1,6 @@
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { inShownOrder } from '../../data/factorOrder.ts'
 import { listText } from '../../format/listText.ts'
 
 export const factorLabels: Readonly<Record<CurrentFactor, string>> = {
@@ -11,17 +12,13 @@ export const factorLabels: Readonly<Record<CurrentFactor, string>> = {
   lostEvents: 'Lost events',
 }
 
-export function capitalized(text: string) {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`
-}
-
 export function lowerCaseFactor(factor: CurrentFactor) {
   const label = factorLabels[factor]
   return factor === 'uiLatency' ? label : label.toLowerCase()
 }
 
 export function factorList(factors: readonly CurrentFactor[]) {
-  return listText(factors.map(lowerCaseFactor))
+  return listText(inShownOrder(factors).map(lowerCaseFactor))
 }
 
 export const factorTotal = scoringRules.factors.length

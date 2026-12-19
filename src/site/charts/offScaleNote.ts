@@ -1,7 +1,5 @@
 import { listParts, listText } from '../format/listText.ts'
 import type { TechnologyStyle } from '../palette/palette.ts'
-import type { LineChartProps, ValueAxis } from './chartTypes.ts'
-import type { FittedRange } from './outlierRange.ts'
 
 export type NotePart = {
   text: string
@@ -32,15 +30,6 @@ export function offScaleWording(
 
 export function offScaleSentence(labels: readonly string[], wording: OffScaleWording) {
   return `${listText(labels)}${wording.lead}${wording.wideOnly}`
-}
-
-export function highestText(
-  { highest, highestIndex }: FittedRange,
-  axis: ValueAxis,
-  formatValueAt: LineChartProps['formatValueAt'],
-) {
-  const amount = formatValueAt(highestIndex, highest)
-  return axis.countNoun === undefined ? amount : `${amount} ${axis.countNoun}`
 }
 
 export function offScaleAction(showsAll: boolean) {

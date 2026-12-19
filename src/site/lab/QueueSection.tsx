@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { defaultRepeats, maxRepeats } from '../../core/scenario.ts'
 import { benchViewport } from '../../results/environment.ts'
@@ -11,8 +11,12 @@ import { useDeviceDataset } from '../data/deviceDatasetState.ts'
 import { deviceResultsPath } from '../state/datasetChoice.ts'
 import { technologyFilterFor, useTechnologySelection } from '../state/pageState.ts'
 import { Button } from '../ui/Button.tsx'
+import { checkboxLook, checkedRowLook, labelFocusLook, radioLook } from '../ui/choiceLooks.ts'
 import { Code } from '../ui/Code.tsx'
-import { ArrowRightIcon } from '../ui/icons.tsx'
+import { ArrowRightIcon, PlayIcon } from '../ui/icons.tsx'
+import { Meter } from '../ui/Meter.tsx'
+import { Note } from '../ui/Note.tsx'
+import { Panel } from '../ui/Panel.tsx'
 import { Section } from '../ui/Section.tsx'
 import { Segmented } from '../ui/Segmented.tsx'
 import { TextLink } from '../ui/TextLink.tsx'
@@ -29,6 +33,9 @@ import {
   leastMinutesOf,
   runCountOf,
 } from './labPlan.ts'
+import { noticeLineLook } from './noticeLooks.ts'
+import type { NoticeTone } from './noticeLooks.ts'
+import { NoticeTag } from './NoticeTag.tsx'
 import { downloadPass } from './passFile.ts'
 import { RunWindow, runWindowBorderPx, runWindowChromePx } from './RunWindow.tsx'
 import type { LabQueue, QueueResult, QueueView } from './useLabQueue.ts'
@@ -43,6 +50,10 @@ const isProductionBuild = import.meta.env.PROD
 const runFrameLook = isProductionBuild ? 'measured' : 'highlighted'
 const runPanelChromePx = 88 + runWindowChromePx
 const smallestFrameHeightPx = 480
+const queueTint = 1
+const unitSpace = '\u00a0'
+
+const queueProgressFill = 'var(--color-accent)'
 const blockedStorageText =
   'This browser blocks site storage, so the results stay in this tab only and are gone when you close it. Export them to keep them.'
 
@@ -53,44 +64,92 @@ function frameHeightFor(windowHeight: number) {
   )
 }
 
+function countedText(count: number, one: string, many: string) {
+  return `${countText(count)} ${count === 1 ? one : many}`
+}
+
+function planText(planned: PlannedScenario, libraryCount: number, repeats: number) {
+  const factors = [
+    countedText(libraryCount, 'library', 'libraries'),
+    countedText(planned.scales.length, 'scale', 'scales'),
+    `${countedText(repeats, 'run', 'runs')} per cell`,
+  ]
+  return `${factors.join(' × ')} = ${runCountText(runCountOf(planned, libraryCount, repeats))}`
+}
+
+function durationText(planned: PlannedScenario, runCount: number) {
+  const replaces = isProductionBuild
+    ? ' A new queue replaces the saved results of this device.'
+    : ''
+  return `At least ${countText(leastMinutesOf(planned, runCount))}${unitSpace}min.${replaces}`
+}
+
+type PlanProps = { planned: PlannedScenario | undefined; libraryCount: number; repeats: number }
+
+function Plan({ planned, libraryCount, repeats }: PlanProps) {
+  const runCount = planned === undefined ? 0 : runCountOf(planned, libraryCount, repeats)
+  return (
+    <p className="max-w-prose text-sm leading-6 text-ink-muted">
+      {planned === undefined || runCount === 0 ? (
+        'No library is picked.'
+      ) : (
+        <>
+          <span className="block">{planText(planned, libraryCount, repeats)}</span>
+          <span className="block">{durationText(planned, runCount)}</span>
+        </>
+      )}
+    </p>
+  )
+}
+
 function LibraryPicker() {
   const filter = technologyFilterFor(catalogIds)
   const picked = useTechnologySelection(filter)
+  const titleId = useId()
   return (
-    <fieldset className="space-y-2">
-      <legend className="float-left text-sm leading-8 font-semibold">Libraries</legend>
-      <div className="flex justify-end gap-1">
-        <Button size="compact" variant="quiet" onClick={filter.showAll}>
-          All
-        </Button>
-        <Button size="compact" variant="quiet" onClick={filter.showNone}>
-          None
-        </Button>
-      </div>
-      <ul className="clear-both grid grid-cols-1 gap-1 min-[30rem]:grid-cols-2 lg:grid-cols-4">
-        {catalogIds.map((technology) => (
-          <li key={technology}>
-            <label
-              data-tech={technology}
-              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm hover:bg-surface-raised"
-            >
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 accent-accent"
-                checked={picked.includes(technology)}
-                onChange={() => filter.toggle(technology)}
-              />
-              <span className="min-w-0">
-                <LibraryName technology={technology} />
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-ink-muted">
+    <Panel
+      title="Libraries"
+      titleId={titleId}
+      headingLevel={3}
+      actionHeight="compact"
+      actions={
+        <>
+          <Button size="compact" variant="outline" onClick={filter.showAll}>
+            All
+          </Button>
+          <Button size="compact" variant="outline" onClick={filter.showNone}>
+            None
+          </Button>
+        </>
+      }
+      bodyClassName="space-y-2 px-1.5 pt-1.5 pb-3"
+    >
+      <fieldset aria-labelledby={titleId} className="min-w-0">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-x-3">
+          {catalogIds.map((technology) => (
+            <li key={technology}>
+              <label
+                data-tech={technology}
+                className="flex min-h-9 cursor-pointer items-center gap-2.5 px-1.5 text-sm hover:bg-surface-raised"
+              >
+                <input
+                  type="checkbox"
+                  className={checkboxLook()}
+                  checked={picked.includes(technology)}
+                  onChange={() => filter.toggle(technology)}
+                />
+                <span className="min-w-0">
+                  <LibraryName technology={technology} />
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      <p className="px-1.5 text-xs text-ink-muted">
         The same choice filters the results and the methodology pages.
       </p>
-    </fieldset>
+    </Panel>
   )
 }
 
@@ -100,36 +159,61 @@ type ScenarioPickerProps = {
 }
 
 function ScenarioPicker({ value, onChange }: ScenarioPickerProps) {
+  const titleId = useId()
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-semibold">Scenario</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {labScenarios.map((planned) => (
-          <label
-            key={planned.key}
-            className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-line p-3 has-checked:border-line-strong has-checked:bg-surface-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
-          >
-            <input
-              type="radio"
-              name="lab-scenario"
-              value={planned.key}
-              checked={planned.key === value}
-              onChange={() => onChange(planned.key)}
-              className="mt-0.5 size-4 shrink-0 accent-accent"
-            />
-            <span className="grid gap-0.5">
-              <span className="text-sm font-medium">{labScenarioTitle(planned)}</span>
-              <span className="text-xs text-ink-muted">{labScenarioDetail(planned)}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <p className="max-w-prose text-xs text-ink-muted">
+    <Panel
+      title="Scenario"
+      titleId={titleId}
+      headingLevel={3}
+      bodyClassName="space-y-2 px-1.5 pt-1.5 pb-3"
+    >
+      <fieldset aria-labelledby={titleId} className="min-w-0">
+        <div className="grid gap-0.5">
+          {labScenarios.map((planned) => (
+            <label
+              key={planned.key}
+              className={`group flex min-h-9 cursor-pointer items-center gap-2.5 px-1.5 py-1 text-sm hover:bg-surface-raised ${checkedRowLook} ${labelFocusLook}`}
+            >
+              <input
+                type="radio"
+                name="lab-scenario"
+                value={planned.key}
+                checked={planned.key === value}
+                onChange={() => onChange(planned.key)}
+                className={radioLook}
+              />
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                <span className="w-28 font-bold">{labScenarioTitle(planned)}</span>
+                <span className="text-xs font-normal text-ink-muted group-has-checked:text-select-ink">
+                  {labScenarioDetail(planned)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="max-w-prose px-1.5 text-xs leading-5 text-ink-muted">
         CPU ×1 only. The published CPU ×4 scenario slows the processor through the DevTools
         protocol, which only the <Code>pnpm bench</Code> driver can reach; a web page cannot slow
         itself down.
       </p>
-    </fieldset>
+    </Panel>
+  )
+}
+
+type RepeatPickerProps = {
+  value: number
+  onChange: (repeats: number) => void
+}
+
+function RepeatPicker({ value, onChange }: RepeatPickerProps) {
+  return (
+    <Panel title="Runs per cell" headingLevel={3} bodyClassName="space-y-2 p-3">
+      <Segmented label="Runs per cell" options={repeatOptions} value={value} onChange={onChange} />
+      <p className="w-0 min-w-full text-xs leading-5 text-ink-muted">
+        A cell is one library at one scale. Even repeats run the cells in reverse order.
+      </p>
+    </Panel>
   )
 }
 
@@ -170,46 +254,39 @@ function QueueForm({ choice, onChoose, onStart }: QueueFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="space-y-6">
+    <form ref={formRef} onSubmit={submit} className="space-y-3">
       <LibraryPicker />
-      <ScenarioPicker
-        value={scenarioKey}
-        onChange={(key) => onChoose({ ...choice, scenarioKey: key })}
-      />
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">Runs per cell</legend>
-        <Segmented
-          label="Runs per cell"
-          options={repeatOptions}
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <ScenarioPicker
+          value={scenarioKey}
+          onChange={(key) => onChoose({ ...choice, scenarioKey: key })}
+        />
+        <RepeatPicker
           value={repeats}
           onChange={(count) => onChoose({ ...choice, repeats: count })}
         />
-        <p className="text-xs text-ink-muted">
-          A cell is one library at one scale. Even repeats run the cells in reverse order.
-        </p>
-      </fieldset>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-        {isStorageBlocked ? (
-          <div role="note" className="basis-full text-sm text-warn">
-            <p className="max-w-prose">{blockedStorageText}</p>
-          </div>
-        ) : null}
+      </div>
+      {isStorageBlocked ? (
+        <Note tone="caveat" label="Storage blocked" className="max-w-prose">
+          <p>{blockedStorageText}</p>
+        </Note>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
         <Button type="submit" variant="solid" disabled={!canStart}>
+          <PlayIcon className="size-3.5 shrink-0" />
           {runCount === 0 ? 'Pick a library' : `Start ${runCountText(runCount)}`}
         </Button>
-        <p className="text-sm text-ink-muted">
-          {planned === undefined || runCount === 0
-            ? 'No library is picked.'
-            : `At least ${countText(leastMinutesOf(planned, runCount))} min.${isProductionBuild ? ' A new queue replaces the saved results of this device.' : ''}`}
-        </p>
-        {isProductionBuild ? null : (
-          <p role="note" className="w-full text-sm text-warn">
+        <Plan planned={planned} libraryCount={technologies.length} repeats={repeats} />
+      </div>
+      {isProductionBuild ? null : (
+        <Note tone="caveat" label="Development build" className="max-w-prose">
+          <p>
             A development build plays the runs with render highlighting and saves nothing: the
             numbers of React's development mode are not measurements. Measure in a production build
             (<Code>pnpm build</Code>, then <Code>pnpm preview</Code>).
           </p>
-        )}
-      </div>
+        </Note>
+      )}
     </form>
   )
 }
@@ -231,50 +308,74 @@ function statusTextOf(view: QueueView) {
   }
 }
 
+function queueProgressOf(view: RunPanelProps['view']) {
+  switch (view.phase) {
+    case 'preparing':
+      return { finished: 0, total: view.total }
+    case 'running':
+      return { finished: view.index, total: view.tickets.length }
+    case 'saving':
+      return { finished: view.finishedRuns, total: view.total }
+  }
+}
+
 type RunPanelProps = {
   view: Extract<QueueView, { phase: 'preparing' | 'running' | 'saving' }>
   onStop: () => void
 }
 
 function RunPanel({ view, onStop }: RunPanelProps) {
-  const frameBoxRef = useRef<HTMLDivElement | null>(null)
+  const runColumnRef = useRef<HTMLDivElement | null>(null)
   const stopRef = useRef<HTMLButtonElement | null>(null)
   const ticket = view.phase === 'running' ? (view.tickets[view.index] ?? null) : null
   const runUrl = ticket === null ? null : labRunUrl(base, ticket, runFrameLook)
   const { frame } = view
+  const progress = queueProgressOf(view)
 
   useEffect(() => {
     stopRef.current?.focus({ preventScroll: true })
-    frameBoxRef.current?.scrollIntoView({ block: 'end', behavior: scrollBehavior() })
+    runColumnRef.current?.scrollIntoView({ block: 'end', behavior: scrollBehavior() })
   }, [])
 
   return (
     <div className="space-y-3">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <p role="status" className="min-w-0 truncate text-sm font-medium">
-          {statusTextOf(view)}
-        </p>
-        <Button ref={stopRef} onClick={onStop} disabled={view.phase === 'saving'}>
-          Stop
-        </Button>
+      <div ref={runColumnRef} className="flex w-fit max-w-full scroll-mb-4 flex-col gap-3">
+        <div className="flex min-h-11 items-center gap-3 contain-inline-size">
+          <p role="status" className="min-w-0 flex-1 truncate text-sm font-bold">
+            {statusTextOf(view)}
+          </p>
+          <span
+            aria-hidden="true"
+            className="flex shrink-0 items-center gap-2 text-xs text-ink-muted"
+          >
+            <Meter
+              share={progress.total === 0 ? 0 : progress.finished / progress.total}
+              fill={queueProgressFill}
+              className="h-2 w-32"
+            />
+            {countText(progress.finished)}/{countText(progress.total)} done
+          </span>
+          <Button ref={stopRef} onClick={onStop} disabled={view.phase === 'saving'}>
+            Stop
+          </Button>
+        </div>
+        <RunWindow
+          address={runUrl === null ? null : `${window.location.host}${runUrl}`}
+          frame={frame}
+        >
+          {ticket === null || runUrl === null ? null : (
+            <iframe
+              key={ticket.runId}
+              data-lab-run=""
+              src={runUrl}
+              title={`Benchmark run ${ticket.runId}`}
+              width={frame.width}
+              height={frame.height}
+              className="block border-0"
+            />
+          )}
+        </RunWindow>
       </div>
-      <RunWindow
-        ref={frameBoxRef}
-        address={runUrl === null ? null : `${window.location.host}${runUrl}`}
-        frame={frame}
-      >
-        {ticket === null || runUrl === null ? null : (
-          <iframe
-            key={ticket.runId}
-            data-lab-run=""
-            src={runUrl}
-            title={`Benchmark run ${ticket.runId}`}
-            width={frame.width}
-            height={frame.height}
-            className="block border-0"
-          />
-        )}
-      </RunWindow>
       <p className="max-w-prose text-sm text-ink-muted">
         Keep this tab in front and the frame in view. This page stays still while a run plays; the
         progress moves on between runs.
@@ -316,11 +417,16 @@ function saveText(result: QueueResult) {
   }
 }
 
+function noticeToneOf(result: QueueResult): NoticeTone {
+  if (result.end.kind === 'failed') return 'bad'
+  if (result.save.kind === 'saved' || result.save.kind === 'notMeasured') return 'done'
+  return 'warn'
+}
+
 function QueueNotice({ result }: { result: QueueResult }) {
   const noticeRef = useRef<HTMLDivElement | null>(null)
-  const isProblem =
-    result.end.kind === 'failed' ||
-    (result.save.kind !== 'saved' && result.save.kind !== 'notMeasured')
+  const tone = noticeToneOf(result)
+  const isProblem = tone !== 'done'
   const { save } = result
 
   useEffect(() => {
@@ -333,23 +439,26 @@ function QueueNotice({ result }: { result: QueueResult }) {
       ref={noticeRef}
       tabIndex={-1}
       role={isProblem ? 'alert' : 'status'}
-      className="grid scroll-mt-4 justify-items-start gap-2 rounded-lg border border-line bg-surface-raised p-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus sm:p-4"
+      className={`scroll-mt-4 py-0.5 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus ${noticeLineLook}`}
     >
-      <p className={result.end.kind === 'failed' ? 'font-medium text-bad' : 'font-medium'}>
-        {endText(result)}
-      </p>
-      <p className="text-ink-muted">{saveText(result)}</p>
-      {save.kind === 'saved' || save.kind === 'unsaved' ? (
-        <TextLink look="action" href={deviceResultsPath(base)} className="min-h-8">
-          See them on the results page
-          <ArrowRightIcon />
-        </TextLink>
-      ) : null}
-      {save.kind === 'unsaved' ? (
-        <Button size="compact" onClick={() => downloadPass(save.pass)}>
-          Export JSON
-        </Button>
-      ) : null}
+      <NoticeTag tone={tone} />
+      <div className="grid justify-items-start gap-1.5">
+        <p className={result.end.kind === 'failed' ? 'font-bold text-bad' : 'font-bold'}>
+          {endText(result)}
+        </p>
+        <p className="text-ink-muted">{saveText(result)}</p>
+        {save.kind === 'saved' || save.kind === 'unsaved' ? (
+          <TextLink look="action" href={deviceResultsPath(base)} className="min-h-8">
+            See them on the results page
+            <ArrowRightIcon />
+          </TextLink>
+        ) : null}
+        {save.kind === 'unsaved' ? (
+          <Button size="compact" onClick={() => downloadPass(save.pass)}>
+            Export JSON
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -366,7 +475,7 @@ function OfferedQueue({ queue, choice, onChoose }: OfferedQueueProps) {
     return <RunPanel view={view} onStop={queue.stop} />
   }
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {view.phase === 'finished' ? <QueueNotice result={view.result} /> : null}
       <QueueForm choice={choice} onChoose={onChoose} onStart={queue.start} />
     </div>
@@ -384,16 +493,20 @@ export function QueueSection({ queue }: { queue: LabQueue }) {
     <Section
       id="queue"
       title="Queue"
+      tint={queueTint}
+      mark="1"
       lead="Each run plays the live board in a frame of this page, one library and scale at a time."
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {canOfferRuns ? (
           <OfferedQueue queue={queue} choice={choice} onChoose={setChoice} />
         ) : (
-          <p className="max-w-prose text-sm">
-            Runs are offered on desktop browsers with a mouse or trackpad: a queue keeps the
-            processor busy for many minutes, which phones and tablets slow down.
-          </p>
+          <Note label="Desktop only" className="max-w-prose">
+            <p>
+              Runs are offered on desktop browsers with a mouse or trackpad: a queue keeps the
+              processor busy for many minutes, which phones and tablets slow down.
+            </p>
+          </Note>
         )}
         <LabMethod />
       </div>

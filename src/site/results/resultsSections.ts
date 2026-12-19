@@ -1,6 +1,7 @@
 import { blockSeconds } from '../../analysis/scoreboard.ts'
+import { panelFrames, panelTintAt } from '../ui/panelTint.ts'
 
-export type ResultsSection = {
+export type ResultsSectionEntry = {
   id: string
   title: string
   summary: string
@@ -17,35 +18,27 @@ export const resultsSections = {
     title: 'Score heatmap',
     summary: `The ${blockSeconds}-second blocks behind each Score`,
   },
+  factorProfile: {
+    id: 'factor-profile',
+    title: 'Factor profile',
+    summary: 'Score per factor, one hexagon per library',
+  },
   keyMetrics: {
     id: 'key-metrics',
     title: 'Key metrics',
-    summary: 'Event time, load, latency and mount as the app grows',
-  },
-  headroom: {
-    id: 'headroom',
-    title: 'Headroom',
-    summary: 'Main-thread room left at the end of the ramp',
-  },
-  scaling: {
-    id: 'scaling',
-    title: 'Scaling',
-    summary: 'More costs by app scale',
+    summary: 'One chart per Score factor as the app grows; mount and event time also as growth',
   },
   usersCount: {
     id: 'users-count',
     title: 'User count',
-    summary: 'Costs as the board holds more users',
-  },
-  perSecond: {
-    id: 'per-second',
-    title: 'Per second',
-    summary: 'Inside one run, second by second',
+    summary:
+      'Load at the end of the ramp, time per board event and memory per user at every user count',
   },
   internals: {
     id: 'internals',
     title: 'Internals',
-    summary: 'Renders, recomputes and work per event',
+    summary:
+      'Work per event, feature updates, longest wait and memory at every app scale, then checks',
   },
   libraries: {
     id: 'libraries',
@@ -57,16 +50,14 @@ export const resultsSections = {
     title: 'About the data',
     summary: 'Dataset facts and the raw files to download',
   },
-} as const satisfies Readonly<Record<string, ResultsSection>>
+} as const satisfies Readonly<Record<string, ResultsSectionEntry>>
 
-export const sectionOrder: readonly ResultsSection[] = [
+export const sectionOrder: readonly ResultsSectionEntry[] = [
   resultsSections.glance,
   resultsSections.heatmap,
+  resultsSections.factorProfile,
   resultsSections.keyMetrics,
-  resultsSections.headroom,
-  resultsSections.scaling,
   resultsSections.usersCount,
-  resultsSections.perSecond,
   resultsSections.internals,
   resultsSections.libraries,
   resultsSections.footer,
@@ -74,4 +65,10 @@ export const sectionOrder: readonly ResultsSection[] = [
 
 export function sectionPosition(id: string) {
   return sectionOrder.findIndex((section) => section.id === id)
+}
+
+export function resultsSectionLook(id: string) {
+  const position = sectionPosition(id)
+  const tint = panelTintAt(position)
+  return { tint, mark: String(position + 1), text: panelFrames[tint].mark }
 }

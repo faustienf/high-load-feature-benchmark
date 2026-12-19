@@ -35,10 +35,12 @@ const limitations: readonly Limitation[] = [
     body: 'Derive time is approximate; short event times are averages of many readings.',
   },
   {
-    name: 'Per-second views: one run',
+    name: 'Block load and latency: one run',
     body: (
       <>
-        Only the <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> keeps them.
+        Each heatmap block takes them from the{' '}
+        <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> alone, so they have no
+        spread.
       </>
     ),
   },
@@ -76,10 +78,13 @@ export function LimitationsSection() {
       section={methodologySections.limitations}
       takeaway="A stress test on one machine: compare the cost per event and the shape of the curves, not absolute numbers."
     >
-      <dl className="grid gap-x-6 gap-y-4 text-sm leading-6 md:grid-cols-2">
+      <dl className="space-y-4 text-sm leading-6 md:columns-2 md:space-y-0 md:gap-x-8">
         {limitations.map((limitation) => (
-          <div key={limitation.name} className="border-l-2 border-warn/50 pl-3">
-            <dt className="font-semibold">{limitation.name}</dt>
+          <div
+            key={limitation.name}
+            className="break-inside-avoid border-l-2 border-warn/50 pl-3 md:mb-4"
+          >
+            <dt className="font-bold">{limitation.name}</dt>
             <dd className="text-pretty">{limitation.body}</dd>
           </div>
         ))}

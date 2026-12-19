@@ -11,6 +11,7 @@ import {
 } from '../../../analysis/scoringRules.ts'
 import type { FactorScale } from '../../../analysis/severity.ts'
 import { maxSeverity } from '../../../analysis/severity.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { ratioText } from '../../sections/heatmap/factorAmounts.ts'
 import { factorScaleUses } from '../../sections/heatmap/factorScales.ts'
 import { lowerCaseFactor } from '../../sections/heatmap/factorText.ts'
@@ -74,7 +75,7 @@ function latencyText(milliseconds: number) {
   return formatValue(milliseconds, 'ms')
 }
 
-const linearScaleNames = scoringRules.factors.flatMap((factor) =>
+const linearScaleNames = shownFactors.flatMap((factor) =>
   factorScaleUses(factor, 1)
     .filter((use) => use.scale.interpolation === 'linear')
     .map(() => lowerCaseFactor(factor)),
@@ -89,9 +90,7 @@ const comparisonOrder = [
 type ShownComparison = (typeof comparisonOrder)[number]
 
 function factorsComparedBy(comparison: ShownComparison) {
-  return scoringRules.factors.filter(
-    (factor) => scoringRules.factorRules[factor].comparison === comparison,
-  )
+  return shownFactors.filter((factor) => scoringRules.factorRules[factor].comparison === comparison)
 }
 
 const comparisonTexts: Readonly<Record<ShownComparison, ReactNode>> = {
@@ -150,7 +149,7 @@ export function SeveritySection() {
           </p>
         </Prose>
         <div id={anchors.factors} className="space-y-1.5">
-          <FactorChips factors={scoringRules.factors} />
+          <FactorChips factors={shownFactors} />
           <p className="text-xs text-ink-muted">
             All {scoringRules.factors.length} are on by default.{' '}
             <TextLink href={`#${anchors.recomputes}`}>Recomputes</TextLink> are not a factor.
@@ -195,7 +194,10 @@ export function SeveritySection() {
           })}
         </KeyFacts>
         <div id={anchors.twoJudgements}>
-          <PassFigure pickCpus={everyCpu} placeholderClass="min-h-[38rem] md:min-h-[20rem]">
+          <PassFigure
+            pickCpus={everyCpu}
+            placeholderClass="min-h-[39rem] min-[30rem]:min-h-[33rem] sm:min-h-[34rem] md:min-h-[23rem] xl:min-h-[21.5rem]"
+          >
             {(shown) => <TwoJudgements shown={shown} />}
           </PassFigure>
         </div>
@@ -215,7 +217,7 @@ export function SeveritySection() {
         <div id={anchors.scoreExample}>
           <PassFigure
             pickCpus={everyCpu}
-            placeholderClass="min-h-[51rem] md:min-h-[44rem] lg:min-h-[40rem]"
+            placeholderClass="min-h-[56rem] min-[24rem]:min-h-[53.5rem] min-[30rem]:min-h-[45rem] min-[35rem]:min-h-[42rem] sm:min-h-[46.5rem] md:min-h-[45rem] xl:min-h-[43.5rem]"
           >
             {(shown) => <ScoreWalkthrough shown={shown} />}
           </PassFigure>

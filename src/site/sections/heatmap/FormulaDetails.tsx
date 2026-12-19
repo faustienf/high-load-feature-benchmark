@@ -1,12 +1,14 @@
 import { blockSeconds, minTechnologiesForRatio } from '../../../analysis/scoreboard.ts'
-import { ratioScale, scoringRules } from '../../../analysis/scoringRules.ts'
+import { ratioScale } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
 import { maxSeverity } from '../../../analysis/severity.ts'
 import { Disclosure } from '../../ui/Disclosure.tsx'
 import type { BlockReadout } from './blockReadout.ts'
 import { ratioText } from './factorAmounts.ts'
 import { factorMeaning, factorMethods } from './factorDetails.ts'
 import { anchorsText, factorScaleUses, scaleLabelOf } from './factorScales.ts'
+import { FactorSymbol } from './FactorSymbol.tsx'
 import { factorLabels } from './factorText.ts'
 import { MethodLink } from '../MethodLink.tsx'
 
@@ -27,7 +29,7 @@ function ScalesText({ factor, cpuSlowdown }: { factor: CurrentFactor; cpuSlowdow
 function SelectedBlock({ readout }: { readout: BlockReadout }) {
   return (
     <section aria-label="The selected block, step by step" className="space-y-2">
-      <p className="font-medium">{readout.title}</p>
+      <p className="font-bold">{readout.title}</p>
       <dl className="space-y-1.5">
         {readout.working.map((working) => (
           <div key={working.factor}>
@@ -41,7 +43,7 @@ function SelectedBlock({ readout }: { readout: BlockReadout }) {
         ))}
       </dl>
       {readout.blockFormula === null ? null : (
-        <p className="font-medium break-words">{readout.blockFormula}</p>
+        <p className="font-bold break-words">{readout.blockFormula}</p>
       )}
     </section>
   )
@@ -93,9 +95,12 @@ export function FormulaDetails({ readout, factors, cpuSlowdown }: FormulaDetails
           </p>
         </div>
         <ul className="space-y-2">
-          {scoringRules.factors.map((factor) => (
+          {shownFactors.map((factor) => (
             <li key={factor} className={factors.includes(factor) ? undefined : 'opacity-60'}>
-              <MethodLink to={factorMethods[factor]} className="font-medium">
+              <span aria-hidden="true" className="mr-1.5">
+                <FactorSymbol factor={factor} />
+              </span>
+              <MethodLink to={factorMethods[factor]} className="font-bold">
                 {factorLabels[factor]}
               </MethodLink>
               <span className="text-ink-muted">: {factorMeaning(factor)}. </span>

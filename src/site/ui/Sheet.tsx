@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { MouseEvent, ReactNode, RefObject } from 'react'
 import { Button } from './Button.tsx'
 import { CloseIcon } from './icons.tsx'
+import { Panel } from './Panel.tsx'
 
 type SheetProps = {
   dialogRef: RefObject<HTMLDialogElement | null>
@@ -22,16 +23,12 @@ export function Sheet({ dialogRef, title, subtitle, footer, children }: SheetPro
       ref={dialogRef}
       aria-labelledby={titleId}
       onClick={closeOnBackdrop}
-      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl border border-line bg-surface p-0 text-ink backdrop:bg-scrim sm:m-auto sm:max-w-md sm:rounded-xl"
+      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none border-0 bg-canvas p-1 text-ink backdrop:bg-scrim sm:m-auto sm:max-w-md sm:p-2"
     >
-      <div className="flex max-h-[85dvh] flex-col">
-        <div className="flex items-center gap-3 border-b border-line py-2 pr-2 pl-4">
-          <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="font-semibold">
-              {title}
-            </h2>
-            {subtitle === undefined ? null : <p className="text-sm text-ink-muted">{subtitle}</p>}
-          </div>
+      <Panel
+        title={title}
+        titleId={titleId}
+        actions={
           <Button
             variant="quiet"
             aria-label="Close"
@@ -40,14 +37,20 @@ export function Sheet({ dialogRef, title, subtitle, footer, children }: SheetPro
           >
             <CloseIcon className="size-5" />
           </Button>
-        </div>
+        }
+        className="max-h-[calc(85dvh-0.5rem)] sm:max-h-[calc(85dvh-1rem)]"
+        bodyClassName="flex min-h-0 flex-col p-0"
+      >
+        {subtitle === undefined ? null : (
+          <p className="px-4 pt-2 text-sm text-ink-muted">{subtitle}</p>
+        )}
         {children}
         {footer === undefined ? null : (
           <div className="border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}
-      </div>
+      </Panel>
     </dialog>
   )
 }

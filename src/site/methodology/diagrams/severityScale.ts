@@ -58,6 +58,12 @@ export function trackGradient(use: ScaleUse) {
   return `linear-gradient(to right in oklab, ${heatVar(0)} 0%, ${stops.join(', ')}, ${heatVar(maxSeverity)} 100%)`
 }
 
+const meterPitch = 'var(--meter-pitch, 0.5rem)'
+
+export function litCellsClip(share: number) {
+  return `inset(0 calc(100% - round(nearest, ${share * 100}%, ${meterPitch})) 0 0)`
+}
+
 export const keyboardStep = 20
 
 export const largeKeyboardStep = 100
