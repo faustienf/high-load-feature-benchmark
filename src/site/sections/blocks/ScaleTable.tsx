@@ -4,17 +4,11 @@ import type { DataColumn } from '../../ui/DataTable.tsx'
 
 const nameColumnRem = 10
 
+export const wideNameColumnRem = 15
+
 const leastScaleColumnRem = 8
 
-const summaryColumnRem = 12
-
 const oneScaleColumnRem = 28
-
-export type ScaleTableSummary<Row> = {
-  header: ReactNode
-  cell: (row: Row) => ReactNode
-  align: 'start' | 'end'
-}
 
 type ScaleTableProps<Row> = {
   caption: string
@@ -22,11 +16,11 @@ type ScaleTableProps<Row> = {
   rows: readonly Row[]
   rowKey: (row: Row) => string
   rowTechnology: (row: Row) => string
-  nameHeader: string
+  nameHeader: ReactNode
+  nameWidthRem?: number
   nameCell: (row: Row) => ReactNode
   scaleCell: (row: Row, scale: number) => ReactNode
   columnHeader?: (scale: number) => ReactNode
-  summary?: ScaleTableSummary<Row>
 }
 
 function scaleHeader(scale: number) {
@@ -37,10 +31,9 @@ function remText(rem: number) {
   return `${rem}rem`
 }
 
-function tableWidth(scaleCount: number, hasSummary: boolean) {
-  const summary = hasSummary ? summaryColumnRem : 0
-  if (scaleCount === 1) return `min(100%, ${remText(nameColumnRem + oneScaleColumnRem + summary)})`
-  return `max(100%, ${remText(nameColumnRem + scaleCount * leastScaleColumnRem + summary)})`
+function tableWidth(nameRem: number, scaleCount: number) {
+  if (scaleCount === 1) return `min(100%, ${remText(nameRem + oneScaleColumnRem)})`
+  return `max(100%, ${remText(nameRem + scaleCount * leastScaleColumnRem)})`
 }
 
 export function ScaleTable<Row>({
@@ -50,10 +43,10 @@ export function ScaleTable<Row>({
   rowKey,
   rowTechnology,
   nameHeader,
+  nameWidthRem = nameColumnRem,
   nameCell,
   scaleCell,
   columnHeader = scaleHeader,
-  summary,
 }: ScaleTableProps<Row>) {
   const scaleColumns = scales.map((scale): DataColumn<Row> => ({
     id: `scale-${scale}`,
@@ -61,18 +54,6 @@ export function ScaleTable<Row>({
     align: 'end',
     cell: (row) => <div className="space-y-1 whitespace-normal">{scaleCell(row, scale)}</div>,
   }))
-  const summaryColumns: DataColumn<Row>[] =
-    summary === undefined
-      ? []
-      : [
-          {
-            id: 'summary',
-            header: summary.header,
-            align: summary.align,
-            width: remText(summaryColumnRem),
-            cell: (row) => <div className="whitespace-normal">{summary.cell(row)}</div>,
-          },
-        ]
   return (
     <div className="hidden lg:block">
       <DataTable
@@ -81,16 +62,15 @@ export function ScaleTable<Row>({
           {
             id: 'name',
             header: nameHeader,
-            width: remText(nameColumnRem),
+            width: remText(nameWidthRem),
             cell: (row) => <div className="space-y-0.5 whitespace-normal">{nameCell(row)}</div>,
           },
           ...scaleColumns,
-          ...summaryColumns,
         ]}
         rows={rows}
         rowKey={rowKey}
         rowTechnology={rowTechnology}
-        width={tableWidth(scales.length, summary !== undefined)}
+        width={tableWidth(nameWidthRem, scales.length)}
         highlightsHoveredRow={false}
       />
     </div>

@@ -5,9 +5,9 @@ import { millisecondsPerSecond } from '../../../core/scenario.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { alignedColumn } from '../../format/alignedFormat.ts'
 import { listText } from '../../format/listText.ts'
-import type { DetailsColumn } from './internalsData.ts'
-import type { NameOf } from './internalsText.ts'
-import { noReadingText, scaleRunText } from './internalsText.ts'
+import type { DetailsColumn } from '../blocks/scaleDetails.ts'
+import type { NameOf } from '../blocks/blockText.ts'
+import { noReadingText, scaleRunText } from '../blocks/blockText.ts'
 
 export const looseSpreadFrom = 2
 

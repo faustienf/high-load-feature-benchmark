@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
-import type { DetailsColumn } from './internalsData.ts'
-import { detailsColumnsAt } from './internalsData.ts'
+import type { DetailsColumn } from './scaleDetails.ts'
+import { detailsColumnsAt } from './scaleDetails.ts'
 import { conditionsGroups, conditionsText } from './runConditions.ts'
 
 const { resultsByScale } = passScenarioLike({ userCount: 400, cpuSlowdown: 1 })
@@ -31,10 +31,8 @@ describe('conditionsText', () => {
     const [reatom] = detailsColumnsAt(resultsByScale, 1, ['reatom'])
     if (reatom === undefined) throw new Error('no reatom column')
     const text = conditionsText(
-      withEnvironment(reatom, { isGcExposed: false, isHighlighting: true, wasHidden: true })
-        .summary,
+      withEnvironment(reatom, { isHighlighting: true, wasHidden: true }).summary,
     )
-    expect(text).toContain('no window.gc')
     expect(text).toContain('render highlighting on')
     expect(text).toContain('the tab was hidden')
   })
@@ -50,9 +48,7 @@ describe('conditionsGroups', () => {
   it('splits libraries whose runs differ', () => {
     const columns = detailsColumnsAt(resultsByScale, 1, ['reatom', 'jotai', 'zustand'])
     const changed = columns.map((column) =>
-      column.technology === 'jotai'
-        ? withEnvironment(column, { isPreciseMemoryInfo: false })
-        : column,
+      column.technology === 'jotai' ? withEnvironment(column, { isHighlighting: true }) : column,
     )
     expect(conditionsGroups(changed).map((group) => group.technologies)).toEqual([
       ['reatom', 'zustand'],

@@ -108,7 +108,7 @@ function problemRow(technology: string, statuses: readonly RoomStatus[]): LoadRo
   }
 }
 
-describe('load at the end of the ramp', () => {
+describe('main-thread load by user count', () => {
   it('gives every library room at 100 and 400 users', () => {
     for (const index of [0, 1]) {
       expect(Object.values(statusesAt(index))).toEqual(passRows.map(() => 'room'))

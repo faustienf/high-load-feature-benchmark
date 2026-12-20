@@ -138,13 +138,14 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   timed-out scales. Its box title is the `LibraryName` with the overall `ScoreChip` in the border;
   that Score follows Color by (`useScoreFactors`, `scoreboardFor`) like At a glance and the
   heatmap, while the axes stay one factor each, and its own coverage is read out after the chip.
-- **Internals** (`src/site/sections/internals`): exact numbers, with the picture carrying the
-  comparison, read like the methodology recompute figure. Every block shows every measured app
-  scale at once, with no scale switch: five neutral boxes under a one-sentence section lead and
-  one muted `text-xs` run conditions line (`conditionsAcrossScales`: the build, what each app
-  scale adds, each environment note with the library and scales it covers). `Internals` builds
-  the per-scale statistics (`buildStatsByScale`) and the details runs of every scale
-  (`detailsByScale`, shown and measured) once.
+- **Result blocks** (`src/site/sections/blocks`): the grammar Memory, Recomputes, Internals and
+  User scaling share: exact numbers, with the picture carrying the comparison, read like the
+  methodology recompute figure. Every block shows every measured app scale (in User scaling, every
+  user count) at once, with no scale switch. A block is a neutral box, `ResultsBlock`: a `Panel`
+  section with an `h3` title and a one-sentence lead. Recomputes and Internals put one muted
+  `text-xs` run conditions line under their section lead (`RunConditions`,
+  `conditionsAcrossScales`: the build, what each app scale adds, each environment note with the
+  library and scales it covers).
   - **Little text**: the picture says it, so there are no takeaway sentences. A block lead is one
     short sentence (what is measured, with `MethodLink`s to the reference or the run it reads);
     everything else a reader needs to read the picture is a `Legend` (`Legend.tsx`: an
@@ -160,20 +161,24 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     a muted check icon. Bold and the `ok`, `warn`, `bad` colors are for deviations only: a ratio
     or a difference in calls, fewer calls than the reference, stalled, fell behind, a failed
     check, a missing reading. Legends and lost-event lines are muted.
-  - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature updates, Longest wait and Memory after
-    mount are each a fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row
-    header 10 rem, an optional cross-scale column 12 rem, and the "Scale N" columns sharing the
-    rest, at least 8 rem each, so bars and strips take the room there is; more scales than fit
-    scroll in the table lane. Feature updates and Longest wait have no cross-scale column, so
-    their Scale columns line up; Memory's are narrower by its per component column. With one app
-    scale the Scale column takes the free width up to 28 rem. The row header cell wraps, so it
-    can hold a second line (the Longest wait verdict). Bars and formats come from the whole pass,
-    never from the shown rows, so the filter changes neither a digit nor a bar length. Each
-    how-to-read names what the table shows and what the cards show, and drops its cross-scale
-    sentences when the scenario has one scale.
+  - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature updates, Longest wait and Memory are
+    each a fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row header 10 rem
+    unless the block sets `nameWidthRem` to `wideNameColumnRem`, 15 rem (Memory, where the column
+    also holds the figure, and both User scaling blocks, so their user-count columns line up and
+    the load verdict keeps one line), and the "Scale N" columns sharing the rest, at least
+    8 rem each, so bars and strips take the room there is; more scales than fit scroll in the table
+    lane. There is no column after the scales: a figure across scales sits in the row header, so
+    Feature updates and Longest wait, both at 10 rem, line up. With one app scale the Scale column
+    takes the free width up to 28 rem. The row header cell wraps, so it can hold a second line (the
+    Longest wait verdict) or, in Memory, the figure, its bar, the steps and the verdict, in Event
+    time the growth and its bar; its header may be a node (Memory: "Library" and "per component",
+    Event time: "Library" and "growth" over the user span). Bars and
+    formats come from the whole pass, never from the shown rows, so the filter changes neither a
+    digit nor a bar length. Each how-to-read names what the table shows and what the cards show, and
+    drops its cross-scale sentences when the scenario has one scale.
   - **Cards** (`ScaleCards`): below `lg`, where four scale columns do not fit, the same rows are
     cards, one column below `sm` and two from `sm`, parted by spacing with no rule: the name, an
-    optional headline (bold Memory figures, a problem verdict; it wraps under the name when long),
+    optional headline (a figure, a problem verdict; it wraps under the name when long),
     an optional visual at full width, then the per-scale values as one `ArrowLine` ("17.6 → 31.0 →
     44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
     sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
@@ -187,6 +192,10 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     every library at every scale") and the cards and the legend carry no lost mark. On a wait strip
     the hollow mark is the strip's point, filled with `surface` so the strip's lines do not show
     through it.
+- **Recomputes** (`src/site/sections/recomputes`): after Memory and before Internals on the page.
+  It follows the CPU switch. Under a one-sentence section lead and the run conditions line sits
+  one `ResultsBlock`, Work per event. `Recomputes` builds the details runs of every scale
+  (`detailsByScale`, shown and measured).
   - Work per event (`WorkPerEvent.tsx`, `workText.ts`): no table and no disclosure; one library
     card per row at every width, each derived value shown at once, cards split by a `line` rule
     (`divide-y`, 20 px above and below) so a short card never merges with its neighbour. A card is
@@ -251,6 +260,10 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     keeps one line at `xl`), a small reference meter "calls at scale 1, tick at reference" (the
     first scale of the scenario, "calls, tick at reference" with one scale; when a card has values
     off the reference), `=` no extra call, and the hollow mark when a run lost events.
+- **Internals** (`src/site/sections/internals`): three neutral boxes (Feature updates, Longest
+  wait in the queue, Checks) under a one-sentence section lead and the run conditions line. It
+  follows the CPU switch. `Internals` builds the per-scale statistics (`buildStatsByScale`) and the
+  details runs of every scale (`detailsByScale`, shown and measured) once.
   - Feature updates (`AppUpdates.tsx`, `appUpdates.ts`): the time of one feature update (a feature
     counter changing, a feature request starting or finishing: state in the same store that the
     board does not show) next to the library's own board update, both medians of the counted runs
@@ -292,23 +305,6 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     look, on one wrapping line. The legend: the dashed line "100 ms, noticeable", the dotted lines
     "10 ms, 1 s, 10 s", the hollow mark when a run lost events, "log scale · lower is better".
     Every "100 ms" and axis text prints from those constants; a note names a wait beyond the axis.
-  - Memory after mount (`MemoryAfterMount.tsx`, `memoryAfterMount.ts`): the retained heap of
-    every app scale. Each cell is the MB median over a slot-colored `Meter` on one linear axis
-    from 0 to a round number over the largest median of the pass (`memoryAxisOf`, named in the
-    legend), so bars grow left to right as the app does and compare down a column; the last
-    column is KB per component with the same anatomy, its bar on the largest figure of the pass
-    (`largestKilobytesOf`). There is no plate, strip, ring, scale digits or Table toggle: the
-    table is the view. KB per component is the least-squares slope of a library's medians over
-    the scales with a reading, in KiB (1 MB = 1024 KB, as the heap is in MiB), divided by the
-    components one scale adds (`getAppSize`), so it spreads everything a scale adds, the state of
-    its features included, over its components, which the how-to-read says; the legend names both
-    bar scales, "MB bars: 0 to 80 MB" (table only) and "per component bars: 0 to 14.2 KB"; a row with one reading prints "–" over a hatched bar and a
-    note says why, a row with none "no reading". Cards: KB per component as the headline with a
-    bar on the largest figure of the pass, then the MB per scale as an arrow line; each card speaks
-    its figure and every MB in `sr-only` text. A scenario with one app scale has one column, no
-    per-component column and cards headed by the MB. Notes name failed readings left out
-    (`heapExclusionNote`), libraries with one reading or none and libraries with no runs; when the
-    pass has no heap reading at all, a line says whether it failed or was not measured.
   - Checks, last: no per-component render table, since the count gate pins every component's
     renders, mounts and wasted renders to the reference, so libraries that delivered every event
     can only agree and a lower count only mirrors lost events. Three lines (`CheckLine`: a label,
@@ -326,7 +322,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     compared, as no library delivered every event at any scale", "matched the state in every
     library" (the library's name when one is shown), "exactly as often as the delivered events
     needed at every scale". The block lead qualifies the rule: for the same delivered events.
-- **User count** (`src/site/sections/usersCount`): the Internals grammar over user counts instead
+- **User scaling** (`src/site/sections/usersCount`): the result-block grammar over user counts instead
   of app scales, read from the sweep at app scale 1, CPU ×1 (`buildUserCountSweep` in
   `src/analysis/userCountSweep.ts`: each cell's statistics and its headroom cell, `headroomAt` in
   `src/analysis/scaleVerdicts.ts`, the golden-tested band of the scale verdicts, so a user count
@@ -334,11 +330,12 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   conditions line (at 400 users these are the runs Key metrics shows at scale 1, CPU ×1, and the
   Score reads no other user count), one muted note per visible library with no runs at a user count
   (said once for the section; a library with none leaves every block) and one per visible library
-  whose every run timed out (it leaves the time and memory blocks), then three neutral
-  `InternalsBlock`s whose `ScaleTable` columns are user counts ("1,600 users", `columnHeader`) and
+  whose every run timed out (it leaves the time block), then two neutral
+  `ResultsBlock`s titled with their factor term (`FactorTerm`: %<sub>load</sub> Main-thread load,
+  t<sub>event</sub> Event time, the names of the Key metrics charts they extend), whose `ScaleTable` columns are user counts ("1,600 users", `columnHeader`) and
   whose `ArrowLine`s speak "at 1,600 users" (`pointText`). Every format, axis, `ch` width and
   shared verdict comes from the whole sweep, so the filter changes neither a digit nor a bar.
-  - Load at the end of the ramp (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: each cell
+  - Main-thread load (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: each cell
     is the median end load of the counted runs on a linear 0–100% strip (`StripTrack`, shared
     with Longest wait) with dotted lines at `headroomLoadLimits` (33, 50, 80, 95%), the slot mark
     hollow when the median run lost events, then the value in a fixed `ch` width (`loadValueCh`,
@@ -354,19 +351,51 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     (`isBandUncertain`). Cards: the verdict as the headline, the strip at the row's highest load,
     the loads as an arrow line (a user count with no run reads "no run" as in the table, through
     the part's own `missingText`), then one line per deviating user count.
-  - Time per board event (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time
+  - Event time (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time
     at each user count, every column through `alignedColumn` over the pass like the Event time
     column of Key metrics (so 400 users prints its scale 1 digits), bars on the largest median of
     the pass, with no number in the legend; a non-zero median draws at least one cell
-    (`showsAnyValue`). A growth column, the time at the last user count ÷ the time at the first,
-    through one `ratioFormatter`, its bar from 0 to the ratio of the user counts (×16), bold
-    `warn` only when a time grows faster than the users. Cards: the growth as the headline and
+    (`showsAnyValue`). The growth, the time at the last user count ÷ the time at the first,
+    through one `ratioFormatter`, sits in the name column as in Heap per component: the header
+    reads "Library" and "growth" over the user span, the cell the name with the growth on its
+    right, then its bar from 0 to the ratio of the user counts (×16), bold `warn` only when a time
+    grows faster than the users. Cards: the growth as the headline and
     bar, the times as an arrow line.
-  - Memory per user (`MemoryPerUser.tsx`, `memoryPerUser.ts`): the Memory after mount cells
-    (`MemoryCell`, `memoryAxisOf`, `memoryFormatOf`) at each user count and KB per user, the
-    least-squares slope of the medians over the user counts in KiB, the same fit as KB per
-    component (`memoryRowsOf`), on its own bar scale (the largest figure of the pass). Card
-    headlines stay plain.
+- **Memory** (`src/site/sections/memory`): the retained heap after mount in one `ResultsBlock`,
+  "Heap per component", after User scaling and before Recomputes. It follows the CPU switch
+  (`cpuControl`, labels from `data.scenario.cpuSlowdown` through `cpuText`, which keeps "CPU ×4" on
+  one line) and reads the shown main scenario (`buildStatsByScale`); other slowdowns load through
+  `useScenarioList` only for the How to read comparison and the uneven-growth note, silently while
+  loading or on error. Under the section lead a muted conditions line gives the users on the board,
+  the CPU, what each app scale adds (`scaleStepAdds`) and that no Score factor reads the heap. The
+  shared one grid: from `lg` a `ScaleTable` whose first column, 15 rem (`nameWidthRem`), shows
+  the difference between the libraries and reads like a card. Its header puts "Library" at the start
+  and "per component" over a muted "fit over scales 1 → 4" at the end. Each cell gives the name with
+  the figure at the end of its line (the least-squares slope of the medians over the scales × 1024 ÷
+  the components a scale adds, `getAppSize`; plain, bold `warn` with a true minus only when
+  negative), the figure's bar on the largest figure of the pass, on the same line as the Scale
+  columns' bars, then, with three or more medians, the steps, each scale step's KB per component,
+  normalized over a gap, and under them "uneven growth" in bold `warn` (warn marks a deviation from
+  the line, not a fault). A step is off the line when it misses slope × Δscale by more than
+  `heapTolerance.minMb`, `heapTolerance.percentOfLargest`% of that and the two cells' run spreads
+  together; a steady row prints one muted range ("steps 10.5–10.7 KB", "every step 10.2 KB"), an
+  uneven row an `ArrowLine` with the off steps in bold `warn`. The Scale columns after it are the
+  slices: the median plus a slot-colored `ShareBar` on the largest median of the pass, one axis for
+  every column, and only under a deviating cell bold `warn` lines "n runs left out" or "runs a–b MB"
+  when its kept readings are `heapTolerance.minMb` or more apart. With one app scale there is no
+  figure, so the first column is the name only. The legend names the KB bars before the MB bars.
+  Cards below `lg`: the name, the figure and its bar, the medians as an arrow line, the steps, the
+  verdict, the deviation lines; with one scale the median and the MB bar. The fitted intercept is
+  never printed per row: the How to read gives the range of the lines that grow evenly (a positive
+  slope, no off step) as fitted, not measured. All print through `withoutFloatNoise` (12 significant
+  digits), so .x5 fits round the same way and a median prints the same digits in the table and on a
+  card; "at most" bounds round up. Notes say what is missing (one scale, one median, a figure over
+  some scales, no reading, no runs), excluded (`heapExclusionNote`), a negative figure, and whether
+  an uneven library is uneven at the other slowdowns too; with no heap reading at all only
+  `heapUnmeasuredNote`. The How to read covers the reading and exclusion rule, the fit and what it
+  spreads, the bound on what all libraries share (the lowest figure), the steps rule, the intercept
+  range and the limit past the last scale, the CPU comparison (figures refitted over the app scales
+  both slowdowns share), and the bars.
 
 - **Factor order**: the site always lists the six factors in one order, from building the
   board to losing events: mount time, filter & sort, event time, UI latency, main-thread load,
@@ -380,14 +409,14 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   site never lists in it.
 - **Factor symbols**: every factor has one symbol, written like a physical quantity: an italic
   letter for what is measured, upright signs (`Δ`, `%`) and an upright subscript for where. `t` is a
-  time, `Δt` a delay, `%` a share: t<sub>event</sub> event time, %<sub>busy</sub> main-thread
+  time, `Δt` a delay, `%` a share: t<sub>event</sub> event time, %<sub>load</sub> main-thread
   load, Δt<sub>UI</sub> UI latency, t<sub>mount</sub> mount time, t<sub>filter</sub> filter & sort,
   %<sub>lost</sub> lost events (`factorSymbols` in `src/site/sections/heatmap/factorDetails.ts`). There is no other short
   name. `FactorSymbol` draws it, the subscript at 0.75 em lifted off the baseline without
   changing the line height; `FactorTerm` puts the full name, or the `name` it is given (a chart
   title), after it and hides the symbol from assistive technology. Where there is room a factor
   shows as a term (Color by, the factor chips and pickers in the methodology, the block readout,
-  the formula list) and a Key metrics chart title as the symbol before the chart's own title,
+  the formula list, the User scaling block titles) and a Key metrics chart title as the symbol before the chart's own title,
   where there is not as the symbol alone with the name kept for screen readers (`max-sm:sr-only`,
   `max-[25rem]:sr-only`, `sr-only`): the radar axes, the score walkthrough rows, the
   two-judgements switch below `sm` and the Key metrics tabs, which keep the chart title.
@@ -486,9 +515,9 @@ base rules), `src/site/shell` and `src/site/ui`.
 - **Tables** read like `column -t` output (`DataTable`): no box and no row rules, a header row in
   `ink-muted` underlined per column by a `line-strong` rule inset to the cell padding (a
   background gradient, so it survives the sticky first column), and a `surface-raised` row hover
-  that covers the sticky first cell too (`highlightsHoveredRow`); the Internals scale tables turn it
-  off, since the gray hover blends with their gray meter cells. The run page's Count check tables and Run complete
-  summary follow the same rules.
+  that covers the sticky first cell too (`highlightsHoveredRow`); the result-block scale tables
+  turn it off, since the gray hover blends with their gray meter cells. The run page's Count check
+  tables and Run complete summary follow the same rules.
 - **Prose headings**: methodology subsections (`SubSection` in `src/site/methodology/prose.tsx`)
   start with a muted `###`, which is also the permalink (`aria-label` "Link to …"); section titles
   stay in the box border with their btop digit.
@@ -600,7 +629,7 @@ base rules), `src/site/shell` and `src/site/ui`.
   row prints it, `countsOverReferenceText`) and the change, which the caller styles. Every row of
   a list shares one scale (the largest value or reference shown), so ticks compare across rows.
   The methodology recompute figure (`RecomputeBars`) uses the list; the Work per event value rows
-  in Internals use `ReferenceMeter` on their own fixed-width grid, calls per board event on one
+  in Recomputes use `ReferenceMeter` on their own fixed-width grid, calls per board event on one
   scale for the whole pass. `ReferenceMeter` passes its reference to the `Meter`, so a value above
   its reference always shows a cell past the tick. The methodology's change text comes from
   `changeFromReferenceText` (`src/site/format/referenceChange.ts`); Work per event prints its own
@@ -609,7 +638,7 @@ base rules), `src/site/shell` and `src/site/ui`.
   values right-aligned. Tables follow `column -t` (Console chrome above): headers `ink-muted`
   over per-column `line-strong` rules, no row rules, no zebra fills. Fact and record lists do the
   same (`KeyFacts`, the pass record, the lab dataset summary, the scenario event lists, the
-  recompute notes and derived-value lists in Internals): spacing parts the rows, and a list with a
+  recompute notes and derived-value lists in Recomputes): spacing parts the rows, and a list with a
   header takes one `line-strong` rule under it.
 - **Keys and trees**: key: value blocks (readouts, the footer facts) end each key with an
   `aria-hidden` colon, outside headings and labels. Package, tool and file lists are `tree`
@@ -623,8 +652,8 @@ keeps a picked index inside a list. Charts go through `LineChartFigure` (it draw
 `MetricCharts`, which sets its charts two to a row from 48 rem, none full width, and below that
 shows one at a time behind tabs. Key metrics holds one chart per Score factor: four plot the value
 the Score judges, while load and UI latency, which the Score judges per block, show each run's end
-load and p95. Retained heap, which no factor reads, is the Memory after mount block of Internals
-over app scales and the Memory per user block of User count over user counts.
+load and p95. Retained heap, which no factor reads, is the Memory section: the medians at every
+app scale and KB per component fitted through them, at the CPU slowdown picked.
 Methodology prose uses `MethodSection`, `SubSection`, `Prose`, `Formula`, `Callout` and `More`
 from `src/site/methodology/prose.tsx`; a title followed by a rule takes
 `TitleRule` (`src/site/ui/TitleRule.tsx`). The run page cannot import `src/site`: it mirrors the
@@ -672,7 +701,7 @@ panel, the block meter and the checkbox with `RunPanel`, `BlockMeter` and `highl
   how-to-read says that a flat line can still belong to a slow library, since it compares a
   library only with itself.
 - Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
-  strips, in the User count "Load at the end of the ramp" block, not in a section of their own. A
+  strips, in the User scaling "Main-thread load" block, not in a section of their own. A
   chart look's `limitLines` (`src/site/charts/chartTypes.ts`) adds a right-hand Chart.js scale: its
   grid draws each limit as a dashed (4 on, 3 off) `line-strong` line across the plot, under the
   whiskers, points and cursor, and its ticks print short `ink-muted` labels in a gutter of their
@@ -727,13 +756,15 @@ site token.
 
 ## A new section
 
-1. Add its id, title and summary to `src/site/results/resultsSections.ts`; the Sections menu and
-   the hash links read it.
+1. Add its id, title and summary to `resultsSections` and its place to `sectionOrder` in
+   `src/site/results/resultsSections.ts`; the Sections menu and the hash links read them.
 2. Write `src/site/sections/<name>/<Name>.tsx` taking `SectionProps`, wrapped in
    `ResultsSection` (`src/site/results/ResultsSection.tsx`: `Section`'s props without `tint` and
-   `mark`, which it takes from the position in `resultsSections.ts`), and register it in
-   `src/site/results/lazySections.ts`, so its chunk loads near the viewport.
+   `mark`, which it takes from its place in `sectionOrder`), and register it at the same place in
+   `deferredSections` (`src/site/results/lazySections.ts`), which the page renders in order, so its
+   chunk loads near the viewport.
 3. Show only `visibleTechnologies`, style each through `palette.of`, put `data-tech` on technology
    rows, and render `EmptyState` when the filter leaves nothing.
 4. Keep logic in plain `.ts` next to the component and test it there; link the method with
-   `MethodLink`. `pnpm e2e:site` checks layout, axe, touch drags and the filter.
+   `MethodLink`. `pnpm e2e:site` checks layout, axe, touch drags and the filter; list the section
+   id in `resultsParts` of `e2e/site/filter.e2e.ts`, so the filter check covers it.

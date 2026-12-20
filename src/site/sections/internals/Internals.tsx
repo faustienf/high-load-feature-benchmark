@@ -5,17 +5,15 @@ import { EmptyState } from '../../ui/EmptyState.tsx'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
+import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
+import { RunConditions } from '../blocks/RunConditions.tsx'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
+import { detailsByScale } from '../blocks/scaleDetails.ts'
 import { AppUpdates } from './AppUpdates.tsx'
-import type { ScaleColumns } from './internalsData.ts'
-import { detailsByScale } from './internalsData.ts'
-import { InternalsBlock } from './InternalsBlock.tsx'
 import { LongestWait } from './LongestWait.tsx'
-import { MemoryAfterMount } from './MemoryAfterMount.tsx'
 import { RenderCheck } from './RenderCheck.tsx'
-import { RunConditions } from './RunConditions.tsx'
 import { SideEffectsCheck } from './SideEffectsCheck.tsx'
 import { UiCheck } from './UiCheck.tsx'
-import { WorkPerEvent } from './WorkPerEvent.tsx'
 
 const { id, title } = resultsSections.internals
 
@@ -35,28 +33,6 @@ function InternalsBlocks({
 }: BlocksProps) {
   return (
     <div className="space-y-3">
-      <InternalsBlock
-        title="Work per event"
-        lead={
-          <>
-            Calls of each derived value next to{' '}
-            <MethodLink to="render-counting">the reference</MethodLink>, in{' '}
-            <MethodLink to="details-run">the median run of each cell</MethodLink>.
-          </>
-        }
-      >
-        <WorkPerEvent
-          shown={shown}
-          measured={measured}
-          results={data.results}
-          scales={data.scales}
-          visibleTechnologies={visibleTechnologies}
-          technologies={data.technologies}
-          palette={palette}
-          passId={data.pass.id}
-          scenario={data.scenario}
-        />
-      </InternalsBlock>
       <AppUpdates
         grid={grid}
         visibleTechnologies={visibleTechnologies}
@@ -71,8 +47,7 @@ function InternalsBlocks({
         palette={palette}
         results={data.results}
       />
-      <MemoryAfterMount grid={grid} visibleTechnologies={visibleTechnologies} palette={palette} />
-      <InternalsBlock
+      <ResultsBlock
         title="Checks"
         lead={
           <>
@@ -88,7 +63,7 @@ function InternalsBlocks({
           <UiCheck shown={shown} palette={palette} />
           <SideEffectsCheck shown={shown} palette={palette} />
         </div>
-      </InternalsBlock>
+      </ResultsBlock>
     </div>
   )
 }
@@ -109,16 +84,9 @@ export function Internals(props: SectionProps) {
   if (shown.length === 0) {
     return (
       <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
-        <div className="space-y-3">
-          <EmptyState title="No run details for the libraries shown">
-            This scenario saved no per-run details for the selected libraries.
-          </EmptyState>
-          <MemoryAfterMount
-            grid={grid}
-            visibleTechnologies={visibleTechnologies}
-            palette={palette}
-          />
-        </div>
+        <EmptyState title="No run details for the libraries shown">
+          This scenario saved no per-run details for the selected libraries.
+        </EmptyState>
       </ResultsSection>
     )
   }

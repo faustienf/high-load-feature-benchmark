@@ -14,7 +14,9 @@ const resultsParts = [
   '#heatmap',
   '#key-metrics',
   '#users-count',
+  '#memory',
   '#headroom',
+  '#recomputes',
   '#internals',
   '#libraries',
 ]

@@ -1,26 +1,20 @@
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
-import {
-  buildUserCountSweep,
-  isSweepComparable,
-  userCountSweepScale,
-} from '../../../analysis/userCountSweep.ts'
+import { isSweepComparable, userCountSweepScale } from '../../../analysis/userCountSweep.ts'
 import { defaultScenario } from '../../../core/scenario.ts'
 import type { PublishedPass } from '../../data/publishedData.ts'
 import { retryUserCountScenarios, useUserCountScenarios } from '../../data/resultsData.ts'
-import type { ScenarioData } from '../../data/scenarioData.ts'
 import { userCountSweepCpu } from '../../data/scenarioChoice.ts'
 import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { Button } from '../../ui/Button.tsx'
 import { EmptyState } from '../../ui/EmptyState.tsx'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
-import { noteLook } from '../internals/internalsLooks.ts'
+import { noteLook } from '../blocks/blockLooks.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import { EventTimeByUsers } from './EventTimeByUsers.tsx'
 import { LoadByUsers } from './LoadByUsers.tsx'
-import { MemoryPerUser } from './MemoryPerUser.tsx'
-import { noFinishedRunNotes, noRunsNotes, shownRowsOf } from './userCountGrid.ts'
+import { noFinishedRunNotes, noRunsNotes, shownRowsOf, userCountSweepOf } from './userCountGrid.ts'
 import { namedUserCountsText, usersText } from './userCountText.ts'
 
 const { id, title } = resultsSections.usersCount
@@ -38,16 +32,6 @@ function leadFor(sweep: UserCountSweep | null) {
       section. Events, ramp and app load stay the same; only{' '}
       <MethodLink to="users">the user list</MethodLink> and the rows on screen grow.
     </>
-  )
-}
-
-function sweepOf(scenarios: readonly ScenarioData[], technologies: readonly string[]) {
-  return buildUserCountSweep(
-    scenarios.map((scenario) => ({
-      userCount: scenario.scenario.userCount,
-      results: scenario.results,
-    })),
-    technologies,
   )
 }
 
@@ -139,14 +123,14 @@ function SweepBody({ sweep, visibleTechnologies, palette }: SweepBodyProps) {
         palette={palette}
         keyMetricsUserCount={keyMetricsUserCount}
       />
-      <MemoryPerUser sweep={sweep} visibleTechnologies={visibleTechnologies} palette={palette} />
     </div>
   )
 }
 
 export function UsersCount({ data, published, visibleTechnologies, palette }: SectionProps) {
   const scenarios = useUserCountScenarios(published)
-  const sweep = scenarios.status === 'ready' ? sweepOf(scenarios.value, data.technologies) : null
+  const sweep =
+    scenarios.status === 'ready' ? userCountSweepOf(scenarios.value, data.technologies) : null
 
   function renderBody() {
     if (scenarios.status === 'error') {

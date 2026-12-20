@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
-import type { DetailsColumn } from './internalsData.ts'
-import { detailsColumnsAt } from './internalsData.ts'
+import type { DetailsColumn } from '../blocks/scaleDetails.ts'
+import { detailsColumnsAt } from '../blocks/scaleDetails.ts'
 import type { TotalsMetric, TotalsMetricId } from './totalsMetrics.ts'
 import {
   barShareOf,

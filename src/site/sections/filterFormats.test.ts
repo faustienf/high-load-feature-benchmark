@@ -7,7 +7,7 @@ import { chartColumns } from '../charts/chartColumns.ts'
 import type { ChartSeries } from '../charts/chartTypes.ts'
 import { userCountSweepCpu } from '../data/scenarioChoice.ts'
 import { buildPalette } from '../palette/palette.ts'
-import { detailsColumnsAt } from './internals/internalsData.ts'
+import { detailsColumnsAt } from './blocks/scaleDetails.ts'
 import { totalsView } from './internals/totalsMetrics.ts'
 import { keyMetricChart, keyMetricsFor } from './keyMetrics/keyMetricDefinitions.ts'
 import type { MetricChart } from './metricCharts/MetricCharts.tsx'
@@ -74,7 +74,7 @@ describe('a library prints its numbers the same whichever libraries the filter h
     expectSameWhereShown(textsUnder(keyMetricCharts, technology, grid.scales.length))
   })
 
-  it.each(technologies)('in User count: %s', (technology) => {
+  it.each(technologies)('in User scaling: %s', (technology) => {
     expectSameWhereShown(textsUnder(userCountCharts, technology, sweep.userCounts.length))
   })
 
@@ -112,7 +112,7 @@ describe('a library prints its numbers the same whichever libraries the filter h
   })
 })
 
-describe('a cell that User count shares with Key metrics', () => {
+describe('a cell that User scaling shares with Key metrics', () => {
   it('prints its load, event time and mount time the same in both', () => {
     const userCountIndex = sweep.userCounts.indexOf(scenario.userCount)
     const scaleIndex = grid.scales.indexOf(userCountSweepScale)

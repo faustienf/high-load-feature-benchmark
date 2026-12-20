@@ -1,6 +1,6 @@
 import { listText } from '../../format/listText.ts'
 import type { ComponentKind, DerivedName } from '../../../core/types.ts'
-import type { ScaleRun } from './internalsData.ts'
+import type { ScaleRun } from './scaleDetails.ts'
 
 export const derivedLabels: Readonly<Record<DerivedName, string>> = {
   visibleIds: 'Visible users',
@@ -34,6 +34,15 @@ export type NameOf = (technology: string) => string
 export const noReadingText = 'no reading'
 
 export const missingRunText = 'no run'
+
+export type ShownValue = {
+  text: string
+  isMissing: boolean
+}
+
+export const noReading: ShownValue = { text: noReadingText, isMissing: true }
+
+export const noFigure: ShownValue = { text: '–', isMissing: true }
 
 const noBreakSpace = '\u00a0'
 

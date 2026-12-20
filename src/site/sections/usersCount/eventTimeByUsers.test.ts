@@ -46,7 +46,7 @@ function rowOf(technology: string) {
   return row
 }
 
-describe('time per board event', () => {
+describe('event time by user count', () => {
   it('grows each library by the ratio of its medians at the last and first user count', () => {
     const format = growthFormatOf(sweep)
     expect(

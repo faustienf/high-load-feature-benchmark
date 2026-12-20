@@ -3,13 +3,7 @@ import { passScenarioLike, technologies } from '../../../analysis/testing/golden
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { buildUserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { buildPalette } from '../../palette/palette.ts'
-import {
-  hasAnyCell,
-  noFinishedRunNotes,
-  noRunsNotes,
-  shownRowsOf,
-  sweepGridOf,
-} from './userCountGrid.ts'
+import { hasAnyCell, noFinishedRunNotes, noRunsNotes, shownRowsOf } from './userCountGrid.ts'
 
 const palette = buildPalette(technologies)
 const nameOf = (technology: string) => palette.of(technology).label
@@ -58,13 +52,6 @@ function withoutCells(
 }
 
 describe('user count grid', () => {
-  it('reads the sweep as a grid with user counts for scales', () => {
-    const grid = sweepGridOf(sweep)
-    expect(grid.scales).toEqual([100, 400, 1600])
-    expect(grid.rows.map(({ technology }) => technology)).toEqual([...technologies])
-    expect(grid.rows[0]?.byScale).toBe(sweep.rows[0]?.byUserCount)
-  })
-
   it('shows the visible libraries with a cell, in pass order', () => {
     const visible = ['zustand', 'reatom']
     expect(shownRowsOf(sweep, visible).map(({ technology }) => technology)).toEqual(
@@ -103,7 +90,7 @@ describe('user count grid', () => {
     ])
     expect(noRunsNotes(everywhere, technologies, nameOf)).toEqual([])
     expect(noFinishedRunNotes(everywhere, technologies, nameOf)).toEqual([
-      'Zustand timed out at every user count: no event time or memory reading.',
+      'Zustand timed out at every user count: no event time.',
     ])
     expect(noFinishedRunNotes(everywhere, ['reatom'], nameOf)).toEqual([])
     const partly = withoutCells('zustand', [0], sweepTimedOutAt('zustand', [400, 1600]))
@@ -111,7 +98,7 @@ describe('user count grid', () => {
       'Zustand has no runs at 100\u00a0users.',
     ])
     expect(noFinishedRunNotes(partly, technologies, nameOf)).toEqual([
-      'Zustand timed out at 400 and 1,600\u00a0users: no event time or memory reading.',
+      'Zustand timed out at 400 and 1,600\u00a0users: no event time.',
     ])
     expect(noFinishedRunNotes(sweepTimedOutAt('zustand', [1600]), technologies, nameOf)).toEqual([])
   })

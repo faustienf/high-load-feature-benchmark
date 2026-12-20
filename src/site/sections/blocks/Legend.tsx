@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { keyLineLook } from './internalsLooks.ts'
+import { keyLineLook } from './blockLooks.ts'
 
 type LegendProps = {
   children: ReactNode

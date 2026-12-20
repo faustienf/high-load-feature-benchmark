@@ -10,9 +10,9 @@ import {
 import { ranEarlierPorts } from '../../data/legacyPass.ts'
 import { fixedNumber, isJustBelowWhole } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
-import type { ScaleRun } from './internalsData.ts'
-import { isLostRun, summariesOf } from './internalsData.ts'
-import { derivedLabels, namedScalesText } from './internalsText.ts'
+import type { ScaleRun } from '../blocks/scaleDetails.ts'
+import { isLostRun, summariesOf } from '../blocks/scaleDetails.ts'
+import { derivedLabels, namedScalesText } from '../blocks/blockText.ts'
 
 type ScaleGuard = {
   scale: number

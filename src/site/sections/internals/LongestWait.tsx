@@ -4,10 +4,16 @@ import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { MethodLink } from '../MethodLink.tsx'
-import { ArrowLine } from './ArrowLine.tsx'
-import type { ScaleColumns } from './internalsData.ts'
-import { everyColumnOf, hasRunsAt, isLostRun, runsOf, technologiesIn } from './internalsData.ts'
-import { InternalsBlock } from './InternalsBlock.tsx'
+import { ArrowLine } from '../blocks/ArrowLine.tsx'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
+import {
+  everyColumnOf,
+  hasRunsAt,
+  isLostRun,
+  runsOf,
+  technologiesIn,
+} from '../blocks/scaleDetails.ts'
+import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import {
   filledMarkLook,
   hollowMarkLook,
@@ -16,15 +22,15 @@ import {
   noteLook,
   positionStyle,
   stripMarkLook,
-} from './internalsLooks.ts'
+} from '../blocks/blockLooks.ts'
 import {
   captionScalesText,
   compactScaleText,
   missingRunNotes,
   missingRunText,
   scaleSpanText,
-} from './internalsText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from './Legend.tsx'
+} from '../blocks/blockText.ts'
+import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
 import type { WaitRow, WaitStatus } from './longestWait.ts'
 import {
   beyondAxisNotes,
@@ -45,11 +51,11 @@ import {
   waitStatusText,
   waitTextCh,
 } from './longestWait.ts'
-import { LostKeyMark } from './LostMark.tsx'
-import { ScaleCards } from './ScaleCards.tsx'
-import { ScaleTable } from './ScaleTable.tsx'
-import { DottedLineMark, StripTrack } from './StripTrack.tsx'
-import { Unbroken } from './Unbroken.tsx'
+import { LostKeyMark } from '../blocks/LostMark.tsx'
+import { ScaleCards } from '../blocks/ScaleCards.tsx'
+import { ScaleTable } from '../blocks/ScaleTable.tsx'
+import { DottedLineMark, StripTrack } from '../blocks/StripTrack.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 
 const problemLooks: Readonly<Record<WaitStatus, string>> = {
   under: '',
@@ -283,7 +289,7 @@ export function LongestWait({
   const sharedProblem = sharedProblemOf(waitRowsOf(measured, scales, technologiesIn(measured)))
   const hasRowVerdicts = sharedProblem === null
   return (
-    <InternalsBlock
+    <ResultsBlock
       title="Longest wait in the queue"
       lead={
         <>
@@ -353,6 +359,6 @@ export function LongestWait({
         </div>
       )}
       <LongestWaitHowToRead isMultiScale={scales.length > 1} />
-    </InternalsBlock>
+    </ResultsBlock>
   )
 }

@@ -91,7 +91,7 @@ export function FormulaDetails({ readout, factors, cpuSlowdown }: FormulaDetails
             <MethodLink to="score">a Score is the mean of its blocks</MethodLink> weighted by their
             seconds. The factors that are on here also set the Score in At a glance. Runs whose tab
             went to the background are hidden and do not count. Recomputes are not a factor: their
-            cost already shows in event time, and Internals keeps them as a diagnostic.
+            cost already shows in event time, and the Recomputes section keeps them as a diagnostic.
           </p>
         </div>
         <ul className="space-y-2">

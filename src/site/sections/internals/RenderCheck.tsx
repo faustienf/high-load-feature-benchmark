@@ -1,6 +1,6 @@
 import type { Palette } from '../../palette/palette.ts'
 import { CheckLine } from './CheckLine.tsx'
-import type { ScaleColumns } from './internalsData.ts'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
 import { hasCleanRendersAcrossScales, rendersAcrossScalesText } from './renderAgreement.ts'
 
 type RenderCheckProps = {

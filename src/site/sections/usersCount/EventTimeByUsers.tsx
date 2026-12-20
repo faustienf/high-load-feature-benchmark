@@ -11,16 +11,16 @@ import { resultsSections } from '../../results/resultsSections.ts'
 import { Meter } from '../../ui/Meter.tsx'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
-import { ArrowLine } from '../internals/ArrowLine.tsx'
-import { InternalsBlock } from '../internals/InternalsBlock.tsx'
-import { barLook, missingLook, noteLook } from '../internals/internalsLooks.ts'
-import { noReadingText } from '../internals/internalsText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../internals/Legend.tsx'
-import { noFigure } from '../internals/memoryAfterMount.ts'
-import { ScaleCards } from '../internals/ScaleCards.tsx'
-import { ScaleTable } from '../internals/ScaleTable.tsx'
-import { ShareBar } from '../internals/ShareBar.tsx'
-import { Unbroken } from '../internals/Unbroken.tsx'
+import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
+import { ArrowLine } from '../blocks/ArrowLine.tsx'
+import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
+import { barLook, missingLook, noteLook } from '../blocks/blockLooks.ts'
+import { noFigure, noReadingText } from '../blocks/blockText.ts'
+import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import { ScaleCards } from '../blocks/ScaleCards.tsx'
+import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
+import { ShareBar } from '../blocks/ShareBar.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { EventColumns, EventRow } from './eventTimeByUsers.ts'
 import {
@@ -98,6 +98,39 @@ function GrowthBar({
   const share =
     row.growth === null || usersRatio === null ? null : growthShare(row.growth, usersRatio)
   return <ShareBar share={share} color={color} className={barLook} />
+}
+
+function GrowthColumnHeader({ userCounts }: { userCounts: readonly number[] }) {
+  return (
+    <span className="flex items-end justify-between gap-3">
+      <span>Library</span>
+      <span className="text-right">
+        growth
+        <span className="block">{userSpanText(userCounts)}</span>
+      </span>
+    </span>
+  )
+}
+
+function LibraryGrowthCell({
+  row,
+  usersRatio,
+  growthFormat,
+  color,
+}: GrowthProps & { color: string }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <span className="min-w-0">
+          <LibraryName technology={row.technology} />
+        </span>
+        <span>
+          <GrowthText row={row} usersRatio={usersRatio} growthFormat={growthFormat} />
+        </span>
+      </div>
+      <GrowthBar row={row} usersRatio={usersRatio} color={color} />
+    </div>
+  )
 }
 
 type EventLegendProps = {
@@ -221,10 +254,10 @@ export function EventTimeByUsers({
   )
   if (!isEventTimeMeasured(sweep)) {
     return (
-      <InternalsBlock title="Time per board event" lead={lead}>
+      <ResultsBlock title={<FactorTerm factor="eventTime" />} lead={lead}>
         <p className={noteLook}>Not measured in this pass.</p>
         {howToRead}
-      </InternalsBlock>
+      </ResultsBlock>
     )
   }
   const rows = eventRowsOf(sweep, visibleTechnologies)
@@ -232,9 +265,9 @@ export function EventTimeByUsers({
   const largest = largestEventMsOf(sweep)
   const growthFormat = growthFormatOf(sweep)
   const notes = eventNotes(rows, userCounts, nameOf)
-  const caption = `Time per board event per library ${captionUsersText}, in ms, and its growth`
+  const caption = `Event time growth per library, then the event time ${captionUsersText}, in ms`
   return (
-    <InternalsBlock title="Time per board event" lead={lead}>
+    <ResultsBlock title={<FactorTerm factor="eventTime" />} lead={lead}>
       {rows.length === 0 ? null : (
         <>
           <EventLegend rows={rows} userCounts={userCounts} usersRatio={usersRatio} />
@@ -244,9 +277,17 @@ export function EventTimeByUsers({
             rows={rows}
             rowKey={({ technology }) => technology}
             rowTechnology={({ technology }) => technology}
-            nameHeader="Library"
+            nameHeader={<GrowthColumnHeader userCounts={userCounts} />}
+            nameWidthRem={wideNameColumnRem}
             columnHeader={usersText}
-            nameCell={({ technology }) => <LibraryName technology={technology} />}
+            nameCell={(row) => (
+              <LibraryGrowthCell
+                row={row}
+                usersRatio={usersRatio}
+                growthFormat={growthFormat}
+                color={colorOf(row.technology)}
+              />
+            )}
             scaleCell={(row, userCount) => (
               <EventCell
                 row={row}
@@ -256,18 +297,6 @@ export function EventTimeByUsers({
                 color={colorOf(row.technology)}
               />
             )}
-            summary={{
-              header: 'growth',
-              align: 'end',
-              cell: (row) => (
-                <div className="space-y-1">
-                  <p>
-                    <GrowthText row={row} usersRatio={usersRatio} growthFormat={growthFormat} />
-                  </p>
-                  <GrowthBar row={row} usersRatio={usersRatio} color={colorOf(row.technology)} />
-                </div>
-              ),
-            }}
           />
           <ScaleCards
             caption={caption}
@@ -319,6 +348,6 @@ export function EventTimeByUsers({
         </div>
       )}
       {howToRead}
-    </InternalsBlock>
+    </ResultsBlock>
   )
 }

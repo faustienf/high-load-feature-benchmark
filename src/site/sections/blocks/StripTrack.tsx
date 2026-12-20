@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { positionStyle } from './internalsLooks.ts'
+import { positionStyle } from './blockLooks.ts'
 
 type StripTrackProps = {
   tickShares: readonly number[]

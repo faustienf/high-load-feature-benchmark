@@ -3,15 +3,13 @@ import type { RunSummary } from '../../../results/passTypes.ts'
 import { capitalized } from '../../format/caseText.ts'
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
-import type { DetailsColumn, ScaleColumns } from './internalsData.ts'
-import { technologiesIn } from './internalsData.ts'
-import type { NameOf } from './internalsText.ts'
-import { scaleRunText } from './internalsText.ts'
+import type { DetailsColumn, ScaleColumns } from './scaleDetails.ts'
+import { technologiesIn } from './scaleDetails.ts'
+import type { NameOf } from './blockText.ts'
+import { scaleRunText } from './blockText.ts'
 
 function environmentNotes({ environment }: RunSummary) {
   const notes: string[] = []
-  if (!environment.isGcExposed) notes.push('no window.gc, so no heap reading')
-  if (!environment.isPreciseMemoryInfo) notes.push('no precise memory info')
   if (environment.isHighlighting) notes.push('render highlighting on, which adds work')
   if (environment.wasHidden) notes.push('the tab was hidden, so the run does not count')
   return notes

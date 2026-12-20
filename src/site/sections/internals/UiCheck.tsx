@@ -4,8 +4,8 @@ import { Marker } from '../../palette/Marker.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { Disclosure } from '../../ui/Disclosure.tsx'
 import { CheckLine } from './CheckLine.tsx'
-import type { ScaleColumns } from './internalsData.ts'
-import { technologiesIn } from './internalsData.ts'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
+import { technologiesIn } from '../blocks/scaleDetails.ts'
 
 function placesText(count: number) {
   return count === 1 ? '1 place' : `${count} places`

@@ -6,8 +6,8 @@ import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import { isMeasuredAtAnyScale } from '../metricCharts/scalePoints.ts'
-import type { ArrowPart } from './ArrowLine.tsx'
-import { ArrowLine } from './ArrowLine.tsx'
+import type { ArrowPart } from '../blocks/ArrowLine.tsx'
+import { ArrowLine } from '../blocks/ArrowLine.tsx'
 import type { AppUpdateCell, AppUpdateRow, ColumnAt } from './appUpdates.ts'
 import {
   appUpdateColumnsOf,
@@ -19,15 +19,15 @@ import {
   noRunsNotes,
   readingText,
 } from './appUpdates.ts'
-import type { ScaleColumns } from './internalsData.ts'
-import { everyColumnOf } from './internalsData.ts'
-import { InternalsBlock } from './InternalsBlock.tsx'
-import { missingLook, noteLook } from './internalsLooks.ts'
-import { captionScalesText, noReadingText, scaleSpanText } from './internalsText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from './Legend.tsx'
-import { ScaleCards } from './ScaleCards.tsx'
-import { ScaleTable } from './ScaleTable.tsx'
-import { ShareBar } from './ShareBar.tsx'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
+import { everyColumnOf } from '../blocks/scaleDetails.ts'
+import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
+import { missingLook, noteLook } from '../blocks/blockLooks.ts'
+import { captionScalesText, noReadingText, scaleSpanText } from '../blocks/blockText.ts'
+import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import { ScaleCards } from '../blocks/ScaleCards.tsx'
+import { ScaleTable } from '../blocks/ScaleTable.tsx'
+import { ShareBar } from '../blocks/ShareBar.tsx'
 
 const featureFill = 'var(--color-ink-muted)'
 
@@ -231,7 +231,7 @@ export function AppUpdates({ grid, visibleTechnologies, palette, measured }: App
   ]
   const caption = `Feature update and board update per library ${captionScalesText(scales)}`
   return (
-    <InternalsBlock
+    <ResultsBlock
       title="Feature updates"
       lead={
         <>
@@ -284,6 +284,6 @@ export function AppUpdates({ grid, visibleTechnologies, palette, measured }: App
         </div>
       )}
       <AppUpdatesHowToRead windowText={windowText} isMultiScale={isMultiScale} />
-    </InternalsBlock>
+    </ResultsBlock>
   )
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { alignedColumn, alignedFormatter, fixedNumber, formatFixed } from './alignedFormat.ts'
+import {
+  alignedColumn,
+  alignedFormatter,
+  fixedNumber,
+  formatFixed,
+  withColumnUnit,
+} from './alignedFormat.ts'
 
 function column(values: readonly (number | null)[], unit: Parameters<typeof alignedFormatter>[1]) {
   const format = alignedFormatter(values, unit)
@@ -176,5 +182,10 @@ describe('fixed digits', () => {
     expect(fixedNumber(1234.5, 0)).toBe('1,235')
     expect(formatFixed(1.1, '×', 2)).toBe('×1.10')
     expect(formatFixed(33, '%', 0)).toBe('33%')
+  })
+
+  it('puts a unit after its number', () => {
+    expect(withColumnUnit('10.6', 'KB')).toBe('10.6 KB')
+    expect(withColumnUnit('17.6', 'MB')).toBe('17.6 MB')
   })
 })

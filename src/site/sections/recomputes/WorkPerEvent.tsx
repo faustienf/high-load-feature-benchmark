@@ -9,19 +9,24 @@ import { Meter } from '../../ui/Meter.tsx'
 import { ReferenceMeter } from '../../ui/ReferenceMeter.tsx'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
-import { ArrowLine } from './ArrowLine.tsx'
-import type { ScaleColumns } from './internalsData.ts'
-import { everySummaryOf, hasRunsAt, runsOf, technologiesWithDetails } from './internalsData.ts'
-import { barLook, noteLook } from './internalsLooks.ts'
+import { ArrowLine } from '../blocks/ArrowLine.tsx'
+import type { ScaleColumns } from '../blocks/scaleDetails.ts'
+import {
+  everySummaryOf,
+  hasRunsAt,
+  runsOf,
+  technologiesWithDetails,
+} from '../blocks/scaleDetails.ts'
+import { barLook, noteLook } from '../blocks/blockLooks.ts'
 import {
   captionScalesText,
   derivedLabels,
   missingRunNotes,
   missingRunText,
   scaleRunText,
-} from './internalsText.ts'
-import { Legend, LegendItem } from './Legend.tsx'
-import { LostKey, LostKeyMark } from './LostMark.tsx'
+} from '../blocks/blockText.ts'
+import { Legend, LegendItem } from '../blocks/Legend.tsx'
+import { LostKey, LostKeyMark } from '../blocks/LostMark.tsx'
 import type { RecomputeNote } from './recomputeNote.ts'
 import { hasGuardNote, hasWorkedOutNote, recomputeNoteOf, workedOutText } from './recomputeNote.ts'
 import { MemoizationLink, RecomputeNotes } from './RecomputeNotes.tsx'

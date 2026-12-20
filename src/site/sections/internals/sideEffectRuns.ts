@@ -1,8 +1,8 @@
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
-import type { DetailsColumn, ScaleColumns } from './internalsData.ts'
-import { technologiesIn } from './internalsData.ts'
-import type { NameOf } from './internalsText.ts'
+import type { DetailsColumn, ScaleColumns } from '../blocks/scaleDetails.ts'
+import { technologiesIn } from '../blocks/scaleDetails.ts'
+import type { NameOf } from '../blocks/blockText.ts'
 
 function sideEffectCountsOf({ summary }: DetailsColumn) {
   return summary.sideEffects

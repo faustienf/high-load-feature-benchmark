@@ -14,7 +14,7 @@ import { Code } from '../../ui/Code.tsx'
 import { meterStyle, sharePercentText } from '../../ui/meterStyle.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import { countText } from '../../format/numberText.ts'
-import { derivedLabels } from './internalsText.ts'
+import { derivedLabels } from '../blocks/blockText.ts'
 import type { RecomputeNote } from './recomputeNote.ts'
 
 const causeLabels: Readonly<Record<ExtraCause, string>> = {

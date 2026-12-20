@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
 import { recomputeTotalsOf } from '../../../analysis/workPerEvent.ts'
 import { fixedRatioText, ratioFormatter } from '../../format/numberText.ts'
-import { detailsColumnsAt } from './internalsData.ts'
+import { detailsColumnsAt } from '../blocks/scaleDetails.ts'
 import { totalsView } from './totalsMetrics.ts'
 import {
   extraPerEventText,

@@ -7,7 +7,7 @@ export type FactorSymbolParts = { operator: string; quantity: string; subject: s
 
 export const factorSymbols: Readonly<Record<CurrentFactor, FactorSymbolParts>> = {
   eventTime: { operator: '', quantity: 't', subject: 'event' },
-  load: { operator: '%', quantity: '', subject: 'busy' },
+  load: { operator: '%', quantity: '', subject: 'load' },
   uiLatency: { operator: 'Δ', quantity: 't', subject: 'UI' },
   mountTime: { operator: '', quantity: 't', subject: 'mount' },
   filterSort: { operator: '', quantity: 't', subject: 'filter' },

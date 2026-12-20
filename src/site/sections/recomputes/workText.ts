@@ -6,9 +6,9 @@ import { fixedNumber } from '../../format/alignedFormat.ts'
 import type { RatioFormat } from '../../format/numberText.ts'
 import { countText } from '../../format/numberText.ts'
 import { countsOverReferenceText } from '../../format/referenceChange.ts'
-import type { ScaleColumns, ScaleRun } from './internalsData.ts'
-import { isLostRun, runsOf, summariesOf } from './internalsData.ts'
-import { derivedLabels } from './internalsText.ts'
+import type { ScaleColumns, ScaleRun } from '../blocks/scaleDetails.ts'
+import { isLostRun, runsOf, summariesOf } from '../blocks/scaleDetails.ts'
+import { derivedLabels } from '../blocks/blockText.ts'
 
 const perEventDigits = 2
 

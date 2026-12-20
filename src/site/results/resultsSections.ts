@@ -30,15 +30,23 @@ export const resultsSections = {
   },
   usersCount: {
     id: 'users-count',
-    title: 'User count',
-    summary:
-      'Load at the end of the ramp, time per board event and memory per user at every user count',
+    title: 'User scaling',
+    summary: 'Main-thread load and event time at every user count',
+  },
+  memory: {
+    id: 'memory',
+    title: 'Memory',
+    summary: 'Heap per mounted component at every app scale',
+  },
+  recomputes: {
+    id: 'recomputes',
+    title: 'Recomputes',
+    summary: 'Derived-value calls per board event next to the reference at every app scale',
   },
   internals: {
     id: 'internals',
     title: 'Internals',
-    summary:
-      'Work per event, feature updates, longest wait and memory at every app scale, then checks',
+    summary: 'Feature updates and longest wait at every app scale, then checks',
   },
   libraries: {
     id: 'libraries',
@@ -58,6 +66,8 @@ export const sectionOrder: readonly ResultsSectionEntry[] = [
   resultsSections.factorProfile,
   resultsSections.keyMetrics,
   resultsSections.usersCount,
+  resultsSections.memory,
+  resultsSections.recomputes,
   resultsSections.internals,
   resultsSections.libraries,
   resultsSections.footer,

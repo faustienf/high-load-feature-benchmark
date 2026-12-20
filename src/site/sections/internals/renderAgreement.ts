@@ -2,10 +2,10 @@ import { componentKinds } from '../../../core/types.ts'
 import type { ComponentKind } from '../../../core/types.ts'
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
-import type { DetailsColumn, ScaleColumns } from './internalsData.ts'
-import { deliveredEveryEvent, technologiesIn } from './internalsData.ts'
-import type { NameOf } from './internalsText.ts'
-import { componentLabels } from './internalsText.ts'
+import type { DetailsColumn, ScaleColumns } from '../blocks/scaleDetails.ts'
+import { deliveredEveryEvent, technologiesIn } from '../blocks/scaleDetails.ts'
+import type { NameOf } from '../blocks/blockText.ts'
+import { componentLabels } from '../blocks/blockText.ts'
 
 const mostNamedComponents = 3
 

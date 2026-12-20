@@ -41,7 +41,7 @@ export function fixedNumber(value: number, digits: number, options: AlignedOptio
   return numberFormatOf({ digits, isSigned: options.isSigned ?? false }).format(value)
 }
 
-export type ColumnUnit = 'ms' | 's' | 'MB' | '%' | '×' | ''
+export type ColumnUnit = 'ms' | 's' | 'MB' | 'KB' | '%' | '×' | ''
 
 function columnUnitOf(unit: ValueUnit, isInSeconds: boolean): ColumnUnit {
   switch (unit) {
@@ -61,6 +61,7 @@ export function withColumnUnit(number: string, unit: ColumnUnit) {
     case 'ms':
     case 's':
     case 'MB':
+    case 'KB':
       return `${number} ${unit}`
     case '%':
       return `${number}%`

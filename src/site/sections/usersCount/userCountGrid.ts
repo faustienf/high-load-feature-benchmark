@@ -1,13 +1,20 @@
-import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import type { UserCountRow, UserCountSweep } from '../../../analysis/userCountSweep.ts'
-import type { NameOf } from '../internals/internalsText.ts'
+import { buildUserCountSweep } from '../../../analysis/userCountSweep.ts'
+import type { ScenarioData } from '../../data/scenarioData.ts'
+import type { NameOf } from '../blocks/blockText.ts'
 import { atUserCountsText, namedUserCountsText } from './userCountText.ts'
 
-export function sweepGridOf(sweep: UserCountSweep): StatsByScale {
-  return {
-    scales: sweep.userCounts,
-    rows: sweep.rows.map(({ technology, byUserCount }) => ({ technology, byScale: byUserCount })),
-  }
+export function userCountSweepOf(
+  scenarios: readonly ScenarioData[],
+  technologies: readonly string[],
+): UserCountSweep {
+  return buildUserCountSweep(
+    scenarios.map((scenario) => ({
+      userCount: scenario.scenario.userCount,
+      results: scenario.results,
+    })),
+    technologies,
+  )
 }
 
 export function hasCellAt(row: UserCountRow, index: number) {
@@ -58,6 +65,6 @@ export function noFinishedRunNotes(
       const timedOut = sweep.userCounts.filter(
         (_, index) => row.headroomByUserCount[index]?.isTimedOut === true,
       )
-      return `${nameOf(row.technology)} timed out ${atUserCountsText(timedOut, sweep.userCounts)}: no event time or memory reading.`
+      return `${nameOf(row.technology)} timed out ${atUserCountsText(timedOut, sweep.userCounts)}: no event time.`
     })
 }

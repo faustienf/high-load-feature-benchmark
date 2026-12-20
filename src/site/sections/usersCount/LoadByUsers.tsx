@@ -12,9 +12,10 @@ import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { HowToRead } from '../HowToRead.tsx'
-import type { ArrowPart } from '../internals/ArrowLine.tsx'
-import { ArrowLine } from '../internals/ArrowLine.tsx'
-import { InternalsBlock } from '../internals/InternalsBlock.tsx'
+import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
+import type { ArrowPart } from '../blocks/ArrowLine.tsx'
+import { ArrowLine } from '../blocks/ArrowLine.tsx'
+import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import {
   filledMarkLook,
   hollowMarkLook,
@@ -22,15 +23,15 @@ import {
   missingLook,
   noteLook,
   stripMarkLook,
-} from '../internals/internalsLooks.ts'
-import { missingRunText, noReadingText } from '../internals/internalsText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../internals/Legend.tsx'
+} from '../blocks/blockLooks.ts'
+import { missingRunText, noReadingText } from '../blocks/blockText.ts'
+import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
 import { noticeableDelayText } from '../internals/longestWait.ts'
-import { LostKeyMark } from '../internals/LostMark.tsx'
-import { ScaleCards } from '../internals/ScaleCards.tsx'
-import { ScaleTable } from '../internals/ScaleTable.tsx'
-import { DottedLineMark, StripTrack } from '../internals/StripTrack.tsx'
-import { Unbroken } from '../internals/Unbroken.tsx'
+import { LostKeyMark } from '../blocks/LostMark.tsx'
+import { ScaleCards } from '../blocks/ScaleCards.tsx'
+import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
+import { DottedLineMark, StripTrack } from '../blocks/StripTrack.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { LoadCell, LoadRow, RoomStatus } from './loadByUsers.ts'
 import {
@@ -298,7 +299,7 @@ function LoadHowToRead({ showsScoreSentence }: { showsScoreSentence: boolean }) 
         counted runs at that user count, and the mean of those seconds, so a library that peaks
         inside them reads lower than its worst second. Load sums every event handled then, board
         updates, feature updates and filter changes alike, and by then a filter hides part of the
-        board, so it can order libraries differently from Time per board event.
+        board, so it can order libraries differently from Event time.
       </p>
       <p>
         Every strip, in a table cell or on a card, is the same linear axis from 0% at its left end
@@ -360,7 +361,7 @@ export function LoadByUsers({
     ...(uncertainNote === null ? [] : [uncertainNote]),
     ...noLoadReadingNotes(rows, nameOf, userCounts),
   ]
-  const caption = `Load at the end of the ramp per library ${captionUsersText}, in %`
+  const caption = `Main-thread load at the end of the ramp per library ${captionUsersText}, in %`
   const lead = (
     <>
       The <MethodLink to="main-thread-load">main-thread load</MethodLink> over the last{' '}
@@ -371,14 +372,14 @@ export function LoadByUsers({
   )
   if (!isLoadMeasured(passRows)) {
     return (
-      <InternalsBlock title="Load at the end of the ramp" lead={lead}>
+      <ResultsBlock title={<FactorTerm factor="load" />} lead={lead}>
         <p className={noteLook}>Not measured in this pass.</p>
         <LoadHowToRead showsScoreSentence={showsScoreSentence} />
-      </InternalsBlock>
+      </ResultsBlock>
     )
   }
   return (
-    <InternalsBlock title="Load at the end of the ramp" lead={lead}>
+    <ResultsBlock title={<FactorTerm factor="load" />} lead={lead}>
       <LoadLegend rows={rows} userCounts={userCounts} />
       {sharedProblem === null ? null : (
         <p className="text-sm">
@@ -397,6 +398,7 @@ export function LoadByUsers({
         rowKey={({ technology }) => technology}
         rowTechnology={({ technology }) => technology}
         nameHeader="Library"
+        nameWidthRem={wideNameColumnRem}
         columnHeader={usersText}
         nameCell={(row) => (
           <NameWithVerdict row={row} userCounts={userCounts} hasVerdict={hasRowVerdicts} />
@@ -440,6 +442,6 @@ export function LoadByUsers({
         </div>
       )}
       <LoadHowToRead showsScoreSentence={showsScoreSentence} />
-    </InternalsBlock>
+    </ResultsBlock>
   )
 }

@@ -1,5 +1,5 @@
 import type { Palette } from '../../palette/palette.ts'
-import type { ScaleColumns } from './internalsData.ts'
+import type { ScaleColumns } from './scaleDetails.ts'
 import { conditionsAcrossScales } from './runConditions.ts'
 
 type RunConditionsProps = {

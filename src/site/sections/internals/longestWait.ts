@@ -3,9 +3,9 @@ import type { RunSummary } from '../../../results/passTypes.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { alignedColumn, formatFixed } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
-import type { DetailsColumn, ScaleColumns, ScaleRun } from './internalsData.ts'
-import { isLostRun, runsOf, summariesOf, technologiesWithDetails } from './internalsData.ts'
-import type { NameOf } from './internalsText.ts'
+import type { DetailsColumn, ScaleColumns, ScaleRun } from '../blocks/scaleDetails.ts'
+import { isLostRun, runsOf, summariesOf, technologiesWithDetails } from '../blocks/scaleDetails.ts'
+import type { NameOf } from '../blocks/blockText.ts'
 
 export const noticeableDelayMs = 100
 

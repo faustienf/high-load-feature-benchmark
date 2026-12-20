@@ -2,13 +2,13 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { Panel } from '../../ui/Panel.tsx'
 
-type InternalsBlockProps = {
-  title: string
+type ResultsBlockProps = {
+  title: ReactNode
   lead: ReactNode
   children: ReactNode
 }
 
-export function InternalsBlock({ title, lead, children }: InternalsBlockProps) {
+export function ResultsBlock({ title, lead, children }: ResultsBlockProps) {
   const titleId = useId()
   return (
     <Panel

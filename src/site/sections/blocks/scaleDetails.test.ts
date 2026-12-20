@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { scalesOf } from '../../../analysis/scales.ts'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
 import type { ResultsByScale } from '../../../results/passTypes.ts'
-import {
-  detailsColumnsAt,
-  effectiveScale,
-  scalesWithDetails,
-  sharedValue,
-} from './internalsData.ts'
+import { detailsColumnsAt, effectiveScale, scalesWithDetails, sharedValue } from './scaleDetails.ts'
 
 const { resultsByScale } = passScenarioLike({ userCount: 400, cpuSlowdown: 1 })
 

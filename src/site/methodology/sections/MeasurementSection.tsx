@@ -296,7 +296,8 @@ export function MeasurementSection() {
               Counts explain why a library is slow, but extra recomputes cost time only when
               expensive, and that time already shows in event time and load. Scoring them as well
               would charge the same work twice and reward one style of memoization over speed, so
-              the Score leaves them out; Internals on the results page shows them with notes.
+              the Score leaves them out; the Recomputes section of the results page shows them with
+              notes.
             </p>
           </Callout>
         </div>
