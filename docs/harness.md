@@ -1,60 +1,60 @@
 # Harness and the bench driver
 
-The harness runs one technology through one scenario on the run page (`/run/`) and reports what it
-measured. `pnpm bench` drives many such runs in the system Chrome and writes a pass; the format of
-a pass is in [results-format.md](results-format.md), what a technology must implement in
+The harness runs one technology through one scenario on the runner page (`/runner/`) and reports
+what it measured. `pnpm bench` drives many such runs in the system Chrome and writes a pass; the
+format of a pass is in [results-format.md](results-format.md), what a technology must implement in
 [contract.md](contract.md). This page covers how runs are isolated, paced and driven, and the
 experiments that are designed but not run yet.
 
 ## Isolation
 
-- **One run, one page.** A canonical run is the top-level page `/run/?mode=lab`, opened in a fresh
-  Playwright `BrowserContext`: a new renderer and a new heap, no iframe, nothing left over from the
-  previous run. The context closes when the run ends.
+- **One run, one page.** A canonical run is the top-level page `/runner/?mode=top`, opened in a
+  fresh Playwright `BrowserContext`: a new renderer and a new heap, no iframe, nothing left over
+  from the previous run. The context closes when the run ends.
 - **Cross-origin isolated.** `pnpm bench` serves the production build with
   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, so
   `crossOriginIsolated` is true and `performance.now()` has its finest resolution. A host without
-  these headers (GitHub Pages) gives the visitor's lab a coarser timer; the pass records both
+  these headers (GitHub Pages) gives the visitor's Run page a coarser timer; the pass records both
   (`crossOriginIsolated`, `timerResolutionMs`).
-- **The lab.** `/lab/` runs its queue in an iframe on `/run/?mode=embed` and does not touch its own
-  DOM while a run is going: samples go to a ref and the progress updates between runs (see The
-  lab). Its runs share one page and one heap, which is what the lab-vs-iframe experiment below
+- **The Run page.** `/run/` runs its queue in an iframe on `/runner/?mode=embed` and does not
+  touch its own DOM while a run is going: samples go to a ref and the progress updates between runs
+  (see The Run page). Its runs share one page and one heap, which is what experiment H3 below
   measures.
 - **The board.** The board has its own fixed palette, identical in every theme and mode, and
-  measured modes (`lab`, `embed`, `count`) keep the page around it light; a viewport narrower than
+  measured modes (`top`, `embed`, `count`) keep the page around it light; a viewport narrower than
   the board scales it with `transform` instead of a new layout.
 
 ## Protocol
 
-The run page posts every message with the envelope
+The runner page posts every message with the envelope
 `{ source: 'state-bench', protocol: 1, runId, technology, mode, type }`
 (`src/harness/protocol.ts`):
 
-| `type`   | when                              | payload                                     |
-| -------- | --------------------------------- | ------------------------------------------- |
-| `ready`  | the scene mounted                 | `scenario`, `app` (app size), `mount`       |
-| `sample` | once per second of the schedule   | `sample`: load, event time, latency, counts |
-| `done`   | the run ended                     | `status` (`done` or `failed`), `summary`    |
-| `error`  | the run could not start or render | `code`, `message`                           |
+| `type`   | when                              | payload                                                                 |
+| -------- | --------------------------------- | ----------------------------------------------------------------------- |
+| `ready`  | the scene mounted                 | `scenario`, `app` (app size), `mount`                                   |
+| `sample` | once per second of the schedule   | `sample`: load, time per event, UI latency, wait, queued events, counts |
+| `done`   | the run ended                     | `status` (`done` or `failed`), `summary`                                |
+| `error`  | the run could not start or render | `code`, `message`                                                       |
 
-Messages go to `window.parent` (the lab) and to `window.__stateBenchSink` when a driver installed
-it. `pnpm bench` installs it with Playwright's `exposeBinding`, so a run ends when its `done` or
-`error` message arrives: no polling of the page, no animation-frame loop in the driver. The page
-also mirrors its state in `data-bench-state` on `<html>` for people and screenshots.
+Messages go to `window.parent` (the Run page) and to `window.__stateBenchSink` when a driver
+installed it. `pnpm bench` installs it with Playwright's `exposeBinding`, so a run ends when its
+`done` or `error` message arrives: no polling of the page, no animation-frame loop in the driver.
+The page also mirrors its state in `data-bench-state` on `<html>` for people and screenshots.
 
 ## Pacing
 
-- **Warmup**: 1 s of frames after the mount, before the schedule starts.
+- **Warm-up**: 1 s of frames after the mount, before the schedule starts.
 - **Delivery**: the seeded schedule is played in real time; each event is one task on a
   `MessageChannel` (pump), and a probe task after it closes the event's window, so the time of an
-  event includes its React commit. A backlog builds up when events take longer than their spacing.
+  event includes its React commit. Events wait in a queue when they take longer than their spacing.
 - **Checkpoints**: pauses at fixed times of the schedule (9 in the default scenario), where the
   views are checked against the expected ones; a pause lasts 300 ms plus the lateness of its timer
   plus the check, and the schedule resumes where it stopped.
 - **Deadline**: the schedule length plus 5 s; events not delivered by then are lost and counted as
   such.
-- **Samples**: one per second; the summary comes at the end with counts, event costs, mount, heap
-  and latency.
+- **Samples**: one per second; the summary comes at the end with counts, event times, mount time,
+  heap and latency.
 - **Drain**: `mode=count&pace=drain` delivers as fast as the browser commits, without a deadline,
   for the count gate only; drained runs are never timed.
 
@@ -86,17 +86,17 @@ What one call does:
    run.
 6. **Environment** read from the machine and from a probe page (see Environment).
 7. **CPU sentinel** for every slowdown above ×1 in the plan (see CPU slowdown).
-8. **Queue**: scenario by scenario, repeat by repeat; within a repeat the cells (scale ×
-   technology) run in order on odd repeats and in reverse order on even repeats, so drift over a
-   session does not always favor the same technology. Every run gets a fresh context (one shared
-   `/lab/` page with `--frame iframe`), the CPU rate, then the run page. The run's `ready` message
-   says which scenario and scale the run page played; the run is stored with that scenario's key
+8. **Queue**: scenario by scenario, repeat by repeat; within a repeat the cells (scale × technology)
+   run in order on odd repeats and in reverse order on even repeats, so drift over a session does
+   not always favor the same technology. Every run gets a fresh context (one shared `/run/` page
+   with `--frame iframe`), the CPU rate, then the runner page. The run's `ready` message says which
+   scenario and scale the runner page played; the run is stored with that scenario's key
    (`scenarioKey`), and a run that played another scenario than its ticket fails. A run that ends
    with `error`, times out, crashes, fails the sentinel or reports commits outside any delivered
    event (unattributed commits) counts in the cell's `failedRuns`; the others are stored as runs.
 9. **Pass**: the whole pass is validated (`validatePass`, with the `results/passes` rules when it
-   goes there), then the per-second details stay only on the run the analysis picks for the cell
-   (median board event time, `pickDetailsRun`) and the trimmed pass is validated again. The user
+   goes there), then the per-second details stay only on the details run of each cell (the median
+   board event time, `pickDetailsRun`) and the trimmed pass is validated again. The user
    and host names of the machine must not appear as whole words in its free text (label, note,
    browser, system, CPU model, mismatches); a name that is a word of the browser, system or CPU
    model, such as a user named `ubuntu`, is not private and is skipped. This check runs only here,
@@ -120,7 +120,7 @@ What one call does:
 | `--repeats <n>`                              | runs per cell, 1 to 10 (default 3)                                          |
 | `--out <dir>`                                | passes folder (default `results/passes`)                                    |
 | `--allow-dirty`                              | measure a dirty or commit-less tree; the pass is a draft                    |
-| `--frame iframe`                             | experiment: one `/lab/` page hosts every run in an iframe                   |
+| `--frame iframe`                             | experiment: one `/run/` page hosts every run in an iframe                   |
 | `--viewport <WxH>`                           | experiment: another viewport (default 1040x760)                             |
 | `--headed`                                   | show the browser window                                                     |
 | `--label <text>`                             | the pass label (default: browser and CPU)                                   |
@@ -173,63 +173,65 @@ short mount. Both checks therefore ask whether the reading moves on every read:
 - the environment probe reads, allocates a ballast and reads again in one task;
 - the harness (`src/harness/mount.ts`) reads three times after the mount, 1 ms apart by timer,
   allocating a small ballast after each read, and reports precise memory when all three differ.
-  Throttled reads change at most once in such a span and bucketed ones never. When a busy thread
-  spreads the three reads over 40 ms or more, it tries again 100 ms later, until the warmup ends.
+  Reads that refresh at most every 50 ms change at most once in such a span, and bucketed ones never. When a busy thread
+  spreads the three reads over 40 ms or more, it tries again 100 ms later, until the warm-up ends.
   A frame-based window would not do: frames come at the rate the browser picks, so three reads a
   frame apart can span more than one 50 ms refresh.
 
-## The lab
+## The Run page
 
-`/lab/` (the Run tab, `src/site/lab`) runs a queue in the visitor's own browser and keeps the result as the
-"This device" dataset. It measures only in a production build. A development build plays the same
-queue for a look: each frame opens the run page in manual mode with `autostart=1&highlight=1`, so
-renders flash, and the queue builds no pass and saves nothing.
+`/run/` (the Run tab, `src/site/run`) runs a queue in the visitor's own browser and keeps the
+result as the "This device" dataset. It measures only in a production build. A development build
+plays the same queue for a look: each frame opens the runner page in manual mode with
+`autostart=1&highlight=1`, so renders flash, and the queue builds no pass and saves nothing.
 
-- **Choice**: libraries (the site-wide filter, so the same choice shows on `/` and
+- **Choice**: libraries (the library filter of the whole site, so the same choice shows on `/` and
   `/methodology/`), one of the published scenarios at CPU ×1 (`src/results/scenarioSet.ts`), and
   1 to 5 runs per cell. The queue order is `runQueueOf` (`src/results/runQueue.ts`), the same as
   `pnpm bench`: cells in order on odd repeats, reversed on even ones. CPU ×4 is not offered: the
   slowdown needs `Emulation.setCPUThrottlingRate` of the DevTools protocol, which a page cannot
   reach.
-- **Before the queue**: the lab reads the browser and the system from the user-agent client hints
-  (`navigator.userAgentData`, the user-agent string as a fallback, whose reduced version such as
-  `158.0.0.0` is kept as `Chrome 158`), runs the environment probe
+- **Before the queue**: the Run page reads the browser and the system from the user-agent client
+  hints (`navigator.userAgentData`, the user-agent string as a fallback, whose reduced version such
+  as `158.0.0.0` is kept as `Chrome 158`), runs the environment probe
   (`src/harness/environmentProbe.ts`, the same one the bench runs) in its own page and fixes the
   frame size: the width of the queue panel, at most 1040 px, by the window height less the status
   row, at most 760 px and at least 480 px, so the frame fits the window under the status line and
   Stop. The pass records that size as its viewport. The frame is placed and sized before the first
   run, so inserting it later does not move anything else on the page.
-- **A run**: one iframe on `/run/?mode=embed&runId=…`, inserted by the commit that moves the
-  progress line, and removed by the next one. The lab listens to `message` events from its own
-  origin with the run's id; `ready` records the scenario the run page played, `sample` messages go
-  to a ref, `done` turns the summary and samples into a run (`toMeasuredRun`). `error`, a missing
-  `done` (the bench timeout, `runTimeoutMsOf`), another scenario than the ticket's and unattributed
-  commits count a failed run and stop the queue with the run's message. React state
+- **A run**: one iframe on `/runner/?mode=embed&runId=…`, inserted by the commit that moves the
+  progress line, and removed by the next one. The Run page listens to `message` events from its
+  own origin with the run's id; `ready` records the scenario the runner page played, `sample`
+  messages go to a ref, `done` turns the summary and samples into a run (`toMeasuredRun`). `error`,
+  a missing `done` (the bench timeout, `runTimeoutMsOf`), another scenario than the ticket's and
+  unattributed commits count a failed run and stop the queue with the run's message. React state
   changes only between runs, so the page does not touch its DOM from the frame's insertion to the
-  `done` message; `e2e/site/lab.e2e.ts` counts the mutations with a `MutationObserver` and expects
+  `done` message; `e2e/site/run.e2e.ts` counts the mutations with a `MutationObserver` and expects
   none.
-- **gc and precise memory** come from the environment probe of the lab page. A visitor's Chrome
+- **gc and precise memory** come from the environment probe of the Run page. A visitor's Chrome
   runs without the bench flags, so both are false, and the harness check of every run agrees (see
   Environment); the validator wants the pass and its runs to agree.
-- **Saving**: the full pass is validated by `validateLabPass` (a lab pass only, then the checks
-  of the shared `validatePass` with drafts allowed), then the details stay on the picked run of each cell
-  (`keepDetailsOfPickedRun`), the trimmed pass is validated again and stored in IndexedDB
-  (database `state-bench`, store `datasets`, key `this-device`). A new queue replaces the stored
-  one; a stopped or failed queue saves the runs that finished. When the browser blocks site
-  storage or refuses the write, the dataset stays in the tab instead (`window.name`, which survives
-  the move to the results page, ends with the tab and is read before the stored one), the older
-  stored dataset is deleted when the browser allows the delete, so a new tab does not open it (if
-  the browser refuses the delete too, a new tab still opens the older dataset), and the lab says so
-  before Start, after the queue and next to the dataset, with the JSON offered for export.
-- **Export and import**: the dataset downloads as `<id>.json`; an imported file must be a lab
-  pass (schema 2, `harness: "lab"`) that passes the same validator, and replaces the stored
-  dataset. The published legacy pass and `pnpm bench` passes are refused with their own message.
-  Nothing is uploaded and the dataset is never merged with the published passes.
+- **Saving**: the full pass is validated by `validateRunPass` (a pass measured on the Run page
+  only, then the checks of the shared `validatePass` with drafts allowed), then the details stay on
+  the details run of each cell (`keepDetailsOfPickedRun`), the trimmed pass is validated again and
+  stored in IndexedDB (database `state-bench`, store `datasets`, key `this-device`). A new queue
+  replaces the stored one; a stopped or failed queue saves the runs that finished. When the
+  browser blocks site storage or refuses the write, the dataset stays in the tab instead
+  (`window.name`, which survives the move to the results page, ends with the tab and is read
+  before the stored one), the older stored dataset is deleted when the browser allows the delete,
+  so a new tab does not open it (if the browser refuses the delete too, a new tab still opens the
+  older dataset), and the Run page says so before Start, after the queue and next to the dataset,
+  with the JSON offered for export.
+- **Export and import**: the dataset downloads as `<id>.json`; an imported file must be a pass
+  measured on the Run page (schema 2, `harness: "lab"`) that passes the same validator, and
+  replaces the stored dataset. The published legacy pass and `pnpm bench` passes are refused with
+  their own message. Nothing is uploaded and the dataset is never merged with the published passes.
 - **On `/`** the switch Published | This device (`?data=device`) shows the stored dataset instead
   of the published pass, through the same analysis; without one it says how to get one, and a
-  stored dataset that no longer validates links to the lab to remove or replace it. The switch sits
-  in the sticky toolbar from 48rem up and above the hero, with its labels, on narrower screens; the
-  page around it stays mounted when the dataset changes, so keyboard focus stays on the switch.
+  stored dataset that no longer validates links to the Run page to remove or replace it. The switch
+  sits in the sticky toolbar from 48rem up and above the hero, with its labels, on narrower
+  screens; the page around it stays mounted when the dataset changes, so keyboard focus stays on
+  the switch.
 - **Phones and touch screens** (narrower than 48rem or a coarse pointer) get the page to read,
   import and export, and one line on why runs are not offered.
 
@@ -278,18 +280,18 @@ a scratch `--out`, never to `results/passes`.
 - **Missing**: a report script that reads two or more passes and prints these spreads, and the place
   on the site that shows the noise floor.
 
-### Lab vs iframe (H3)
+### Fresh context vs iframe (H3)
 
 - **H3**: a fresh `BrowserContext` per run removes the negative heap readings of the mount that a
   page shared by several runs produces.
-- **Run**: the same cells with `--frame top` (the default) and with `--frame iframe` (one `/lab/`
-  page hosts the queue, each run in a new iframe on `/run/?mode=embed`, as the lab runs them),
-  3 repeats each, alternating which mode goes first, in one session.
+- **Run**: the same cells with `--frame top` (the default) and with `--frame iframe` (one `/run/`
+  page hosts the queue, each run in a new iframe on `/runner/?mode=embed`, as the Run page runs
+  them), 3 repeats each, alternating which mode goes first, in one session.
 - **Read**: the share of non-positive and untrusted heap readings (`trustedHeapReadings`) per mode,
   and the event, load and mount times of the two modes against the noise floor. H3 holds when the
   top-level runs have no negative readings and the iframe runs do.
-- **Missing**: the comparison report. The bench side is in place; the lab page stays idle while it
-  hosts the frame, which `e2e/site/lab.e2e.ts` proves with a `MutationObserver`.
+- **Missing**: the comparison report. The bench side is in place; the Run page stays idle while it
+  hosts the frame, which `e2e/site/run.e2e.ts` proves with a `MutationObserver`.
 
 ### Board theme and scale (H4)
 
@@ -298,9 +300,9 @@ a scratch `--out`, never to `results/passes`.
   same cells, 3 repeats each.
 - **Run, theme**: the board dark against light, the same cells.
 - **Missing**: the theme half. The board palette is fixed and measured modes force the light page
-  (`src/run`, the theme boot script), so a dark board needs a dark board palette, a run-page
-  parameter honored in measured modes and a bench option to pass it; that changes the run page and
-  needs the full end-to-end run. The scale half needs only the comparison report.
+  (`src/runner`, the theme boot script), so a dark board needs a dark board palette, a runner-page
+  parameter honored in measured modes and a bench option to pass it; that changes the runner page
+  and needs the full end-to-end run. The scale half needs only the comparison report.
 
 ### Results
 

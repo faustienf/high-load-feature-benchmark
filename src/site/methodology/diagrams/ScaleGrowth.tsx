@@ -39,11 +39,11 @@ function AppSizeReadout({ scale }: { scale: number }) {
   )
 }
 
-function appEventsAddedAt(step: number) {
-  return eventCountsAt(step).app - (step === 1 ? 0 : eventCountsAt(step - 1).app)
+function featureEventsAddedAt(step: number) {
+  return eventCountsAt(step).feature - (step === 1 ? 0 : eventCountsAt(step - 1).feature)
 }
 
-const appEventsPerScale = scales.map(appEventsAddedAt)
+const featureEventsPerScale = scales.map(featureEventsAddedAt)
 
 type EventSegmentProps = { isOn: boolean; share: number; step: number }
 
@@ -84,7 +84,7 @@ function EventsRow({ scale }: { scale: number }) {
           <Meter share={1} fill="var(--color-ink-muted)" className="h-3 w-full" />
           <span className="truncate text-center text-ink">board {countText(boardEvents)}</span>
         </span>
-        {appEventsPerScale.map((added, index) => (
+        {featureEventsPerScale.map((added, index) => (
           <EventSegment
             key={scales[index]}
             isOn={index < scale}
@@ -112,7 +112,7 @@ export function ScaleGrowth() {
       <EventsRow scale={scale} />
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         Each scale adds about the same block of feature events again:{' '}
-        {listText(appEventsPerScale.map((added) => `+${countText(added)}`))}. Board events stay
+        {listText(featureEventsPerScale.map((added) => `+${countText(added)}`))}. Board events stay
         fixed; only the features’ traffic grows.
       </figcaption>
     </figure>

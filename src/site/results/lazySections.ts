@@ -70,8 +70,8 @@ export const keyMetricsSection = lazySection(resultsSections.keyMetrics, () =>
 )
 
 export const deferredSections: readonly LazySection[] = [
-  lazySection(resultsSections.usersCount, () =>
-    import('../sections/usersCount/UsersCount.tsx').then((module) => module.UsersCount),
+  lazySection(resultsSections.userScaling, () =>
+    import('../sections/userScaling/UserScaling.tsx').then((module) => module.UserScaling),
   ),
   lazySection(resultsSections.memory, () =>
     import('../sections/memory/Memory.tsx').then((module) => module.Memory),
@@ -85,8 +85,8 @@ export const deferredSections: readonly LazySection[] = [
   lazySection(resultsSections.libraries, () =>
     import('../sections/libraries/Libraries.tsx').then((module) => module.Libraries),
   ),
-  lazySection(resultsSections.footer, () =>
-    import('../sections/footer/ResultsFooter.tsx').then((module) => module.ResultsFooter),
+  lazySection(resultsSections.aboutData, () =>
+    import('../sections/aboutData/AboutTheData.tsx').then((module) => module.AboutTheData),
   ),
 ]
 

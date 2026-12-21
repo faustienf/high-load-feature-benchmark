@@ -25,7 +25,7 @@ type SpreadCellProps = {
 }
 
 function SpreadCell({ spread, format }: SpreadCellProps) {
-  if (spread === null) return <span className="text-ink-muted">—</span>
+  if (spread === null) return <span className="text-ink-muted">–</span>
   const text = format.spread(spread.median, spread.min, spread.max)
   return (
     <>

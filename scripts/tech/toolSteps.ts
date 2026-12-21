@@ -160,7 +160,7 @@ export function chunkFailureOf(id: string, problems: readonly string[]): Failure
   if (first === undefined) return null
   return {
     code: 'E-CHUNK',
-    where: `run page chunk of ${id}`,
+    where: `runner page chunk of ${id}`,
     message: first,
     details: more.slice(0, 7),
   }
@@ -170,10 +170,10 @@ export function checkChunks(folder: TechnologyFolder): {
   failure: Failure | null
   summary: string
 } {
-  const { status, output } = runTool('node', ['scripts/check-run-page.ts', '--tech', folder.id])
+  const { status, output } = runTool('node', ['scripts/check-runner-page.ts', '--tech', folder.id])
   const lines = meaningfulLines(output, 20)
   const summary = lines.find((line) => line.trim().startsWith(`${folder.id}:`))?.trim() ?? ''
   if (status === 0) return { failure: null, summary }
-  const problems = lines.length > 0 ? lines : ['the run page check failed']
+  const problems = lines.length > 0 ? lines : ['the runner page check failed']
   return { failure: chunkFailureOf(folder.id, problems), summary }
 }

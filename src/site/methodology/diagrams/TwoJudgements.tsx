@@ -55,7 +55,7 @@ function ExamplePanel({ data, factor, limitIsMilder, technologies }: ExamplePane
         <span className="font-bold whitespace-nowrap text-ink">{format(reading.value)}</span>
         {reading.baseline === null ? null : (
           <>
-            , lowest in the block{' '}
+            , best in the block{' '}
             <span className="font-bold whitespace-nowrap text-ink">
               {format(reading.baseline.value)}
             </span>
@@ -99,8 +99,8 @@ export function TwoJudgements({ shown }: { shown: ShownScenarios }) {
         })}
       </div>
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
-        Real blocks from {passNameOf(shown.pass.header)} where the two judgements differ most. The
-        marker shows the value on each scale; the milder judgement counts.
+        Real blocks from {passNameOf(shown.pass.header)} where the two judgments differ most. The
+        marker shows the value on each scale; the milder judgment counts.
       </figcaption>
     </figure>
   )

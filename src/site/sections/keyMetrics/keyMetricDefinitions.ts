@@ -9,6 +9,8 @@ import type { LineChartLook, ValueAxis } from '../../charts/chartTypes.ts'
 import { exactSpread } from '../../charts/spreadValues.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import { listText } from '../../format/listText.ts'
+import { secondsText } from '../../methodology/facts/describe.ts'
+import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { factorMethods } from '../heatmap/factorDetails.ts'
@@ -23,10 +25,7 @@ import type { ChartView, MetricChart } from '../metricCharts/MetricCharts.tsx'
 import { isMeasuredAtAnyScale, pointsByScale } from '../metricCharts/scalePoints.ts'
 import type { SpreadReader } from '../metricCharts/scalePoints.ts'
 
-export type KeyMetricId = 'mount' | 'filter' | 'event' | 'latency' | 'load' | 'lost'
-
 export type KeyMetric<Factor extends CurrentFactor = CurrentFactor> = {
-  id: KeyMetricId
   factor: Factor
   title: string
   axis: ValueAxis
@@ -48,6 +47,8 @@ const growthParts = {
   readoutNote: 'median ratio',
 } as const satisfies Pick<ChartView, 'note' | 'axis' | 'look' | 'readoutNote'>
 
+const eventTimeWindow = secondsText(eventTimeWindowMs)
+
 const comparesWithItself =
   'A flat line can still belong to a slow library, because it compares a library only with itself; the times themselves are the other view.'
 
@@ -60,7 +61,6 @@ function lostEventsOf({ deliveredPercent }: CellStats): Spread {
 }
 
 const mountTime: KeyMetric<'mountTime'> = {
-  id: 'mount',
   factor: 'mountTime',
   title: 'Mount time',
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
@@ -75,61 +75,55 @@ const mountTime: KeyMetric<'mountTime'> = {
 }
 
 const filterSort: KeyMetric<'filterSort'> = {
-  id: 'filter',
   factor: 'filterSort',
-  title: 'Filter or sort event',
+  title: 'Filter & sort',
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
   better: 'lower',
   read: (stats) => stats.filterSortEventTimeMs,
   howToRead:
-    'Main-thread time for one change of the filter or the sort order: the board rebuilds its list, and users enter and leave the screen. These events fall outside the Event time window, and every delivered change in the run counts. A line that climbs to the right means the rest of the app slows this work down as well. A line that stops means no filter or sort change was delivered at the next scales, so none could be timed: Lost events shows how far the library fell behind.',
+    'Main-thread time for a filter or sort change: the board rebuilds its list, and users enter and leave the screen. These changes fall outside the Event time window, and every delivered change in the run counts. A line that climbs to the right means the rest of the app slows this work down as well. A line that stops means no filter or sort change was delivered at the next scales, so none could be timed: Lost events shows how far the library fell behind.',
 }
 
 const eventTime: KeyMetric<'eventTime'> = {
-  id: 'event',
   factor: 'eventTime',
   title: 'Event time',
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
   better: 'lower',
   read: (stats) => stats.boardEventTimeMs,
-  howToRead:
-    'Main-thread time for one board update, from the dispatch to the end of the React commit, averaged over the first seconds of the ramp. A flat line means the growing app leaves the board alone; a line that climbs to the right means every event pays for the rest of the app too. A line that stops means some of those events were never delivered at the next scales, so they could not be timed: Lost events shows how far the library fell behind.',
+  howToRead: `Main-thread time for one board event, from the dispatch to the end of the React commit, averaged over the first ${eventTimeWindow} of the ramp. A flat line means the growing app leaves the board alone; a line that climbs to the right means every event pays for the rest of the app too. A line that stops means some of those events were never delivered at the next scales, so they could not be timed: Lost events shows how far the library fell behind.`,
   growth: {
     title: 'Event time growth',
-    howToRead: `How many times longer one board event takes than at the smallest scale this library measured. On the ×1 line the growing app costs the board nothing; ×2 means every event takes twice as long, and below ×1 it got faster. A steeper climb means the rest of the app slows this library down more. ${comparesWithItself} It reads the same first seconds of the ramp as the times, and each point is a ratio of medians, so it has no run range.`,
+    howToRead: `How many times longer one board event takes than at the smallest scale this library measured. On the ×1 line the growing app costs the board nothing; ×2 means every event takes twice as long, and below ×1 it got faster. A steeper climb means the rest of the app slows this library down more. ${comparesWithItself} It reads the same first ${eventTimeWindow} of the ramp as the times, and each point is a ratio of medians, so it has no run range.`,
   },
 }
 
 const uiLatency: KeyMetric<'uiLatency'> = {
-  id: 'latency',
   factor: 'uiLatency',
   title: 'UI latency p95',
   axis: { kind: 'log', unit: 'ms', minRange: 100 },
   better: 'lower',
   read: (stats) => stats.uiLatencyP95Ms,
-  howToRead: `Time from the moment an event was due to the commit that puts it on screen; 95% of updates arrive at least this fast. Past about 100 ms the delay is easy to notice. Events that were never delivered are not counted, so a run that lost events lags even more than this. The Score judges the slowest response in each ${blockSeconds}-second block of one run instead; the ${resultsSections.heatmap.title} shows those.`,
+  howToRead: `Time from the moment an event was due to the commit that puts it on screen; 95% of events arrive at least this fast. Past about 100 ms the delay is easy to notice. Events that were never delivered are not counted, so in a run that lost events the delay is even longer than this. The Score judges the slowest response in each ${blockSeconds}-second block of the details run instead; the ${resultsSections.heatmap.title} shows those.`,
 }
 
 const load: KeyMetric<'load'> = {
-  id: 'load',
   factor: 'load',
   title: 'Main-thread load',
   axis: { kind: 'linear', unit: '%', minRange: 100 },
   better: 'lower',
   read: (stats) => stats.endLoadPercent,
-  howToRead: `How much of each second the main thread spends on events over the last ${endLoadWindowSeconds} s of the ramp, when the stream is at its densest. The Score judges the mean load of each ${blockSeconds}-second block of one run instead; the ${resultsSections.heatmap.title} shows those. ${headroomHowToRead}`,
+  howToRead: `How much of each second the main thread spends on events over the last ${endLoadWindowSeconds} s of the ramp, when the stream is at its densest. The Score judges the mean load of each ${blockSeconds}-second block of the details run instead; the ${resultsSections.heatmap.title} shows those. ${headroomHowToRead}`,
   look: { limitLines: headroomLimitLines },
 }
 
 const lostEvents: KeyMetric<'lostEvents'> = {
-  id: 'lost',
   factor: 'lostEvents',
   title: 'Lost events',
   axis: { kind: 'linear', unit: '%', minRange: 100 },
   better: 'lower',
   read: lostEventsOf,
   howToRead:
-    'The share of scheduled events that had not reached the store when the run was stopped, shortly after the schedule ended: 100% minus the delivered share. 0% means the library kept up with the stream, even if it fell behind for a while on the way; UI latency shows that lag. Above 0% the library never caught up, so its other numbers count only the events it did handle.',
+    'The share of scheduled events that had not reached the store when the run was stopped, shortly after the schedule ended: 100% minus the delivered share. 0% means the library kept up with the stream, even if it fell behind for a while on the way; UI latency shows that delay. Above 0% the library never caught up, so its other numbers count only the events it did handle.',
 }
 
 export const keyMetrics: { readonly [Factor in CurrentFactor]: KeyMetric<Factor> } = {
@@ -176,10 +170,11 @@ export function keyMetricChart(
   grid: StatsByScale,
   shown: readonly string[],
   palette: Palette,
-): MetricChart<KeyMetricId> {
+): MetricChart<CurrentFactor> {
   const shownRows = grid.rows.filter((row) => shown.includes(row.technology))
   return {
     ...metric,
+    id: metric.factor,
     tab: metric.title,
     method: factorMethods[metric.factor],
     note: directionNote(metric.axis, metric.better),
@@ -189,7 +184,7 @@ export function keyMetricChart(
     })),
     passSeries: grid.rows.map((row) => ({ points: pointsByScale(row, metric.read) })),
     footnote:
-      metric.id === 'load'
+      metric.factor === 'load'
         ? lostEventsRoomNote(
             shownRows.map((row) => ({ technology: row.technology, cells: row.byScale })),
             palette,

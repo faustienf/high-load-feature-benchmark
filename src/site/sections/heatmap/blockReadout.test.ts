@@ -50,22 +50,30 @@ function read(board: Scoreboard, technology: string, scale: number, context: Rea
 }
 
 describe('the readout of a block', () => {
-  it('lists every factor that is on and names the deciding one', () => {
+  it('lists every factor that is on in the shown order and names the deciding one', () => {
     const readout = read(boardOf(defaultFactors), 'reatom', 4, contextOf(defaultFactors))
     expect(readout.title).toBe('Reatom · scale 4 · 27–30 s')
     expect(readout.lines.map((line) => [line.label, line.value, line.isDeciding])).toEqual([
-      ['Event time', '0.68 ms · ×1.26', false],
-      ['Main-thread load', '22%', false],
-      ['UI latency', '10 ms', false],
       ['Mount time', '120 ms · ×1.44', false],
       ['Filter & sort', '1.55 ms · ×1.46', true],
+      ['Event time', '0.68 ms · ×1.26', false],
+      ['UI latency', '10 ms', false],
+      ['Main-thread load', '22%', false],
       ['Lost events', '0%', false],
+    ])
+    expect(readout.working.map((working) => working.factor)).toEqual([
+      'mountTime',
+      'filterSort',
+      'eventTime',
+      'uiLatency',
+      'load',
+      'lostEvents',
     ])
     expect(readout.verdict).toBe('Block 0.7, set by filter & sort')
     expect(readout.notes).toEqual([])
   })
 
-  it('shows both judgements of load and latency and marks the one that counts', () => {
+  it('shows both judgments of load and latency and marks the one that counts', () => {
     const readout = read(boardOf(defaultFactors), 'reatom', 4, contextOf(defaultFactors))
     const partsOf = (factor: CurrentFactor) =>
       readout.lines
@@ -80,13 +88,13 @@ describe('the readout of a block', () => {
       ['×1.4 vs best', '0.61', false],
     ])
     expect(partsOf('eventTime')).toEqual([])
-    const [, load] = readout.working
+    const load = readout.working.find((working) => working.factor === 'load')
     expect(load?.steps).toEqual([
       '22.1%',
       'Limit: 0 + (22.1% − 20.0%) ÷ (33.0% − 20.0%) = 0.16',
       'Vs best: 22.1% ÷ 20.6% (Nano Stores) = ×1.07',
       '×1.07 is below ×1.2, so 0',
-      'Lower of 0.16 and 0.00: vs best counts',
+      'Milder of 0.16 and 0.00: vs best counts',
     ])
   })
 
@@ -98,10 +106,14 @@ describe('the readout of a block', () => {
     expect(readout.verdict).toBe('Block 3.4, set by lost events')
   })
 
-  it('names the fastest library and marks it when the filter hides it', () => {
+  it('names the fastest library and marks it when the library filter hides it', () => {
     const board = boardOf(defaultFactors)
-    const [shown] = read(board, 'reatom', 4, contextOf(defaultFactors)).working
-    const [hidden] = read(board, 'reatom', 4, contextOf(defaultFactors, ['nanostores'])).working
+    const eventTimeOf = (hiddenTechnologies: readonly string[]) =>
+      read(board, 'reatom', 4, contextOf(defaultFactors, hiddenTechnologies)).working.find(
+        (working) => working.factor === 'eventTime',
+      )
+    const shown = eventTimeOf([])
+    const hidden = eventTimeOf(['nanostores'])
     expect(shown?.steps[0]).toBe('0.68 ms ÷ 0.54 ms (Nano Stores) = ×1.26')
     expect(hidden?.steps[0]).toBe('0.68 ms ÷ 0.54 ms (Nano Stores, hidden) = ×1.26')
   })
@@ -112,11 +124,11 @@ describe('the readout of a block', () => {
     expect(readout.notes).toEqual([])
   })
 
-  it('notes a delivered share below 100% while lost events are off', () => {
+  it('notes the lost events while the Lost events factor is off', () => {
     const factors: readonly CurrentFactor[] = ['eventTime', 'load', 'uiLatency']
     const readout = read(boardOf(factors), 'redux', 4, contextOf(factors))
-    expect(readout.notes).toEqual(['31% of events delivered (median)'])
-    expect(readout.ariaLabel).toContain('31% of events delivered')
+    expect(readout.notes).toEqual(['69% of events lost (median)'])
+    expect(readout.ariaLabel).toContain('69% of events lost (median)')
   })
 
   it('explains a scale where every run timed out', () => {
@@ -141,7 +153,7 @@ describe('the readout of a block', () => {
     )
   })
 
-  it('reserves a line for the title, the verdict, every judgement row and the notes', () => {
+  it('reserves a line for the title, the verdict, every judgment row and the notes', () => {
     const board = boardOf(defaultFactors)
     const readouts = ['reatom', 'redux'].map((technology) =>
       read(board, technology, 4, contextOf(defaultFactors)),

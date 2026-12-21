@@ -26,35 +26,36 @@ export const resultsSections = {
   keyMetrics: {
     id: 'key-metrics',
     title: 'Key metrics',
-    summary: 'One chart per Score factor as the app grows; mount and event time also as growth',
+    summary:
+      'One chart per Score factor as the app grows; mount time and event time also as growth',
   },
-  usersCount: {
-    id: 'users-count',
+  userScaling: {
+    id: 'user-scaling',
     title: 'User scaling',
     summary: 'Main-thread load and event time at every user count',
   },
   memory: {
     id: 'memory',
     title: 'Memory',
-    summary: 'Heap per mounted component at every app scale',
+    summary: 'Heap per component at every app scale',
   },
   recomputes: {
     id: 'recomputes',
     title: 'Recomputes',
-    summary: 'Derived-value calls per board event next to the reference at every app scale',
+    summary: 'Recomputes per board event next to the reference at every app scale',
   },
   internals: {
     id: 'internals',
     title: 'Internals',
-    summary: 'Feature updates and longest wait at every app scale, then checks',
+    summary: 'Feature events and longest wait at every app scale, then checks',
   },
   libraries: {
     id: 'libraries',
     title: 'Libraries',
     summary: 'Package versions, then the tools and notes of each port',
   },
-  footer: {
-    id: 'results-footer',
+  aboutData: {
+    id: 'about-the-data',
     title: 'About the data',
     summary: 'Dataset facts and the raw files to download',
   },
@@ -65,12 +66,12 @@ export const sectionOrder: readonly ResultsSectionEntry[] = [
   resultsSections.heatmap,
   resultsSections.factorProfile,
   resultsSections.keyMetrics,
-  resultsSections.usersCount,
+  resultsSections.userScaling,
   resultsSections.memory,
   resultsSections.recomputes,
   resultsSections.internals,
   resultsSections.libraries,
-  resultsSections.footer,
+  resultsSections.aboutData,
 ]
 
 export function sectionPosition(id: string) {

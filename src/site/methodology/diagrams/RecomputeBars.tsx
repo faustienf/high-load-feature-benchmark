@@ -39,7 +39,7 @@ const mechanismTexts: Readonly<Record<RecomputeMechanism, string>> = {
   componentSelectors:
     'computed inside the selector of each component that shows them, and every selector runs on every store change; the docs compute derived values in selectors and offer no tool to memoize them on their inputs',
   querySelect:
-    'computed in select and combine functions that rerun when a query they read changes; values that read one query match the reference, values that combine several rerun more',
+    'computed in select and combine functions that rerun when a query they read changes; values that read one query match the reference count, values that combine several rerun more',
 }
 
 type Idiom = { api: ReactNode; note?: ReactNode }
@@ -118,7 +118,7 @@ function guardNote(technology: string, summary: RunSummary) {
   if (guard === null) return null
   return (
     <>
-      {countText(guard.closedLeaderboard)} of the {countText(guard.extra)} extra calls are{' '}
+      {countText(guard.closedLeaderboard)} of the {countText(guard.extra)} extra recomputes are{' '}
       <Code>topIds</Code> while the leaderboard is closed: an O(1) guard that returns an empty list.
     </>
   )
@@ -206,7 +206,7 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
         <p className="text-sm text-ink-muted">This library has no counts here.</p>
       ) : (
         <>
-          <ReferenceMeterList label="Recomputes per derived value, actual over reference">
+          <ReferenceMeterList label="Recomputes per derived value next to the reference count">
             {derivedNames.map((name) => (
               <RecomputeRow
                 key={name}
@@ -235,8 +235,9 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
         </>
       )}
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
-        Scale {scale}, CPU ×{data.scenario.cpuSlowdown}, {passNameOf(data.pass)}. Bar: actual; tick:
-        reference. The counts repeat exactly in every run that delivered every event.
+        Scale {scale}, CPU ×{data.scenario.cpuSlowdown}, {passNameOf(data.pass)}’s details run. Bar:
+        recomputes; tick: reference count. The counts repeat exactly in every run that delivered
+        every event.
       </figcaption>
     </figure>
   )

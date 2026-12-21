@@ -1,7 +1,7 @@
 import type { ScoreCell } from '../../../analysis/scoreboard.ts'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { lostText } from '../../format/numberText.ts'
-import { lostShareOf } from './deliveredShare.ts'
+import { lostShareOf } from './lostShare.ts'
 
 export function CellIssueBadge({ cell }: { cell: ScoreCell | null }) {
   if (cell?.state === 'timedOut') {

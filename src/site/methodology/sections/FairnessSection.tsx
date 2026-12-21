@@ -79,7 +79,7 @@ const rules: readonly Rule[] = [
   },
   {
     name: 'One build for all',
-    body: 'Production mode, the same React and compiler settings, versions recorded per pass.',
+    body: 'Production mode, the same React and React Compiler settings, versions recorded per pass.',
   },
 ]
 

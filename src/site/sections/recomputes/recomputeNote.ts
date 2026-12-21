@@ -49,7 +49,7 @@ function guardText(guards: readonly ScaleGuard[], runs: readonly ScaleRun[]) {
   const [first] = guards
   if (first === undefined) return null
   const lead = `${derivedLabels.topIds}, leaderboard closed: `
-  const tail = 'extra calls are O(1) guards'
+  const tail = 'extra recomputes are O(1) guards'
   const firstCalls = `${countText(first.guard.closedLeaderboard)} of the ${countText(first.guard.extra)} ${tail}`
   if (runs.length === 1) return `${lead}${firstCalls}.`
   const runCount = summariesOf(runs).length

@@ -1,5 +1,5 @@
 import { headroomLoadLimits } from '../../../analysis/headroom.ts'
-import { roomMultiple } from '../../data/headroomBands.ts'
+import { bandRooms, roomMultiple } from '../../data/headroomBands.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { HeadroomBands } from '../diagrams/HeadroomBands.tsx'
 import { emulatedCpuSlowdown, endLoadWindowSeconds } from '../facts/harnessFacts.ts'
@@ -23,22 +23,28 @@ export function HeadroomSection() {
       <HeadroomBands uncertain={uncertainExample} />
       <Prose>
         <p>
-          A band comes from the median{' '}
+          A headroom band comes from the end load: the{' '}
           <TextLink href={`#${anchors.mainThreadLoad}`}>main-thread load</TextLink> over those
-          seconds. A median delivered share under 100%, or every run timing out, makes it saturated
-          whatever the load. When the best and worst runs fall in different bands, the band is
-          uncertain.
+          seconds, median of the counted runs. Lost events, or every run timing out, put a library
+          in the Saturated band ({bandRooms.saturated}) whatever the load. When the best and worst
+          runs fall in different bands, the band is uncertain.
         </p>
         <p>
-          On the results page the limits are dashed lines on the Main-thread load chart in{' '}
+          On the results page the headroom lines appear in two places: as dashed lines on the
+          Main-thread load chart in{' '}
           <TextLink href={`${import.meta.env.BASE_URL}#${resultsSections.keyMetrics.id}`}>
             {resultsSections.keyMetrics.title}
           </TextLink>{' '}
-          (on a narrow screen, its <FactorSymbol factor="load" /> tab), each labelled with the room
-          left under it: a point under the ×{roomMultiple(medium)} line has room for at least{' '}
-          {roomMultiple(medium)}× the work, and a run range that crosses a line is uncertain. The
-          chart draws load alone: a library that lost events is saturated whatever line its point
-          sits under, and the section’s Lost events chart shows how many it lost.
+          (on a narrow screen, its <FactorSymbol factor="load" /> tab), and on the strips of the
+          Main-thread load block in{' '}
+          <TextLink href={`${import.meta.env.BASE_URL}#${resultsSections.userScaling.id}`}>
+            {resultsSections.userScaling.title}
+          </TextLink>
+          . On the {resultsSections.keyMetrics.title} chart each line is labeled with the room left
+          under it: a point under the ×{roomMultiple(medium)} line has room for at least{' '}
+          {roomMultiple(medium)}× the work, and a run range that crosses a line is uncertain. That
+          chart draws load alone: a library that lost events has {bandRooms.saturated} whatever line
+          its point sits under, and the Lost events chart of that section shows how many it lost.
         </p>
       </Prose>
       <Callout tone="caveat" title="Room for the measured work only">

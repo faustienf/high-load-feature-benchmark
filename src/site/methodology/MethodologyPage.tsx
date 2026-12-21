@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { SiteShell } from '../shell/SiteShell.tsx'
-import { ContentsBar, ContentsSidebar } from './contents/Contents.tsx'
+import { SectionsBar, SectionsSidebar } from './contents/Contents.tsx'
 import { followHashChanges, revealHashTarget } from './contents/sectionJump.ts'
 import { MethodologyHero } from './MethodologyHero.tsx'
 import { AppLoadSection } from './sections/AppLoadSection.tsx'
@@ -18,10 +18,10 @@ export function MethodologyPage() {
   useEffect(revealHashTarget, [])
   useEffect(followHashChanges, [])
   return (
-    <SiteShell page="methodology" toolbar={<ContentsBar />}>
+    <SiteShell page="methodology" toolbar={<SectionsBar />}>
       <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 xl:gap-12">
         <div className="hidden lg:block">
-          <ContentsSidebar />
+          <SectionsSidebar />
         </div>
         <div className="min-w-0 space-y-4 sm:space-y-6">
           <MethodologyHero />

@@ -52,7 +52,7 @@ export function describeLineChart(
   const heading = `${title}, in ${unitNames[axis.unit]}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}`
   const index = lastIndexWithData(series, categories.length)
   const category = index === null ? undefined : categories[index]
-  if (index === null || category === undefined) return `${heading}. No data.`
+  if (index === null || category === undefined) return `${heading}. No readings.`
   const format = columns(index).value
   const limits = look.limitLines === undefined ? '' : ` ${look.limitLines.summary}`
   return `${heading}. ${category.title}: ${extremesText(readingsAt(series, index), format)}.${limits} Use the arrow keys to move between points.`

@@ -6,7 +6,7 @@ import type { SectionProps } from '../sectionProps.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { RunConditions } from '../blocks/RunConditions.tsx'
 import { detailsByScale } from '../blocks/scaleDetails.ts'
-import { WorkPerEvent } from './WorkPerEvent.tsx'
+import { RecomputesPerBoardEvent } from './RecomputesPerBoardEvent.tsx'
 
 const { id, title } = resultsSections.recomputes
 
@@ -24,8 +24,8 @@ export function Recomputes({ data, visibleTechnologies, palette, cpuControl }: S
   if (shown.length === 0) {
     return (
       <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
-        <EmptyState title="No run details for the libraries shown">
-          This scenario saved no per-run details for the selected libraries.
+        <EmptyState title="No details runs for the libraries shown">
+          This scenario saved no details run for the libraries shown.
         </EmptyState>
       </ResultsSection>
     )
@@ -36,16 +36,16 @@ export function Recomputes({ data, visibleTechnologies, palette, cpuControl }: S
       <div className="space-y-3">
         <RunConditions shown={shown} scales={data.scales} palette={palette} />
         <ResultsBlock
-          title="Work per event"
+          title="Recomputes per board event"
           lead={
             <>
-              Calls of each derived value next to{' '}
-              <MethodLink to="render-counting">the reference</MethodLink>, in{' '}
-              <MethodLink to="details-run">the median run of each cell</MethodLink>.
+              Recomputes of each derived value next to{' '}
+              <MethodLink to="render-counting">the reference count</MethodLink>, in{' '}
+              <MethodLink to="details-run">the details run of each cell</MethodLink>.
             </>
           }
         >
-          <WorkPerEvent
+          <RecomputesPerBoardEvent
             shown={shown}
             measured={measured}
             results={data.results}

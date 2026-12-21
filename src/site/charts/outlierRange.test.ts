@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import passJson from '../../../results/passes/legacy-poc/pass.json' with { type: 'json' }
-import { detailsAtScale } from '../../analysis/detailsAtScale.ts'
+import type { CurrentFactor } from '../../analysis/scoringRules.ts'
 import { buildStatsByScale } from '../../analysis/statsByScale.ts'
 import { loadPass, technologiesOf } from '../../results/loadPass.ts'
 import { buildPalette } from '../palette/palette.ts'
-import { keyMetricsFor } from '../sections/keyMetrics/keyMetricDefinitions.ts'
-import type { KeyMetricId } from '../sections/keyMetrics/keyMetricDefinitions.ts'
-import { perSecondMetrics } from '../sections/perSecond/perSecondMetrics.ts'
-import type { PerSecondMetricId } from '../sections/perSecond/perSecondMetrics.ts'
-import { perSecondView } from '../sections/perSecond/perSecondView.ts'
+import { keyMetricChart, keyMetricsFor } from '../sections/keyMetrics/keyMetricDefinitions.ts'
 import { axisRangeOf } from './axisRange.ts'
 import type { ChartSeries, LineChartLook, ValueAxis } from './chartTypes.ts'
 import { chartRangesOf, levelOf, outlierIndexes } from './outlierRange.ts'
@@ -19,7 +15,7 @@ const palette = buildPalette(technologies)
 
 type Chart = {
   axis: ValueAxis
-  series: ChartSeries[]
+  series: readonly ChartSeries[]
   look: LineChartLook
 }
 
@@ -31,31 +27,12 @@ function scenarioAt(cpuSlowdown: number) {
   return entry
 }
 
-function keyMetricChart(cpu: number, id: KeyMetricId, shown = technologies): Chart {
+function keyMetricView(cpu: number, factor: CurrentFactor, shown = technologies): Chart {
   const grid = buildStatsByScale(scenarioAt(cpu).resultsByScale, technologies)
-  const metric = keyMetricsFor(cpu, grid).find((candidate) => candidate.id === id)
-  if (metric === undefined) throw new Error(`no ${id} key metric at CPU ×${cpu}`)
-  const series = grid.rows
-    .filter((row) => shown.includes(row.technology))
-    .map((row) => ({
-      style: palette.of(row.technology),
-      points: row.byScale.map((stats) => (stats === null ? null : metric.read(stats))),
-    }))
-  return { axis: metric.axis, series, look: {} }
-}
-
-function perSecondChart(cpu: number, scale: number, id: PerSecondMetricId): Chart {
-  const { scenario, resultsByScale } = scenarioAt(cpu)
-  const runs = detailsAtScale(resultsByScale, scale, technologies).map(
-    ({ technology, details }) => ({ technology, samples: details.samples }),
-  )
-  const metric = perSecondMetrics.find((candidate) => candidate.id === id)
-  if (metric === undefined) throw new Error(`no ${id} per-second metric`)
-  return {
-    axis: metric.axis,
-    series: perSecondView(runs, scenario, palette).seriesOf(metric.read),
-    look: { hasWhiskers: false },
-  }
+  const metric = keyMetricsFor(grid).find((candidate) => candidate.factor === factor)
+  if (metric === undefined) throw new Error(`no ${factor} key metric at CPU ×${cpu}`)
+  const { axis, series, look = {} } = keyMetricChart(metric, grid, shown, palette)
+  return { axis, series, look }
 }
 
 function rangesOf({ axis, series, look }: Chart) {
@@ -79,7 +56,7 @@ function flat(technology: string, ...medians: number[]): ChartSeries {
 
 describe('outliers in the legacy pass', () => {
   it('fits UI latency at CPU ×1 to the six libraries under 10 ms and lets Redux Toolkit leave the top', () => {
-    const chart = keyMetricChart(1, 'latency')
+    const chart = keyMetricView(1, 'uiLatency')
     const { full, fitted } = rangesOf(chart)
     expect(outliersOf(chart)).toEqual(['redux'])
     expect(full).toEqual(axisRangeOf(chart.axis, chart.series))
@@ -87,56 +64,24 @@ describe('outliers in the legacy pass', () => {
     expect(fitted?.range.ticks).toEqual([3, 5, 10])
     expect(fitted?.range.max).toBeCloseTo(10 * 1.15)
     expect(fitted?.highest).toBeCloseTo(21_729, 0)
+    expect(fitted?.highestIndex).toBe(3)
   })
 
   it('keeps Redux Toolkit in range on Event time at CPU ×1, where it is ×2.5 above TanStack Query', () => {
-    expect(rangesOf(keyMetricChart(1, 'event')).fitted).toBeNull()
+    expect(rangesOf(keyMetricView(1, 'eventTime')).fitted).toBeNull()
   })
 
   it('zooms nothing on Event time and UI latency at CPU ×4, where the libraries spread evenly', () => {
-    expect(rangesOf(keyMetricChart(4, 'event')).fitted).toBeNull()
-    expect(rangesOf(keyMetricChart(4, 'latency')).fitted).toBeNull()
-  })
-
-  it('fits per-second latency at CPU ×1 without Redux Toolkit from scale 2, where it falls behind for good', () => {
-    const tops = [2, 3, 4].map((scale) => {
-      const chart = perSecondChart(1, scale, 'latency')
-      expect(outliersOf(chart)).toEqual(['redux'])
-      return rangesOf(chart).fitted?.range.max ?? null
-    })
-    expect(tops.map((top) => (top === null ? null : Math.round(top)))).toEqual([36, 33, 29])
-  })
-
-  it('keeps per-second latency at CPU ×1 and scale 1 whole: Redux Toolkit is slower only in a few seconds', () => {
-    const chart = perSecondChart(1, 1, 'latency')
-    const redux = chart.series.find(({ style }) => style.technology === 'redux')
-    expect(redux === undefined ? null : levelOf(redux, 'log')).toBeLessThan(40)
-    expect(outlierIndexes(chart.axis.kind, chart.series)).toEqual([])
-    expect(rangesOf(chart).fitted).toBeNull()
-  })
-
-  it('fits Events behind at CPU ×1 to a padded count axis once Redux Toolkit falls behind', () => {
-    expect(rangesOf(perSecondChart(1, 1, 'behind')).fitted).toBeNull()
-    const fitted = [2, 3, 4].map((scale) => rangesOf(perSecondChart(1, scale, 'behind')).fitted)
-    expect(fitted.map((item) => item?.range)).toEqual([
-      { min: 0, max: 16, ticks: [0, 8, 16] },
-      { min: 0, max: 10, ticks: [0, 5, 10] },
-      { min: 0, max: 12, ticks: [0, 6, 12] },
-    ])
-  })
-
-  it('leaves per-second event time at scale 4 alone: the gap is ×5.3, but the rest already fill half the axis', () => {
-    const chart = perSecondChart(1, 4, 'event')
-    expect(outlierIndexes(chart.axis.kind, chart.series)).toHaveLength(1)
-    expect(rangesOf(chart).fitted).toBeNull()
+    expect(rangesOf(keyMetricView(4, 'eventTime')).fitted).toBeNull()
+    expect(rangesOf(keyMetricView(4, 'uiLatency')).fitted).toBeNull()
   })
 
   it('never zooms with only two libraries shown', () => {
-    expect(rangesOf(keyMetricChart(1, 'latency', ['reatom', 'redux'])).fitted).toBeNull()
+    expect(rangesOf(keyMetricView(1, 'uiLatency', ['reatom', 'redux'])).fitted).toBeNull()
   })
 
   it('zooms with three libraries shown when one is far above', () => {
-    expect(outliersOf(keyMetricChart(1, 'latency', ['reatom', 'jotai', 'redux']))).toEqual([
+    expect(outliersOf(keyMetricView(1, 'uiLatency', ['reatom', 'jotai', 'redux']))).toEqual([
       'redux',
     ])
   })
@@ -221,6 +166,17 @@ describe('fitted range', () => {
     const wellAbove = [...rest, flat('d', 80, 80, 9000)]
     expect(
       chartRangesOf(logMs, wellAbove).fitted?.outliers.map(({ style }) => style.technology),
+    ).toEqual(['d'])
+  })
+
+  it('leaves the range whole past a ×5 gap when the rest already fill half the axis', () => {
+    const rest = [flat('a', 1), flat('b', 3), flat('c', 8)]
+    const series = [...rest, flat('d', 42)]
+    expect(outlierIndexes('log', series)).toEqual([3])
+    expect(chartRangesOf(logMs, series).fitted).toBeNull()
+    const farAbove = [...rest, flat('d', 420)]
+    expect(
+      chartRangesOf(logMs, farAbove).fitted?.outliers.map(({ style }) => style.technology),
     ).toEqual(['d'])
   })
 

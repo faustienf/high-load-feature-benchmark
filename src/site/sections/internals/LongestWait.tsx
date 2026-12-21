@@ -3,6 +3,7 @@ import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { HowToRead } from '../HowToRead.tsx'
+import { resultsSections } from '../../results/resultsSections.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import { ArrowLine } from '../blocks/ArrowLine.tsx'
 import type { ScaleColumns } from '../blocks/scaleDetails.ts'
@@ -214,24 +215,25 @@ function LongestWaitHowToRead({ isMultiScale }: { isMultiScale: boolean }) {
       <p>
         Every event has a time in the seeded schedule. The harness hands it to the library at that
         time or, when the main thread is still busy with earlier work, as soon as it is free; the
-        gap is the event’s wait, the queued step in the life of an event. Checkpoint pauses move the
-        schedule with them, so they add no wait. Each value is the single longest wait of every
-        event in one run, the median run of its cell, board and app alike, so one slow moment
-        decides it, and another run of the same cell may differ.
+        gap is the event’s wait, the Queued stage in the life of an event. Checkpoint pauses move
+        the schedule with them, so they add no wait. Each value is the single longest wait of every
+        event in one run, the details run of its cell, board and feature events alike, so one slow
+        moment decides it, and another run of the same cell may differ.
       </p>
       <p>
-        UI latency p95 in Key metrics runs from the planned time to the commit that shows the
-        update, wait and work together, and leaves out the slowest 5% of updates. This is the wait
-        alone, but the worst one: a one-off stall shows here and not there. A library that falls
-        behind waits longer and longer until the run ends, and the events still queued then are lost
-        and have no wait, so a hollow mark’s real worst wait may have been longer than shown.
+        UI latency p95 in {resultsSections.keyMetrics.title} runs from the planned time to the
+        commit that shows the event, wait and work together, and leaves out the slowest 5% of
+        events. This is the wait alone, but the worst one: a one-off stall shows here and not there.
+        A library that falls behind waits longer and longer until the run ends, and the events still
+        queued then are lost and have no wait, so a hollow mark’s real worst wait may have been
+        longer than shown.
       </p>
       <p>
         Every strip, in a table cell or on a card, is the same logarithmic axis, from{' '}
         <Unbroken>{waitAxisEndsText.lowest}</Unbroken> at its left end to{' '}
         <Unbroken>{waitAxisEndsText.highest}</Unbroken> at its right, at every
         {isMultiScale ? ' scale and' : ''} CPU slowdown; each dotted line is ten times the one
-        before, so marks compare across strips and across CPU settings. The dashed line marks{' '}
+        before, so marks compare across strips and across CPU slowdowns. The dashed line marks{' '}
         <Unbroken>{noticeableDelayText}</Unbroken>, past which a delay is easy to notice; it stays
         put at CPU ×4, unlike the Score’s latency limits, which grow with the slowdown: a person
         notices the same delay on any device. A card’s strip shows the row’s longest wait
@@ -284,17 +286,17 @@ export function LongestWait({
       nameOf,
     ),
   ]
-  const caption = `Longest wait per library ${captionScalesText(scales)}, one run per cell`
+  const caption = `Longest wait per library ${captionScalesText(scales)}, in the details run of each cell`
   const colorOf = (technology: string) => palette.of(technology).color
   const sharedProblem = sharedProblemOf(waitRowsOf(measured, scales, technologiesIn(measured)))
   const hasRowVerdicts = sharedProblem === null
   return (
     <ResultsBlock
-      title="Longest wait in the queue"
+      title="Longest wait"
       lead={
         <>
-          The longest an event waited for a busy main thread, in{' '}
-          <MethodLink to="details-run">the median run of each cell</MethodLink>.
+          The longest an event waited in the queue for a busy main thread, in{' '}
+          <MethodLink to="details-run">the details run of each cell</MethodLink>.
         </>
       }
     >

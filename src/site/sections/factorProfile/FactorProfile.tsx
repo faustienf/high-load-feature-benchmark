@@ -62,7 +62,7 @@ export function FactorProfile({ data, visibleTechnologies, palette, cpuControl }
     <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
       {profiles.length === 0 ? (
         <EmptyState title="No Score for the libraries shown">
-          None of the selected libraries has runs in this scenario.
+          None of the libraries shown has runs in this scenario.
         </EmptyState>
       ) : (
         <>

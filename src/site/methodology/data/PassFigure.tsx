@@ -55,7 +55,9 @@ function LoadedFigure({ pickCpus, placeholderClass, children }: PassFigureProps)
     return (
       <Placeholder sizeClass={placeholderClass}>
         <span className="grid justify-items-center gap-3 px-4 text-center">
-          <span>No libraries selected: the filter on the results page hides every library.</span>
+          <span>
+            No libraries shown: the library filter on the results page hides every library.
+          </span>
           <Button size="compact" onClick={() => showEveryTechnology(shown.value.passTechnologies)}>
             Show all
           </Button>

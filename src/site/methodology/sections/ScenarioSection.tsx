@@ -28,7 +28,7 @@ const eventMeanings: Readonly<Record<EventType, string>> = {
   presence: 'One user: available, away or offline.',
   follow: 'Flips one user.',
   filter: `Next of ${filterCycle.length} filters.`,
-  sort: 'Score or name order.',
+  sort: 'By score or by name.',
   select: 'Another visible user.',
   leaderboard: `Opens or closes the top ${topCount}.`,
   clock: 'One second on.',
@@ -47,9 +47,9 @@ function paceText(type: EventType) {
   return growsWithScale ? `${perSecondText(perSecond)} × scale` : perSecondText(perSecond)
 }
 
-const appTypes = new Set<EventType>(appEventTypes)
+const featureTypes = new Set<EventType>(appEventTypes)
 
-const boardTypes = eventTypes.filter((type) => !appTypes.has(type))
+const boardTypes = eventTypes.filter((type) => !featureTypes.has(type))
 
 function EventList({ label, types }: { label: string; types: readonly EventType[] }) {
   return (
@@ -78,9 +78,9 @@ function EventList({ label, types }: { label: string; types: readonly EventType[
 type CountRow = { key: keyof GroupCounts; label: string }
 
 const countRows: readonly CountRow[] = [
-  { key: 'score', label: 'Score' },
-  { key: 'board', label: 'Other board' },
-  { key: 'app', label: 'App' },
+  { key: 'score', label: 'Board: score' },
+  { key: 'board', label: 'Board: other' },
+  { key: 'feature', label: 'Feature' },
   { key: 'total', label: 'Total' },
 ]
 
@@ -116,7 +116,7 @@ export function ScenarioSection() {
   return (
     <MethodSection
       section={methodologySections.scenario}
-      takeaway={`${countText(userCount)} users and ${eventTypes.length} kinds of events on a schedule fixed before the run. Score events speed up from ${startScoreRate} to ${endScoreRate} a second over ${wholeSecondsOf(durationMs)} s; everything else keeps a steady pace.`}
+      takeaway={`${countText(userCount)} users and ${eventTypes.length} kinds of events on a schedule fixed before the run. Only score events speed up, from ${startScoreRate} to ${endScoreRate} a second over ${wholeSecondsOf(durationMs)} s; everything else keeps a steady pace.`}
     >
       <SubSection id={anchors.users} title="Users">
         <Prose>
@@ -144,17 +144,17 @@ export function ScenarioSection() {
       <SubSection id={anchors.events} title="Events">
         <Prose>
           <p>
-            Score and badge events add to the value instead of setting it, so a dropped or doubled
+            Badge and score events add to the value instead of setting it, so a dropped or doubled
             event shows as a wrong number.
           </p>
         </Prose>
         <div className="grid gap-5 md:grid-cols-2 md:gap-6">
           <EventList label="Board" types={boardTypes} />
-          <EventList label="App" types={appEventTypes} />
+          <EventList label="Feature" types={appEventTypes} />
         </div>
         <More summary="How each event is drawn">
           <Bullets>
-            <li>Score: a random online user; a step below 0 is turned around.</li>
+            <li>A score event picks a random online user; a step below 0 is turned around.</li>
             <li>
               Presence: available goes away or offline, the others come back. Offline sets the score
               to 0; coming back at 0 draws a new one.
@@ -192,7 +192,7 @@ export function ScenarioSection() {
           <KeyFact term={`Every ${secondsText(periodMsOf('filter'))}`}>
             Next filter (the numbered strip): from every user down to a few dozen cards.
           </KeyFact>
-          <KeyFact term={`Every ${secondsText(periodMsOf('sort'))}`}>Score or name order.</KeyFact>
+          <KeyFact term={`Every ${secondsText(periodMsOf('sort'))}`}>By score or by name.</KeyFact>
           <KeyFact term={`Every ${secondsText(periodMsOf('leaderboard'))}`}>
             Leaderboard opens or closes.
           </KeyFact>

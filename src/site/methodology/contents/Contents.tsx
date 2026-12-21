@@ -25,7 +25,7 @@ function SectionNumber({ section }: { section: MethodologySection }) {
   )
 }
 
-export function ContentsSidebar() {
+export function SectionsSidebar() {
   const activeId = useActiveSection(sectionIds)
   return (
     <nav
@@ -52,7 +52,7 @@ export function ContentsSidebar() {
   )
 }
 
-export function ContentsBar() {
+export function SectionsBar() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const activeId = useActiveSection(sectionIds)
   const active = methodologyOrder.find((section) => section.id === activeId)
@@ -78,7 +78,7 @@ export function ContentsBar() {
         >
           <SectionsIcon className="size-4 shrink-0" />
           <span className={`font-bold ${active === undefined ? '' : 'max-sm:sr-only'}`}>
-            Contents
+            Sections
           </span>
           {active === undefined ? null : (
             <span className="min-w-0 flex-1 truncate text-ink sm:text-ink-muted">
@@ -92,9 +92,9 @@ export function ContentsBar() {
           <ChevronRightIcon className="ml-auto size-3.5 shrink-0 rotate-90 text-ink-muted" />
         </button>
       </div>
-      <Sheet dialogRef={dialogRef} title="Contents" subtitle="Jump to a part of the method">
+      <Sheet dialogRef={dialogRef} title="Sections" subtitle="Jump to a part of the methodology">
         <nav
-          aria-label="Sections of the method"
+          aria-label="Sections of the methodology"
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
           <ol>

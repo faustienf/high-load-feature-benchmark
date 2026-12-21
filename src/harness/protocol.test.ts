@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { benchProtocol, benchSource, isBenchMessage } from './protocol.ts'
 import type { BenchMessageBody } from './protocol.ts'
 
-const envelope = { runId: 'run-7', technology: 'reference', mode: 'lab' } as const
+const envelope = { runId: 'run-7', technology: 'reference', mode: 'top' } as const
 const errorBody: BenchMessageBody = { type: 'error', code: 'bad-params', message: 'mode is wrong' }
 
 describe('message guard', () => {

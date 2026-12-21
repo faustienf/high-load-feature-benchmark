@@ -1,6 +1,8 @@
 import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor, CurrentFactorRule } from '../../../analysis/scoringRules.ts'
+import { secondsText } from '../../methodology/facts/describe.ts'
+import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import type { MethodTarget } from '../MethodLink.tsx'
 
 export type FactorSymbolParts = { operator: string; quantity: string; subject: string }
@@ -28,14 +30,15 @@ export const factorMethods: Readonly<Record<CurrentFactor, MethodTarget>> = {
   lostEvents: 'delivered-share',
 }
 
+const countedRunsMedian = 'median of the counted runs'
+
 const valueMeanings: Readonly<Record<CurrentFactor, string>> = {
-  eventTime: 'median time per board event',
+  eventTime: `mean time per board event in the first ${secondsText(eventTimeWindowMs)}, ${countedRunsMedian}`,
   load: `mean main-thread load over the ${blockSeconds} seconds of the block`,
   uiLatency: `slowest UI response within the ${blockSeconds} seconds of the block`,
-  mountTime: 'median time to mount the board',
-  filterSort: 'median time per filter or sort change',
-  lostEvents:
-    'share of scheduled events not delivered by the deadline, median of the counted runs, the same in every block of the scale',
+  mountTime: `time to mount the app (store, board and the hidden app), ${countedRunsMedian}`,
+  filterSort: `mean time per filter or sort change, ${countedRunsMedian}`,
+  lostEvents: `share of scheduled events not delivered by the deadline, ${countedRunsMedian}, the same in every block of the scale`,
 }
 
 function limitText(limitsGrowWithCpu: boolean) {
@@ -47,9 +50,9 @@ function comparisonText(rule: CurrentFactorRule) {
     case 'fastest':
       return 'divided by the fastest library at the same scale'
     case 'limit':
-      return `judged on ${limitText(rule.limitsGrowWithCpu)}`
+      return `judged against ${limitText(rule.limitsGrowWithCpu)}`
     case 'lowerOfLimitAndBest':
-      return `judged on ${limitText(rule.limitsGrowWithCpu)} and divided by the lowest value in the same block, whichever is milder`
+      return `judged against ${limitText(rule.limitsGrowWithCpu)} and vs best, whichever is milder`
   }
 }
 

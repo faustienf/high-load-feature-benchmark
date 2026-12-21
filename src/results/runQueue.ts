@@ -49,7 +49,7 @@ export function playedScenarioProblemOf(
   ticket: Pick<RunTicket, 'scenario' | 'scale'>,
   played: PlayedScenario | null,
 ) {
-  if (played === null) return 'the run page sent done before ready, so its scenario is unknown'
+  if (played === null) return 'the runner page sent done before ready, so its scenario is unknown'
   if (isSameScenario(played, ticket.scenario) && played.scale === ticket.scale) return null
-  return `the run page played ${scenarioKeyOf(played)} at scale ${played.scale}, not ${scenarioKeyOf(ticket.scenario)} at scale ${ticket.scale}`
+  return `the runner page played ${scenarioKeyOf(played)} at scale ${played.scale}, not ${scenarioKeyOf(ticket.scenario)} at scale ${ticket.scale}`
 }

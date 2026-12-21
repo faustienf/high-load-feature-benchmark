@@ -39,6 +39,7 @@ import {
   SubSection,
   Var,
 } from '../prose.tsx'
+import { resultsSections } from '../../results/resultsSections.ts'
 import { TextLink } from '../../ui/TextLink.tsx'
 
 const anchors = methodologyAnchors
@@ -102,18 +103,19 @@ const comparisonTexts: Readonly<Record<ShownComparison, ReactNode>> = {
   ),
   lowerOfLimitAndBest: (
     <>
-      Judged per block against a fixed limit and as a ratio to the block’s lowest value (
-      {ratioRangeText('lowerOfLimitAndBest')}); the milder counts. With under {ratioNeedsLibraries}{' '}
-      values, the limit alone. Latency limits grow with the{' '}
-      <TextLink href={`#${anchors.cpuSlowdown}`}>CPU</TextLink>: {latencyText(baseLatency.first)}–
-      {latencyText(baseLatency.last)} at ×1, {latencyText(slowerLatency.first)}–
-      {latencyText(slowerLatency.last)} at ×{emulatedCpuSlowdown}.
+      Judged per block against a fixed limit and as a ratio to the block’s best (lowest) value,
+      shown as vs best ({ratioRangeText('lowerOfLimitAndBest')}); the milder counts. With under{' '}
+      {ratioNeedsLibraries} values, the limit alone. UI latency limits grow with the{' '}
+      <TextLink href={`#${anchors.cpuSlowdown}`}>CPU slowdown</TextLink>:{' '}
+      {latencyText(baseLatency.first)}–{latencyText(baseLatency.last)} at ×1,{' '}
+      {latencyText(slowerLatency.first)}–{latencyText(slowerLatency.last)} at ×{emulatedCpuSlowdown}
+      .
     </>
   ),
   limit: (
     <>
-      100% − median <TextLink href={`#${anchors.deliveredShare}`}>delivered share</TextLink>, one
-      value per scale in every block: {percentText(lostEvents.first)} → 0,{' '}
+      100% − the <TextLink href={`#${anchors.deliveredShare}`}>delivered share</TextLink>, median of
+      the counted runs, one value per scale in every block: {percentText(lostEvents.first)} → 0,{' '}
       {percentText(lostEvents.last)} → {maxSeverity}.
     </>
   ),
@@ -137,15 +139,16 @@ export function SeveritySection() {
   return (
     <MethodSection
       section={methodologySections.severity}
-      takeaway={`Every ${blockSeconds}-second block gets a severity from 0 (fine) to ${maxSeverity} (worst) for each factor; the worst factor colors the block, and the Score is the mean over all blocks. Lower is better.`}
+      takeaway={`Every ${blockSeconds}-second block gets a severity from 0 (fine) to ${maxSeverity} (worst) for each factor; the worst factor sets the block, and the Score is the mean over all blocks. Lower is better.`}
     >
       <SubSection id={anchors.blocks} title="Blocks and factors">
         <Prose>
           <p>
             Each cell’s <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink> is cut into{' '}
             {defaultBlocks.blockCount} blocks of {blockSeconds} s; catch-up seconds are left out.
-            One factor selection (<Code>?factors=</Code> or the Color by chips) drives At a glance
-            and the heatmap, so their Scores match.
+            One factor selection (<Code>?factors=</Code> or the Color by chips) drives the Scores of{' '}
+            {resultsSections.glance.title}, the {resultsSections.heatmap.title} and{' '}
+            {resultsSections.factorProfile.title}.
           </p>
         </Prose>
         <div id={anchors.factors} className="space-y-1.5">
@@ -233,8 +236,8 @@ export function SeveritySection() {
               {maxSeverity} however much more is lost.
             </li>
             <li>
-              Judgements against other libraries move when a faster or lighter one joins; anchors
-              are hand-picked, not fitted.
+              Judgments against other libraries move when a faster or lighter one joins; anchors are
+              hand-picked, not fitted.
             </li>
             <li>
               Compare the{' '}

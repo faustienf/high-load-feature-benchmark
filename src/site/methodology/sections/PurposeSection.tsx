@@ -22,10 +22,9 @@ export function PurposeSection() {
           How a library keeps state, notifies subscribers and recomputes derived values.
         </KeyFact>
         <KeyFact term="What grows">
-          Only the app, over{' '}
-          <TextLink href={`#${anchors.appScales}`}>scales 1 to {maxScale}</TextLink>. A flat cost
-          per board event means the board is kept apart; a climbing one means it pays for
-          subscribers elsewhere.
+          Only the app, over <TextLink href={`#${anchors.appScales}`}>scales 1–{maxScale}</TextLink>
+          . A flat cost per board event means the board is kept apart; a climbing one means it pays
+          for subscribers elsewhere.
         </KeyFact>
         <KeyFact term="Not measured">
           React itself (same components and build), bundle size, API comfort, devtools, ecosystem,

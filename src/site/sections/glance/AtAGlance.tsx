@@ -22,8 +22,8 @@ import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import { factorCountText, factorList } from '../heatmap/factorText.ts'
-import { lostText } from '../../format/numberText.ts'
-import { lostShareOf } from '../heatmap/deliveredShare.ts'
+import { countText, lostText } from '../../format/numberText.ts'
+import { lostShareOf } from '../heatmap/lostShare.ts'
 import { heatmapSectionId, showColorBy, showInHeatmap } from '../heatmap/heatmapRequest.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
@@ -72,7 +72,7 @@ function ScoreCellButton({
   onFocus,
   onKeyDown,
 }: ScoreCellButtonProps) {
-  if (cell === null) return <EmptyCell text="no runs" />
+  if (cell === null) return <EmptyCell text="no run" />
   const score = scaleScoreOf(cell)
   const lost = lostShareOf(cell)
   const label = `${style.label}, scale ${scale}: ${cellSummary(cell)}. Show in the heatmap`
@@ -265,7 +265,7 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
     return (
       <ResultsSection id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
         <EmptyState title="No Score for the libraries shown">
-          None of the selected libraries has runs in this scenario.
+          None of the libraries shown has runs in this scenario.
         </EmptyState>
       </ResultsSection>
     )
@@ -306,8 +306,8 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <table className="-mx-1 w-[calc(100%+0.5rem)] table-fixed border-separate border-spacing-1">
           <caption className="sr-only">
-            Score by library and app scale, {data.scenario.userCount} users, CPU ×{cpu}. Use the
-            arrow keys to move between cells.
+            Score by library and app scale, {countText(data.scenario.userCount)} users, CPU ×{cpu}.
+            Use the arrow keys to move between cells.
           </caption>
           <GlanceHead scales={board.scales} />
           <tbody>

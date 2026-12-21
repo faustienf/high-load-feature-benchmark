@@ -99,7 +99,7 @@ describe('alignedColumn decimals per column', () => {
     expect(column.value(25)).toBe('25.0%')
   })
 
-  it('never lets a lower median read higher than its neighbour', () => {
+  it('never lets a lower median read higher than its neighbor', () => {
     const loads = [spread(99, 98.9, 99), spread(98.9, 98.7, 99), spread(98.5, 98, 98.9)]
     const column = alignedColumn(loads, '%')
     expect(loads.map(({ median }) => column.value(median))).toEqual(['99.0%', '98.9%', '98.5%'])

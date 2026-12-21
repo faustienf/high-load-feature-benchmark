@@ -23,13 +23,13 @@
     "e2e:site": "pnpm build && playwright test --project=site --no-deps",
     "check:hygiene": "node scripts/check-hygiene.ts",
     "check:tokens": "node scripts/check-tokens.ts",
-    "check:run-page": "node scripts/check-run-page.ts",
+    "check:runner-page": "node scripts/check-runner-page.ts",
     "check:compiler": "node scripts/check-compiler.ts",
     "new-tech": "node scripts/new-tech.ts",
     "verify:tech": "node scripts/verify-tech.ts",
     "skills:sync": "node scripts/skills-sync.ts",
     "skills:check": "node scripts/skills-sync.ts --check",
-    "verify": "pnpm check:hygiene && pnpm check:tokens && pnpm skills:check && pnpm lint && pnpm format:check && pnpm check:compiler && pnpm results:check && pnpm build && pnpm check:run-page && pnpm test"
+    "verify": "pnpm check:hygiene && pnpm check:tokens && pnpm skills:check && pnpm lint && pnpm format:check && pnpm check:compiler && pnpm results:check && pnpm build && pnpm check:runner-page && pnpm test"
   },
   "dependencies": {
     "@nanostores/react": "2.0.1",

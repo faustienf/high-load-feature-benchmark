@@ -3,10 +3,11 @@ import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
-import { captionScalesText, scaleSpanText } from '../blocks/blockText.ts'
+import { captionScalesText, scaleRangeText, scaleSpanText } from '../blocks/blockText.ts'
 import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type {
   ComponentCostRow,
@@ -74,7 +75,9 @@ function FigureColumnHeader({ scales }: { scales: readonly number[] }) {
       <span>Library</span>
       <span className="text-right">
         per component
-        <span className="block">fit over {scaleSpanText(scales)}</span>
+        <span className="block">
+          fit over <Unbroken>{scaleRangeText(scales)}</Unbroken>
+        </span>
       </span>
     </span>
   )

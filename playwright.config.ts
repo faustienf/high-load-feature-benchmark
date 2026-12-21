@@ -64,7 +64,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm exec vite preview --host ${previewHost} --port ${process.env[previewPortVariable]} --strictPort`,
-    url: `${previewOrigin}/run/`,
+    url: `${previewOrigin}/runner/`,
     reuseExistingServer: false,
   },
 })

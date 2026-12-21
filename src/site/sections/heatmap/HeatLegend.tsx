@@ -1,6 +1,6 @@
 import { HeatScaleKey } from '../../palette/HeatScaleKey.tsx'
 import { BlockFace } from './BlockStrip.tsx'
-import { emptyPipLook, samplePipLook, unreadPipLook } from './factorPipLooks.ts'
+import { emptyPipLook, samplePipLook, untimedPipLook } from './factorPipLooks.ts'
 import { FactorSymbol } from './FactorSymbol.tsx'
 import { factorLabels } from './factorText.ts'
 import type { BlockLook, LegendNeeds } from './heatmapLook.ts'
@@ -18,7 +18,7 @@ function Swatch({ look }: { look: Exclude<BlockLook, 'solid'> }) {
   )
 }
 
-export function HeatLegend({ hasEmpty, hasTimedOut, hasUnread, hasOff }: LegendNeeds) {
+export function HeatLegend({ hasEmpty, hasTimedOut, hasUntimed, hasOff }: LegendNeeds) {
   return (
     <ul
       aria-label="Legend"
@@ -30,7 +30,7 @@ export function HeatLegend({ hasEmpty, hasTimedOut, hasUnread, hasOff }: LegendN
       {hasEmpty ? (
         <li className="inline-flex items-center gap-1.5">
           <Swatch look="empty" />
-          No data
+          No reading
         </li>
       ) : null}
       {hasTimedOut ? (
@@ -50,9 +50,9 @@ export function HeatLegend({ hasEmpty, hasTimedOut, hasUnread, hasOff }: LegendN
             <span className="sr-only">{factorLabels[factor]}</span>
           </span>
         ))}
-        {hasUnread ? (
+        {hasUntimed ? (
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className={unreadPipLook} />
+            <span aria-hidden="true" className={untimedPipLook} />
             not timed: its events were lost
           </span>
         ) : null}

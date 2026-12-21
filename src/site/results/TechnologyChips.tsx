@@ -13,7 +13,7 @@ type TechnologyChipsProps = {
 export function TechnologyChips({ palette, visible, onToggle }: TechnologyChipsProps) {
   return (
     <ScrollLane className="-ml-1 flex-1">
-      <ul aria-label="Libraries on the page" className="flex w-max gap-2 p-1">
+      <ul aria-label="Library filter" className="flex w-max gap-2 p-1">
         {palette.styles.map((style) => {
           const isShown = visible.includes(style.technology)
           return (

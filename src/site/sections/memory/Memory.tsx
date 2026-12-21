@@ -9,7 +9,7 @@ import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { EmptyState } from '../../ui/EmptyState.tsx'
 import type { SectionProps } from '../sectionProps.ts'
-import { usersText } from '../usersCount/userCountText.ts'
+import { usersText } from '../userScaling/userCountText.ts'
 import type { GridAtCpu, MemoryConditions } from './memoryCosts.ts'
 import { componentCostRowsOf } from './memoryCosts.ts'
 import { MemoryCosts } from './MemoryCosts.tsx'
@@ -73,8 +73,8 @@ export function Memory({
           />
         </div>
       ) : (
-        <EmptyState title="No memory runs for the libraries shown">
-          The libraries shown have no runs at {usersText(conditions.userCount)}, {cpuText(cpu)}.
+        <EmptyState title="No runs for the libraries shown">
+          None of the libraries shown has runs at {usersText(conditions.userCount)}, {cpuText(cpu)}.
         </EmptyState>
       )}
     </ResultsSection>

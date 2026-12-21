@@ -3,27 +3,29 @@
 How React state managers cope with a live board inside a large app. Every library gets the same
 board, the same component tree and the same scripted stream of events, and the app around the
 board shares its store. The benchmark counts renders, recomputes and side effects, checks every
-view and times every update.
+view and times every event. The site shows the Score and its six factors, memory and recomputes
+per library.
 
-Results, the methodology and a page that runs the benchmark in your own browser:
+Results, the methodology and the Run page, which runs the benchmark in your own browser:
 **[faustienf.github.io/high-load-feature-benchmark](https://faustienf.github.io/high-load-feature-benchmark/)**
 
 ## What is measured
 
 - **Scenario**: 400 users (also 100 and 1,600) and 12 kinds of events on a seeded schedule fixed
-  before the run. Score events speed up from 50 to 500 a second over 30 s; filter, sort and the
-  other events keep a steady pace.
+  before the run: nine kinds of board events and three kinds of feature events. The score events
+  speed up from 50 to 500 a second over 30 s; filter and sort changes and the other events keep a
+  steady pace.
 - **App load**: features, hidden subscribers and side effects on the board's store, at app
   scales 1 to 4. The board is the same at every scale, so a cost that climbs with the scale is
   paid for subscribers elsewhere.
-- **Timings**: event time (each event in its own task, from the dispatch until everything it set
-  off, its React commit included), main-thread load, the share of events delivered by the
-  deadline, UI latency, mount time and retained heap, at CPU ×1 and ×4 (emulated).
+- **Timings**: mount time, the time of each event (in its own task, from the dispatch until
+  everything it set off, its React commit included), UI latency, main-thread load, lost events
+  (events not delivered by the deadline) and retained heap, at CPU ×1 and ×4 (emulated).
 - **Counts**: renders per component kind, recomputes per derived value and side-effect runs. Every
   run compares the views with the expected ones at checkpoints, and `pnpm bench` times no library
   whose count gate fails.
-- **Score**: each 3-second block of a run takes the worst severity, 0 to 4, of six factors (event
-  time, main-thread load, UI latency, mount time, filter & sort, lost events); the Score is the
+- **Score**: each 3-second block of a run takes the worst severity, 0 to 4, of six factors (mount
+  time, filter & sort, event time, UI latency, main-thread load, lost events); the Score is the
   mean over the blocks, and lower is better.
 - **Not measured**: React itself, bundle size, API comfort, devtools, ecosystem.
 
@@ -42,7 +44,7 @@ library's official React binding and its own memoization and equality tools, not
 | TanStack Query          | `@tanstack/react-query@5.108.4`                   | [`select`](https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/guides/render-optimizations.md#select), [`structuralSharing`](https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/guides/render-optimizations.md#structural-sharing), [`useQueries` `combine`](https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/reference/functions/useQueries.md), [tracked properties, `notifyOnChangeProps`](https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/guides/render-optimizations.md#tracked-properties) | `fixed-inputs`                  |
 | XState                  | `xstate@5.33.4`, `@xstate/react@6.1.0`            | [`useSelector` `compare`](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [`shallowEqual`](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison)                                                                                                                                                                                                                                                                                                                    | `no-input-memo`                 |
 | Zustand                 | `zustand@5.1.0`                                   | [`useShallow`](https://github.com/pmndrs/zustand/blob/v5.1.0/docs/reference/hooks/use-shallow.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `no-input-memo`                 |
-| Reference (plain React) | none: `useSyncExternalStore`                      | inputs compared by hand; the baseline every count is held to                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | none                            |
+| Reference (plain React) | none: `useSyncExternalStore`                      | inputs compared by hand; the reference every count is held to                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | none                            |
 
 All of them run on React 19.3 in a production build with the React Compiler. Jotai and Nano
 Stores export no comparator, so the kit's `shallowEqual` fills their comparator slots. A recompute
@@ -58,11 +60,11 @@ later. The site shows the results and says which pass they come from.
 
 ```sh
 pnpm install   # Node 24 (.nvmrc), pnpm from packageManager, Google Chrome for the measured runs
-pnpm dev       # the site at http://localhost:5173; /run/?tech=reatom plays one run
+pnpm dev       # the site at http://localhost:5173; /runner/?tech=reatom plays one run
 pnpm bench     # a measured pass in Chrome into results/passes: every library, scenario, 3 repeats
 ```
 
-`pnpm bench --help` narrows a pass to some libraries, scenarios and repeats. The Run page (`/lab/`)
+`pnpm bench --help` narrows a pass to some libraries, scenarios and repeats. The Run page (`/run/`)
 measures only in a production build (`pnpm build && pnpm preview`); under `pnpm dev` it plays the
 runs with render highlighting and saves nothing.
 

@@ -17,17 +17,17 @@ export const headroomLimitLines: LimitLines = {
     { value: small, label: `×${roomMultiple(small)}` },
     { value: minimal, label: '~0' },
   ],
-  summary: `Room left by load: up to ${large}% ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, under ${minimal}% ${bandRooms.minimal}, from ${minimal}% ${bandRooms.saturated}; a point that lost events has ${bandRooms.saturated} at any load.`,
+  summary: `Headroom lines: up to ${large}% ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, under ${minimal}% ${bandRooms.minimal}, from ${minimal}% ${bandRooms.saturated}; a point that lost events has ${bandRooms.saturated} at any load.`,
 }
 
-export const headroomHowToRead = `Each dashed line is labelled with the room left under it: up to ${large}% load the main thread has ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, and under ${minimal}% ${bandRooms.minimal}. From ${minimal}% a point is saturated: events wait in a queue and UI latency grows. The lines read load alone: a point that lost events has ${bandRooms.saturated}, whatever line it sits under. Room for ${largestRoom}× does not prove the library would cope with a device ${largestRoom}× slower; that was not measured.`
+export const headroomHowToRead = `Each dashed headroom line is labeled with the room left under it: up to ${large}% load the main thread has ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, and under ${minimal}% ${bandRooms.minimal}. From ${minimal}% a point has ${bandRooms.saturated}: events wait in a queue and UI latency grows. The headroom lines read load alone: a point that lost events has ${bandRooms.saturated}, whatever headroom line it sits under. Room for ${largestRoom}× does not prove the library would cope with a device ${largestRoom}× slower; that was not measured.`
 
 export type TechnologyCells = {
   technology: string
   cells: readonly (CellStats | null)[]
 }
 
-function lostEventsUnderSaturation(stats: CellStats | null) {
+function lostEventsWithRoomLeft(stats: CellStats | null) {
   return (
     stats !== null &&
     stats.endLoadPercent !== null &&
@@ -38,8 +38,8 @@ function lostEventsUnderSaturation(stats: CellStats | null) {
 
 export function lostEventsRoomNote(rows: readonly TechnologyCells[], palette: Palette) {
   const labels = rows
-    .filter((row) => row.cells.some(lostEventsUnderSaturation))
+    .filter((row) => row.cells.some(lostEventsWithRoomLeft))
     .map((row) => palette.of(row.technology).label)
   if (labels.length === 0) return null
-  return `${listText(labels)} lost events below ${minimal}% load; a point that lost events has ${bandRooms.saturated}, whatever line it sits under.`
+  return `${listText(labels)} lost events below ${minimal}% load; a point that lost events has ${bandRooms.saturated}, whatever headroom line it sits under.`
 }

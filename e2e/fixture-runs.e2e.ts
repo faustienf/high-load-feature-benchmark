@@ -18,7 +18,7 @@ import type { BenchCapture, MessageOf } from './benchPage.ts'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 const configFile = fileURLToPath(new URL('../vite.config.ts', import.meta.url))
-const fixturePage = 'test/fixtures/run-page/index.html'
+const fixturePage = 'test/fixtures/runner-page/index.html'
 const previewHost = '127.0.0.1'
 const smallScenario = { users: '60', seconds: '6', rate: '100' }
 const deadlineTag = { tag: '@deadline' }
@@ -52,7 +52,7 @@ async function buildProductionFixturePage(outDir: string) {
 
 test.beforeAll(async () => {
   test.setTimeout(180_000)
-  const outDir = test.info().outputPath('fixture-run-page')
+  const outDir = test.info().outputPath('fixture-runner-page')
   await buildProductionFixturePage(outDir)
   const server = await preview({
     configFile,

@@ -12,10 +12,10 @@ const hiddenKey = 'hiddenTechnologies'
 const resultsParts = [
   '#glance',
   '#heatmap',
+  '#factor-profile',
   '#key-metrics',
-  '#users-count',
+  '#user-scaling',
   '#memory',
-  '#headroom',
   '#recomputes',
   '#internals',
   '#libraries',
@@ -25,7 +25,7 @@ const methodologyParts = [methodologyHero, '#repeats', '#measurement', '#severit
 const filterWidths = [1280, 390] as const
 
 function chipsOf(page: Page) {
-  return page.getByRole('list', { name: 'Libraries on the page' }).getByRole('button')
+  return page.getByRole('list', { name: 'Library filter' }).getByRole('button')
 }
 
 async function technologiesOnBar(page: Page) {
@@ -142,20 +142,24 @@ for (const width of filterWidths) {
   })
 }
 
-test('no library selected shows Show all on both pages', async ({ page }) => {
+test('with no library shown, both pages offer Show all', async ({ page }) => {
   const problems = collectPageProblems(page)
   await openSite(page, '/', 1280, 'light')
   const known = await technologiesOnBar(page)
   await page.getByRole('button', { name: /^Filter libraries/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Libraries' })
+  const sheet = page.getByRole('dialog', { name: 'Filter libraries' })
   await sheet.getByRole('button', { name: 'None', exact: true }).click()
   await sheet.getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByText('No libraries selected', { exact: true })).toBeVisible()
+  await expect(page.getByText('No libraries shown', { exact: true })).toBeVisible()
   await expect.poll(() => page.evaluate(chartCount)).toBe(0)
 
   await page.goto('/methodology/')
   await waitUntilSettled(page)
-  await expect(page.getByText('No libraries selected on the results page.')).toBeVisible()
+  await expect(
+    page
+      .locator(methodologyHero)
+      .getByText('No libraries shown: the library filter on the results page hides every library.'),
+  ).toBeVisible()
   await scrollThrough(page)
   expect(await page.getByRole('button', { name: 'Show all' }).count()).toBeGreaterThan(0)
 
@@ -219,7 +223,7 @@ test("a shared ?tech= link leaves the visitor's own choice alone", async ({ page
 type LibraryCells = Record<string, string[]>
 
 function readLibraryCells(technology: string): LibraryCells {
-  const noValue = '—'
+  const noValue = '–'
   const textOf = (element: Element | null | undefined) =>
     element instanceof HTMLElement ? element.innerText.replace(/\s+/g, ' ').trim() : ''
 

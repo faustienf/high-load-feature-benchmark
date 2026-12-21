@@ -34,9 +34,9 @@ import {
   limitLabelOf,
 } from './factorScales.ts'
 import { factorLabels, lowerCaseFactor } from './factorText.ts'
-import { lostText, percentText } from '../../format/numberText.ts'
+import { lostText } from '../../format/numberText.ts'
 import { exactSeverity, severityText } from '../../format/severityText.ts'
-import { deliveredShareOf } from './deliveredShare.ts'
+import { lostShareOf } from './lostShare.ts'
 
 export type JudgementPart = {
   label: string
@@ -285,7 +285,7 @@ function countedStep(reading: Reading) {
   if (reading.counted === null || reading.judgements.length < 2) return []
   const severities = reading.judgements.map((judgement) => exactSeverity(judgement.severity))
   const name = isLimit(reading.counted) ? 'the limit counts' : 'vs best counts'
-  return [`Lower of ${severities.join(' and ')}: ${name}`]
+  return [`Milder of ${severities.join(' and ')}: ${name}`]
 }
 
 function twoWaySteps(factor: CurrentFactor, reading: Reading, context: ReadoutContext) {
@@ -345,12 +345,14 @@ function partsOf(factor: CurrentFactor, reading: Reading | null): JudgementPart[
   return reading.judgements.some((judgement) => !isLimit(judgement)) ? parts : [...parts, alonePart]
 }
 
+const noReading = 'no reading'
+
 function lineOf(factor: CurrentFactor, block: ScoreBlock): FactorLine {
   const reading = block.readings[factor]
   return {
     factor,
     label: factorLabels[factor],
-    value: reading === null ? 'no data' : valueText(factor, reading),
+    value: reading === null ? noReading : valueText(factor, reading),
     severity: reading?.severity ?? null,
     isDeciding: block.decidingFactor === factor && reading !== null,
     parts: partsOf(factor, reading),
@@ -371,10 +373,10 @@ function hiddenText({ hiddenRuns, attempts }: CellIssues) {
 
 function notesOf(cell: ScoreCell, factors: readonly CurrentFactor[]) {
   const notes: string[] = []
-  const delivered = deliveredShareOf(cell)
+  const lost = lostShareOf(cell)
   const showsLostEvents = cell.state === 'measured' && factors.includes('lostEvents')
-  if (delivered !== null && !showsLostEvents) {
-    notes.push(`${percentText(delivered)} of events delivered (median)`)
+  if (lost !== null && !showsLostEvents) {
+    notes.push(`${lostText(lost)} of events lost (median)`)
   }
   if (cell.state !== 'timedOut' && cell.issues.failedRuns > 0) notes.push(timedOutText(cell.issues))
   if (cell.state !== 'hidden' && cell.issues.hiddenRuns > 0) notes.push(hiddenText(cell.issues))
@@ -397,10 +399,10 @@ function verdictOf(
       ? `Block ${printed}, every factor is fine`
       : `Block ${printed}, set by ${lowerCaseFactor(deciding.factor)}`
   }
-  if (lines.some((line) => line.value !== 'no data')) {
+  if (lines.some((line) => line.value !== noReading)) {
     return 'No other library to compare with'
   }
-  return 'No data for the factors that are on'
+  return 'No readings for the factors that are on'
 }
 
 function blockFormulaOf(lines: readonly FactorLine[], block: ScoreBlock) {

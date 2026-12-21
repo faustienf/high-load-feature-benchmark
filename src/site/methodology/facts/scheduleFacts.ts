@@ -12,9 +12,9 @@ import { periodicStream } from './streamPeriods.ts'
 
 export { periodMsOf } from './streamPeriods.ts'
 
-export type EventGroup = 'score' | 'board' | 'app'
+export type EventGroup = 'score' | 'board' | 'feature'
 
-export const eventGroups: readonly EventGroup[] = ['score', 'board', 'app']
+export const eventGroups: readonly EventGroup[] = ['score', 'board', 'feature']
 
 export type GroupCounts = Readonly<Record<EventGroup, number>> & { total: number }
 
@@ -46,7 +46,7 @@ function ticksOf(scenario: Scenario): readonly Tick[] {
 
 function groupOf(stream: StreamName): EventGroup {
   if (stream === 'score') return 'score'
-  return appStreams.has(stream) ? 'app' : 'board'
+  return appStreams.has(stream) ? 'feature' : 'board'
 }
 
 function completesBy(tick: Tick, durationMs: number) {
@@ -54,7 +54,7 @@ function completesBy(tick: Tick, durationMs: number) {
 }
 
 function emptyGroups() {
-  return { score: 0, board: 0, app: 0, total: 0 }
+  return { score: 0, board: 0, feature: 0, total: 0 }
 }
 
 function emptyTypeCounts(): Record<EventType, number> {
@@ -81,11 +81,11 @@ export function eventCountsOf(scenario: Scenario): RunEventCounts {
     groups[groupOf(tick.stream)] += 1
     byType[tick.stream] += 1
     if (completesBy(tick, scenario.durationMs)) {
-      groups.app += 1
+      groups.feature += 1
       byType.requestDone += 1
     }
   }
-  groups.total = groups.score + groups.board + groups.app
+  groups.total = groups.score + groups.board + groups.feature
   return { ...groups, byType, requestsInFlightAtEnd: byType.requestStart - byType.requestDone }
 }
 
@@ -113,7 +113,7 @@ export function eventsPerSecondOf(scenario: Scenario): readonly SecondCounts[] {
   }
   for (const tick of ticksOf(scenario)) {
     add(tick.atMs, groupOf(tick.stream))
-    if (completesBy(tick, scenario.durationMs)) add(tick.atMs + requestDurationMs, 'app')
+    if (completesBy(tick, scenario.durationMs)) add(tick.atMs + requestDurationMs, 'feature')
   }
   secondsCache.set(key, buckets)
   return buckets

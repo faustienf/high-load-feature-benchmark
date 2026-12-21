@@ -21,7 +21,7 @@ import { blockDomId, factorPipsOf, legendNeedsOf } from './heatmapLook.ts'
 import type { BlockReadout, ReadoutContext } from './blockReadout.ts'
 import { readBlock, readoutLineCount } from './blockReadout.ts'
 import { ColorBy } from './ColorBy.tsx'
-import { selectionText } from './factorText.ts'
+import { factorSelectionScope, selectionText } from './factorText.ts'
 import { FormulaDetails } from './FormulaDetails.tsx'
 import { HeatLegend } from './HeatLegend.tsx'
 import type { BlockAddress } from './heatmapRequest.ts'
@@ -219,8 +219,8 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
     fallbackScale === undefined ? null : resolveAddress(request, shape, fallbackScale)
   const lead = (
     <>
-      <MethodLink to="blocks">{blockSeconds}-second blocks</MethodLink> of one run per library. Each
-      block is a bar whose height and color follow its worst factor.
+      <MethodLink to="blocks">{blockSeconds}-second blocks</MethodLink> of the details run of each
+      library and scale. Each block is a bar whose height and color follow its worst factor.
     </>
   )
 
@@ -233,7 +233,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
         actions={cpuControl}
       >
         <EmptyState title="No blocks for the libraries shown">
-          None of the selected libraries has runs in this scenario.
+          None of the libraries shown has runs in this scenario.
         </EmptyState>
       </ResultsSection>
     )
@@ -333,7 +333,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
               isLive={!isDragging && !isBlockFocused}
             />
             <p className="text-xs text-ink-muted">
-              Colored and scored by {selectionText(factors)}, the same as At a glance. Tap or drag
+              Colored and scored by {selectionText(factors)}. {factorSelectionScope} Tap or drag
               along a strip, or use the arrow keys, to read a block.
             </p>
           </div>

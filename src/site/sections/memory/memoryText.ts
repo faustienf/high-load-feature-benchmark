@@ -4,7 +4,7 @@ import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
 import type { NameOf, ShownValue } from '../blocks/blockText.ts'
 import { namedScalesText, noFigure, noReading, scaleRunText } from '../blocks/blockText.ts'
-import { usersText } from '../usersCount/userCountText.ts'
+import { usersText } from '../userScaling/userCountText.ts'
 import type {
   ComponentCostRow,
   GridAtCpu,
@@ -101,8 +101,8 @@ export function heapUnmeasuredNote(grid: StatsByScale) {
   const cells = cellsOf(grid)
   if (cells.some((stats) => stats.mountHeapMb !== null)) return null
   return cells.some((stats) => stats.mountHeapMeasuredRuns > 0)
-    ? 'Not shown: every memory reading was zero or below, so the measurement failed.'
-    : 'Not measured: the browser gave no memory readings (Chrome needs --js-flags=--expose-gc and --enable-precise-memory-info).'
+    ? 'Not shown: every heap reading was zero or below, so the measurement failed.'
+    : 'Not measured: the browser gave no heap readings (Chrome needs --js-flags=--expose-gc and --enable-precise-memory-info).'
 }
 
 export function heapExclusionNote(grid: StatsByScale, technologies: readonly string[]) {
@@ -110,7 +110,7 @@ export function heapExclusionNote(grid: StatsByScale, technologies: readonly str
   const excluded = cells.reduce((sum, stats) => sum + stats.mountHeapExcludedRuns, 0)
   const measured = cells.reduce((sum, stats) => sum + stats.mountHeapMeasuredRuns, 0)
   if (excluded === 0) return null
-  return `Left out as failed readings: ${excluded} of ${measured}.`
+  return `Left out as failed heap readings: ${excluded} of ${measured}.`
 }
 
 function namesOf(rows: readonly ComponentCostRow[], nameOf: NameOf) {
@@ -160,7 +160,7 @@ export function componentCostNotes(
   }
   const withoutReading = rows.filter(({ readings }) => readings.length === 0)
   if (withoutReading.length > 0) {
-    notes.push(`No memory reading for ${namesOf(withoutReading, nameOf)}.`)
+    notes.push(`No heap reading for ${namesOf(withoutReading, nameOf)}.`)
   }
   const format = memoryFormatOf(grid)
   for (const row of rows) {

@@ -20,7 +20,7 @@ import { loadPass } from '../../src/results/loadPass.ts'
 import type { Pass } from '../../src/results/passTypes.ts'
 import { machineWordsOf, requireNoMachineWords } from '../../src/results/privateText.ts'
 import { PassFormatError } from '../../src/results/shapeChecks.ts'
-import { validateLabPass, validatePass } from '../../src/results/validatePass.ts'
+import { validateRunPass, validatePass } from '../../src/results/validatePass.ts'
 import type { ValidationOptions } from '../../src/results/validatePass.ts'
 import { publishPasses } from '../../src/site/data/publishPasses.ts'
 import { passDefects, publishedPlaceDefects } from '../fixtures/passes/defects.ts'
@@ -207,17 +207,17 @@ describe('machine words', () => {
   })
 })
 
-describe('validateLabPass', () => {
+describe('validateRunPass', () => {
   it('rejects the published legacy pass and a bench pass, each with its own message', () => {
-    expect(errorOf(() => validateLabPass(JSON.parse(legacyText)))).toEqual({
+    expect(errorOf(() => validateRunPass(JSON.parse(legacyText)))).toEqual({
       path: 'pass',
       message:
-        'pass: this is the published legacy pass; This device takes only results measured in the lab',
+        'pass: this is the published legacy pass; This device takes only results measured on the Run page',
     })
-    expect(errorOf(() => validateLabPass(soundPassJson()))).toEqual({
+    expect(errorOf(() => validateRunPass(soundPassJson()))).toEqual({
       path: 'pass.harness',
       message:
-        'pass.harness: this is a bench pass of pnpm bench; This device takes only results measured in the lab',
+        'pass.harness: this is a bench pass of pnpm bench; This device takes only results measured on the Run page',
     })
   })
 
@@ -226,7 +226,7 @@ describe('validateLabPass', () => {
     const runOfOtherScale = passDefects.find(({ defect }) => defect === 'a run of another scale')
     if (runOfOtherScale === undefined) throw new Error('the defects have no run of another scale')
     runOfOtherScale.inject(json)
-    expect(errorOf(() => validateLabPass(json)).path).toBe('pass.harness')
+    expect(errorOf(() => validateRunPass(json)).path).toBe('pass.harness')
   })
 })
 
@@ -255,19 +255,19 @@ describe('published passes folder', () => {
 })
 
 describe('workload fingerprint', () => {
-  it('covers the run page, its entry, its HTML, its stylesheets, the theme boot script and the build config', () => {
+  it('covers the runner page, its entry, its HTML, its stylesheets, the theme boot script and the build config', () => {
     const files = workloadFiles(repoRoot)
     for (const file of [
-      'src/run/StatusBar.tsx',
-      'src/run/BoardScaler.tsx',
-      'src/run/runSession.ts',
-      'src/run/progressStore.ts',
-      'src/entries/run.tsx',
-      'run/index.html',
+      'src/runner/StatusBar.tsx',
+      'src/runner/BoardScaler.tsx',
+      'src/runner/runSession.ts',
+      'src/runner/progressStore.ts',
+      'src/entries/runner.tsx',
+      'runner/index.html',
       'scripts/vite-theme-boot.ts',
       'vite.config.ts',
       'scripts/react-compiler-options.ts',
-      'src/styles/run.css',
+      'src/styles/runner.css',
       'src/styles/tokens.css',
       'src/styles/meters.css',
       'src/harness/runner/createRunner.ts',
@@ -320,15 +320,15 @@ describe('pnpm results:check', () => {
     expect(status).toBe(1)
   })
 
-  it('rejects a lab pass and an experiment in results/passes', () => {
-    const lab = currentSoundJson((json) => {
+  it('rejects a Run page pass and an experiment in results/passes', () => {
+    const runPagePass = currentSoundJson((json) => {
       json.harness = 'lab'
       json.environment = { ...(json.environment as object), flags: [], cpuRatios: {} }
       json.scenarios = (json.scenarios as unknown[]).slice(0, 1)
     })
-    const labCheck = runCheck(publishedCopyWith('lab', soundId, lab))
-    expect(labCheck.output).toContain('results/passes takes only pnpm bench passes, not lab')
-    expect(labCheck.status).toBe(1)
+    const runPageCheck = runCheck(publishedCopyWith('run-page', soundId, runPagePass))
+    expect(runPageCheck.output).toContain('results/passes takes only pnpm bench passes, not lab')
+    expect(runPageCheck.status).toBe(1)
     const phone = currentSoundJson((json) => {
       json.environment = { ...(json.environment as object), viewport: { width: 390, height: 844 } }
     })

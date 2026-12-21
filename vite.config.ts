@@ -21,7 +21,7 @@ const reactCompiler = {
   },
 }
 
-const pages = ['index', 'methodology/index', 'lab/index', 'run/index']
+const pages = ['index', 'methodology/index', 'run/index', 'runner/index']
 
 export default defineConfig({
   define: {
@@ -31,7 +31,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompiler] }),
     tailwindcss(),
-    themeBootScript({ path: '/run/index.html', lightModes: ['lab', 'embed', 'count'] }),
+    themeBootScript({ path: '/runner/index.html', lightModes: ['top', 'embed', 'count'] }),
   ],
   build: {
     rolldownOptions: {

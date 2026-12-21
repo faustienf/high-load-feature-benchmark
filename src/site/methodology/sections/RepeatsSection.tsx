@@ -13,7 +13,7 @@ export function RepeatsSection() {
   return (
     <MethodSection
       section={methodologySections.repeats}
-      takeaway={`Every number is the median of ${defaultRepeats} runs, and one run per cell keeps the per-second detail. Timings move between runs; counts do not.`}
+      takeaway={`Numbers are the medians of the counted runs, ${defaultRepeats} runs per cell, and the details run of each cell keeps the per-second detail. Timings move between runs; counts do not.`}
     >
       <KeyFacts label="How runs become numbers">
         <KeyFact term="Runs">

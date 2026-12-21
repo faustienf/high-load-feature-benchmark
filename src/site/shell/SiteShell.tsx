@@ -4,7 +4,7 @@ import { panelFrames, panelTintAt } from '../ui/panelTint.ts'
 import { PlayIcon } from '../ui/icons.tsx'
 import { StatusLine } from './StatusLine.tsx'
 
-export type SitePage = 'results' | 'methodology' | 'lab'
+export type SitePage = 'results' | 'methodology' | 'run'
 
 const base = import.meta.env.BASE_URL
 
@@ -19,9 +19,9 @@ const links: readonly PageLink[] = [
   { page: 'results', label: 'Results', href: base },
   { page: 'methodology', label: 'Methodology', href: `${base}methodology/` },
   {
-    page: 'lab',
+    page: 'run',
     label: 'Run',
-    href: `${base}lab/`,
+    href: `${base}run/`,
     icon: <PlayIcon className="size-3.5 shrink-0" />,
   },
 ]
@@ -85,7 +85,7 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
       >
         {children}
       </main>
-      <StatusLine isPinned={page !== 'lab'} />
+      <StatusLine isPinned={page !== 'run'} />
     </div>
   )
 }

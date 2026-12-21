@@ -73,12 +73,12 @@ function isSameApp(first: AppSize, second: AppSize) {
   )
 }
 
-function scaledApp(app: AppSize, factor: number): AppSize {
+function scaledApp(app: AppSize, fromScale: number, toScale: number): AppSize {
   return {
     ...app,
-    features: app.features * factor,
-    subscriptions: app.subscriptions * factor,
-    sideEffects: app.sideEffects * factor,
+    features: (app.features * toScale) / fromScale,
+    subscriptions: (app.subscriptions * toScale) / fromScale,
+    sideEffects: (app.sideEffects * toScale) / fromScale,
   }
 }
 
@@ -120,13 +120,13 @@ function loadSentences(shown: readonly ScaleColumns[], nameOf: NameOf) {
     last !== undefined &&
     lastApp !== null &&
     shared.every(
-      ({ scale, app }) => app !== null && isSameApp(app, scaledApp(base, scale / first.scale)),
+      ({ scale, app }) => app !== null && isSameApp(app, scaledApp(base, first.scale, scale)),
     )
   ) {
     if (first.scale === 1) return [`Each app scale adds ${appLoadText(base)}.`]
-    const [features, subscriptions, sideEffects] = loadNumbers(lastApp)
+    const perScale = listText(loadNumbers(scaledApp(base, first.scale, 1)))
     return [
-      `Scale ${first.scale} puts ${appLoadText(base)}; each further scale adds as many again, up to ${features}, ${subscriptions} and ${sideEffects} at scale ${last.scale}.`,
+      `Scale ${first.scale} puts ${appLoadText(base)}; each further scale adds ${perScale}, up to ${listText(loadNumbers(lastApp))} at scale ${last.scale}.`,
     ]
   }
   const agreed = shared.flatMap(({ scale, app }) => (app === null ? [] : [{ scale, app }]))

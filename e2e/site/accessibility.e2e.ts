@@ -25,13 +25,13 @@ type TargetReport = {
 const inlineTargetsInText: Readonly<Record<SitePath, readonly string[]>> = {
   '/': [],
   '/methodology/': [],
-  '/lab/': [],
+  '/run/': [],
 }
 
 const hasToolbar: Readonly<Record<SitePath, boolean>> = {
   '/': true,
   '/methodology/': true,
-  '/lab/': false,
+  '/run/': false,
 }
 
 async function blockingViolationsOf(page: Page) {
@@ -181,10 +181,7 @@ for (const width of axeWidths) {
   }) => {
     const problems = collectPageProblems(page)
     await openSite(page, '/', width, 'light')
-    const chip = page
-      .getByRole('list', { name: 'Libraries on the page' })
-      .getByRole('button')
-      .nth(1)
+    const chip = page.getByRole('list', { name: 'Library filter' }).getByRole('button').nth(1)
     await chip.click()
     await expect(chip).toHaveAttribute('aria-pressed', 'false')
     const filterButton = page.getByRole('button', { name: /^Filter \d+\/\d+ libraries, / })

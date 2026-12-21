@@ -64,7 +64,7 @@ function consecutiveRuns(
   return runs
 }
 
-const shortestSpokenSpan = 3
+const shortestNamedSpan = 3
 
 export function scaleRunText(scales: readonly number[], allScales: readonly number[]) {
   const ordered = allScales.filter((scale) => scales.includes(scale))
@@ -81,8 +81,8 @@ export function namedScalesText(scales: readonly number[], allScales: readonly n
   ).flatMap((run) => {
     const first = run[0]
     const last = run.at(-1)
-    return run.length >= shortestSpokenSpan && first !== undefined && last !== undefined
-      ? [`${first} to ${last}`]
+    return run.length >= shortestNamedSpan && first !== undefined && last !== undefined
+      ? [`${first}–${last}`]
       : run.map(String)
   })
   return `scales ${listText(items)}`
@@ -110,6 +110,13 @@ export function scaleSpanText(allScales: readonly number[]) {
     : `scales${noBreakSpace}${first}${noBreakSpace}→${noBreakSpace}${last}`
 }
 
+export function scaleRangeText(allScales: readonly number[]) {
+  const first = allScales[0]
+  const last = allScales.at(-1)
+  if (first === undefined || last === undefined) return 'no scales'
+  return first === last ? `scale ${first}` : `scales ${first}–${last}`
+}
+
 export function captionScalesText(allScales: readonly number[]) {
   const [only] = allScales
   return allScales.length === 1 && only !== undefined ? `at scale ${only}` : 'at each app scale'
@@ -135,7 +142,7 @@ export function missingRunNotes(
     const name = nameOf(technology)
     return [
       ...(noRuns.length === 0 ? [] : [`${name} has no runs ${whereText(noRuns)}.`]),
-      ...(noDetails.length === 0 ? [] : [`${name} saved no run details ${whereText(noDetails)}.`]),
+      ...(noDetails.length === 0 ? [] : [`${name} saved no details run ${whereText(noDetails)}.`]),
     ]
   })
 }

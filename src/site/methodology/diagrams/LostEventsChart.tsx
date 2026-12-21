@@ -244,7 +244,8 @@ export function LostEventsChart({ data, palette, technologies }: LostEventsChart
             </p>
             <p className="text-ink-muted">
               At the deadline <LibraryName technology={technology} /> had delivered{' '}
-              {percentText(backlog.deliveredShare * percent)} in this run; median of runs:{' '}
+              {percentText(backlog.deliveredShare * percent)} in this run; median of the counted
+              runs:{' '}
               {backlog.medianLostPercent === null
                 ? '–'
                 : `${lostText(backlog.medianLostPercent)} lost`}

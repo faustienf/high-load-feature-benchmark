@@ -45,7 +45,7 @@ describe('run spread', () => {
     expect(atSlowed === null ? null : fixedRatioText(atSlowed.worstRatio)).toBe('×2.94')
   })
 
-  it('plots every run against its library’s fastest run and marks the median one', () => {
+  it('plots every run against its library’s fastest run and marks the details run', () => {
     const rows = spreadRowsAt(fullSpeed, fullSpeed.technologies, 1)
     expect(rows.map((row) => row.technology)).toEqual(fullSpeed.technologies)
     for (const row of rows) {
@@ -59,7 +59,7 @@ describe('run spread', () => {
     expect(reatom === undefined ? null : fixedRatioText(reatom.spread)).toBe('×1.09')
   })
 
-  it('prints the spread of every library in one format, whatever the filter shows', () => {
+  it('prints the spread of every library in one format, whatever the library filter shows', () => {
     const format = spreadFormatOf(fullSpeed, 1)
     const shown = spreadRowsAt(fullSpeed, ['reatom'], 1)
     expect(shown.map((row) => format(row.spread))).toEqual(['×1.09'])
@@ -86,7 +86,7 @@ describe('run spread', () => {
 })
 
 describe('lost events', () => {
-  it('reads the delivered share of the details run and the median loss', () => {
+  it('reads the delivered share of the details run and the median lost events', () => {
     const backlog = backlogOf(slowed, 'reatom', 1)
     expect(roundedPercent(backlog === null ? null : backlog.deliveredShare * 100)).toBe(79)
     expect(roundedPercent(backlog?.medianLostPercent ?? null)).toBe(21)
@@ -101,7 +101,7 @@ describe('lost events', () => {
   })
 })
 
-describe('two judgements', () => {
+describe('two judgments', () => {
   function pickedBlock(
     data: typeof fullSpeed,
     factor: 'load' | 'uiLatency',

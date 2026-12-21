@@ -181,8 +181,7 @@ export function RunSpread({ scenarios, palette, technologies, cpuOptions }: RunS
       {noise === null ? null : <NoiseLine noise={noise} cpu={cpu} />}
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         Event time of each counted run at scale {scale} as a multiple of the library’s fastest run,
-        numbered in the order they ran; right: slowest ÷ fastest. Filled: the details run, the
-        median one.
+        numbered in the order they ran; right: slowest ÷ fastest. Filled: the details run.
       </figcaption>
     </figure>
   )

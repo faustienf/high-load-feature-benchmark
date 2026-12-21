@@ -8,22 +8,22 @@ import { Panel } from '../ui/Panel.tsx'
 import { TextLink } from '../ui/TextLink.tsx'
 import { savedRangeText } from '../format/dateText.ts'
 import { countText } from '../format/numberText.ts'
+import { fileSizeText } from '../sections/aboutData/dataFacts.ts'
 
-const kilobytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
-
-const bytesPerKilobyte = 1000
-
-function rangeText(values: readonly number[]) {
-  const first = values.at(0)
-  const last = values.at(-1)
-  if (first === undefined || last === undefined) return ''
-  return first === last ? String(first) : `${first}–${last}`
+function scalesText(scales: readonly number[]) {
+  const first = scales.at(0)
+  const last = scales.at(-1)
+  if (first === undefined || last === undefined) return 'no scales'
+  return first === last ? `scale ${first}` : `scales ${first}–${last}`
 }
 
 function scenarioText({ scenario, scales, runsPerCell }: ScenarioEntry) {
-  const cpu = scenario.cpuSlowdown === 1 ? '' : `, CPU ×${scenario.cpuSlowdown}`
-  const scaleWord = scales.length === 1 ? 'scale' : 'scales'
-  return `${countText(scenario.userCount)} users${cpu}: ${scaleWord} ${rangeText(scales)}, ${runsPerCell} runs per cell`
+  return [
+    `${countText(scenario.userCount)} users`,
+    `CPU ×${scenario.cpuSlowdown}`,
+    scalesText(scales),
+    `${runsPerCell} runs per cell`,
+  ].join(' · ')
 }
 
 function Fact({ term, children }: { term: string; children: ReactNode }) {
@@ -67,7 +67,7 @@ function PassCard({ pass }: { pass: PublishedPass }) {
           download
           className="inline-flex min-h-8 items-center text-sm"
         >
-          Download the whole pass ({kilobytes.format(whole.bytes / bytesPerKilobyte)} kB of JSON)
+          Download the whole pass ({fileSizeText(whole.bytes)} of JSON)
         </TextLink>
       )}
     </Panel>

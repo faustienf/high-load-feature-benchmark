@@ -2,6 +2,7 @@ import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { inShownOrder } from '../../data/factorOrder.ts'
 import { listText } from '../../format/listText.ts'
+import { resultsSections } from '../../results/resultsSections.ts'
 
 export const factorLabels: Readonly<Record<CurrentFactor, string>> = {
   eventTime: 'Event time',
@@ -30,3 +31,7 @@ export function factorCountText(count: number) {
 export function selectionText(factors: readonly CurrentFactor[]) {
   return factors.length === factorTotal ? factorCountText(factorTotal) : factorList(factors)
 }
+
+const { glance, heatmap, factorProfile } = resultsSections
+
+export const factorSelectionScope = `One factor selection drives the Scores of ${glance.title}, the ${heatmap.title} and ${factorProfile.title}.`

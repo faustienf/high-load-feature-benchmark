@@ -101,7 +101,7 @@ if (sourceId !== undefined && source === undefined) {
 }
 if (sourceId === referenceTechnology) {
   stop(
-    '--from reference copies hand-written input comparison, which docs/fairness.md allows only in the baseline; copy a library port instead',
+    '--from reference copies hand-written input comparison, which docs/fairness.md allows only in the Reference port; copy a library port instead',
   )
 }
 const requested = (values.packages ?? '')

@@ -28,7 +28,7 @@ const loading = { status: 'loading' } as const
 
 const noPass = { status: 'error', message: 'No published pass yet.' } as const
 
-const noScenario = { status: 'error', message: 'The pass has no default scenario here.' } as const
+const noScenario = { status: 'error', message: 'This pass has no runs yet.' } as const
 
 export function useShownPass(): Loadable<ShownPass> {
   const index = useDataIndex()

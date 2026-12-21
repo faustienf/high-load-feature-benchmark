@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
+import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { TextLink } from '../../ui/TextLink.tsx'
 import { ViewSwitch } from '../../ui/ViewSwitch.tsx'
 import { secondsText } from '../facts/describe.ts'
@@ -56,12 +57,12 @@ const measures: Readonly<Record<Measure, MeasureLook>> = {
     anchor: anchors.uiLatency,
   },
   load: {
-    label: 'Load',
+    label: 'Main-thread load',
     shortLabel: 'Load',
-    linkText: 'How load is measured',
+    linkText: 'How main-thread load is measured',
     from: 2,
     to: 7,
-    text: `The same windows, added up per second. Read over the last ${endLoadWindowSeconds} s.`,
+    text: `The same windows, added up per second. The Score takes the mean of each ${blockSeconds}-s block; the results charts read the last ${endLoadWindowSeconds} s.`,
     anchor: anchors.mainThreadLoad,
   },
   lostEvents: {
@@ -70,7 +71,7 @@ const measures: Readonly<Record<Measure, MeasureLook>> = {
     linkText: 'How lost events are counted',
     from: 1,
     to: 1,
-    text: `Events still queued ${secondsText(deadlineAfterScheduleMs)} after the schedule ends.`,
+    text: `Events still queued ${secondsText(deadlineAfterScheduleMs)} after the schedule ends. The longest time any event spent queued is the run’s Longest wait.`,
     anchor: anchors.deliveredShare,
   },
   counts: {

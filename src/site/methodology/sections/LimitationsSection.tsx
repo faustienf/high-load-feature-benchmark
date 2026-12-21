@@ -12,14 +12,14 @@ type Limitation = { name: string; body: ReactNode }
 const limitations: readonly Limitation[] = [
   {
     name: 'A stress test',
-    body: `${defaultScenario.endScoreRate} score events a second plus app traffic is far denser than most products.`,
+    body: `A peak of ${defaultScenario.endScoreRate} score events a second, on top of the other board events and the feature events, is far denser than the traffic of most products.`,
   },
   {
     name: 'One machine, one browser',
     body: 'Desktop Chrome on one laptop; other engines, phones and heat may reorder libraries.',
   },
   {
-    name: 'Load is a lower bound',
+    name: 'Main-thread load is a lower bound',
     body: (
       <>
         It counts only the <TextLink href={`#${anchors.mainThreadLoad}`}>event windows</TextLink>.
@@ -35,7 +35,7 @@ const limitations: readonly Limitation[] = [
     body: 'Derive time is approximate; short event times are averages of many readings.',
   },
   {
-    name: 'Block load and latency: one run',
+    name: 'Block load and UI latency: one run',
     body: (
       <>
         Each heatmap block takes them from the{' '}

@@ -342,7 +342,7 @@ describe('heap per component with missing or odd data', () => {
     ])
   })
 
-  it('names a library with no memory reading', () => {
+  it('names a library with no heap reading', () => {
     const noHeap = withoutHeapAt(base, 'zustand', [1, 2, 3, 4])
     const noHeapRows = componentCostRowsOf(noHeap, technologies)
     expect(figureValue(rowOf('zustand', noHeapRows), format)).toEqual({
@@ -351,11 +351,11 @@ describe('heap per component with missing or odd data', () => {
       isNegative: false,
     })
     expect(componentCostNotes(noHeap, noHeapRows, technologies, nameOf)).toEqual([
-      'No memory reading for Zustand.',
+      'No heap reading for Zustand.',
     ])
   })
 
-  it('says in the cell and in a note how many readings were left out', () => {
+  it('says in the cell and in a note how many heap readings were left out', () => {
     const excluded = withCellOf(base, 'reatom', [1], (stats) => ({
       ...stats,
       mountHeapExcludedRuns: 1,
@@ -367,10 +367,12 @@ describe('heap per component with missing or odd data', () => {
     expect(cardDeviationTexts(rowOf('reatom', excludedRows), format)).toEqual([
       'scale 1: 1 run left out',
     ])
-    expect(heapExclusionNote(excluded, technologies)).toBe('Left out as failed readings: 1 of 84.')
+    expect(heapExclusionNote(excluded, technologies)).toBe(
+      'Left out as failed heap readings: 1 of 84.',
+    )
     expect(heapExclusionNote(excluded, ['zustand'])).toBeNull()
     expect(componentCostNotes(excluded, excludedRows, technologies, nameOf)).toEqual([
-      'Left out as failed readings: 1 of 84.',
+      'Left out as failed heap readings: 1 of 84.',
     ])
     const allLeftOut = withCellOf(base, 'reatom', [1], (stats) => ({
       ...stats,
@@ -437,7 +439,7 @@ describe('heap per component with missing or odd data', () => {
     expect(stepsSentence(steadyStepsText(steps, format.kilobytes))).toBe('steps −0.3 to 1.2 KB')
   })
 
-  it('says whether the memory failed or was not measured', () => {
+  it('says whether the heap readings failed or were not measured', () => {
     const unmeasured = withCells(base, (stats) => ({
       ...stats,
       mountHeapMb: null,
@@ -449,10 +451,10 @@ describe('heap per component with missing or odd data', () => {
       mountHeapMeasuredRuns: 3,
     }))
     expect(heapUnmeasuredNote(unmeasured)).toBe(
-      'Not measured: the browser gave no memory readings (Chrome needs --js-flags=--expose-gc and --enable-precise-memory-info).',
+      'Not measured: the browser gave no heap readings (Chrome needs --js-flags=--expose-gc and --enable-precise-memory-info).',
     )
     expect(heapUnmeasuredNote(failed)).toBe(
-      'Not shown: every memory reading was zero or below, so the measurement failed.',
+      'Not shown: every heap reading was zero or below, so the measurement failed.',
     )
     expect(heapUnmeasuredNote(base)).toBeNull()
   })
@@ -473,7 +475,7 @@ describe('heap per component with missing or odd data', () => {
     ])
   })
 
-  it('keeps bars and digits when the filter hides a library', () => {
+  it('keeps bars and digits when the library filter hides a library', () => {
     const shown = technologies.filter((technology) => technology !== 'tanstack-query')
     const shownRows = componentCostRowsOf(base, shown)
     expect(shownRows.map(({ technology }) => technology)).not.toContain('tanstack-query')

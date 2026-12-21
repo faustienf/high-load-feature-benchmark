@@ -114,10 +114,10 @@ function judgementLine(
 }
 
 function countedLine(reading: Reading) {
-  if (reading.counted === null) return null
-  return isLimit(reading.counted)
-    ? 'The milder one counts: the limit'
-    : 'The milder one counts: vs best'
+  if (reading.counted === null || reading.judgements.length < 2) return null
+  const severities = reading.judgements.map((judgement) => exactSeverity(judgement.severity))
+  const counted = isLimit(reading.counted) ? 'the limit counts' : 'vs best counts'
+  return `Milder of ${severities.join(' and ')}: ${counted}`
 }
 
 function exploreTwoWay(
@@ -269,14 +269,14 @@ export function SeverityExplorer() {
         {isTwoWay ? (
           <label className="block text-xs text-ink-muted">
             <span>
-              Lowest {lowerCaseFactor(factor)} in the block:{' '}
+              Best {lowerCaseFactor(factor)} in the block:{' '}
               <span className="font-bold whitespace-nowrap text-ink">
                 {format(Math.min(best, value))}
               </span>
             </span>
             <Slider
               step={bestStep}
-              label={`Lowest ${lowerCaseFactor(factor)} in the block`}
+              label={`Best ${lowerCaseFactor(factor)} in the block`}
               valueText={format(Math.min(best, value))}
               describedBy={readoutId}
               onStep={setBestStep}
@@ -313,7 +313,7 @@ export function SeverityExplorer() {
         Drag the slider: the ticks are the five anchors, from 0 to {maxSeverity}; Shift with an
         arrow key jumps to the next one.{' '}
         {isTwoWay
-          ? 'The second slider sets the lowest value in the block; the milder of the two judgements counts.'
+          ? 'The second slider sets the block’s best value; the milder of the two judgments counts.'
           : null}
       </figcaption>
     </figure>

@@ -2,17 +2,17 @@ import { listText } from '../../format/listText.ts'
 import { severityText } from '../../format/severityText.ts'
 import { heatChipFor } from '../../palette/heat.ts'
 import { lowerCaseFactor } from './factorText.ts'
-import { emptyPipLook, scoredPipLook, unreadPipLook } from './factorPipLooks.ts'
+import { emptyPipLook, scoredPipLook, untimedPipLook } from './factorPipLooks.ts'
 import type { FactorPip } from './heatmapLook.ts'
 
 function pipLookOf(pip: FactorPip) {
   switch (pip.state) {
     case 'scored':
       return scoredPipLook
-    case 'unread':
-      return unreadPipLook
+    case 'untimed':
+      return untimedPipLook
     case 'off':
-    case 'unjudged':
+    case 'unscored':
       return emptyPipLook
   }
 }
@@ -22,9 +22,9 @@ function pipText(pip: FactorPip) {
   switch (pip.state) {
     case 'scored':
       return `${name} ${severityText(pip.severity)}`
-    case 'unread':
+    case 'untimed':
       return `${name} not timed`
-    case 'unjudged':
+    case 'unscored':
       return `${name} not scored`
     case 'off':
       return `${name} off`

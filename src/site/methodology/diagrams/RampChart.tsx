@@ -22,12 +22,12 @@ import {
 const groupLooks: Readonly<
   Record<EventGroup, { label: string; shortLabel: string; swatch: string }>
 > = {
-  score: { label: 'Score', shortLabel: 'score', swatch: 'bg-accent' },
-  board: { label: 'Other board', shortLabel: 'board', swatch: 'bg-ink' },
-  app: { label: 'App', shortLabel: 'app', swatch: 'bg-ink-muted' },
+  score: { label: 'Board: score', shortLabel: 'score', swatch: 'bg-accent' },
+  board: { label: 'Board: other', shortLabel: 'other', swatch: 'bg-ink' },
+  feature: { label: 'Feature', shortLabel: 'feature', swatch: 'bg-ink-muted' },
 }
 
-const stackOrder: readonly EventGroup[] = ['score', 'board', 'app']
+const stackOrder: readonly EventGroup[] = ['score', 'board', 'feature']
 
 const phases = filterPhasesOf(defaultScenario)
 
@@ -72,7 +72,9 @@ function windowsOf(second: SecondCounts) {
   const { startMs, endMs } = secondSpan(second)
   const names: string[] = []
   if (startMs < eventTimeWindowMs) names.push('Event-time window')
-  if (endMs > durationMs - endLoadWindowSeconds * millisecondsPerSecond) names.push('Load window')
+  if (endMs > durationMs - endLoadWindowSeconds * millisecondsPerSecond) {
+    names.push('End-load window')
+  }
   return names
 }
 
@@ -229,7 +231,7 @@ function WindowLabels() {
   return (
     <div aria-hidden="true" className="relative mb-1 h-4 text-[0.6875rem] leading-4 text-ink-muted">
       <span className="absolute left-0">Event time</span>
-      <span className="absolute right-0">Load</span>
+      <span className="absolute right-0">End load</span>
     </div>
   )
 }
@@ -353,7 +355,8 @@ export function RampChart() {
         <p>
           Events per second, straight from the schedule. Drag across the bars or use the arrow keys.
           Shaded: the first {eventTimeWindowMs / millisecondsPerSecond} s (event time) and the last{' '}
-          {endLoadWindowSeconds} s (main-thread load). Numbered strip: the filter phases.
+          {endLoadWindowSeconds} s (end load, the main-thread load the results charts show).
+          Numbered strip: the filter phases.
         </p>
         <PhaseList />
       </figcaption>

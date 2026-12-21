@@ -28,7 +28,7 @@ export function blockFaceOf(cell: ScoreCell | null, blockIndex: number): BlockFa
 }
 
 export type FactorPip =
-  | { factor: CurrentFactor; state: 'off' | 'unread' | 'unjudged' }
+  | { factor: CurrentFactor; state: 'off' | 'untimed' | 'unscored' }
   | { factor: CurrentFactor; state: 'scored'; severity: number }
 
 function factorSeverityOf(blocks: readonly ScoreBlock[], factor: CurrentFactor) {
@@ -45,9 +45,9 @@ function factorSeverityOf(blocks: readonly ScoreBlock[], factor: CurrentFactor) 
 }
 
 function pipOf(blocks: readonly ScoreBlock[], factor: CurrentFactor): FactorPip {
-  if (blocks.every((block) => block.readings[factor] === null)) return { factor, state: 'unread' }
+  if (blocks.every((block) => block.readings[factor] === null)) return { factor, state: 'untimed' }
   const severity = factorSeverityOf(blocks, factor)
-  return severity === null ? { factor, state: 'unjudged' } : { factor, state: 'scored', severity }
+  return severity === null ? { factor, state: 'unscored' } : { factor, state: 'scored', severity }
 }
 
 export function factorPipsOf(
@@ -63,7 +63,7 @@ export function factorPipsOf(
 export type LegendNeeds = {
   hasEmpty: boolean
   hasTimedOut: boolean
-  hasUnread: boolean
+  hasUntimed: boolean
   hasOff: boolean
 }
 
@@ -78,8 +78,8 @@ export function legendNeedsOf(
       blockIndexes.some((index) => blockFaceOf(cell, index).look === 'empty'),
     ),
     hasTimedOut: cells.some((cell) => cell?.state === 'timedOut'),
-    hasUnread: cells.some((cell) =>
-      factorPipsOf(cell, factors).some((pip) => pip.state === 'unread'),
+    hasUntimed: cells.some((cell) =>
+      factorPipsOf(cell, factors).some((pip) => pip.state === 'untimed'),
     ),
     hasOff: factors.length < scoringRules.factors.length,
   }

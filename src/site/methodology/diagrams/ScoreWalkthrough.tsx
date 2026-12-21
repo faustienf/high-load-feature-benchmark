@@ -15,6 +15,7 @@ import { Segmented } from '../../ui/Segmented.tsx'
 import { TitleRule } from '../../ui/TitleRule.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
+import { resultsSections } from '../../results/resultsSections.ts'
 import type { ShownScenarios } from '../data/passData.ts'
 import { scenarioAtCpu } from '../data/passData.ts'
 import { blockLength, tellingCellOf } from '../data/walkthrough.ts'
@@ -64,8 +65,8 @@ function BlockGrid({ cell }: { cell: ScoreCell }) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-0.5 text-[0.625rem] min-[25rem]:text-[0.6875rem] sm:text-xs">
       <caption className="sr-only">
-        Severity of each factor in every block, the deciding factor outlined, and the block’s
-        severity
+        Severity of each factor in every block, the factor that sets the block outlined, and the
+        block’s severity
       </caption>
       <colgroup>
         <col className="w-12 min-[25rem]:w-14 sm:w-32" />
@@ -123,7 +124,9 @@ function FactorRow({ factor, blocks }: { factor: CurrentFactor; blocks: readonly
             severity={block.readings[factor]?.severity ?? null}
             isStrong={block.decidingFactor === factor}
           />
-          {block.decidingFactor === factor ? <span className="sr-only">, decides</span> : null}
+          {block.decidingFactor === factor ? (
+            <span className="sr-only">, sets the block</span>
+          ) : null}
         </td>
       ))}
     </tr>
@@ -268,7 +271,7 @@ export function ScoreWalkthrough({ shown }: { shown: ShownScenarios }) {
         <ol className="space-y-5">
           <Step
             number={1}
-            title="Every factor is judged per block; the worst one (outlined) colors it"
+            title="Every factor is judged per block; the worst one (outlined) sets the block"
           >
             <BlockGrid cell={cell} />
             {cell.state === 'timedOut' ? (
@@ -287,7 +290,8 @@ export function ScoreWalkthrough({ shown }: { shown: ShownScenarios }) {
         {row === null ? null : (
           <>
             <LibraryName technology={technology} /> in {passNameOf(shown.pass.header)} at CPU ×{cpu}
-            , with the default factors. The same numbers as At a glance on the results page.
+            , with the default factors. The same numbers as {resultsSections.glance.title} on the
+            results page.
           </>
         )}
       </figcaption>

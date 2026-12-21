@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { defaultScenario } from '../../core/scenario.ts'
 import type { PublishedPass } from '../data/publishedData.ts'
 import type { DeviceStorage } from '../data/deviceDataset.ts'
 import type { ScenarioRequest } from '../data/resultsData.ts'
@@ -14,6 +15,7 @@ import { useDeviceDataset } from '../data/deviceDatasetState.ts'
 import { deviceViewOf } from '../data/deviceView.ts'
 import { cpuOptionsOf, mainScenarioAt } from '../data/scenarioChoice.ts'
 import { technologiesOfHeader } from '../data/scenarioData.ts'
+import { countText } from '../format/numberText.ts'
 import { buildPalette } from '../palette/palette.ts'
 import type { Palette } from '../palette/palette.ts'
 import { AtAGlance } from '../sections/glance/AtAGlance.tsx'
@@ -126,10 +128,10 @@ function focusMainContent() {
   requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }))
 }
 
-function NothingSelected({ filter }: { filter: TechnologyFilter }) {
+function NothingShown({ filter }: { filter: TechnologyFilter }) {
   return (
     <EmptyState
-      title="No libraries selected"
+      title="No libraries shown"
       action={
         <Button
           variant="solid"
@@ -142,7 +144,7 @@ function NothingSelected({ filter }: { filter: TechnologyFilter }) {
         </Button>
       }
     >
-      Pick libraries in the bar above, or bring every library back.
+      Pick libraries in the library filter above, or bring every library back.
     </EmptyState>
   )
 }
@@ -156,7 +158,7 @@ function NoDeviceResults({ storage }: { storage: DeviceStorage }) {
     <EmptyState
       title="No results from this device yet"
       action={
-        <TextLink look="action" href={`${base}lab/`} className="min-h-11">
+        <TextLink look="action" href={`${base}run/`} className="min-h-11">
           Open the Run page
           <ArrowRightIcon />
         </TextLink>
@@ -197,7 +199,7 @@ function usePassSource(dataset: DatasetChoice): PassSource {
             title="The results of this device did not load"
             message={device.message}
             action={
-              <TextLink look="action" href={`${base}lab/#device`} className="min-h-11">
+              <TextLink look="action" href={`${base}run/#device`} className="min-h-11">
                 Remove or replace them on the Run page
                 <ArrowRightIcon />
               </TextLink>
@@ -249,9 +251,13 @@ function PassBody({ pass, dataset, filter, visibleTechnologies, palette }: PassB
 
   function renderSections() {
     if (entry === null) {
-      return <EmptyState title="This pass has no results for the default load yet" />
+      return (
+        <EmptyState
+          title={`This pass has no ${countText(defaultScenario.userCount)}-user runs at CPU ×${cpu} yet`}
+        />
+      )
     }
-    if (visibleTechnologies.length === 0) return <NothingSelected filter={filter} />
+    if (visibleTechnologies.length === 0) return <NothingShown filter={filter} />
     return (
       <ScenarioSections
         dataset={dataset}

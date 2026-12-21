@@ -17,7 +17,7 @@ function LibraryCount() {
   const { technologies, passTechnologies } = shown.value
   const detail =
     technologies.length === passTechnologies.length
-      ? 'one implementation each'
+      ? 'one port each'
       : `shown of ${passTechnologies.length} in the pass`
   return <Stat value={technologies.length} label="libraries" detail={detail} />
 }
@@ -27,7 +27,9 @@ function LibraryList() {
   if (shown.status !== 'ready') return <p className="min-h-6" />
   if (shown.value.technologies.length === 0) {
     return (
-      <p className="min-h-6 text-sm text-ink-muted">No libraries selected on the results page.</p>
+      <p className="min-h-6 text-sm text-ink-muted">
+        No libraries shown: the library filter on the results page hides every library.
+      </p>
     )
   }
   return (
@@ -71,7 +73,7 @@ export function MethodologyHero() {
           />
           <Stat
             value={`${startScoreRate}→${endScoreRate}`}
-            label="score events a second"
+            label="score events/s"
             detail="speeding up in a line"
           />
           <Stat

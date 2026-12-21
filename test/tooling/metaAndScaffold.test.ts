@@ -450,8 +450,8 @@ function shownSlotOf(technology: string) {
     label: id,
     paletteSlot: Number(meta.paletteSlot),
   }))
-  const { color, marker } = styleSource(identities)(technology)
-  return paletteSlots.findIndex((slot) => slot.color === color && slot.marker === marker)
+  const { color } = styleSource(identities)(technology)
+  return paletteSlots.findIndex((slot) => slot.color === color)
 }
 
 describe('palette slots', () => {

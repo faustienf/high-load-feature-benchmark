@@ -127,7 +127,7 @@ export function Libraries({ data, visibleTechnologies, palette }: SectionProps) 
       }
     >
       {shown.length === 0 ? (
-        <EmptyState title="No libraries selected" />
+        <EmptyState title="No libraries shown" />
       ) : (
         <div className="space-y-3">
           {ranEarlierPorts(data.pass.id) ? (

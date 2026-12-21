@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { emptyLabPassOf } from '../../../test/fixtures/passes/labPass.ts'
+import { emptyRunPassOf } from '../../../test/fixtures/passes/runPass.ts'
 import { readDeviceDataset, removeDeviceDataset, saveDevicePass } from './deviceDataset.ts'
 
 const browserStore = vi.hoisted(() => ({
@@ -22,8 +22,8 @@ vi.mock('./deviceStore.ts', () => ({
   },
 }))
 
-const olderPass = emptyLabPassOf({ startedAt: new Date('2026-12-06T10:00:00.000Z') })
-const newerPass = emptyLabPassOf({ startedAt: new Date('2026-12-07T10:00:00.000Z') })
+const olderPass = emptyRunPassOf({ startedAt: new Date('2026-12-06T10:00:00.000Z') })
+const newerPass = emptyRunPassOf({ startedAt: new Date('2026-12-07T10:00:00.000Z') })
 
 beforeEach(() => {
   vi.stubGlobal('window', { name: '' })

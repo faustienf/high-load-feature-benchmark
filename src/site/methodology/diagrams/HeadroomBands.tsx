@@ -5,7 +5,7 @@ import { heatChipAt, heatVar } from '../../palette/heat.ts'
 
 const fullLoad = 100
 
-const labelledBandWidth = 15
+const labeledBandWidth = 15
 
 type BandRow = { band: HeadroomBand; name: string; from: number; to: number; rule: string }
 
@@ -39,7 +39,7 @@ const bandRows: readonly BandRow[] = [
     name: 'Saturated',
     from: limits.minimal,
     to: fullLoad,
-    rule: `≥ ${limits.minimal}%, or under 100% delivered, or every run timed out`,
+    rule: `≥ ${limits.minimal}%, or lost events, or every run timed out`,
   },
 ]
 
@@ -82,7 +82,7 @@ export function HeadroomBands({ uncertain }: HeadroomBandsProps) {
               className="grid min-w-0 place-items-center overflow-hidden text-[0.6875rem] font-bold whitespace-nowrap"
               style={{ width: share(row.to - row.from), ...heatChipAt(stop) }}
             >
-              {row.to - row.from >= labelledBandWidth ? (
+              {row.to - row.from >= labeledBandWidth ? (
                 <span className="hidden sm:inline">{row.name}</span>
               ) : null}
             </span>
@@ -119,9 +119,9 @@ export function HeadroomBands({ uncertain }: HeadroomBandsProps) {
         ))}
       </dl>
       <figcaption className="text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
-        Load over the last seconds of the ramp; the limits are the heatmap’s upper load anchors.
-        Runs from {uncertain.lowestLoad}% to {uncertain.highestLoad}% span {nameOf(low)} and{' '}
-        {nameOf(high)}: uncertain.
+        End load, the main-thread load over the last seconds of the ramp; the headroom lines are the
+        heatmap’s upper load anchors. Runs from {uncertain.lowestLoad}% to {uncertain.highestLoad}%
+        span {nameOf(low)} and {nameOf(high)}: uncertain.
       </figcaption>
     </figure>
   )

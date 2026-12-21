@@ -62,8 +62,8 @@ export function StoreDiagram() {
       >
         <div className="mx-auto max-w-xl">
           <Box title="Scripted events">
-            Score updates speeding up from {startScoreRate} to {endScoreRate} a second, steady board
-            events and the app’s own traffic, one event per task
+            Board events, the score events among them speeding up from {startScoreRate} to{' '}
+            {endScoreRate} a second, and feature events from the rest of the app, one event per task
           </Box>
           <DownArrow />
           <Box title="One shared store" tint={storeTint}>

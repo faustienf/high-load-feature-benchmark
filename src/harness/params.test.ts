@@ -7,30 +7,30 @@ import {
   readRunOrder,
 } from './params.ts'
 
-const modes = ['lab', 'count'] as const
+const modes = ['top', 'count'] as const
 
 describe('exact choice parameters', () => {
   it('falls back when the parameter is absent', () => {
-    expect(readExactChoice(new URLSearchParams(), 'mode', modes, 'lab')).toBe('lab')
+    expect(readExactChoice(new URLSearchParams(), 'mode', modes, 'top')).toBe('top')
   })
 
   it('takes the last value when it is one of the choices', () => {
-    expect(readExactChoice(new URLSearchParams('mode=lab&mode=count'), 'mode', modes, 'lab')).toBe(
+    expect(readExactChoice(new URLSearchParams('mode=top&mode=count'), 'mode', modes, 'top')).toBe(
       'count',
     )
   })
 
   it('rejects anything that is not exactly a choice', () => {
     for (const search of ['mode=Count', 'mode=count%20', 'mode=', 'mode=count&mode=x']) {
-      const result = readExactChoice(new URLSearchParams(search), 'mode', modes, 'lab')
+      const result = readExactChoice(new URLSearchParams(search), 'mode', modes, 'top')
       expect(isParamError(result), search).toBe(true)
     }
   })
 
   it('names the parameter and the allowed values in the error', () => {
-    expect(readExactChoice(new URLSearchParams('mode=x'), 'mode', modes, 'lab')).toEqual({
+    expect(readExactChoice(new URLSearchParams('mode=x'), 'mode', modes, 'top')).toEqual({
       param: 'mode',
-      message: 'mode must be one of lab, count, got "x"',
+      message: 'mode must be one of top, count, got "x"',
     })
   })
 })

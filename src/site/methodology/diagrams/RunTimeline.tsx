@@ -32,7 +32,7 @@ const steps: readonly TimelineStep[] = [
   {
     title: 'Mount',
     duration: null,
-    body: 'Store created; board and hidden components render and subscribe.',
+    body: 'Store created; the board and the hidden app render and subscribe.',
     measured: [
       { label: 'Mount time', anchor: anchors.mountTime },
       { label: 'Retained heap', anchor: anchors.retainedHeap },
@@ -59,7 +59,7 @@ const steps: readonly TimelineStep[] = [
     title: 'Catching up',
     duration: `up to ${secondsText(deadlineAfterScheduleMs)}`,
     body: 'For a library that fell behind; what waits at the deadline is lost.',
-    measured: [{ label: 'Delivered share', anchor: anchors.deliveredShare }],
+    measured: [{ label: 'Lost events', anchor: anchors.deliveredShare }],
   },
   {
     title: 'Finish',

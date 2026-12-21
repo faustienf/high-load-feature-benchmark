@@ -30,7 +30,7 @@ export default function FilterDialog({
   return (
     <Sheet
       dialogRef={dialogRef}
-      title="Libraries"
+      title="Filter libraries"
       subtitle={shownText}
       footer={
         <Button variant="solid" onClick={() => dialogRef.current?.close()} className="w-full">

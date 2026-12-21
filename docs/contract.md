@@ -20,7 +20,7 @@ workflow is the `add-technology` skill in `.agents/skills/add-technology/SKILL.m
 Nothing else belongs in the folder: `pnpm verify:tech` refuses JavaScript, declaration and test
 files and any other file with `E-META`, because its checks read only these.
 
-The run page finds every folder through `import.meta.glob` in `src/technologies/metas.ts` and
+The runner page finds every folder through `import.meta.glob` in `src/technologies/metas.ts` and
 `src/technologies/catalog.ts`, and the smoke tests and the count gate list the folders with
 `readdirSync` in `e2e/gatePlan.ts`, so a new folder is picked up by itself. The site shows a
 technology once a published pass holds it, under the `label` and in the color of the `paletteSlot`
@@ -30,8 +30,8 @@ library package. A technology changes only its folder, `package.json` and the lo
 
 A file in the folder imports only `src/kit/tech.ts` (as `'../../kit/tech.ts'`), files of its own
 folder, `react` and the packages listed in `meta.packages`. Nothing outside the folder imports those
-packages. `src/importBoundaries.test.ts` checks the sources and `pnpm check:run-page` checks the
-built `/run/` chunks and that the built site pages load nothing of a technology but `meta.ts`.
+packages. `src/importBoundaries.test.ts` checks the sources and `pnpm check:runner-page` checks the
+built `/runner/` chunks and that the built site pages load nothing of a technology but `meta.ts`.
 
 Step 6 (`E-CHUNK`) accepts in the technology chunks React, the packages of `meta.packages` and the
 `dependencies` and `optionalDependencies` those packages declare, followed through every installed
@@ -107,8 +107,8 @@ sort `'score'`, 150 features and 70 side effects; features and side effects grow
 | `requestStart`   | `id`                  | `features[id].status = 'loading'`                                  |                   150 |
 | `requestDone`    | `id, data`            | `status = 'ready'`, `data = data`; then the feature's side effects |                   148 |
 
-The first nine are the 9,066 board events; the last three are the 2,548 app events, which grow with
-the scale.
+The first nine are the 9,066 board events; the last three are the 2,548 feature events, which grow
+with the scale.
 
 ### Derived values
 
@@ -149,20 +149,20 @@ attributes the commits made inside it. The store never schedules work itself: wh
 takes a whole scheduler instead of a hook around each callback, hand the captured callback to the
 library's own default scheduler, so the timing stays the library's.
 
-On `/run/` the captured work runs on the library's own timer between deliveries: a drain run queues
-the next delivery on a timer after the dispatch, behind any timer the library scheduled during it,
-and a realtime run waits for the scheduled time of the next event, so a callback scheduled with no
-delay runs before the next event in both. Step 4 does the same: after the mount and after each
-event, the happy-dom contract runs inside `act()` every captured callback that has not run yet,
-including the work it captures in turn and the work captured while `act()` flushes React's updates
-at its end, pass after pass until nothing is pending, before it checks the views or plays the next
-event; when the library's timer fires later, the callback does not run a second time. Two things
-differ from Chrome: happy-dom runs a captured callback right away, without the delay the library
-scheduled it with, and it drops the work still pending when the tree unmounts, which in Chrome runs
-on the library's timer after the unmount. A library whose notifications
-reach React only through captured callbacks therefore passes step 4 with its own scheduler; never
-make the scheduler synchronous in the port, which removes the batching being measured. A library
-timer that is not captured never runs in step 4, so views that wait for it fail `E-VIEWS`.
+On `/runner/` the captured work runs on the library's own timer between deliveries: a drain run
+queues the next delivery on a timer after the dispatch, behind any timer the library scheduled
+during it, and a realtime run waits for the scheduled time of the next event, so a callback
+scheduled with no delay runs before the next event in both. Step 4 does the same: after the mount
+and after each event, the happy-dom contract runs inside `act()` every captured callback that has
+not run yet, including the work it captures in turn and the work captured while `act()` flushes
+React's updates at its end, pass after pass until nothing is pending, before it checks the views or
+plays the next event; when the library's timer fires later, the callback does not run a second time.
+Two things differ from Chrome: happy-dom runs a captured callback right away, without the delay the
+library scheduled it with, and it drops the work still pending when the tree unmounts, which in
+Chrome runs on the library's timer after the unmount. A library whose notifications reach React only
+through captured callbacks therefore passes step 4 with its own scheduler; never make the scheduler
+synchronous in the port, which removes the batching being measured. A library timer that is not
+captured never runs in step 4, so views that wait for it fail `E-VIEWS`.
 
 A library timer that the store cannot hook this way, such as the delay before an unused store drops
 its subscriptions, runs on the wall clock: the recomputes it lets through depend on the pacing and
@@ -194,15 +194,15 @@ make it synchronous. A commit made while a captured callback runs, or in a micro
 is credited to that callback; a default-priority render that a captured callback schedules runs
 after it and is not. A commit that lands while the window of a later event is open is credited to
 that event. Any other commit counts as unattributed and fails the run, such as one from a library
-timer of a millisecond or more that the store does not capture: the run page's count check, the
-manual and lab smoke runs (`E-SMOKE`) and `pnpm bench` accept none. On loaded Linux CI runners a
-sound port has still left one to three commits of a run outside every window, so the Chrome count
-gate of `pnpm verify:tech` and `pnpm e2e` (`e2e/count-gate.e2e.ts`) checks the counts and accepts
-up to ten unattributed commits in a run; a store timer such as the `late-timer` fixture's leaves
-more than one per event in a drain run. A timer without a delay can run before the probe and be
-credited, so step 4 is what catches it (`E-VIEWS`). Step 4 cannot show unattributed commits,
-because `act()` flushes React's work before each check. The `reducer-listener` and `late-timer`
-fixtures in `test/fixtures/technologies` pin both sides in Chrome through
+timer of a millisecond or more that the store does not capture: the runner page's count check, the
+manual and top-level smoke runs (`E-SMOKE`) and `pnpm bench` accept none. On loaded Linux CI
+runners a sound port has still left one to three commits of a run outside every window, so the
+Chrome count gate of `pnpm verify:tech` and `pnpm e2e` (`e2e/count-gate.e2e.ts`) checks the counts
+and accepts up to ten unattributed commits in a run; a store timer such as the `late-timer`
+fixture's leaves more than one per event in a drain run. A timer without a delay can run before the
+probe and be credited, so step 4 is what catches it (`E-VIEWS`). Step 4 cannot show unattributed
+commits, because `act()` flushes React's work before each check. The `reducer-listener` and
+`late-timer` fixtures in `test/fixtures/technologies` pin both sides in Chrome through
 `e2e/fixture-runs.e2e.ts`.
 
 ## bindings.tsx
@@ -275,14 +275,14 @@ scale 1:
 | `clock`          |      30 |      0 |
 | `appComponent`   |  14,504 |      0 |
 
-In all: 29,884 renders, 416 mounts, 0 wasted renders and 64 side effect runs.
+In all: 29,884 renders, 416 mounts, 0 wasted renders and 64 side-effect runs.
 
 ## Exceptions
 
 A technology declares at most one of the two recompute exceptions. Each says why the library's own
 tools cannot keep every value at its reference count, and both follow the same rule: the happy-dom
 contract and the count gate accept recomputes at or above the reference and never below it, Chrome
-then compares them exactly with `counts.json` (and the golden row of the id), the run page shows
+then compares them exactly with `counts.json` (and the golden row of the id), the runner page shows
 `NOT PINNED` for a cell `counts.json` does not hold, and `derived-values.md` works out every
 recompute above the reference.
 
@@ -303,7 +303,7 @@ Two more exceptions stand apart from them:
   machine, so `meta.ts` lists the values it moves in `timerMovedValues`, which the exception
   requires and which is refused without it (`E-META`). For those values the golden row
   (`E-GOLDEN`), `counts.json` (`E-COUNTS`), the drain comparison (`E-PACING`), the happy-dom
-  contract and the run page compare only the reference count and require the recomputes to be at
+  contract and the runner page compare only the reference count and require the recomputes to be at
   least the reference (`E-RECOMPUTES`), and they leave out the recompute total, which includes
   them. Renders, mounts, wasted renders, side effects, delivery, the views and every other value
   stay exact, and the technology is counted like every other: drained, plus one realtime run at
@@ -332,16 +332,16 @@ unless `meta.ts` declares `no-input-memo` or `fixed-inputs` or lists the value i
 with no wasted render.
 
 For a technology with a recompute exception and no golden row, nothing but its own note vouches for
-the pinned recomputes: they are self-certified. The `PASS` line of `pnpm verify:tech` and the run
-page say so, declaring such an exception is an Ask first item in `AGENTS.md`, and a human reviews
-the note and `counts.json` before the technology is merged.
+the pinned recomputes: they are self-certified. The `PASS` line of `pnpm verify:tech` and the
+runner page say so, declaring such an exception is an Ask first item in `AGENTS.md`, and a human
+reviews the note and `counts.json` before the technology is merged.
 
 | Field           | Value                                                                                                                                                                 |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `schemaVersion` | `1`                                                                                                                                                                   |
 | `technology`    | the id                                                                                                                                                                |
 | `scenario`      | `{ durationMs: 30000, startScoreRate: 50, endScoreRate: 500, cpuSlowdown: 1 }`                                                                                        |
-| `cells`         | `{ users, scale, counts }` for 100 users at scale 1, 400 users at scales 1-4, 1600 users                                                                              |
+| `cells`         | `{ users, scale, counts }` for 100 users at scale 1, 400 users at scales 1–4, 1,600 users at scale 1                                                                  |
 | `counts`        | `scheduled`, `delivered`, `deliveredBoardEvents`, `totals`, `renders` per kind, `recomputes` per value (`actual`, `reference`), `sideEffects` (`actual`, `reference`) |
 
 `test/golden/counts.json` holds the counts of the original ports. When the id equals one of its
@@ -451,7 +451,7 @@ number of warnings and says when the recomputes are self-certified. `pnpm verify
 | 4    | the contract in happy-dom on two small scenarios, running the work captured with `deferred.capture` after each event: views, wasted renders, renders per kind, side effects, recomputes                                                                                                                                                                                                                                                            |
 | 5    | mount, unmount and mount again with nothing carried over                                                                                                                                                                                                                                                                                                                                                                                           |
 | 6    | the production build; the technology chunk loads exactly its packages and their run-time dependencies                                                                                                                                                                                                                                                                                                                                              |
-| 7    | manual and lab smoke runs, then the count gate in Chrome (drain cells and one realtime cell) against the golden, the reference profile and `counts.json`, which is written only after step 8 passes                                                                                                                                                                                                                                                |
+| 7    | manual and top-level smoke runs, then the count gate in Chrome (drain cells and one realtime cell) against the golden, the reference profile and `counts.json`, which is written only after step 8 passes                                                                                                                                                                                                                                          |
 | 8    | `derived-values.md`: arithmetic, pins and profile; `package.json`, `pnpm-workspace.yaml` and other technologies' pins unchanged; with git history, the files changed outside the folder                                                                                                                                                                                                                                                            |
 
 Steps 2 and 8 read the source and the note, not the running program. A name assembled at run time
@@ -490,9 +490,9 @@ and the code differ. Regenerate it with `pnpm verify:tech --codes --markdown`, t
 | `E-RECOMPUTES`      | 4    | A derived value is never computed through derive, or recomputes off its reference count, in happy-dom or in the Chrome count gate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Compute every derived value with the derive function of the store input and memoize with the tools of the library; a library whose docs compute derived values without memoizing them on their inputs declares exceptions: ['no-input-memo'], one that memoizes on a fixed input list declares ['fixed-inputs'], and a value moved by a library timer the store cannot hook goes in timerMovedValues with exceptions: ['library-timer'] once the owner approves it in timerMovedApprovals of src/harness/goldenCounts.ts.                                                                                                                                                                                                 |
 | `E-LEAK`            | 5    | After unmount, state, subscriptions or views survive into the next mount.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Keep every store, atom and cache inside createStore and release subscriptions in dispose.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `E-BUILD`           | 6    | The production build fails.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Fix the reported build error; pnpm build shows it in full.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `E-CHUNK`           | 6    | The technology chunk of the run page loads a package that is neither in meta.packages nor a run-time dependency of one, misses a listed package, or bundles code that is not its own.                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Import the library only from the technology folder and list in meta.packages exactly the packages the folder imports; the dependencies and optional dependencies they install need no entry, while a peer dependency is listed and imported by the folder or reported as a gap.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `E-SMOKE`           | 7    | The manual or lab smoke run in Chrome did not finish cleanly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Open /run/?tech=\<id\> with pnpm dev and follow the console error or the failed run; a non-zero Unattributed commits row means commits that no event window or captured callback covers, usually from a library timer to route through deferred.capture.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `E-BROWSER`         | 7    | A count run in Chrome did not finish cleanly, or Chrome could not start.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Install Google Chrome, then open /run/?tech=\<id\>&mode=count&pace=drain with pnpm dev and follow the failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `E-CHUNK`           | 6    | The technology chunk of the runner page loads a package that is neither in meta.packages nor a run-time dependency of one, misses a listed package, or bundles code that is not its own.                                                                                                                                                                                                                                                                                                                                                                                                                                               | Import the library only from the technology folder and list in meta.packages exactly the packages the folder imports; the dependencies and optional dependencies they install need no entry, while a peer dependency is listed and imported by the folder or reported as a gap.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `E-SMOKE`           | 7    | The manual or top-level smoke run in Chrome did not finish cleanly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Open /runner/?tech=\<id\> with pnpm dev and follow the console error or the failed run; a non-zero Unattributed commits row means commits that no event window or captured callback covers, usually from a library timer to route through deferred.capture.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `E-BROWSER`         | 7    | A count run in Chrome did not finish cleanly, or Chrome could not start.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Install Google Chrome, then open /runner/?tech=\<id\>&mode=count&pace=drain with pnpm dev and follow the failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `E-PACING`          | 7    | The drain count differs from the realtime count at 400 users, scale 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | The library batches or defers work by time; route deferred notifications through the deferred input of the store, or, for a library timer the store cannot hook that moves only recomputes, declare exceptions: ['library-timer'], list the values it moves in timerMovedValues and name the timer in derived-values.md, so the gate compares those recomputes with the reference only.                                                                                                                                                                                                                                                                                                                                   |
 | `E-GOLDEN`          | 7    | A count differs from test/golden/counts.json for a technology with a golden row.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Rebuild the port so it matches the golden profile; the golden numbers never change.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `E-COUNTS`          | 7    | A count differs from the pinned src/technologies/\<id\>/counts.json, that file pins no count for a gate cell, or it does not load.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Explain the change in derived-values.md, then pin the new counts, or the missing cells, with --rewrite-counts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

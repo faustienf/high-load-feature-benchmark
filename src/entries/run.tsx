@@ -1,4 +1,5 @@
-import '../styles/run.css'
-import { startRunPage } from '../run/startRunPage.tsx'
+import '../styles/site.css'
+import { RunPage } from '../site/run/RunPage.tsx'
+import { mountPage } from '../site/mountPage.tsx'
 
-void startRunPage()
+mountPage(<RunPage />)

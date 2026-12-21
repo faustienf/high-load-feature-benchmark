@@ -4,7 +4,7 @@ import { countText } from '../../format/numberText.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
-import { usersText } from '../usersCount/userCountText.ts'
+import { usersText } from '../userScaling/userCountText.ts'
 import type { GridAtCpu, HeapRange, MemoryConditions, MemoryFormat } from './memoryCosts.ts'
 import {
   appComponentsAt,
@@ -36,7 +36,7 @@ function SpreadSentence({ grid }: { grid: StatsByScale }) {
     return (
       <>
         {' '}
-        The readings kept for one library at one app scale are within{' '}
+        The heap readings kept for one library at one app scale are within{' '}
         <Unbroken>{atMostText(spread, heapDifferenceDigits)} MB</Unbroken> of each other here.
       </>
     )
@@ -44,8 +44,8 @@ function SpreadSentence({ grid }: { grid: StatsByScale }) {
   return (
     <>
       {' '}
-      A cell whose kept readings are <Unbroken>{toleranceMbText} MB</Unbroken> or more apart prints
-      their range under its median.
+      A cell whose kept heap readings are <Unbroken>{toleranceMbText} MB</Unbroken> or more apart
+      prints their range under its median.
     </>
   )
 }
@@ -55,7 +55,7 @@ function ReadingParagraph({ grid, isMeasured }: { grid: StatsByScale; isMeasured
     <p>
       Each median is the memory the page kept once it had started: the JS heap once the board and
       every hidden app component are mounted, minus the heap before the mount, both read after a
-      forced garbage collection and before the first event. Each run gives one reading, and the
+      forced garbage collection and before the first event. Each run gives one heap reading, and the
       median is taken over the counted runs of one library at one app scale. A failed reading comes
       out too low, sometimes below zero, so a reading at zero or below, or one more than{' '}
       <Unbroken>{toleranceMbText} MB</Unbroken> and more than {tolerancePercentText} under the
@@ -170,7 +170,7 @@ function CpuParagraph({ grid, conditions, otherGrids }: CpuParagraphProps) {
             </>
           )}
           {isWithinHeapTolerance(withoutFloatNoise(difference.largestMb))
-            ? ', so the slowdown does not change the memory'
+            ? ', so the CPU slowdown does not change the memory'
             : ''}
           .
         </>

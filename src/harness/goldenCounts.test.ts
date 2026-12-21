@@ -39,7 +39,7 @@ describe('golden rows of a technology', () => {
     expect(goldenRowsFor('reference', golden)).not.toContain('tanstack-query')
   })
 
-  it('lists the golden rows the run page names without loading the golden file', () => {
+  it('lists the golden rows the runner page names without loading the golden file', () => {
     const rows = [...new Set(golden.runs.map(({ row }) => row))]
     expect([...goldenRows].sort()).toEqual(rows.sort())
     for (const id of [...rows, 'reference', 'mobx', 'zustand-variant']) {

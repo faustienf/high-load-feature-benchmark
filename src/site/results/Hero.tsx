@@ -30,7 +30,7 @@ function scaleFact(scales: readonly number[]): Fact | null {
 }
 
 function buildFact({ build }: PassHeader): Fact {
-  const compiler = build.reactCompiler ? ', Compiler on' : ''
+  const compiler = build.reactCompiler ? ', React Compiler on' : ''
   return { key: 'React', value: build.react, detail: `${build.mode}${compiler}` }
 }
 
@@ -60,7 +60,7 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
     {
       key: 'Ramp',
       value: `${wholeSecondsOf(scenario.durationMs)} s`,
-      detail: `${scenario.startScoreRate}→${scenario.endScoreRate} events/s`,
+      detail: `${scenario.startScoreRate}→${scenario.endScoreRate} score events/s`,
       method: 'ramp',
     },
     { key: 'Users', value: compactCount(scenario.userCount) },
@@ -68,7 +68,7 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
     {
       key: 'Libraries',
       value: String(libraryCount),
-      detail: `× ${entry.runsPerCell} ${entry.runsPerCell === 1 ? 'run' : 'runs'}`,
+      detail: `× ${entry.runsPerCell} ${entry.runsPerCell === 1 ? 'run' : 'runs'} per cell`,
       method: 'repeats',
     },
     buildFact(pass),
@@ -97,7 +97,7 @@ function Facts({ pass, entry }: { pass: PassHeader; entry: ScenarioEntry }) {
       size="caption"
       actions={
         <span className="text-ink-muted">
-          saved <span className="font-bold text-ink">{savedDateText(entry.savedAt)}</span>
+          Saved <span className="font-bold text-ink">{savedDateText(entry.savedAt)}</span>
         </span>
       }
       actionHeight="text"
@@ -136,14 +136,14 @@ function aboutPassTarget(pass: PassHeader): MethodTarget {
   return ranEarlierPorts(pass.id) ? 'legacy-pass' : 'fairness'
 }
 
-const labComparability =
-  'These numbers compare only with other runs of this device: another machine, a frame of the Run page and no browser flags set them apart from the published pass.'
+const runPassComparability =
+  'These numbers compare only with other runs of this device: another machine, the runner page in a frame of the Run page and no browser flags set them apart from the published pass.'
 
 function PassNote({ pass }: { pass: PassHeader }) {
   return (
     <Note tone="caveat" label="About these numbers" title={pass.label} className="max-w-3xl">
       <p>
-        {pass.note} {pass.harness === labHarness ? `${labComparability} ` : null}
+        {pass.note} {pass.harness === labHarness ? `${runPassComparability} ` : null}
         <MethodLink to={aboutPassTarget(pass)}>About this pass</MethodLink>
       </p>
     </Note>
@@ -161,7 +161,7 @@ export function Hero({ pass, entry }: HeroProps) {
       <div className="space-y-1.5 sm:space-y-2">
         <PageTitle id="results-title">How React state managers cope with a live board</PageTitle>
         <p className="max-w-[68ch] text-[0.9375rem] leading-7 text-ink-muted">
-          Each library runs the same board and score events in one large app.{' '}
+          Each library runs the same live board and the same events inside one large app.{' '}
           <MethodLink look="more" className="whitespace-nowrap">
             How it is measured
           </MethodLink>
