@@ -14,14 +14,14 @@ test.use({
 })
 
 test(
-  'lab mode with gc and precise memory measures the mount heap',
+  'top mode with gc and precise memory measures the mount heap',
   { tag: '@deadline' },
   async ({ page }) => {
     const bench = await captureBench(page)
     await page.goto(
       runUrl({
         tech: 'reference',
-        mode: 'lab',
+        mode: 'top',
         users: '60',
         seconds: '6',
         rate: '100',

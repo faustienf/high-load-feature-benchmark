@@ -15,17 +15,21 @@ import type {
   CursorPluginOptions,
   OffScaleOptions,
   ReferencePluginOptions,
-  TrailingBandOptions,
   WhiskerPoint,
 } from './chartPlugins.ts'
 import type { ChartColors } from './chartTheme.ts'
-import type { ChartCategory, ChartSeries, LineChartLook, ValueAxis } from './chartTypes.ts'
+import type {
+  ChartCategory,
+  ChartSeries,
+  LimitLines,
+  LineChartLook,
+  ValueAxis,
+} from './chartTypes.ts'
 
 declare module 'chart.js' {
   interface PluginOptionsByType<TType extends ChartType> {
     benchCursor?: TType extends 'line' ? CursorPluginOptions : never
     benchReference?: TType extends 'line' ? ReferencePluginOptions : never
-    benchTrailingBand?: TType extends 'line' ? TrailingBandOptions : never
     benchOffScale?: TType extends 'line' ? OffScaleOptions : never
   }
 }
@@ -34,35 +38,28 @@ export type LineChartData = ChartData<'line', WhiskerPoint[], string[]>
 
 export type LineChartInstance = Chart<'line', WhiskerPoint[], string[]>
 
-const lineWidth = 2
+const lineWidth = 1.5
 const pointRadius = 4
 const selectedPointRadius = 6
+const seriesPointStyle: PointStyle = 'rect'
+const pointRingWidth = 1
+const pointOverflowPx = selectedPointRadius + pointRingWidth
 const maxPixelRatio = 2
 const tickFontSize = 11
-const tickGapPx = 6
-const strokedMarkers: ReadonlySet<PointStyle> = new Set(['cross', 'crossRot', 'star'])
+const tickGapPx = 14
+const gridDash = [1, 3]
+const limitDash = [4, 3]
+const limitLabelGapPx = 6
 
-type MarkerPaint = {
-  pointBackgroundColor: string
-  pointBorderColor: string
-  pointBorderWidth: number
-}
-
-function markerPaint(style: TechnologyStyle, colors: ChartColors): MarkerPaint {
-  if (strokedMarkers.has(style.marker.shape)) {
-    return { pointBackgroundColor: style.color, pointBorderColor: style.color, pointBorderWidth: 2 }
-  }
-  if (style.marker.isHollow) {
-    return {
-      pointBackgroundColor: colors.surface,
-      pointBorderColor: style.color,
-      pointBorderWidth: 1.75,
-    }
-  }
+function pointPaint(style: TechnologyStyle, colors: ChartColors) {
   return {
+    pointStyle: seriesPointStyle,
     pointBackgroundColor: style.color,
     pointBorderColor: colors.surface,
-    pointBorderWidth: 1.5,
+    pointBorderWidth: pointRingWidth,
+    pointHoverBackgroundColor: style.color,
+    pointHoverBorderColor: colors.surface,
+    pointHoverBorderWidth: pointRingWidth,
   }
 }
 
@@ -75,19 +72,12 @@ function pointsOf({ points }: ChartSeries, hasWhiskers: boolean): WhiskerPoint[]
   }))
 }
 
-function pointSizes(marksSelectedOnly: boolean) {
-  return marksSelectedOnly
-    ? { pointRadius: 0, pointHoverRadius: pointRadius }
-    : { pointRadius, pointHoverRadius: selectedPointRadius }
-}
-
 function datasetOf(
   series: ChartSeries,
   colors: ChartColors,
   look: LineChartLook,
 ): ChartDataset<'line', WhiskerPoint[]> {
   const { style } = series
-  const paint = markerPaint(style, colors)
   return {
     label: style.technology,
     data: pointsOf(series, look.hasWhiskers ?? true),
@@ -96,13 +86,11 @@ function datasetOf(
     borderWidth: lineWidth,
     borderCapStyle: 'round',
     borderJoinStyle: 'round',
-    pointStyle: style.marker.shape,
-    ...pointSizes(look.marksSelectedOnly ?? false),
+    ...pointPaint(style, colors),
+    pointRadius,
+    pointHoverRadius: selectedPointRadius,
     pointHitRadius: pointRadius,
-    ...paint,
-    pointHoverBackgroundColor: paint.pointBackgroundColor,
-    pointHoverBorderColor: paint.pointBorderColor,
-    pointHoverBorderWidth: paint.pointBorderWidth,
+    clip: { top: 0, right: pointOverflowPx, bottom: pointOverflowPx, left: pointOverflowPx },
     spanGaps: false,
     tension: 0,
   }
@@ -129,7 +117,7 @@ function valueScale(axis: ValueAxis, range: AxisRange, colors: ChartColors, look
     min: range.min,
     max: range.max,
     grid: { color: colors.grid, lineWidth: 1, drawTicks: false },
-    border: { display: false },
+    border: { display: false, dash: gridDash },
     ticks: {
       color: colors.text,
       font: { size: tickFontSize },
@@ -138,6 +126,36 @@ function valueScale(axis: ValueAxis, range: AxisRange, colors: ChartColors, look
     },
     afterBuildTicks: (scale: Scale) => {
       scale.ticks = range.ticks.map((value) => ({ value }))
+    },
+  }
+  return axis.kind === 'log'
+    ? { type: 'logarithmic' as const, ...shared }
+    : { type: 'linear' as const, ...shared }
+}
+
+function isInRange(value: number, range: AxisRange) {
+  return value >= range.min && value <= range.max
+}
+
+function limitScale(axis: ValueAxis, range: AxisRange, colors: ChartColors, limits: LimitLines) {
+  const shown = limits.lines.filter(({ value }) => isInRange(value, range))
+  const labelOf = new Map(shown.map(({ value, label }) => [value, label]))
+  const shared = {
+    axis: 'y' as const,
+    position: 'right' as const,
+    min: range.min,
+    max: range.max,
+    grid: { color: colors.cursor, lineWidth: 1, drawTicks: false },
+    border: { display: false, dash: limitDash },
+    ticks: {
+      color: colors.text,
+      font: { size: tickFontSize },
+      padding: limitLabelGapPx,
+      autoSkip: false,
+      callback: (value: number | string) => labelOf.get(Number(value)) ?? '',
+    },
+    afterBuildTicks: (scale: Scale) => {
+      scale.ticks = shown.map(({ value }) => ({ value }))
     },
   }
   return axis.kind === 'log'
@@ -227,7 +245,6 @@ export function buildLineOptions({
         textColor: colors.text,
         fontSize: tickFontSize,
       },
-      benchTrailingBand: { from: look.shadedFrom ?? null, color: colors.band },
       benchOffScale: { outline: colors.surface },
     },
     scales: {
@@ -246,6 +263,9 @@ export function buildLineOptions({
         afterTickToLabelConversion: fitCategoryTicks(categories),
       },
       y: valueScale(axis, range, colors, look),
+      ...(look.limitLines === undefined
+        ? {}
+        : { limits: limitScale(axis, range, colors, look.limitLines) }),
     },
   }
 }

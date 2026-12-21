@@ -3,7 +3,7 @@ import { createMessenger, setBenchState } from './messenger.ts'
 import { benchProtocol, benchSource, sinkName } from './protocol.ts'
 import type { BenchMessageBody } from './protocol.ts'
 
-const envelope = { runId: 'run-7', technology: 'reference', mode: 'lab' } as const
+const envelope = { runId: 'run-7', technology: 'reference', mode: 'top' } as const
 const errorBody: BenchMessageBody = { type: 'error', code: 'bad-params', message: 'mode is wrong' }
 
 function stubWindow(options: { isEmbedded: boolean; hasSink: boolean }) {

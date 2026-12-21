@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { scaleScoreOf } from '../../../analysis/scaleScore.ts'
 import type { ScoreRow, Scoreboard } from '../../../analysis/scoreboard.ts'
 import { blockSeconds, scaleCoverageNote } from '../../../analysis/scoreboard.ts'
+import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { scoreboardFor } from '../../data/scenarioData.ts'
 import { subscriptionsText } from '../../data/scaleText.ts'
 import { Marker } from '../../palette/Marker.tsx'
@@ -10,17 +11,17 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { useScoreFactors } from '../../state/pageState.ts'
 import { EmptyState } from '../../ui/EmptyState.tsx'
-import { Section } from '../../ui/Section.tsx'
+import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { useMediaQuery } from '../../ui/useMediaQuery.ts'
 import type { SectionProps } from '../sectionProps.ts'
 import { BlockReadoutView } from './BlockReadoutView.tsx'
 import { BlockStrip } from './BlockStrip.tsx'
-import { blockDomId } from './heatmapLook.ts'
+import { blockDomId, factorPipsOf, legendNeedsOf } from './heatmapLook.ts'
 import type { BlockReadout, ReadoutContext } from './blockReadout.ts'
 import { readBlock, readoutLineCount } from './blockReadout.ts'
 import { ColorBy } from './ColorBy.tsx'
-import { selectionText } from './factorText.ts'
+import { factorSelectionScope, selectionText } from './factorText.ts'
 import { FormulaDetails } from './FormulaDetails.tsx'
 import { HeatLegend } from './HeatLegend.tsx'
 import type { BlockAddress } from './heatmapRequest.ts'
@@ -28,7 +29,9 @@ import { heatmapSectionId, requestBlock, useHeatmapRequest } from './heatmapRequ
 import type { HeatmapShape } from './heatmapSelection.ts'
 import { isStepKey, resolveAddress, scalesWithRows, stepAddress } from './heatmapSelection.ts'
 import { CellIssueBadge } from './CellIssueBadge.tsx'
+import { FactorPips } from './FactorPips.tsx'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
+import { ScoreText } from '../../palette/ScoreText.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 
 function cellAtScale(board: Scoreboard, row: ScoreRow, scale: number) {
@@ -37,11 +40,11 @@ function cellAtScale(board: Scoreboard, row: ScoreRow, scale: number) {
 
 type GridProps = {
   board: Scoreboard
+  factors: readonly CurrentFactor[]
   rows: readonly ScoreRow[]
   scales: readonly number[]
   palette: Palette
   selected: BlockAddress
-  showsLoad: boolean
   idPrefix: string
   readAt: (address: BlockAddress) => BlockReadout
   onPick: (address: BlockAddress) => void
@@ -60,7 +63,7 @@ function SecondsRuler({ seconds }: { seconds: number }) {
 }
 
 function stripOf(props: GridProps, row: ScoreRow, scale: number) {
-  const { board, palette, selected, showsLoad, idPrefix, readAt } = props
+  const { board, palette, selected, idPrefix, readAt } = props
   const label = palette.of(row.technology).label
   return (
     <BlockStrip
@@ -71,7 +74,6 @@ function stripOf(props: GridProps, row: ScoreRow, scale: number) {
       cell={cellAtScale(board, row, scale)}
       blockCount={board.blockCount}
       selected={selected}
-      showsLoad={showsLoad}
       labelOf={(blockIndex) => readAt({ technology: row.technology, scale, blockIndex }).ariaLabel}
       onPick={props.onPick}
       onDragChange={props.onDragChange}
@@ -90,17 +92,26 @@ function PhoneRows(props: GridProps) {
         {rows.map((row) => {
           const style = palette.of(row.technology)
           const cell = cellAtScale(board, row, scale)
+          const pips = factorPipsOf(cell, props.factors)
           return (
             <li key={row.technology} data-heatmap-row data-tech={row.technology}>
               <div className="mb-1 flex min-h-7 items-center gap-2">
                 <Marker slot={style} />
-                <span className="min-w-0 truncate text-sm font-medium">{style.label}</span>
+                <span className="min-w-0 truncate text-sm">{style.label}</span>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <CellIssueBadge cell={cell} />
-                  <ScoreChip score={cell === null ? null : scaleScoreOf(cell)} />
+                  <ScoreText
+                    score={cell === null ? null : scaleScoreOf(cell)}
+                    className="text-sm"
+                  />
                 </span>
               </div>
               {stripOf(props, row, scale)}
+              {pips.length === 0 ? null : (
+                <div className="mt-1 flex">
+                  <FactorPips pips={pips} />
+                </div>
+              )}
             </li>
           )
         })}
@@ -120,19 +131,19 @@ function WideTable(props: GridProps) {
         <tr>
           <th
             scope="col"
-            className="w-40 pr-3 text-left align-bottom text-xs font-medium text-ink-muted"
+            className="w-40 pr-3 text-left align-bottom text-xs font-normal text-ink-muted"
           >
             Library
           </th>
           <th
             scope="col"
-            className="w-20 pr-3 text-left align-bottom text-xs font-medium text-ink-muted"
+            className="w-20 pr-3 text-left align-bottom text-xs font-normal text-ink-muted"
           >
             Score
           </th>
           {scales.map((scale) => (
             <th key={scale} scope="col" className="px-2 text-left align-bottom font-normal">
-              <span className="block text-xs font-medium">Scale {scale}</span>
+              <span className="block text-xs font-bold">Scale {scale}</span>
               <span className="mb-1 block text-xs text-ink-muted">{subscriptionsText(scale)}</span>
               <SecondsRuler seconds={board.scheduleSeconds} />
             </th>
@@ -145,7 +156,7 @@ function WideTable(props: GridProps) {
           const note = row.score === null ? null : scaleCoverageNote(row.score)
           return (
             <tr key={row.technology} data-heatmap-row data-tech={row.technology}>
-              <th scope="row" className="pr-3 text-left align-top font-medium">
+              <th scope="row" className="pr-3 text-left align-top font-normal">
                 <span className="flex min-h-8 items-center gap-2">
                   <Marker slot={style} />
                   <span className="min-w-0 truncate">{style.label}</span>
@@ -164,9 +175,17 @@ function WideTable(props: GridProps) {
                 return (
                   <td key={scale} className="px-2 align-top">
                     {stripOf(props, row, scale)}
-                    <span className="mt-1 flex min-h-5 items-center justify-between gap-2">
-                      <ScoreChip size="small" score={cell === null ? null : scaleScoreOf(cell)} />
-                      <CellIssueBadge cell={cell} />
+                    <span className="mt-1 flex min-h-5 flex-wrap items-center gap-x-2">
+                      <span className="flex items-center gap-2">
+                        <ScoreText
+                          score={cell === null ? null : scaleScoreOf(cell)}
+                          className="text-sm leading-5"
+                        />
+                        <FactorPips pips={factorPipsOf(cell, props.factors)} />
+                      </span>
+                      <span className="ml-auto">
+                        <CellIssueBadge cell={cell} />
+                      </span>
                     </span>
                   </td>
                 )
@@ -198,27 +217,25 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
   const shape: HeatmapShape = { technologies, scales: filledScales, blockCount: board.blockCount }
   const selected =
     fallbackScale === undefined ? null : resolveAddress(request, shape, fallbackScale)
-  const showsLoad = factors.includes('load')
   const lead = (
     <>
-      <MethodLink to="blocks">{blockSeconds}-second blocks</MethodLink> of one run per library. A
-      block takes the color of its worst factor
-      {showsLoad ? '; the line inside it marks main-thread load' : ''}.
+      <MethodLink to="blocks">{blockSeconds}-second blocks</MethodLink> of the details run of each
+      library and scale. Each block is a bar whose height and color follow its worst factor.
     </>
   )
 
   if (selected === null) {
     return (
-      <Section
+      <ResultsSection
         id={heatmapSectionId}
         title={resultsSections.heatmap.title}
         lead={lead}
         actions={cpuControl}
       >
         <EmptyState title="No blocks for the libraries shown">
-          None of the selected libraries has runs in this scenario.
+          None of the libraries shown has runs in this scenario.
         </EmptyState>
-      </Section>
+      </ResultsSection>
     )
   }
 
@@ -257,11 +274,11 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
 
   const gridProps: GridProps = {
     board,
+    factors,
     rows,
     scales: shownScales,
     palette,
     selected,
-    showsLoad,
     idPrefix,
     readAt,
     onPick: requestBlock,
@@ -270,7 +287,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
   }
 
   return (
-    <Section
+    <ResultsSection
       id={heatmapSectionId}
       title={resultsSections.heatmap.title}
       lead={lead}
@@ -293,7 +310,13 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
           )}
           <ColorBy factors={factors} onToggle={factorSelection.toggle} />
         </div>
-        <HeatLegend showsLoad={showsLoad} />
+        <HeatLegend
+          {...legendNeedsOf(
+            rows.flatMap((row) => shownScales.map((scale) => cellAtScale(board, row, scale))),
+            board.blockCount,
+            factors,
+          )}
+        />
         <div
           onFocus={(event) => setIsBlockFocused(isBlockTarget(event.target))}
           onBlur={(event) => {
@@ -302,7 +325,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
         >
           {isWide ? <WideTable {...gridProps} /> : <PhoneRows {...gridProps} />}
         </div>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
           <div className="space-y-2" data-heatmap-readout>
             <BlockReadoutView
               readout={readout}
@@ -310,7 +333,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
               isLive={!isDragging && !isBlockFocused}
             />
             <p className="text-xs text-ink-muted">
-              Colored and scored by {selectionText(factors)}, the same as At a glance. Tap or drag
+              Colored and scored by {selectionText(factors)}. {factorSelectionScope} Tap or drag
               along a strip, or use the arrow keys, to read a block.
             </p>
           </div>
@@ -321,6 +344,6 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
           />
         </div>
       </div>
-    </Section>
+    </ResultsSection>
   )
 }

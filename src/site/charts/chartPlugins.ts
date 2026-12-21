@@ -11,8 +11,8 @@ export type CursorPluginOptions = {
   color: string
 }
 
-const whiskerWidth = 2
-const whiskerAlpha = 0.55
+const whiskerWidth = 1.5
+const whiskerAlpha = 0.6
 const whiskerDodgePx = 2.5
 
 function isWhiskerPoint(value: unknown): value is WhiskerPoint {
@@ -101,11 +101,6 @@ export type ReferencePluginOptions = {
   fontSize: number
 }
 
-export type TrailingBandOptions = {
-  from: number | null
-  color: string
-}
-
 const referenceLabelGapPx = 4
 
 export const referencePlugin: Plugin<'line', ReferencePluginOptions> = {
@@ -133,22 +128,6 @@ export const referencePlugin: Plugin<'line', ReferencePluginOptions> = {
   },
 }
 
-export const trailingBandPlugin: Plugin<'line', TrailingBandOptions> = {
-  id: 'benchTrailingBand',
-  beforeDatasetsDraw(chart, _args, options) {
-    const xScale = chart.scales.x
-    if (options.from === null || xScale === undefined) return
-    const { ctx, chartArea } = chart
-    const start = xScale.getPixelForValue(options.from - 0.5)
-    const left = Math.max(chartArea.left, start)
-    if (left >= chartArea.right) return
-    ctx.save()
-    ctx.fillStyle = options.color
-    ctx.fillRect(left, chartArea.top, chartArea.right - left, chartArea.bottom - chartArea.top)
-    ctx.restore()
-  },
-}
-
 export type OffScaleOptions = {
   outline: string
 }
@@ -158,14 +137,11 @@ type OffScaleCue = {
   color: string
 }
 
-const cueHalfWidthPx = { least: 2.5, most: 4 }
-const cueWidthShareOfStep = 0.3
-const cueRisePx = 5
-const cueDropPx = 2
-
-function cueHalfWidth(stepPx: number) {
-  return Math.min(Math.max(stepPx * cueWidthShareOfStep, cueHalfWidthPx.least), cueHalfWidthPx.most)
-}
+const cueSquarePx = 6
+const cueSpacingPx = 1
+const cueSquareDropPx = 2
+const cueChevronRisePx = 3
+const cueChevronWidth = 1.5
 
 function offScaleCues(chart: Chart<'line'>, top: number) {
   const byIndex = new Map<number, OffScaleCue[]>()
@@ -183,13 +159,25 @@ function offScaleCues(chart: Chart<'line'>, top: number) {
   return [...byIndex.values()]
 }
 
-function drawCue(context: CanvasRenderingContext2D, x: number, top: number, halfWidth: number) {
+function drawSquare(context: CanvasRenderingContext2D, x: number, top: number) {
+  const half = cueSquarePx / 2
   context.beginPath()
-  context.moveTo(x, top - cueRisePx)
-  context.lineTo(x + halfWidth, top + cueDropPx)
-  context.lineTo(x - halfWidth, top + cueDropPx)
-  context.closePath()
+  context.rect(x - half, top + cueSquareDropPx, cueSquarePx, cueSquarePx)
   context.fill()
+  context.stroke()
+}
+
+function axisTextColor(chart: Chart<'line'>) {
+  const color = chart.options.scales?.y?.ticks?.color
+  return typeof color === 'string' ? color : null
+}
+
+function drawChevron(context: CanvasRenderingContext2D, x: number, top: number) {
+  const half = cueSquarePx / 2
+  context.beginPath()
+  context.moveTo(x - half, top)
+  context.lineTo(x, top - cueChevronRisePx)
+  context.lineTo(x + half, top)
   context.stroke()
 }
 
@@ -202,17 +190,24 @@ export const offScalePlugin: Plugin<'line', OffScaleOptions> = {
     const cues = offScaleCues(chart, yScale.max)
     if (cues.length === 0) return
     const { ctx, chartArea } = chart
-    const halfWidth = cueHalfWidth((chartArea.right - chartArea.left) / count)
+    const top = Math.round(chartArea.top)
+    const cueColor = axisTextColor(chart)
     ctx.save()
-    ctx.strokeStyle = options.outline
-    ctx.lineWidth = 1
     ctx.lineJoin = 'round'
     cues.forEach((column) => {
-      column.forEach(({ x, color }, position) => {
+      const xs = column.map(({ x }, position) =>
+        Math.round(x + (position - (column.length - 1) / 2) * (cueSquarePx + cueSpacingPx)),
+      )
+      ctx.strokeStyle = options.outline
+      ctx.lineWidth = 1
+      column.forEach(({ color }, position) => {
         ctx.fillStyle = color
-        const offset = (position - (column.length - 1) / 2) * (halfWidth * 2 + 1)
-        drawCue(ctx, x + offset, chartArea.top, halfWidth)
+        drawSquare(ctx, xs[position] ?? 0, top)
       })
+      if (cueColor === null) return
+      ctx.strokeStyle = cueColor
+      ctx.lineWidth = cueChevronWidth
+      xs.forEach((x) => drawChevron(ctx, x, top))
     })
     ctx.restore()
   },

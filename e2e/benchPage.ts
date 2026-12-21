@@ -51,7 +51,7 @@ export async function captureBench(page: Page): Promise<BenchCapture> {
 }
 
 export function runUrl(params: Record<string, string>) {
-  return `/run/?${new URLSearchParams(params).toString()}`
+  return `/runner/?${new URLSearchParams(params).toString()}`
 }
 
 export async function readBenchState(page: Page) {

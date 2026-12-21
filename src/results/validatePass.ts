@@ -213,20 +213,20 @@ function slowdownsOf(pass: Pass) {
   )
 }
 
-function requireLabRules(pass: MeasuredPass) {
+function requireRunPassRules(pass: MeasuredPass) {
   const environmentPath = childPath(rootPath, 'environment')
   pass.scenarios.forEach(({ scenario }, index) => {
     if (scenario.cpuSlowdown !== 1) {
       throw new PassFormatError(
         pathOf(scenarioPath(index), 'scenario', 'cpuSlowdown'),
-        'a lab pass runs at CPU ×1 only: a slowdown needs the CDP driver of pnpm bench',
+        'a Run page pass runs at CPU ×1 only: a slowdown needs the CDP driver of pnpm bench',
       )
     }
   })
   if (pass.environment.flags.length > 0) {
     throw new PassFormatError(
       childPath(environmentPath, 'flags'),
-      'a lab pass sets no browser flags',
+      'a Run page pass sets no browser flags',
     )
   }
 }
@@ -236,7 +236,7 @@ function requireBenchRules(pass: MeasuredPass) {
   if (!pass.environment.crossOriginIsolated) {
     throw new PassFormatError(
       childPath(environmentPath, 'crossOriginIsolated'),
-      'pnpm bench serves the run page cross-origin isolated (COOP and COEP)',
+      'pnpm bench serves the runner page cross-origin isolated (COOP and COEP)',
     )
   }
   const missingFlag = benchChromeFlags.find((each) => !pass.environment.flags.includes(each))
@@ -277,7 +277,7 @@ function requirePublishedRules(pass: MeasuredPass) {
   if (pass.harness !== benchHarness) {
     throw new PassFormatError(
       childPath(rootPath, 'harness'),
-      `results/passes takes only pnpm bench passes, not ${pass.harness}: a lab pass stays in its browser and a bench-iframe pass is an experiment`,
+      `results/passes takes only pnpm bench passes, not ${pass.harness}: a pass measured on the Run page stays in its browser and a bench-iframe pass is an experiment`,
     )
   }
   const { width, height } = pass.environment.viewport
@@ -316,7 +316,7 @@ function requireMeasuredRules(
   requireDraftRule(pass, options.allowDraft && !options.isPublished)
   requireProductionBuild(pass)
   requireRunsInPassEnvironment(pass, runs)
-  if (pass.harness === labHarness) requireLabRules(pass)
+  if (pass.harness === labHarness) requireRunPassRules(pass)
   else requireBenchRules(pass)
   requireCpuRatios(pass)
   if (options.isPublished) requirePublishedRules(pass)
@@ -342,18 +342,18 @@ export function validatePass(json: unknown, options: ValidationOptions): Pass {
   return pass
 }
 
-export function validateLabPass(json: unknown): MeasuredPass {
+export function validateRunPass(json: unknown): MeasuredPass {
   const pass = loadKnownPass(json)
   if (pass.schemaVersion === 1) {
     throw new PassFormatError(
       rootPath,
-      'this is the published legacy pass; This device takes only results measured in the lab',
+      'this is the published legacy pass; This device takes only results measured on the Run page',
     )
   }
   if (pass.harness !== labHarness) {
     throw new PassFormatError(
       childPath(rootPath, 'harness'),
-      `this is a ${pass.harness} pass of pnpm bench; This device takes only results measured in the lab`,
+      `this is a ${pass.harness} pass of pnpm bench; This device takes only results measured on the Run page`,
     )
   }
   requireConsistentPass(pass, { allowDraft: true, isPublished: false })

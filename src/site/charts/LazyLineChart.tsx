@@ -19,7 +19,7 @@ function ChartSlot({ ref, state, children }: ChartSlotProps) {
     <div
       ref={ref}
       data-chart-slot={state}
-      className="grid h-50 place-items-center rounded-md border border-dashed border-line text-sm text-ink-muted md:h-60"
+      className="grid h-50 place-items-center text-sm text-ink-muted md:h-60"
     >
       {children}
     </div>

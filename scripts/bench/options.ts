@@ -46,13 +46,13 @@ export const benchUsage = `usage: pnpm bench [options]
                       ${publishedScenarioSet.map(({ key }) => key).join(', ')}
   --users <n>         a custom scenario instead: users (1-${maxUserCount}, default ${defaultScenario.userCount})
   --seconds <n>       custom scenario length (1-${maxSeconds}, default ${defaultScenario.durationMs / millisecondsPerSecond})
-  --rate <n>          custom scenario end rate in events/s (1-${maxScoreRate}, default ${defaultScenario.endScoreRate})
+  --rate <n>          custom scenario end rate in score events/s (1-${maxScoreRate}, default ${defaultScenario.endScoreRate})
   --scales <list>     custom scenario app scales (1-${maxScale}, default ${defaultScenario.scale})
   --cpu <list>        CPU slowdowns: filters the published scenarios, or the custom ones (1-${maxCpuSlowdown})
   --repeats <n>       runs per cell (1-${maxBenchRepeats}, default ${defaultRepeats}); even repeats run in reverse order
   --out <dir>         passes directory to write <id>/pass.json into (default ${defaultOut})
   --allow-dirty       measure a dirty or commit-less tree; the pass is a draft
-  --frame <mode>      top (default): a fresh context per run; iframe: one /lab/ page hosts every run
+  --frame <mode>      top (default): a fresh context per run; iframe: one /run/ page hosts every run
   --viewport <WxH>    browser viewport (default ${defaultViewport.width}x${defaultViewport.height})
   --headed            show the browser window
   --label <text>      pass label (default: browser and CPU)`

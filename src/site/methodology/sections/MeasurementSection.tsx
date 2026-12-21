@@ -1,4 +1,5 @@
 import { trustedHeapReadings } from '../../../analysis/cellStats.ts'
+import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { defaultScenario, maxCpuSlowdown, millisecondsPerSecond } from '../../../core/scenario.ts'
 import { componentKinds, derivedNames } from '../../../core/types.ts'
 import { PassFigure } from '../data/PassFigure.tsx'
@@ -7,6 +8,7 @@ import { EventLife } from '../diagrams/EventLife.tsx'
 import { LostEventsChart } from '../diagrams/LostEventsChart.tsx'
 import { RecomputeBars } from '../diagrams/RecomputeBars.tsx'
 import { RunTimeline } from '../diagrams/RunTimeline.tsx'
+import { buttonClassName } from '../../ui/buttonLooks.ts'
 import { listText } from '../../format/listText.ts'
 import { filterText, secondsText } from '../facts/describe.ts'
 import { countText } from '../../format/numberText.ts'
@@ -33,6 +35,7 @@ import {
   SubSection,
   Var,
 } from '../prose.tsx'
+import { resultsSections } from '../../results/resultsSections.ts'
 import { TextLink } from '../../ui/TextLink.tsx'
 import { Code } from '../../ui/Code.tsx'
 
@@ -41,12 +44,12 @@ const anchors = methodologyAnchors
 const metricLinks = [
   { label: 'Event time', anchor: anchors.eventTime },
   { label: 'Load', anchor: anchors.mainThreadLoad },
-  { label: 'Delivered', anchor: anchors.deliveredShare },
+  { label: 'Lost events', anchor: anchors.deliveredShare },
   { label: 'UI latency', anchor: anchors.uiLatency },
   { label: 'Mount', anchor: anchors.mountTime },
   { label: 'Heap', anchor: anchors.retainedHeap },
   { label: 'Derive', anchor: anchors.deriveTime },
-  { label: 'Renders', anchor: anchors.renderCounting },
+  { label: 'Renders, recomputes', anchor: anchors.renderCounting },
   { label: 'Checks', anchor: anchors.correctness },
   { label: 'Count gate', anchor: anchors.countGate },
   { label: `CPU ×${emulatedCpuSlowdown}`, anchor: anchors.cpuSlowdown },
@@ -59,13 +62,10 @@ const megabytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 function MetricIndex() {
   return (
     <nav aria-label="Metrics in this section">
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-2">
         {metricLinks.map((link) => (
           <li key={link.anchor}>
-            <a
-              href={`#${link.anchor}`}
-              className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-3 text-sm hover:border-accent hover:text-accent"
-            >
+            <a href={`#${link.anchor}`} className={buttonClassName('outline', 'compact')}>
               {link.label}
             </a>
           </li>
@@ -121,12 +121,15 @@ export function MeasurementSection() {
         </Prose>
         <KeyFacts label="Averages of the windows">
           <KeyFact term="Event time">
-            Board events in the first {eventWindow}: everyone shown, no filter or sort change yet.
-            Empty unless all were delivered.
+            Mean time per board event in the first {eventWindow}: everyone shown, no filter or sort
+            change yet. Empty unless all were delivered.
           </KeyFact>
-          <KeyFact term="App event time">The app’s events in the same {eventWindow}.</KeyFact>
+          <KeyFact term="Feature event time">
+            Mean time per feature event (a counter, a request) in the same {eventWindow}; the board
+            shows none.
+          </KeyFact>
           <KeyFact term="Filter & sort">
-            Every filter and sort change in the run; each rebuilds the grid.
+            Mean time per filter or sort change over the whole run; each rebuilds the grid.
           </KeyFact>
         </KeyFacts>
       </SubSection>
@@ -138,7 +141,10 @@ export function MeasurementSection() {
         </Formula>
         <Prose>
           <p>
-            The results page shows the mean of the last <strong>{endLoadWindowSeconds} s</strong>.
+            The Score’s Main-thread load is the mean of each {blockSeconds}-s{' '}
+            <TextLink href={`#${anchors.blocks}`}>block</TextLink>; the results charts show the end
+            load, the mean of the last <strong>{endLoadWindowSeconds} s</strong>, against the{' '}
+            <TextLink href={`#${methodologySections.headroom.id}`}>headroom bands</TextLink>.
             {loadWindowFilter === undefined
               ? null
               : ` The filter then shows ${filterText(loadWindowFilter)}: fewer cards than during event time.`}
@@ -149,7 +155,7 @@ export function MeasurementSection() {
         </Callout>
       </SubSection>
 
-      <SubSection id={anchors.deliveredShare} title="Delivered share and the deadline">
+      <SubSection id={anchors.deliveredShare} title="Lost events and the deadline">
         <Formula label="Delivered share; the Score counts the rest as lost events">
           <Var>delivered</Var> <Op>÷</Op> <Var>scheduled</Var>
         </Formula>
@@ -157,14 +163,14 @@ export function MeasurementSection() {
           <p>
             A library that cannot keep up queues events. The run waits up to{' '}
             <strong>{secondsText(deadlineAfterScheduleMs)}</strong> after the schedule for it to
-            catch up. 100% means it kept up, even if late for a while; below that, event time and
-            latency mostly measure the queue and delivered share is what tells libraries apart.
+            catch up. 100% means it kept up, even if late for a while; below that, event time and UI
+            latency mostly measure the queue, and lost events are what tell libraries apart.
           </p>
         </Prose>
         <div id={anchors.lostEvents}>
           <PassFigure
             pickCpus={slowestCpu}
-            placeholderClass="min-h-[35rem] md:min-h-[30rem] lg:min-h-[27rem]"
+            placeholderClass="min-h-[39rem] min-[24rem]:min-h-[37.5rem] min-[30rem]:min-h-[33.5rem] min-[35rem]:min-h-[30.5rem] sm:min-h-[35.5rem] md:min-h-[34rem] xl:min-h-[32.5rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]
@@ -188,9 +194,11 @@ export function MeasurementSection() {
             due: the delay a person sees, queue included.
           </p>
           <p>
-            Runs report the median, {uiLatencyPercentile}th percentile and maximum; the results page
-            uses the {uiLatencyPercentile}th, median of runs. Two events in one commit time only the
-            newer, so latency can only look better.
+            Each run reports the median, p{uiLatencyPercentile} and maximum. The Score’s UI latency
+            is the slowest response in each <TextLink href={`#${anchors.blocks}`}>block</TextLink>{' '}
+            of the <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink>; the results
+            charts show UI latency p{uiLatencyPercentile}, median of the counted runs. Two events in
+            one commit time only the newer, so latency can only look better.
           </p>
         </Prose>
       </SubSection>
@@ -198,10 +206,10 @@ export function MeasurementSection() {
       <SubSection id={anchors.mountTime} title="Mount time">
         <Prose>
           <p>
-            From the initial state being ready to a message posted after the first effects: creating
-            the store, rendering the board and hidden components, subscribing. Includes a paint if
-            one happens; misses work deferred to a later task. One reading per run, then a{' '}
-            {secondsText(warmupMs)} warm-up.
+            From the initial state being ready to a message posted after the first effects: mounting
+            the app, that is creating the store, rendering the board and the hidden app,
+            subscribing. Includes a paint if one happens; misses work deferred to a later task. One
+            reading per run, then a {secondsText(warmupMs)} warm-up.
           </p>
         </Prose>
       </SubSection>
@@ -213,7 +221,7 @@ export function MeasurementSection() {
             its start. Needs Chrome with garbage collection and precise memory exposed.
           </p>
         </Prose>
-        <More summary="Why some readings are dropped">
+        <More summary="Why some heap readings are dropped">
           <p>
             A shared heap can free memory during another run’s window, which only makes a reading
             too low, so a reading over {heapTolerance.minMb} MB or {heapTolerance.percentOfLargest}%
@@ -226,7 +234,7 @@ export function MeasurementSection() {
       <SubSection id={anchors.deriveTime} title="Derive time">
         <Prose>
           <p>
-            Wall time of all derived value computations. Each takes microseconds, below the timer’s
+            Wall time of all derived-value calls. Each takes microseconds, below the timer’s
             resolution, so treat it as an estimate.
           </p>
         </Prose>
@@ -240,22 +248,26 @@ export function MeasurementSection() {
             hidden components keep list re-renders off the library’s bill.
           </p>
           <p>
-            The {derivedNames.length} derived values (
+            Calls to the {derivedNames.length} derived values (
             {derivedNames.map((name, index) => (
               <span key={name}>
                 {index === 0 ? null : ', '}
                 <Code>{name}</Code>
               </span>
             ))}
-            ) are counted. The <strong>reference</strong> is what an ideal implementation with
-            dynamic dependencies and equality checks would compute: events that changed an input the
-            value actually reads. <strong>Recomputes</strong> = actual ÷ reference.
+            ) are counted: these are the <strong>recomputes</strong>. The{' '}
+            <strong>reference count</strong> is what an ideal port with dynamic dependencies and
+            equality checks would make: one call per event that changed an input the value actually
+            reads.
           </p>
         </Prose>
+        <Formula label="Per derived value and for all of them">
+          <Var>change</Var> <Op>=</Op> <Var>recomputes</Var> <Op>÷</Op> <Var>reference</Var>
+        </Formula>
         <div id={anchors.recomputes} className="space-y-3">
           <PassFigure
             pickCpus={fullSpeedCpu}
-            placeholderClass="min-h-[52rem] min-[30rem]:min-h-[44rem] sm:min-h-[43rem] md:min-h-[41rem]"
+            placeholderClass="min-h-[64rem] min-[24rem]:min-h-[61rem] min-[30rem]:min-h-[52rem] min-[35rem]:min-h-[48rem] sm:min-h-[40.5rem] md:min-h-[39rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]
@@ -292,9 +304,13 @@ export function MeasurementSection() {
           <Callout title="A diagnostic, not part of the Score">
             <p>
               Counts explain why a library is slow, but extra recomputes cost time only when
-              expensive, and that time already shows in event time and load. Scoring them as well
-              would charge the same work twice and reward one style of memoization over speed, so
-              the Score leaves them out; Internals on the results page shows them with notes.
+              expensive, and that time already shows in event time and main-thread load. Scoring
+              them as well would charge the same work twice and reward one style of memoization over
+              speed, so the Score leaves them out; the{' '}
+              <TextLink href={`${import.meta.env.BASE_URL}#${resultsSections.recomputes.id}`}>
+                {resultsSections.recomputes.title}
+              </TextLink>{' '}
+              section of the results page shows them with notes.
             </p>
           </Callout>
         </div>
@@ -304,7 +320,7 @@ export function MeasurementSection() {
         <Prose>
           <p>
             At every checkpoint and at the end, every view, hidden ones included, is compared with
-            the expected one. The end check also counts side effect runs, flags a derived value that
+            the expected one. The end check also counts side-effect runs, flags a derived value that
             never recomputed despite changed inputs, and records dispatches that threw. Runs cut off
             early are checked against where they should be. Mismatches are saved with the run.
           </p>
@@ -316,7 +332,7 @@ export function MeasurementSection() {
           <p>
             Before timed runs count, a library runs the full scenario ({countText(userCount)} users,
             scale {countGateScale}, production build) with no deadline, one event at a time. Commits
-            per kind, mounts, side effect runs and recomputes must match that library’s recorded
+            per kind, mounts, side-effect runs and recomputes must match that library’s recorded
             counts, with no wasted render and no commit outside a measured window, which catches
             unannounced deferred rendering.
           </p>
@@ -328,8 +344,8 @@ export function MeasurementSection() {
           <p>
             DevTools emulation slows the CPU. The page cannot detect it, so the slowdown is a label,
             up to ×{maxCpuSlowdown}. Once libraries fall behind,{' '}
-            <TextLink href={`#${anchors.deliveredShare}`}>delivered share</TextLink> is the number
-            to read.
+            <TextLink href={`#${anchors.deliveredShare}`}>lost events</TextLink> are the number to
+            read.
           </p>
         </Prose>
       </SubSection>

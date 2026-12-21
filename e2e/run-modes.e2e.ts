@@ -9,15 +9,15 @@ import { captureBench, expectCleanRun, readBenchState, runUrl } from './benchPag
 const smallScenario = { tech: 'reference', users: '60', seconds: '6', rate: '100' }
 const deadlineTag = { tag: '@deadline' }
 
-test.describe('lab mode', () => {
+test.describe('top mode', () => {
   test(
-    'reports ready, a sample per second and a clean done, all with the run id',
+    'reports ready, one sample a second and a clean done, all with the run id',
     deadlineTag,
     async ({ page }) => {
       const bench = await captureBench(page)
-      await page.goto(runUrl({ ...smallScenario, mode: 'lab', runId: 'lab-1' }))
+      await page.goto(runUrl({ ...smallScenario, mode: 'top', runId: 'top-1' }))
       await bench.next('done')
-      expectCleanRun(bench.messages, { runId: 'lab-1', mode: 'lab', minSamples: 6 })
+      expectCleanRun(bench.messages, { runId: 'top-1', mode: 'top', minSamples: 6 })
       expect(await readBenchState(page)).toBe('done')
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
       expect(bench.consoleErrors).toEqual([])
@@ -27,7 +27,7 @@ test.describe('lab mode', () => {
 
 test('embed mode posts the same sequence to the parent page', deadlineTag, async ({ page }) => {
   const bench = await captureBench(page)
-  await page.goto('/lab/')
+  await page.goto('/run/')
   await page.evaluate(
     (src) => {
       const received: unknown[] = []
@@ -138,21 +138,21 @@ test.describe('manual mode', () => {
 test.describe('errors', () => {
   type ErrorCase = { name: string; params: Record<string, string>; code: string }
   const cases: ErrorCase[] = [
-    { name: 'no technology', params: { mode: 'lab' }, code: 'bad-params' },
+    { name: 'no library', params: { mode: 'top' }, code: 'bad-params' },
     {
-      name: 'an unknown technology',
-      params: { tech: 'nope', mode: 'lab' },
+      name: 'an unknown library',
+      params: { tech: 'nope', mode: 'top' },
       code: 'unknown-technology',
     },
     { name: 'a bad mode', params: { tech: 'reference', mode: 'fast' }, code: 'bad-params' },
     {
       name: 'drain pacing outside count mode',
-      params: { tech: 'reference', mode: 'lab', pace: 'drain' },
+      params: { tech: 'reference', mode: 'top', pace: 'drain' },
       code: 'bad-params',
     },
     {
       name: 'a user count that is not a number',
-      params: { tech: 'reference', mode: 'lab', users: 'abc' },
+      params: { tech: 'reference', mode: 'top', users: 'abc' },
       code: 'bad-params',
     },
     {
@@ -167,12 +167,12 @@ test.describe('errors', () => {
     },
     {
       name: 'a CPU slowdown above the limit',
-      params: { tech: 'reference', mode: 'lab', cpu: '21' },
+      params: { tech: 'reference', mode: 'top', cpu: '21' },
       code: 'bad-params',
     },
     {
       name: 'a user count above the limit',
-      params: { tech: 'reference', mode: 'lab', users: '40000000' },
+      params: { tech: 'reference', mode: 'top', users: '40000000' },
       code: 'bad-params',
     },
     {
@@ -203,7 +203,7 @@ test.describe('errors', () => {
     deadlineTag,
     async ({ page }) => {
       const bench = await captureBench(page)
-      await page.goto(runUrl({ tech: 'reference', users: '60', mode: 'lab', runId: 'early-1' }))
+      await page.goto(runUrl({ tech: 'reference', users: '60', mode: 'top', runId: 'early-1' }))
       const ready = await bench.next('ready')
       expect(ready.scenario.durationMs).toBe(30_000)
       await page.evaluate(() => {
@@ -225,7 +225,7 @@ test.describe('errors', () => {
     deadlineTag,
     async ({ page }) => {
       const bench = await captureBench(page)
-      await page.goto(runUrl({ ...smallScenario, mode: 'lab', runId: 'uncaught-1' }))
+      await page.goto(runUrl({ ...smallScenario, mode: 'top', runId: 'uncaught-1' }))
       await bench.next('sample')
       await page.evaluate(() => {
         setTimeout(() => {

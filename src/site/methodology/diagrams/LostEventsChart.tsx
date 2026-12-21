@@ -6,7 +6,7 @@ import type { ScenarioData } from '../../data/scenarioData.ts'
 import type { Palette } from '../../palette/palette.ts'
 import { Readout } from '../../ui/Readout.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
-import { LibraryPicker } from '../data/LibraryPicker.tsx'
+import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
 import type { Backlog } from '../data/lostEvents.ts'
 import { backlogOf } from '../data/lostEvents.ts'
 import { secondsText } from '../facts/describe.ts'
@@ -48,7 +48,7 @@ function Plot({ backlog, color, selected, scheduleSeconds }: ChartProps) {
         <span
           key={tick}
           aria-hidden="true"
-          className="absolute inset-x-0 border-t border-line"
+          className="absolute inset-x-0 border-t border-dashed border-line"
           style={{ bottom: percentOf(tick / axis.max) }}
         >
           <span className="absolute right-full mr-1.5 -translate-y-1/2 text-[0.6875rem] leading-none text-ink-muted">
@@ -85,14 +85,14 @@ function Plot({ backlog, color, selected, scheduleSeconds }: ChartProps) {
           d={pathOf(backlog.scheduled)}
           fill="none"
           stroke="var(--color-ink-muted)"
-          strokeWidth="2"
+          strokeWidth="1.5"
           vectorEffect="non-scaling-stroke"
         />
         <path
           d={pathOf(backlog.delivered)}
           fill="none"
           stroke={color}
-          strokeWidth="2"
+          strokeWidth="1.5"
           vectorEffect="non-scaling-stroke"
         />
         <line
@@ -145,21 +145,20 @@ function TimeAxis({ seconds }: { seconds: number }) {
 
 function Legend({ color }: { color: string }) {
   return (
-    <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+    <ul
+      aria-label="Legend"
+      className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-ink-muted"
+    >
       <li className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="h-0.5 w-4 rounded-full bg-ink-muted" />
+        <span aria-hidden="true" className="h-0.5 w-4 bg-ink-muted" />
         Scheduled so far
       </li>
       <li className="inline-flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="h-0.5 w-4 rounded-full"
-          style={{ backgroundColor: color }}
-        />
+        <span aria-hidden="true" className="h-0.5 w-4" style={{ backgroundColor: color }} />
         Delivered so far
       </li>
       <li className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="h-2.5 w-4 rounded-sm bg-hatch" />
+        <span aria-hidden="true" className="h-2.5 w-4 bg-hatch" />
         Waiting in the queue
       </li>
     </ul>
@@ -199,7 +198,7 @@ export function LostEventsChart({ data, palette, technologies }: LostEventsChart
       ) : (
         <>
           <Legend color={color} />
-          <div className="pl-11">
+          <div className="pl-12">
             <div className="relative h-44 sm:h-52">
               <Plot
                 backlog={backlog}
@@ -216,28 +215,37 @@ export function LostEventsChart({ data, palette, technologies }: LostEventsChart
                 aria-valuenow={selected + 1}
                 aria-valuetext={valueText}
                 aria-describedby={readoutId}
-                className="absolute inset-0 cursor-pointer touch-pan-y rounded-sm select-none"
+                className="absolute inset-0 cursor-pointer touch-pan-y select-none"
                 {...scrub}
               />
             </div>
             <TimeAxis seconds={seconds} />
           </div>
           <Readout id={readoutId} lines={2} label="Selected second">
-            <p>
-              <span className="font-semibold">Second {selected + 1}</span>
-              {selected >= scheduleSeconds ? (
-                <span className="text-ink-muted"> (catching up)</span>
-              ) : null}
-              <span className="text-ink-muted"> · </span>
-              {countText(scheduledNow)} scheduled, {countText(deliveredNow)} delivered,{' '}
-              <span className="font-semibold">
-                {countText(Math.max(scheduledNow - deliveredNow, 0))}
-              </span>{' '}
-              waiting
+            <p className="flex flex-wrap gap-x-3">
+              <span>
+                <span className="font-bold">Second {selected + 1}</span>
+                {selected >= scheduleSeconds ? (
+                  <span className="text-ink-muted"> (catching up)</span>
+                ) : null}
+              </span>
+              <span>
+                <span className="text-ink-muted">scheduled</span> {countText(scheduledNow)}
+              </span>
+              <span>
+                <span className="text-ink-muted">delivered</span> {countText(deliveredNow)}
+              </span>
+              <span>
+                <span className="text-ink-muted">waiting</span>{' '}
+                <span className="font-bold">
+                  {countText(Math.max(scheduledNow - deliveredNow, 0))}
+                </span>
+              </span>
             </p>
             <p className="text-ink-muted">
               At the deadline <LibraryName technology={technology} /> had delivered{' '}
-              {percentText(backlog.deliveredShare * percent)} in this run; median of runs:{' '}
+              {percentText(backlog.deliveredShare * percent)} in this run; median of the counted
+              runs:{' '}
               {backlog.medianLostPercent === null
                 ? '–'
                 : `${lostText(backlog.medianLostPercent)} lost`}

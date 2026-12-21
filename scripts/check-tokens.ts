@@ -99,7 +99,7 @@ const problems = filesUnder(sourceDirectory).flatMap((path) => {
   })
 })
 
-const lightScopeFile = 'src/styles/run.css'
+const lightScopeFile = 'src/styles/runner.css'
 
 function themedTokenNames(css: string) {
   return Array.from(css.matchAll(/(--color-[\w-]+):\s*light-dark\(/g), ([, name]) => name)

@@ -43,11 +43,11 @@ describe('the first selection', () => {
 
   test('shows every technology when the libraries picked elsewhere are all missing here', () => {
     const storage = fakeStorage()
-    const labFilter = createTechnologyFilter([...known, 'reference'], fakeUrl(), storage)
-    labFilter.showOnly('reference')
+    const runPageFilter = createTechnologyFilter([...known, 'reference'], fakeUrl(), storage)
+    runPageFilter.showOnly('reference')
     expect(storage.read(pickedTechnologiesKey)).toBe('["reference"]')
     expect(createTechnologyFilter(known, fakeUrl(), storage).getSnapshot()).toEqual(known)
-    labFilter.showOnly('jotai')
+    runPageFilter.showOnly('jotai')
     expect(createTechnologyFilter(known, fakeUrl(), storage).getSnapshot()).toEqual(['jotai'])
   })
 

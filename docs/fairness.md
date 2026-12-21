@@ -52,8 +52,8 @@ port is accepted; the [contract](contract.md) says what a port must implement.
   and `followedOnline` do not rerun.
 - Nothing third-party (reselect next to Zustand, proxy-memoize, a deep-equal package) and nothing
   hand-written (caches, last-arguments closures, maps keyed by inputs, `useMemo` or `useRef` around
-  a derived value). The `reference` technology is the only one that compares inputs by hand: it is
-  the baseline without a library.
+  a derived value). The Reference port (`reference`) is the only one that compares inputs by hand:
+  it is the reference without a library.
 - A tool that takes a comparator (an equality function the caller passes, such as the equality
   function of `selectAtom` or the `.eq` of a Nano Stores store) gets the comparator the library's
   own packages export when they export one: `shallowEqual` from react-redux, `useShallow` from

@@ -24,7 +24,6 @@ const colors: ChartColors = {
   grid: 'rgb(2, 2, 2)',
   cursor: 'rgb(3, 3, 3)',
   surface: 'rgb(4, 4, 4)',
-  band: 'rgb(5, 5, 5)',
 }
 
 const categories: ChartCategory[] = [
@@ -68,18 +67,20 @@ describe('buildLineData', () => {
     ])
   })
 
-  it('draws each series with its palette slot', () => {
-    const [reatom, zustand, reference] = data.datasets
-    expect(reatom).toMatchObject({
-      borderColor: '#3987e5',
-      pointStyle: 'circle',
-      pointBackgroundColor: '#3987e5',
-      pointBorderColor: colors.surface,
-    })
-    expect(zustand).toMatchObject({ pointStyle: 'star' })
+  it('draws each series in its palette slot color, all with one square point in a surface ring', () => {
+    expect(data.datasets).toMatchObject(
+      ['#3987e5', '#d55181', '#e66767'].map((color) => ({
+        borderColor: color,
+        pointStyle: 'rect',
+        pointBackgroundColor: color,
+        pointBorderColor: colors.surface,
+        pointBorderWidth: 1,
+        pointHoverBackgroundColor: color,
+        pointHoverBorderColor: colors.surface,
+        pointHoverBorderWidth: 1,
+      })),
+    )
     expect(data.datasets.every((dataset) => dataset.borderDash === undefined)).toBe(true)
-    expect(zustand?.pointBorderColor).toBe(zustand?.borderColor)
-    expect(reference).toMatchObject({ pointStyle: 'cross', pointBorderColor: '#e66767' })
   })
 })
 
@@ -137,7 +138,7 @@ describe('describeLineChart', () => {
     const percent: ValueAxis = { kind: 'linear', unit: '%', minRange: 100 }
     const columns = chartColumns([], percent.unit, categories.length)
     expect(describeLineChart('Load', percent, categories, [], columns)).toBe(
-      'Load, in percent, 0 libraries. No data.',
+      'Load, in percent, 0 libraries. No readings.',
     )
   })
 })

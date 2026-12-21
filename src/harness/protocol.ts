@@ -7,7 +7,7 @@ export const benchSource = 'state-bench'
 export const benchProtocol = 1
 export const sinkName = '__stateBenchSink'
 
-export const runModes = ['lab', 'embed', 'count', 'manual'] as const
+export const runModes = ['top', 'embed', 'count', 'manual'] as const
 export type RunMode = (typeof runModes)[number]
 
 export type BenchState =

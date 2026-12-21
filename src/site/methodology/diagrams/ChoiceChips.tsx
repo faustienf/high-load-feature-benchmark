@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { checkedLook, labelFocusLook } from '../../ui/choiceLooks.ts'
 import type { SegmentedOption } from '../../ui/Segmented.tsx'
 
 type ChoiceChipsProps<Value extends string | number> = {
@@ -16,11 +17,11 @@ export function ChoiceChips<Value extends string | number>({
 }: ChoiceChipsProps<Value>) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((option) => (
         <label
           key={option.value}
-          className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-line px-3 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:text-ink has-checked:border-ink-muted has-checked:bg-surface-raised has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus sm:text-sm"
+          className={`bracket-frame inline-flex min-h-9 cursor-pointer items-center fill-inset px-2.5 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink hover:[--bracket-color:var(--color-ink)] sm:text-sm ${checkedLook} ${labelFocusLook}`}
         >
           <input
             type="radio"

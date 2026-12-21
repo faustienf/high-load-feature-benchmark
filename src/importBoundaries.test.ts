@@ -146,7 +146,15 @@ function technologyFolders() {
 
 describe('import boundaries', () => {
   it('reads every import, re-export, dynamic import and glob of every layer', () => {
-    for (const layer of ['core', 'results', 'analysis', 'harness', 'kit', 'technologies', 'run']) {
+    for (const layer of [
+      'core',
+      'results',
+      'analysis',
+      'harness',
+      'kit',
+      'technologies',
+      'runner',
+    ]) {
       expect(modulesUnder(`src/${layer}/`).length, layer).toBeGreaterThan(0)
     }
     for (const { file, source, edges } of modules) {
@@ -281,7 +289,7 @@ describe('import boundaries', () => {
 
   it('lets the site reach the technologies only through their meta files', () => {
     const siteModules = [...modulesUnder('src/site/'), ...modulesUnder('src/entries/')].filter(
-      ({ file }) => file !== 'src/entries/run.tsx',
+      ({ file }) => file !== 'src/entries/runner.tsx',
     )
     expect(siteModules.length).toBeGreaterThan(0)
     const breaking = siteModules
@@ -296,15 +304,15 @@ describe('import boundaries', () => {
     ).toBe(true)
   })
 
-  it('keeps the run page off the site, analysis, runtime results and chart code', () => {
+  it('keeps the runner page off the site, analysis, runtime results and chart code', () => {
     const isAllowed = (edge: ModuleEdge) =>
       (!edge.isPackage &&
-        (isUnder(edge.target, 'src/run/', 'src/kit/', 'src/harness/', 'src/core/') ||
+        (isUnder(edge.target, 'src/runner/', 'src/kit/', 'src/harness/', 'src/core/') ||
           edge.target === technologyCatalog)) ||
       isReactPackage(edge) ||
       isTypeOnlyPassTypes(edge)
-    expect(edgesBreaking('src/run/', isAllowed)).toEqual([])
-    const chartEdges = modulesUnder('src/run/')
+    expect(edgesBreaking('src/runner/', isAllowed)).toEqual([])
+    const chartEdges = modulesUnder('src/runner/')
       .flatMap(({ edges }) => edges)
       .filter(
         ({ target }) => chartPackages.has(target) || isUnder(target, 'src/site/', 'src/analysis/'),
@@ -312,21 +320,21 @@ describe('import boundaries', () => {
     expect(chartEdges.map(describeEdge)).toEqual([])
   })
 
-  it('lets the run entry import only the run page and styles', () => {
+  it('lets the runner entry import only the runner page and styles', () => {
     expect(
       edgesBreaking(
-        'src/entries/run.tsx',
-        ({ target, isPackage }) => !isPackage && isUnder(target, 'src/run/', 'src/styles/'),
+        'src/entries/runner.tsx',
+        ({ target, isPackage }) => !isPackage && isUnder(target, 'src/runner/', 'src/styles/'),
       ),
     ).toEqual([])
   })
 
   it('never wraps a measured scene in StrictMode', () => {
     const scene = [
-      ...filesMatching('src/run/', /StrictMode/),
+      ...filesMatching('src/runner/', /StrictMode/),
       ...filesMatching('src/kit/', /StrictMode/),
       ...filesMatching('src/technologies/', /StrictMode/),
-      ...filesMatching('src/entries/run.tsx', /StrictMode/),
+      ...filesMatching('src/entries/runner.tsx', /StrictMode/),
     ]
     expect(scene).toEqual([])
   })

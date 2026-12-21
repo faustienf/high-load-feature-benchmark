@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
-import { factorList, selectionText } from './factorText.ts'
+import { factorList, factorSelectionScope, selectionText } from './factorText.ts'
 
 test('names the default selection, every factor, by its size in any order', () => {
   expect(selectionText(scoringRules.defaultFactors)).toBe('all 6 factors')
@@ -12,8 +12,15 @@ test('lists any other selection', () => {
   expect(selectionText(['uiLatency'])).toBe('UI latency')
 })
 
-test('lists the default factors by name', () => {
-  expect(factorList(scoringRules.defaultFactors)).toBe(
-    'event time, main-thread load, UI latency, mount time, filter & sort and lost events',
+test('lists the default factors by name in the shown order', () => {
+  const shownList =
+    'mount time, filter & sort, event time, UI latency, main-thread load and lost events'
+  expect(factorList(scoringRules.defaultFactors)).toBe(shownList)
+  expect(factorList([...scoringRules.defaultFactors].reverse())).toBe(shownList)
+})
+
+test('names every section the factor selection drives', () => {
+  expect(factorSelectionScope).toBe(
+    'One factor selection drives the Scores of At a glance, the Score heatmap and Factor profile.',
   )
 })

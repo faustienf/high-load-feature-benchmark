@@ -6,8 +6,9 @@ import { amountFormatter } from '../../sections/heatmap/factorAmounts.ts'
 import type { AmountFormat } from '../../sections/heatmap/factorAmounts.ts'
 import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 import { isLimit, judgedUnitOf, limitLabelOf } from '../../sections/heatmap/factorScales.ts'
-import { capitalized } from '../../sections/heatmap/factorText.ts'
-import { domainOf, shareOf, trackGradient } from './severityScale.ts'
+import { capitalized } from '../../format/caseText.ts'
+import { blockCellsMask } from './diagramLooks.ts'
+import { domainOf, litCellsClip, shareOf, trackGradient } from './severityScale.ts'
 
 function useOf(factor: CurrentFactor, judgement: Judgement): ScaleUse {
   return {
@@ -42,29 +43,34 @@ function Gauge({ factor, judgement, isCounted, cpuSlowdown, formatLimit }: Gauge
     <li className={`space-y-1 ${isCounted ? '' : 'text-ink-muted'}`}>
       <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">
-          <span className={isCounted ? 'font-semibold' : ''}>
+          <span className={isCounted ? 'font-bold' : ''}>
             {labelOf(factor, judgement, cpuSlowdown)}
           </span>
           {isCounted ? (
-            <span className="rounded-full bg-ink px-1.5 text-[0.6875rem] leading-4 font-semibold text-surface">
+            <span className="bg-select px-1 text-[0.6875rem] leading-4 font-bold text-select-ink">
               counts
             </span>
           ) : null}
         </span>
-        <span className="inline-flex items-center gap-1.5 tabular-nums">
+        <span className="ml-auto inline-flex items-center gap-1.5">
           {format(judgement.judgedValue)}
           <span aria-hidden="true">→</span>
           <span className="sr-only">gives severity</span>
           <SeverityChip size="small" printed={exactSeverity(judgement.severity)} />
         </span>
       </p>
-      <div
-        aria-hidden="true"
-        className={`relative h-2.5 rounded-full ring-1 ring-line ring-inset ${isCounted ? '' : 'opacity-50'}`}
-        style={{ backgroundImage: trackGradient(use) }}
-      >
+      <div aria-hidden="true" className="relative h-2.5">
+        <span className="absolute inset-0 bg-line" style={{ maskImage: blockCellsMask }} />
         <span
-          className="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-ink ring-2 ring-surface"
+          className="absolute inset-0"
+          style={{
+            backgroundImage: trackGradient(use),
+            maskImage: blockCellsMask,
+            clipPath: litCellsClip(share),
+          }}
+        />
+        <span
+          className="absolute -inset-y-1 w-1 -translate-x-1/2 bg-ink ring-2 ring-canvas"
           style={{ left: `${share * 100}%` }}
         />
       </div>

@@ -53,7 +53,7 @@ export function passNoteOf(options: HeaderInput['options'], source: PassSource) 
     'Measured with pnpm bench: a production build served cross-origin isolated, CPU slowdown through the DevTools protocol.',
   ]
   if (options.frame === 'iframe') {
-    parts.push('Experiment: every run in an iframe of one /lab/ page, as the lab runs them.')
+    parts.push('Experiment: every run in an iframe of one /run/ page, as the Run page runs them.')
   } else {
     parts.push('A fresh browser context per run.')
   }

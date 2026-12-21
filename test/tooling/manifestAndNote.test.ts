@@ -452,7 +452,7 @@ describe('derived values note', () => {
     const gapSection = [
       '## Gate gap',
       '',
-      'The count gate stops at step 6, so no counts are pinned; on `/run/` the cells match.',
+      'The count gate stops at step 6, so no counts are pinned; on `/runner/` the cells match.',
       '',
     ].join('\n')
     const withGap = complete.replace(

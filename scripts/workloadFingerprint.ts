@@ -2,18 +2,19 @@ import { createHash } from 'node:crypto'
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const workloadLayers = ['src/core', 'src/harness', 'src/kit', 'src/run'] as const
+const workloadLayers = ['src/core', 'src/harness', 'src/kit', 'src/runner'] as const
 
 export const workloadPatterns = [
   ...workloadLayers.flatMap((layer) => [`${layer}/**/*.ts`, `${layer}/**/*.tsx`]),
-  'src/entries/run.tsx',
+  'src/entries/runner.tsx',
   'src/technologies/catalog.ts',
-  'run/index.html',
+  'runner/index.html',
   'scripts/vite-theme-boot.ts',
   'vite.config.ts',
   'scripts/react-compiler-options.ts',
-  'src/styles/run.css',
+  'src/styles/runner.css',
   'src/styles/tokens.css',
+  'src/styles/meters.css',
 ]
 
 const notWorkload = /\.test\.tsx?$|\/testing\//

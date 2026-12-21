@@ -13,16 +13,17 @@ import type { TechnologyStyle } from '../../palette/palette.ts'
 import { useScoreFactors } from '../../state/pageState.ts'
 import { isDefaultSelection } from '../../state/scoreFactors.ts'
 import { Button } from '../../ui/Button.tsx'
+import { Panel } from '../../ui/Panel.tsx'
 import { EmptyState } from '../../ui/EmptyState.tsx'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import type { GridPosition } from '../../ui/rovingGrid.ts'
 import { firstFocusable, isGridKey, stepInGrid } from '../../ui/rovingGrid.ts'
-import { Section } from '../../ui/Section.tsx'
+import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import { factorCountText, factorList } from '../heatmap/factorText.ts'
-import { lostText } from '../../format/numberText.ts'
-import { lostShareOf } from '../heatmap/deliveredShare.ts'
+import { countText, lostText } from '../../format/numberText.ts'
+import { lostShareOf } from '../heatmap/lostShare.ts'
 import { heatmapSectionId, showColorBy, showInHeatmap } from '../heatmap/heatmapRequest.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
@@ -40,7 +41,7 @@ function cellSummary(cell: ScoreCell) {
 
 function EmptyCell({ text }: { text: string }) {
   return (
-    <span className="grid h-9 place-items-center rounded-md hatched text-ink-muted ring-1 ring-line ring-inset">
+    <span className="grid h-9 place-items-center hatched text-ink-muted ring-1 ring-line-strong ring-inset">
       <span aria-hidden="true">–</span>
       <span className="sr-only">{text}</span>
     </span>
@@ -71,15 +72,15 @@ function ScoreCellButton({
   onFocus,
   onKeyDown,
 }: ScoreCellButtonProps) {
-  if (cell === null) return <EmptyCell text="no runs" />
+  if (cell === null) return <EmptyCell text="no run" />
   const score = scaleScoreOf(cell)
   const lost = lostShareOf(cell)
   const label = `${style.label}, scale ${scale}: ${cellSummary(cell)}. Show in the heatmap`
   const printed = score === null ? null : formatScore(score)
   const look =
     score === null
-      ? 'hatched text-ink-muted ring-1 ring-line ring-inset'
-      : 'hover:brightness-95 active:brightness-90'
+      ? 'hatched text-ink-muted ring-1 ring-line-strong ring-inset'
+      : 'hover:ring-2 hover:ring-ink hover:ring-offset-1 hover:ring-offset-canvas'
   return (
     <button
       id={domId}
@@ -89,15 +90,15 @@ function ScoreCellButton({
       onClick={() => showInHeatmap(style.technology, scale)}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
-      className={`flex h-9 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md leading-none ${look}`}
+      className={`flex h-9 w-full cursor-pointer flex-col items-center justify-center gap-0.5 leading-none ${look}`}
       style={printed === null ? undefined : heatChipFor(printed)}
     >
-      <span aria-hidden="true" className="text-sm font-semibold">
+      <span aria-hidden="true" className="text-sm font-bold">
         {printed ?? '–'}
       </span>{' '}
       {cell.state === 'timedOut' ? <TimedOutIcon className="size-2.5" /> : null}
       {lost === null ? null : (
-        <span aria-hidden="true" className="text-[0.6875rem] font-medium whitespace-nowrap">
+        <span aria-hidden="true" className="text-[0.6875rem] whitespace-nowrap">
           {lostText(lost)}
           <span className="hidden sm:inline"> lost</span>
         </span>
@@ -159,12 +160,17 @@ type GlanceKeyProps = CountedFactorsProps & {
 
 function GlanceKey({ showsLost, showsTimedOut, factors, onRestore }: GlanceKeyProps) {
   return (
-    <div className="space-y-2 text-xs text-ink-muted">
+    <Panel
+      title="Key"
+      titleAs="text"
+      size="caption"
+      bodyClassName="space-y-2 p-3 text-xs leading-5 text-ink-muted"
+    >
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <HeatScaleKey />
         {showsLost ? (
           <span>
-            <span className="font-medium text-ink">
+            <span className="font-bold text-ink">
               %<span className="hidden sm:inline"> lost</span>
             </span>{' '}
             events <MethodLink to="delivered-share">not delivered by the deadline</MethodLink>
@@ -177,7 +183,7 @@ function GlanceKey({ showsLost, showsTimedOut, factors, onRestore }: GlanceKeyPr
         ) : null}
       </p>
       <CountedFactors factors={factors} onRestore={onRestore} />
-    </div>
+    </Panel>
   )
 }
 
@@ -207,11 +213,11 @@ function ScaleColumnHeader({ scale }: { scale: number }) {
   return (
     <th
       scope="col"
-      className="px-0.5 text-center align-bottom text-[0.6875rem] font-medium whitespace-nowrap sm:text-xs"
+      className="border-b border-line-strong px-0.5 pb-1 text-center align-bottom text-[0.6875rem] leading-4 font-normal whitespace-nowrap sm:text-xs"
     >
-      <span className="text-ink-muted">Scale </span>
-      {scale}
-      <span className="hidden text-[0.6875rem] font-normal text-ink-muted sm:block">
+      <span className="block text-ink-muted sm:inline">Scale </span>
+      <span className="font-bold">{scale}</span>
+      <span className="hidden text-[0.6875rem] text-ink-muted sm:block">
         {subscriptionsShortText(scale)}
       </span>
     </th>
@@ -225,13 +231,13 @@ function GlanceHead({ scales }: { scales: readonly number[] }) {
       <tr>
         <th
           scope="col"
-          className="w-[36%] px-1 text-left align-bottom text-xs font-medium text-ink-muted sm:w-44"
+          className="w-[36%] border-b border-line-strong px-1 pb-1 text-left align-bottom text-xs leading-4 font-normal text-ink-muted sm:w-44"
         >
           Library<span className="sm:hidden"> · Score</span>
         </th>
         <th
           scope="col"
-          className="hidden w-20 px-1 text-left align-bottom text-xs font-medium text-ink-muted sm:table-cell"
+          className="hidden w-20 border-b border-line-strong px-1 pb-1 text-left align-bottom text-xs leading-4 font-normal text-ink-muted sm:table-cell"
         >
           Score
         </th>
@@ -257,11 +263,11 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
 
   if (rows.length === 0) {
     return (
-      <Section id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+      <ResultsSection id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
         <EmptyState title="No Score for the libraries shown">
-          None of the selected libraries has runs in this scenario.
+          None of the libraries shown has runs in this scenario.
         </EmptyState>
-      </Section>
+      </ResultsSection>
     )
   }
 
@@ -296,12 +302,12 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
   }
 
   return (
-    <Section id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+    <ResultsSection id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <table className="-mx-1 w-[calc(100%+0.5rem)] table-fixed border-separate border-spacing-1">
           <caption className="sr-only">
-            Score by library and app scale, {data.scenario.userCount} users, CPU ×{cpu}. Use the
-            arrow keys to move between cells.
+            Score by library and app scale, {countText(data.scenario.userCount)} users, CPU ×{cpu}.
+            Use the arrow keys to move between cells.
           </caption>
           <GlanceHead scales={board.scales} />
           <tbody>
@@ -309,7 +315,7 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
               const style = palette.of(row.technology)
               return (
                 <tr key={row.technology} data-tech={row.technology}>
-                  <th scope="row" className="px-1 text-left font-medium">
+                  <th scope="row" className="px-1 text-left font-normal">
                     <span className="flex items-center gap-1.5 text-sm leading-tight">
                       <Marker slot={style} />
                       <span className="min-w-0 break-words">{style.label}</span>
@@ -348,6 +354,6 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
           onRestore={factorSelection.restoreDefault}
         />
       </div>
-    </Section>
+    </ResultsSection>
   )
 }

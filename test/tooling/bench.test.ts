@@ -22,7 +22,7 @@ import { probePage, probeSizes } from '../../src/harness/environmentProbe.ts'
 import type { PageProbe } from '../../src/harness/environmentProbe.ts'
 import { librariesOf } from '../../src/results/libraries.ts'
 import { playedScenarioProblemOf, runQueueOf, runTimeoutMsOf } from '../../src/results/runQueue.ts'
-import { readRunPageParams } from '../../src/run/params.ts'
+import { readRunnerPageParams } from '../../src/runner/params.ts'
 import { benchChromeFlags, headlessFlag } from '../../src/results/environment.ts'
 import { publishedScenarioSet } from '../../src/results/scenarioSet.ts'
 import { validatePass } from '../../src/results/validatePass.ts'
@@ -257,23 +257,23 @@ describe('run queue', () => {
     expect(queue).toHaveLength(24)
   })
 
-  it('gives every run a distinct id the run page accepts', () => {
+  it('gives every run a distinct id the runner page accepts', () => {
     const queue = runQueueOf(publishedScenarioSet, catalog, 10)
     const ids = queue.map(({ runId }) => runId)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(id).toMatch(runIdPattern)
   })
 
-  it('opens the run page with the scenario, scale, technology and run id of the ticket', () => {
+  it('opens the runner page with the scenario, scale, technology and run id of the ticket', () => {
     const [ticket] = runQueueOf(publishedScenarioSet.slice(-1), ['zustand'], 1)
     if (ticket === undefined) throw new Error('no ticket')
-    const url = new URL(runUrlOf('http://127.0.0.1:4000', ticket, 'lab'))
-    expect(url.pathname).toBe('/run/')
-    const read = readRunPageParams(url.search)
+    const url = new URL(runUrlOf('http://127.0.0.1:4000', ticket, 'top'))
+    expect(url.pathname).toBe('/runner/')
+    const read = readRunnerPageParams(url.search)
     if (!('params' in read)) throw new Error(read.error.message)
     expect(read.params).toMatchObject({
       technology: 'zustand',
-      mode: 'lab',
+      mode: 'top',
       runId: ticket.runId,
       scenario: { userCount: 400, scale: 1, durationMs: 30_000, endScoreRate: 500, cpuSlowdown: 4 },
     })
@@ -284,7 +284,7 @@ describe('run queue', () => {
 describe('preflight count gate', () => {
   it('opens the gate cell in count mode, drained for every library', () => {
     const url = new URL(gateUrlOf('http://127.0.0.1:4000', 'nanostores'))
-    const read = readRunPageParams(url.search)
+    const read = readRunnerPageParams(url.search)
     if (!('params' in read)) throw new Error(read.error.message)
     expect(read.params).toMatchObject({
       technology: 'nanostores',
@@ -357,16 +357,16 @@ describe('what a run played', () => {
 
   it('rejects another user count, CPU slowdown or scale, and a done without ready', () => {
     expect(playedScenarioProblemOf(ticket, { ...ticket.scenario, userCount: 100, scale: 1 })).toBe(
-      'the run page played users-100-cpu-4 at scale 1, not users-400-cpu-4 at scale 1',
+      'the runner page played users-100-cpu-4 at scale 1, not users-400-cpu-4 at scale 1',
     )
     expect(playedScenarioProblemOf(ticket, { ...ticket.scenario, cpuSlowdown: 1, scale: 1 })).toBe(
-      'the run page played users-400-cpu-1 at scale 1, not users-400-cpu-4 at scale 1',
+      'the runner page played users-400-cpu-1 at scale 1, not users-400-cpu-4 at scale 1',
     )
     expect(playedScenarioProblemOf(ticket, { ...ticket.scenario, scale: 2 })).toContain(
       'at scale 2, not users-400-cpu-4 at scale 1',
     )
     expect(playedScenarioProblemOf(ticket, null)).toBe(
-      'the run page sent done before ready, so its scenario is unknown',
+      'the runner page sent done before ready, so its scenario is unknown',
     )
   })
 

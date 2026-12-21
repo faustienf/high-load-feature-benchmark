@@ -1,12 +1,12 @@
 import type { ScoreCell } from '../../../analysis/scoreboard.ts'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { lostText } from '../../format/numberText.ts'
-import { lostShareOf } from './deliveredShare.ts'
+import { lostShareOf } from './lostShare.ts'
 
 export function CellIssueBadge({ cell }: { cell: ScoreCell | null }) {
   if (cell?.state === 'timedOut') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-bad">
+      <span className="inline-flex items-center gap-1 text-xs font-bold text-bad">
         <TimedOutIcon />
         timed out
       </span>
@@ -15,7 +15,7 @@ export function CellIssueBadge({ cell }: { cell: ScoreCell | null }) {
   const lost = lostShareOf(cell)
   if (lost === null) return null
   return (
-    <span className="text-xs font-medium whitespace-nowrap text-bad">
+    <span className="text-xs font-bold whitespace-nowrap text-bad">
       {lostText(lost)} lost<span className="sr-only"> of the events</span>
     </span>
   )

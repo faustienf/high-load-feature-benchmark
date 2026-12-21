@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildPalette } from '../palette/palette.ts'
-import { chartColumns } from './chartColumns.ts'
-import type { ValueAxis } from './chartTypes.ts'
-import {
-  highestText,
-  nameParts,
-  offScaleAction,
-  offScaleSentence,
-  offScaleWording,
-} from './offScaleNote.ts'
-import type { FittedRange } from './outlierRange.ts'
+import { nameParts, offScaleAction, offScaleSentence, offScaleWording } from './offScaleNote.ts'
 
 const palette = buildPalette(['redux', 'tanstack-query', 'zustand'])
 
@@ -43,26 +34,6 @@ describe('off-scale note', () => {
       'tanstack-query',
       'zustand',
     ])
-  })
-
-  it('prints the highest value the way the readout prints it at that point, with the count noun', () => {
-    const exact = (median: number) => ({ median, min: median, max: median })
-    const points = [{ points: [exact(12), exact(21_729)] }, { points: [exact(5), exact(7)] }]
-    const fitted = (highest: number): FittedRange => ({
-      range: { min: 0, max: 1, ticks: [] },
-      outliers: [],
-      highest,
-      highestIndex: 1,
-    })
-    const latency: ValueAxis = { kind: 'log', unit: 'ms', minRange: 100 }
-    const latencyColumns = chartColumns(points, 'ms', 2)
-    const latencyAt = (index: number, value: number) => latencyColumns(index).value(value)
-    expect(highestText(fitted(21_729), latency, latencyAt)).toBe('21,729 ms')
-    const behind: ValueAxis = { kind: 'linear', unit: 'count', minRange: 10, countNoun: 'events' }
-    const counts = [{ points: [exact(0), exact(14_138)] }, { points: [exact(0), exact(3)] }]
-    const countColumns = chartColumns(counts, 'count', 2)
-    const countAt = (index: number, value: number) => countColumns(index).value(value)
-    expect(highestText(fitted(14_138), behind, countAt)).toBe('14,138 events')
   })
 
   it('offers the other view', () => {

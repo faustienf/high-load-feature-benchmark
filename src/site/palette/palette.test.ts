@@ -3,34 +3,31 @@ import { technologyMetas } from '../../technologies/metas.ts'
 import { buildPalette, styleSource, technologyStyle } from './palette.ts'
 import type { TechnologyStyle } from './palette.ts'
 import { paletteSlots } from './slots.ts'
-import { contrastRatio, deficientDeltaE, deltaE, oklabLightness } from './testing/colorMath.ts'
+import { contrastRatio, oklabLightness } from './testing/colorMath.ts'
 import { heatStops } from './testing/heatStops.ts'
 import { themedColor, themes } from './testing/themeTokens.ts'
+import type { Theme } from './testing/themeTokens.ts'
 
 const seriesContrastMin = 3
 const textContrastMin = 4.5
-const deficientDeltaMin = 8
-const normalDeltaMin = 15
-const ordinalLightnessStepMin = 0.06
+const tintContrastMin = 5
+const greenRedLightnessGapMin = 0.13
+const limeAmberLightnessGapMin = 0.05
+
+const greenStop = 0
+const limeStop = 1
+const amberStop = 2
+const redStop = 4
 
 const chartSurface = themedColor('chart-surface')
 
-function slotIndexOf({ color, marker }: TechnologyStyle) {
-  return paletteSlots.findIndex(
-    (slot) =>
-      slot.color === color &&
-      slot.marker.shape === marker.shape &&
-      slot.marker.isHollow === marker.isHollow,
-  )
+function slotIndexOf({ color }: TechnologyStyle) {
+  return paletteSlots.findIndex((slot) => slot.color === color)
 }
 
-const slotPairs = paletteSlots.flatMap((left, leftIndex) =>
-  paletteSlots.slice(leftIndex + 1).map((right, offset) => ({
-    name: `slots ${leftIndex + 1} and ${leftIndex + offset + 2}`,
-    left,
-    right,
-  })),
-)
+function heatLightness(stop: number, theme: Theme) {
+  return oklabLightness(themedColor(`heat-${stop}`)[theme])
+}
 
 describe('technology slots', () => {
   test('the first seven keep the published hues in order', () => {
@@ -57,23 +54,6 @@ describe('technology slots', () => {
   test('every slot has its own color', () => {
     const colors = paletteSlots.map(({ color }) => color.toLowerCase())
     expect(new Set(colors).size).toBe(paletteSlots.length)
-  })
-
-  test('every slot has its own marker', () => {
-    const markers = paletteSlots.map(({ marker }) => `${marker.shape}:${marker.isHollow}`)
-    expect(new Set(markers).size).toBe(paletteSlots.length)
-  })
-
-  test('slots that colour alone cannot tell apart use different marker shapes', () => {
-    const confusable = slotPairs.filter(
-      ({ left, right }) =>
-        deficientDeltaE(left.color, right.color) < deficientDeltaMin ||
-        deltaE(left.color, right.color) < normalDeltaMin,
-    )
-    expect(confusable.length).toBeGreaterThan(0)
-    for (const { name, left, right } of confusable) {
-      expect(left.marker.shape, name).not.toBe(right.marker.shape)
-    }
   })
 })
 
@@ -135,12 +115,23 @@ describe('heat scale', () => {
   const heat = heatStops.map((stop) => themedColor(`heat-${stop}`))
   const onHeat = heatStops.map((stop) => themedColor(`on-heat-${stop}`))
 
-  test.each(themes)('worse stops move away from the %s surface in lightness', (theme) => {
-    const surfaceLightness = oklabLightness(chartSurface[theme])
-    const distances = heat.map((color) => Math.abs(oklabLightness(color[theme]) - surfaceLightness))
-    distances.slice(1).forEach((distance, index) => {
-      expect(distance - (distances[index] ?? 0)).toBeGreaterThanOrEqual(ordinalLightnessStepMin)
-    })
+  test.each(themes)('lime is the lightest %s stop and every stop after it is darker', (theme) => {
+    const lightness = heatStops.map((stop) => heatLightness(stop, theme))
+    expect(lightness.indexOf(Math.max(...lightness))).toBe(limeStop)
+    for (const stop of heatStops.slice(limeStop + 1)) {
+      expect(heatLightness(stop, theme), `heat-${stop}`).toBeLessThan(
+        heatLightness(stop - 1, theme),
+      )
+    }
+  })
+
+  test.each(themes)('green and red, lime and amber stay apart in %s lightness', (theme) => {
+    expect(
+      Math.abs(heatLightness(greenStop, theme) - heatLightness(redStop, theme)),
+    ).toBeGreaterThanOrEqual(greenRedLightnessGapMin)
+    expect(
+      Math.abs(heatLightness(limeStop, theme) - heatLightness(amberStop, theme)),
+    ).toBeGreaterThanOrEqual(limeAmberLightnessGapMin)
   })
 
   test.each(themes)('the worst stop reaches 3:1 on the %s surface', (theme) => {
@@ -169,6 +160,19 @@ describe('status colors', () => {
       expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
         textContrastMin,
       )
+    }
+  })
+})
+
+describe('panel tints', () => {
+  test.each(themes)('every tint reads as text on the %s surfaces', (theme) => {
+    const surfaces = [themedColor('surface')[theme], themedColor('surface-raised')[theme]]
+    for (const name of ['tint-1', 'tint-2', 'tint-3', 'tint-4']) {
+      for (const surface of surfaces) {
+        expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
+          tintContrastMin,
+        )
+      }
     }
   })
 })

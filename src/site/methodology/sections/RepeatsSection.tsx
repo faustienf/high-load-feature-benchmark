@@ -13,7 +13,7 @@ export function RepeatsSection() {
   return (
     <MethodSection
       section={methodologySections.repeats}
-      takeaway={`Every number is the median of ${defaultRepeats} runs, and one run per cell keeps the per-second detail. Timings move between runs; counts do not.`}
+      takeaway={`Numbers are the medians of the counted runs, ${defaultRepeats} runs per cell, and the details run of each cell keeps the per-second detail. Timings move between runs; counts do not.`}
     >
       <KeyFacts label="How runs become numbers">
         <KeyFact term="Runs">
@@ -34,16 +34,19 @@ export function RepeatsSection() {
         <Prose>
           <p>
             One run per cell keeps per-second samples and the full summary: the one with the median
-            event time (even count: the slower middle one). Heatmap blocks, per-second charts,
-            renders and recomputes come from it, so per-second views have no spread; counts are the
-            same in any run that delivered every event.
+            event time (even count: the slower middle one). The load and UI latency of each heatmap
+            block, renders and recomputes come from it, so block load and latency have no spread;
+            counts are the same in any run that delivered every event.
           </p>
         </Prose>
       </SubSection>
 
       <SubSection id={anchors.noise} title="How far numbers move">
         <div id={anchors.runSpread}>
-          <PassFigure pickCpus={everyCpu} placeholderClass="min-h-[38rem] md:min-h-[26rem]">
+          <PassFigure
+            pickCpus={everyCpu}
+            placeholderClass="min-h-[45rem] min-[30rem]:min-h-[42.5rem] min-[35rem]:min-h-[39.5rem] sm:min-h-[31.5rem]"
+          >
             {(shown) => (
               <RunSpread
                 scenarios={shown.scenarios}

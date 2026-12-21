@@ -10,7 +10,11 @@ const PassRecord = lazy(() => import('../PassRecord.tsx'))
 const anchors = methodologyAnchors
 
 function RecordPlaceholder({ text }: { text: string }) {
-  return <p className="grid min-h-48 place-items-center text-sm text-ink-muted">{text}</p>
+  return (
+    <p className="grid min-h-48 place-items-center rounded-sm border border-dashed border-line-strong text-sm text-ink-muted">
+      {text}
+    </p>
+  )
 }
 
 export function LegacyPassSection() {
@@ -25,7 +29,7 @@ export function LegacyPassSection() {
           It ran inside a larger host app whose code kept running in the background: a production
           build in desktop Chrome with garbage collection and precise memory exposed, on one laptop.
           Scenario, app and metric definitions match this page; the host, build tool, React version
-          and implementations will differ in this repository’s passes, so numbers do not carry over.
+          and ports will differ in this repository’s passes, so numbers do not carry over.
         </p>
       </Prose>
       <Callout tone="caveat">

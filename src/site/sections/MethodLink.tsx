@@ -27,7 +27,7 @@ export function MethodLink({ to, look = 'term', className, children }: MethodLin
       className={className === undefined ? looks[look] : `${looks[look]} ${className}`}
     >
       {children}
-      <span className="sr-only">, in Methodology</span>
+      <span className="sr-only">, in the methodology</span>
       {look === 'more' ? <ArrowRightIcon className="size-[1em] shrink-0" /> : null}
     </a>
   )

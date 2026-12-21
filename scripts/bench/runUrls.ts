@@ -9,7 +9,7 @@ export function runUrlOf(origin: string, ticket: RunTicket, mode: RunMode) {
   params.set('tech', ticket.technology)
   params.set('mode', mode)
   params.set('runId', ticket.runId)
-  return `${origin}/run/?${params.toString()}`
+  return `${origin}/runner/?${params.toString()}`
 }
 
 export function gateUrlOf(origin: string, technology: string) {
@@ -21,5 +21,5 @@ export function gateUrlOf(origin: string, technology: string) {
     scale: String(gateCell.scale),
     runId: `gate-${technology}`,
   })
-  return `${origin}/run/?${params.toString()}`
+  return `${origin}/runner/?${params.toString()}`
 }

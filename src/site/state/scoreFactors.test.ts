@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { scoringRules } from '../../analysis/scoringRules.ts'
+import { inShownOrder } from '../data/factorOrder.ts'
 import {
   createFactorSelection,
   factorsParamValue,
@@ -11,15 +12,17 @@ import {
 } from './scoreFactors.ts'
 import { fakeUrl } from './testing.ts'
 
+const defaultInShownOrder = inShownOrder(scoringRules.defaultFactors)
+
 test('counts the default factors when the link names none', () => {
-  expect(readFactorsParam('')).toEqual(scoringRules.defaultFactors)
-  expect(readFactorsParam('?tech=jotai')).toEqual(scoringRules.defaultFactors)
+  expect(readFactorsParam('')).toEqual(defaultInShownOrder)
+  expect(readFactorsParam('?tech=jotai')).toEqual(defaultInShownOrder)
   expect(isDefaultSelection(readFactorsParam(''))).toBe(true)
 })
 
-test('reads the linked factors in rule order and ignores unknown ids', () => {
+test('reads the linked factors in the shown order and ignores unknown ids', () => {
   expect(readFactorsParam('?factors=lostEvents,eventTime')).toEqual(['eventTime', 'lostEvents'])
-  expect(readFactorsParam('?factors=load,speed,%20uiLatency')).toEqual(['load', 'uiLatency'])
+  expect(readFactorsParam('?factors=load,speed,%20uiLatency')).toEqual(['uiLatency', 'load'])
 })
 
 test('ignores recomputes in old links, which is no longer a factor', () => {
@@ -27,14 +30,14 @@ test('ignores recomputes in old links, which is no longer a factor', () => {
     readFactorsParam(
       '?factors=eventTime,load,uiLatency,mountTime,filterSort,recomputes,lostEvents',
     ),
-  ).toEqual(scoringRules.defaultFactors)
+  ).toEqual(defaultInShownOrder)
   expect(readFactorsParam('?factors=eventTime,recomputes')).toEqual(['eventTime'])
-  expect(readFactorsParam('?factors=recomputes')).toEqual(scoringRules.defaultFactors)
+  expect(readFactorsParam('?factors=recomputes')).toEqual(defaultInShownOrder)
 })
 
 test('never reads an empty selection from the link', () => {
-  expect(readFactorsParam('?factors=')).toEqual(scoringRules.defaultFactors)
-  expect(readFactorsParam('?factors=speed,size')).toEqual(scoringRules.defaultFactors)
+  expect(readFactorsParam('?factors=')).toEqual(defaultInShownOrder)
+  expect(readFactorsParam('?factors=speed,size')).toEqual(defaultInShownOrder)
 })
 
 test('writes the parameter only for a selection other than the default', () => {
@@ -57,17 +60,17 @@ test('toggles a factor, keeps the link in step and restores the default', () => 
   const state = createFactorSelection(url)
   state.toggle('mountTime')
   expect(state.getSnapshot()).toEqual([
-    'eventTime',
-    'load',
-    'uiLatency',
     'filterSort',
+    'eventTime',
+    'uiLatency',
+    'load',
     'lostEvents',
   ])
   expect(url.search).toBe(
-    '?tech=jotai&cpu=4&factors=eventTime,load,uiLatency,filterSort,lostEvents',
+    '?tech=jotai&cpu=4&factors=filterSort,eventTime,uiLatency,load,lostEvents',
   )
   state.toggle('mountTime')
-  expect(state.getSnapshot()).toEqual(scoringRules.defaultFactors)
+  expect(state.getSnapshot()).toEqual(defaultInShownOrder)
   expect(url.search).toBe('?tech=jotai&cpu=4')
   state.toggle('load')
   state.restoreDefault()
@@ -86,11 +89,11 @@ test('starts from the link and leaves it alone when nothing changes', () => {
 
 test('creating the selection never writes the address', () => {
   const retired = fakeUrl('?tech=jotai&factors=recomputes')
-  expect(createFactorSelection(retired).getSnapshot()).toEqual(scoringRules.defaultFactors)
+  expect(createFactorSelection(retired).getSnapshot()).toEqual(defaultInShownOrder)
   expect(retired.writes).toBe(0)
 })
 
-test('tidies a linked selection to known factors in rule order', () => {
+test('tidies a linked selection to known factors in the shown order', () => {
   const retired = fakeUrl('?tech=jotai&factors=recomputes')
   tidyFactorsLink(retired)
   expect(retired.search).toBe('?tech=jotai')

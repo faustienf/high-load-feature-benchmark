@@ -347,14 +347,14 @@ describe('routing Playwright failures', () => {
           ok: false,
           message: '\nError: console error\nat x',
         },
-        { title: 'library runs in lab mode', ok: false, message: 'Error: timeout' },
+        { title: 'library runs in top mode', ok: false, message: 'Error: timeout' },
       ],
     })
     expect(smokeFailureOf(report)).toEqual({
       code: 'E-SMOKE',
       where: 'technology-smoke.e2e.ts › library runs in manual mode',
       message: 'Error: console error',
-      details: ['technology-smoke.e2e.ts › library runs in lab mode'],
+      details: ['technology-smoke.e2e.ts › library runs in top mode'],
     })
   })
 

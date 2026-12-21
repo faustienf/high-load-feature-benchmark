@@ -20,7 +20,7 @@ export const methodologySections = {
   },
   appLoad: {
     id: 'app-load',
-    kicker: 'Load',
+    kicker: 'App',
     title: 'The rest of the app',
     summary: 'Features, hidden subscribers and side effects',
   },
@@ -28,7 +28,8 @@ export const methodologySections = {
     id: 'measurement',
     kicker: 'Metrics',
     title: 'How a run is measured',
-    summary: 'Event time, load, delivery, latency, mount, heap and counts',
+    summary:
+      'Mount time, filter & sort, event time, UI latency, main-thread load, lost events, heap and counts',
   },
   repeats: {
     id: 'repeats',
@@ -52,7 +53,7 @@ export const methodologySections = {
     id: 'fairness',
     kicker: 'Rules',
     title: 'Fairness rules',
-    summary: 'What every implementation does the same way',
+    summary: 'What every port does the same way',
   },
   limitations: {
     id: 'limitations',

@@ -227,7 +227,7 @@ async function withPage<T>(
 
 export function probeEnvironment(browser: Browser, origin: string, viewport: Viewport) {
   return withPage(browser, viewport, async ({ page }): Promise<PageProbe> => {
-    await page.goto(`${origin}/run/`)
+    await page.goto(`${origin}/runner/`)
     return page.evaluate(probePage, probeSizes)
   })
 }
@@ -239,7 +239,7 @@ export function measureSentinelBaseline(
   slowdowns: readonly number[],
 ) {
   return withPage(browser, viewport, async ({ page, cdp }) => {
-    await page.goto(`${origin}/run/`)
+    await page.goto(`${origin}/runner/`)
     await setCpuRate(cdp, 1)
     const iterations = await calibrateIterations(
       async (count) => (await page.evaluate(sentinelLoop, count)).elapsedMs,
@@ -251,7 +251,7 @@ export function measureSentinelBaseline(
       const verdict = judgeSentinel(slowdown, baselineMs, await sentinelReadings(page, iterations))
       if (!verdict.isAccepted) {
         throw new Error(
-          `CPU throttling did not take: the sentinel loop ran ×${verdict.ratio} slower under ×${slowdown}`,
+          `the CPU slowdown did not take: the sentinel loop ran ×${verdict.ratio} slower under ×${slowdown}`,
         )
       }
       ratios.set(slowdown, verdict.ratio)
@@ -316,8 +316,8 @@ export function runTopLevel(
     const sink = await attachSink(page)
     await setCpuRate(cdp, ticket.scenario.cpuSlowdown)
     const finished = sink.wait(ticket.runId, runTimeoutMsOf(ticket))
-    await page.goto(runUrlOf(origin, ticket, 'lab')).catch((error: unknown) => {
-      sink.fail(`the run page did not load: ${reasonOf(error)}`)
+    await page.goto(runUrlOf(origin, ticket, 'top')).catch((error: unknown) => {
+      sink.fail(`the runner page did not load: ${reasonOf(error)}`)
     })
     const { outcome } = await finished
     return checkSlowdownAfterRun(
@@ -332,7 +332,7 @@ export function runTopLevel(
 export async function openIframeHost(browser: Browser, origin: string, viewport: Viewport) {
   const opened = await openPage(browser, viewport)
   const sink = await attachSink(opened.page)
-  await opened.page.goto(`${origin}/lab/`)
+  await opened.page.goto(`${origin}/run/`)
   return {
     async run(ticket: RunTicket, sentinel: SentinelBaseline | null): Promise<MeasuredRun> {
       const { page, cdp } = opened

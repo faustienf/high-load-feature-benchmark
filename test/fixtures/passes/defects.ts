@@ -242,7 +242,7 @@ export const passDefects: readonly PassDefect[] = [
     message: 'expected whole seconds',
   },
   {
-    defect: 'a scenario larger than the run page allows',
+    defect: 'a scenario larger than the runner page allows',
     inject: set(['scenarios', 1, 'scenario'], 'userCount', 100_000),
     path: 'pass.scenarios[1].scenario.userCount',
     message: 'expected 1 to 6400, got 100000',
@@ -275,16 +275,16 @@ export const passDefects: readonly PassDefect[] = [
     message: 'no scenario of this pass runs at CPU ×2',
   },
   {
-    defect: 'a lab pass at CPU ×4',
+    defect: 'a Run page pass at CPU ×4',
     inject: both(set([], 'harness', 'lab'), set(['environment'], 'flags', [])),
     path: 'pass.scenarios[1].scenario.cpuSlowdown',
-    message: 'a lab pass runs at CPU ×1 only: a slowdown needs the CDP driver of pnpm bench',
+    message: 'a Run page pass runs at CPU ×1 only: a slowdown needs the CDP driver of pnpm bench',
   },
   {
     defect: 'a bench pass that is not cross-origin isolated',
     inject: set(['environment'], 'crossOriginIsolated', false),
     path: 'pass.environment.crossOriginIsolated',
-    message: 'pnpm bench serves the run page cross-origin isolated (COOP and COEP)',
+    message: 'pnpm bench serves the runner page cross-origin isolated (COOP and COEP)',
   },
   {
     defect: 'a bench pass without the bench flags',
@@ -302,7 +302,7 @@ export const passDefects: readonly PassDefect[] = [
 
 export const publishedPlaceDefects: readonly PassDefect[] = [
   {
-    defect: 'a lab pass',
+    defect: 'a Run page pass',
     inject: both(
       set([], 'harness', 'lab'),
       set(['environment'], 'flags', []),
@@ -311,14 +311,14 @@ export const publishedPlaceDefects: readonly PassDefect[] = [
     ),
     path: 'pass.harness',
     message:
-      'results/passes takes only pnpm bench passes, not lab: a lab pass stays in its browser and a bench-iframe pass is an experiment',
+      'results/passes takes only pnpm bench passes, not lab: a pass measured on the Run page stays in its browser and a bench-iframe pass is an experiment',
   },
   {
     defect: 'an iframe experiment',
     inject: set([], 'harness', 'bench-iframe'),
     path: 'pass.harness',
     message:
-      'results/passes takes only pnpm bench passes, not bench-iframe: a lab pass stays in its browser and a bench-iframe pass is an experiment',
+      'results/passes takes only pnpm bench passes, not bench-iframe: a pass measured on the Run page stays in its browser and a bench-iframe pass is an experiment',
   },
   {
     defect: 'a phone viewport experiment',

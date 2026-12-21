@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { alignedColumn, alignedFormatter, fixedNumber, formatFixed } from './alignedFormat.ts'
+import {
+  alignedColumn,
+  alignedFormatter,
+  fixedNumber,
+  formatFixed,
+  withColumnUnit,
+} from './alignedFormat.ts'
 
 function column(values: readonly (number | null)[], unit: Parameters<typeof alignedFormatter>[1]) {
   const format = alignedFormatter(values, unit)
@@ -93,7 +99,7 @@ describe('alignedColumn decimals per column', () => {
     expect(column.value(25)).toBe('25.0%')
   })
 
-  it('never lets a lower median read higher than its neighbour', () => {
+  it('never lets a lower median read higher than its neighbor', () => {
     const loads = [spread(99, 98.9, 99), spread(98.9, 98.7, 99), spread(98.5, 98, 98.9)]
     const column = alignedColumn(loads, '%')
     expect(loads.map(({ median }) => column.value(median))).toEqual(['99.0%', '98.9%', '98.5%'])
@@ -176,5 +182,10 @@ describe('fixed digits', () => {
     expect(fixedNumber(1234.5, 0)).toBe('1,235')
     expect(formatFixed(1.1, '×', 2)).toBe('×1.10')
     expect(formatFixed(33, '%', 0)).toBe('33%')
+  })
+
+  it('puts a unit after its number', () => {
+    expect(withColumnUnit('10.6', 'KB')).toBe('10.6 KB')
+    expect(withColumnUnit('17.6', 'MB')).toBe('17.6 MB')
   })
 })

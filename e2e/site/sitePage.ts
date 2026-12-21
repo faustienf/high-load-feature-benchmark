@@ -18,9 +18,9 @@ declare global {
 
 export type Theme = 'light' | 'dark'
 
-export type SitePath = '/' | '/methodology/' | '/lab/'
+export type SitePath = '/' | '/methodology/' | '/run/'
 
-export const sitePaths: readonly SitePath[] = ['/', '/methodology/', '/lab/']
+export const sitePaths: readonly SitePath[] = ['/', '/methodology/', '/run/']
 
 export const themes: readonly Theme[] = ['light', 'dark']
 

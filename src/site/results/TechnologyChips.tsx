@@ -1,6 +1,7 @@
 import { SeriesKey } from '../palette/Marker.tsx'
 import type { Palette } from '../palette/palette.ts'
 import type { TechnologySelection } from '../state/technologyFilter.ts'
+import { checkPointLook, toggleLook } from '../ui/choiceLooks.ts'
 import { ScrollLane } from '../ui/ScrollLane.tsx'
 
 type TechnologyChipsProps = {
@@ -12,7 +13,7 @@ type TechnologyChipsProps = {
 export function TechnologyChips({ palette, visible, onToggle }: TechnologyChipsProps) {
   return (
     <ScrollLane className="-ml-1 flex-1">
-      <ul aria-label="Libraries on the page" className="flex w-max gap-1.5 p-1">
+      <ul aria-label="Library filter" className="flex w-max gap-2 p-1">
         {palette.styles.map((style) => {
           const isShown = visible.includes(style.technology)
           return (
@@ -22,9 +23,13 @@ export function TechnologyChips({ palette, visible, onToggle }: TechnologyChipsP
                 data-tech={style.technology}
                 aria-pressed={isShown}
                 onClick={() => onToggle(style.technology)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-sm whitespace-nowrap text-ink-muted aria-pressed:border-solid aria-pressed:border-line aria-pressed:bg-surface-raised aria-pressed:text-ink"
+                className={`inline-flex min-h-11 items-center gap-1.5 px-2 text-sm whitespace-nowrap ${toggleLook}`}
               >
-                <SeriesKey slot={style} className={isShown ? undefined : 'h-3.5 w-6 opacity-35'} />
+                <span aria-hidden="true" className={checkPointLook(isShown)} />
+                <SeriesKey
+                  slot={style}
+                  className={isShown ? undefined : 'h-3.5 w-6 shrink-0 opacity-40'}
+                />
                 <span className={isShown ? undefined : 'line-through decoration-ink-muted'}>
                   {style.label}
                 </span>

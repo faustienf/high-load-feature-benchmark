@@ -165,20 +165,20 @@ export const errorCodes = [
     code: 'E-CHUNK',
     step: 6,
     meaning:
-      'The technology chunk of the run page loads a package that is neither in meta.packages nor a run-time dependency of one, misses a listed package, or bundles code that is not its own.',
+      'The technology chunk of the runner page loads a package that is neither in meta.packages nor a run-time dependency of one, misses a listed package, or bundles code that is not its own.',
     fix: 'Import the library only from the technology folder and list in meta.packages exactly the packages the folder imports; the dependencies and optional dependencies they install need no entry, while a peer dependency is listed and imported by the folder or reported as a gap.',
   },
   {
     code: 'E-SMOKE',
     step: 7,
-    meaning: 'The manual or lab smoke run in Chrome did not finish cleanly.',
-    fix: 'Open /run/?tech=<id> with pnpm dev and follow the console error or the failed run; a non-zero Unattributed commits row means commits that no event window or captured callback covers, usually from a library timer to route through deferred.capture.',
+    meaning: 'The manual or top-level smoke run in Chrome did not finish cleanly.',
+    fix: 'Open /runner/?tech=<id> with pnpm dev and follow the console error or the failed run; a non-zero Unattributed commits row means commits that no event window or captured callback covers, usually from a library timer to route through deferred.capture.',
   },
   {
     code: 'E-BROWSER',
     step: 7,
     meaning: 'A count run in Chrome did not finish cleanly, or Chrome could not start.',
-    fix: 'Install Google Chrome, then open /run/?tech=<id>&mode=count&pace=drain with pnpm dev and follow the failure.',
+    fix: 'Install Google Chrome, then open /runner/?tech=<id>&mode=count&pace=drain with pnpm dev and follow the failure.',
   },
   {
     code: 'E-PACING',

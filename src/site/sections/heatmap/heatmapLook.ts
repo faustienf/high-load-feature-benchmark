@@ -1,46 +1,87 @@
 import type { ScoreBlock, ScoreCell } from '../../../analysis/scoreboard.ts'
+import { scoringRules } from '../../../analysis/scoringRules.ts'
+import { shownFactors } from '../../data/factorOrder.ts'
+import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { BlockAddress } from './heatmapRequest.ts'
 
-const percent = 100
+export const stripRowCount = 10
 
-const waveStepMs = 25
-
-export type BlockLook = 'level' | 'solid' | 'empty' | 'timedOut'
+export type BlockLook = 'solid' | 'empty' | 'timedOut'
 
 export type BlockFaceLook = {
   look: BlockLook
   severity: number | null
-  level: number
-  delayMs: number
 }
 
-function lookOf(
-  cell: ScoreCell | null,
-  block: ScoreBlock | undefined,
-  showsLoad: boolean,
-): BlockLook {
+function lookOf(cell: ScoreCell | null, block: ScoreBlock | undefined): BlockLook {
   if (cell?.state === 'timedOut') return 'timedOut'
   if (block === undefined || block.severity === null) return 'empty'
-  return showsLoad && block.loadPercent !== null ? 'level' : 'solid'
+  return 'solid'
 }
 
-function levelOf(block: ScoreBlock | undefined, look: BlockLook) {
-  if (look !== 'level' || block === undefined || block.loadPercent === null) return 1
-  return Math.min(Math.max(block.loadPercent / percent, 0), 1)
-}
-
-export function blockFaceOf(
-  cell: ScoreCell | null,
-  blockIndex: number,
-  showsLoad: boolean,
-): BlockFaceLook {
+export function blockFaceOf(cell: ScoreCell | null, blockIndex: number): BlockFaceLook {
   const block = cell?.blocks[blockIndex]
-  const look = lookOf(cell, block, showsLoad)
   return {
-    look,
+    look: lookOf(cell, block),
     severity: block?.severity ?? null,
-    level: levelOf(block, look),
-    delayMs: blockIndex * waveStepMs,
+  }
+}
+
+export type FactorPip =
+  | { factor: CurrentFactor; state: 'off' | 'untimed' | 'unscored' }
+  | { factor: CurrentFactor; state: 'scored'; severity: number }
+
+function factorSeverityOf(blocks: readonly ScoreBlock[], factor: CurrentFactor) {
+  let scoredSeconds = 0
+  let weightedSeverity = 0
+  for (const block of blocks) {
+    const severity = block.readings[factor]?.severity ?? null
+    if (severity === null) continue
+    const blockLength = block.endSecond - block.startSecond
+    scoredSeconds += blockLength
+    weightedSeverity += severity * blockLength
+  }
+  return scoredSeconds === 0 ? null : weightedSeverity / scoredSeconds
+}
+
+function pipOf(blocks: readonly ScoreBlock[], factor: CurrentFactor): FactorPip {
+  if (blocks.every((block) => block.readings[factor] === null)) return { factor, state: 'untimed' }
+  const severity = factorSeverityOf(blocks, factor)
+  return severity === null ? { factor, state: 'unscored' } : { factor, state: 'scored', severity }
+}
+
+export function factorPipsOf(
+  cell: ScoreCell | null,
+  factors: readonly CurrentFactor[],
+): FactorPip[] {
+  if (cell?.state !== 'measured' || cell.blocks.length === 0) return []
+  return shownFactors.map((factor) =>
+    factors.includes(factor) ? pipOf(cell.blocks, factor) : { factor, state: 'off' },
+  )
+}
+
+export type LegendNeeds = {
+  hasEmpty: boolean
+  hasTimedOut: boolean
+  hasUntimed: boolean
+  hasOff: boolean
+}
+
+export function legendNeedsOf(
+  cells: readonly (ScoreCell | null)[],
+  blockCount: number,
+  factors: readonly CurrentFactor[],
+): LegendNeeds {
+  const blockIndexes = Array.from({ length: blockCount }, (_, index) => index)
+  return {
+    hasEmpty: cells.some((cell) =>
+      blockIndexes.some((index) => blockFaceOf(cell, index).look === 'empty'),
+    ),
+    hasTimedOut: cells.some((cell) => cell?.state === 'timedOut'),
+    hasUntimed: cells.some((cell) =>
+      factorPipsOf(cell, factors).some((pip) => pip.state === 'untimed'),
+    ),
+    hasOff: factors.length < scoringRules.factors.length,
   }
 }
 

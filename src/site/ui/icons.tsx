@@ -34,6 +34,24 @@ export function InfoIcon({ className }: IconProps) {
   )
 }
 
+export function CaveatIcon({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      className={iconClass(className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 3.25 17.5 16.5h-15Z" />
+      <path d="M10 8.5v3.75M10 14.25v.01" />
+    </svg>
+  )
+}
+
 export function ArrowRightIcon({ className }: IconProps) {
   return (
     <svg

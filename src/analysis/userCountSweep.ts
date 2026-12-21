@@ -4,9 +4,8 @@ import type { CellStats } from './cellStats.ts'
 import { summarizeCell } from './cellStats.ts'
 import type { TechnologyOrder } from './scales.ts'
 import { cellAt } from './scales.ts'
-import type { Spread } from './spread.ts'
-import type { UserCountPoint, UserCountSlope } from './userCountSlope.ts'
-import { slopeAcrossUserCounts } from './userCountSlope.ts'
+import type { HeadroomCell } from './scaleVerdicts.ts'
+import { headroomAt } from './scaleVerdicts.ts'
 
 export const userCountSweepScale = 1
 
@@ -20,6 +19,7 @@ export type UserCountResults = {
 export type UserCountRow = {
   technology: string
   byUserCount: readonly (CellStats | null)[]
+  headroomByUserCount: readonly (HeadroomCell | null)[]
 }
 
 export type UserCountSweep = {
@@ -27,14 +27,25 @@ export type UserCountSweep = {
   rows: readonly UserCountRow[]
 }
 
-export type UserCountGrowth = UserCountSlope & {
-  firstMedian: number
-  lastMedian: number
+type SweepCell = {
+  stats: CellStats | null
+  headroom: HeadroomCell | null
 }
 
 function statsAt(results: ResultsByScale, scale: number, technology: string) {
   const cell = cellAt(results, scale, technology)
   return cell === null ? null : summarizeCell(cell)
+}
+
+function sweepCellAt(results: ResultsByScale, scale: number, technology: string): SweepCell {
+  return {
+    stats: statsAt(results, scale, technology),
+    headroom: headroomAt(results, scale, technology),
+  }
+}
+
+function hasCell({ stats, headroom }: SweepCell) {
+  return stats !== null || headroom !== null
 }
 
 export function buildUserCountSweep(
@@ -43,50 +54,25 @@ export function buildUserCountSweep(
   scale = userCountSweepScale,
 ): UserCountSweep {
   const ordered = entries.toSorted((left, right) => left.userCount - right.userCount)
-  const statsGrid = technologies.map((technology) =>
-    ordered.map(({ results }) => statsAt(results, scale, technology)),
+  const cellGrid = technologies.map((technology) =>
+    ordered.map(({ results }) => sweepCellAt(results, scale, technology)),
   )
-  const measured = ordered.flatMap((_, index) =>
-    statsGrid.some((byUserCount) => byUserCount[index] !== null) ? [index] : [],
+  const withCells = ordered.flatMap((_, index) =>
+    cellGrid.some((cells) => hasCell(itemAt(cells, index))) ? [index] : [],
   )
   return {
-    userCounts: measured.map((index) => itemAt(ordered, index).userCount),
-    rows: technologies.map((technology, row) => ({
-      technology,
-      byUserCount: measured.map((index) => itemAt(statsGrid, row)[index] ?? null),
-    })),
+    userCounts: withCells.map((index) => itemAt(ordered, index).userCount),
+    rows: technologies.map((technology, row) => {
+      const cells = itemAt(cellGrid, row)
+      return {
+        technology,
+        byUserCount: withCells.map((index) => itemAt(cells, index).stats),
+        headroomByUserCount: withCells.map((index) => itemAt(cells, index).headroom),
+      }
+    }),
   }
 }
 
 export function isSweepComparable(sweep: UserCountSweep) {
   return sweep.userCounts.length >= minUserCountsToCompare
-}
-
-function pointsOf(
-  userCounts: readonly number[],
-  byUserCount: readonly (CellStats | null)[],
-  read: (stats: CellStats) => Spread | null,
-): UserCountPoint[] {
-  return userCounts.map((userCount, index) => {
-    const stats = byUserCount[index] ?? null
-    return { userCount, spread: stats === null ? null : read(stats) }
-  })
-}
-
-function medianAt(points: readonly UserCountPoint[], userCount: number) {
-  return points.find((point) => point.userCount === userCount)?.spread?.median ?? null
-}
-
-export function growthPer100Users(
-  userCounts: readonly number[],
-  byUserCount: readonly (CellStats | null)[],
-  read: (stats: CellStats) => Spread | null,
-): UserCountGrowth | null {
-  const points = pointsOf(userCounts, byUserCount, read)
-  const slope = slopeAcrossUserCounts(points)
-  if (slope === null) return null
-  const firstMedian = medianAt(points, slope.firstUserCount)
-  const lastMedian = medianAt(points, slope.lastUserCount)
-  if (firstMedian === null || lastMedian === null) return null
-  return { ...slope, firstMedian, lastMedian }
 }

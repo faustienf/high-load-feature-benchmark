@@ -79,7 +79,7 @@ const rules: readonly Rule[] = [
   },
   {
     name: 'One build for all',
-    body: 'Production mode, the same React and compiler settings, versions recorded per pass.',
+    body: 'Production mode, the same React and React Compiler settings, versions recorded per pass.',
   },
 ]
 
@@ -89,17 +89,17 @@ export function FairnessSection() {
       section={methodologySections.fairness}
       takeaway="The same work and the same views for everyone, each library written the way its authors recommend."
     >
-      <ol className="grid gap-x-6 gap-y-4 md:grid-cols-2">
+      <ol className="space-y-4 md:columns-2 md:space-y-0 md:gap-x-8">
         {rules.map((rule, index) => (
           <li
             key={rule.name}
-            className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-1 text-sm leading-6"
+            className="grid break-inside-avoid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-1 text-sm leading-6 md:pb-4"
           >
-            <span aria-hidden="true" className="font-mono text-xs leading-6 text-accent">
+            <span aria-hidden="true" className="text-xs leading-6 font-bold text-ink-muted">
               {String(index + 1).padStart(2, '0')}
             </span>
             <div>
-              <p className="font-semibold">{rule.name}</p>
+              <p className="font-bold">{rule.name}</p>
               <p className="text-pretty">{rule.body}</p>
             </div>
           </li>

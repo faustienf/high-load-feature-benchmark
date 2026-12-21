@@ -15,7 +15,7 @@ export function ToolbarFrame({ isPhoneHidden = false, children }: ToolbarFramePr
     <div
       role="region"
       aria-label="Page tools"
-      className={`sticky top-0 z-20 border-b border-line bg-surface ${isPhoneHidden ? 'hidden md:block' : ''}`}
+      className={`sticky top-0 z-20 border-b border-line-strong bg-surface ${isPhoneHidden ? 'hidden md:block' : ''}`}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2 py-0.5 page-gutter sm:gap-3">
         {children}

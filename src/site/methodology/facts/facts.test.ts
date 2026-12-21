@@ -53,7 +53,7 @@ describe('schedule facts', () => {
       expect(counts.byType).toEqual(golden.eventCountsByType)
       expect(counts.total).toBe(golden.totalEvents)
       expect(counts.score + counts.board).toBe(golden.boardEvents)
-      expect(counts.app).toBe(golden.appEvents)
+      expect(counts.feature).toBe(golden.appEvents)
       expect(counts.requestsInFlightAtEnd).toBe(golden.requestsInFlightAtEnd)
     },
   )

@@ -1,18 +1,27 @@
 import type { ReactNode } from 'react'
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx'
+import { panelFrames, panelTintAt } from '../ui/panelTint.ts'
 import { PlayIcon } from '../ui/icons.tsx'
+import { StatusLine } from './StatusLine.tsx'
 
-export type SitePage = 'results' | 'methodology' | 'lab'
+export type SitePage = 'results' | 'methodology' | 'run'
 
 const base = import.meta.env.BASE_URL
 
-const links: { page: SitePage; label: string; href: string; icon?: ReactNode }[] = [
+type PageLink = {
+  page: SitePage
+  label: string
+  href: string
+  icon?: ReactNode
+}
+
+const links: readonly PageLink[] = [
   { page: 'results', label: 'Results', href: base },
   { page: 'methodology', label: 'Methodology', href: `${base}methodology/` },
   {
-    page: 'lab',
+    page: 'run',
     label: 'Run',
-    href: `${base}lab/`,
+    href: `${base}run/`,
     icon: <PlayIcon className="size-3.5 shrink-0" />,
   },
 ]
@@ -28,35 +37,42 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
     <div className="min-h-dvh">
       <a
         href="#main"
-        className="sr-only rounded-lg bg-surface font-medium text-ink ring-1 ring-line-strong focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+        className="sr-only rounded-sm bg-canvas text-ink ring-1 ring-line-strong focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
       >
         <span className="block px-4 py-3">Skip to content</span>
       </a>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 pt-1 page-gutter sm:gap-x-4 sm:py-3">
+      <header className="border-b border-line-strong bg-canvas text-ink scheme-dark">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 pt-1 page-gutter sm:gap-x-4 sm:py-1">
           <a
             href={base}
-            className="min-w-0 grow basis-0 py-1 text-[0.9375rem] font-semibold tracking-tight text-balance sm:grow-0 sm:basis-auto sm:text-base"
+            className="flex min-h-11 min-w-0 grow basis-0 items-center gap-2 text-[0.9375rem] font-bold text-balance sm:text-base md:grow-0 md:basis-auto"
           >
-            High-Load Feature Benchmark
+            <span aria-hidden="true" className={`size-2.5 shrink-0 ${panelFrames[1].fill}`} />
+            <span className="min-w-0">High-Load Feature Benchmark</span>
           </a>
-          <div className="ml-auto sm:hidden">
+          <div className="ml-auto md:hidden">
             <ThemeSwitch />
           </div>
-          <nav aria-label="Pages" className="-ml-3 flex w-full gap-1 text-sm sm:ml-auto sm:w-auto">
-            {links.map((link) => (
+          <nav aria-label="Pages" className="flex w-full text-sm md:ml-auto md:w-auto">
+            {links.map((link, index) => (
               <a
                 key={link.page}
                 href={link.href}
                 aria-current={link.page === page ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-ink-muted hover:text-ink aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                className="group inline-flex min-h-11 items-center gap-1 px-2.5 text-ink-muted hover:bg-surface-raised hover:text-ink aria-[current=page]:bg-select aria-[current=page]:font-bold aria-[current=page]:text-select-ink"
               >
-                {link.label}
+                <span
+                  aria-hidden="true"
+                  className={`-mt-2 text-[0.6875rem] leading-4 font-bold group-aria-[current=page]:text-select-ink ${panelFrames[panelTintAt(index)].mark}`}
+                >
+                  {index + 1}
+                </span>
+                <span>{link.label}</span>
                 {link.icon}
               </a>
             ))}
           </nav>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <ThemeSwitch />
           </div>
         </div>
@@ -69,6 +85,7 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
       >
         {children}
       </main>
+      <StatusLine isPinned={page !== 'run'} />
     </div>
   )
 }

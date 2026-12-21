@@ -1,55 +1,61 @@
 import { useRef } from 'react'
 import type { MouseEvent } from 'react'
+import { Panel } from '../../ui/Panel.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
+import { currentRowLook } from '../../ui/choiceLooks.ts'
 import { SectionsIcon } from '../../ui/icons.tsx'
 import { ChevronRightIcon } from '../../ui/sectionIcons.tsx'
+import type { MethodologySection } from '../methodologySections.ts'
 import { methodologyOrder } from '../methodologySections.ts'
+import { sectionLookOf } from '../sectionLook.ts'
 import { jumpToSection } from './sectionJump.ts'
 import { useActiveSection } from './useActiveSection.ts'
 
 const sectionIds = methodologyOrder.map((section) => section.id)
 
-function SectionNumber({ index }: { index: number }) {
+function SectionNumber({ section }: { section: MethodologySection }) {
+  const look = sectionLookOf(section)
   return (
-    <span aria-hidden="true" className="w-5 shrink-0 font-mono text-xs text-ink-muted">
-      {String(index + 1).padStart(2, '0')}
+    <span
+      aria-hidden="true"
+      className={`w-[2ch] shrink-0 text-right text-xs font-bold tabular-nums group-aria-[current=location]/row:text-select-ink ${look.text}`}
+    >
+      {look.mark}
     </span>
   )
 }
 
-export function ContentsSidebar() {
+export function SectionsSidebar() {
   const activeId = useActiveSection(sectionIds)
   return (
     <nav
       aria-label="On this page"
       className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain pb-4"
     >
-      <p className="mb-2 px-3 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-        On this page
-      </p>
-      <ol className="space-y-0.5 border-l border-line">
-        {methodologyOrder.map((section, index) => (
-          <li key={section.id}>
-            <a
-              href={`#${section.id}`}
-              aria-current={section.id === activeId ? 'location' : undefined}
-              className="relative -ml-px flex min-h-8 items-baseline gap-2 border-l-2 border-transparent py-1.5 pr-2 pl-3 text-sm leading-5 text-ink-muted hover:text-ink aria-[current=location]:border-accent aria-[current=location]:font-medium aria-[current=location]:text-ink"
-            >
-              <SectionNumber index={index} />
-              <span className="min-w-0">{section.title}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <Panel title="On this page" titleAs="hidden" size="caption" bodyClassName="p-1">
+        <ol className="space-y-px">
+          {methodologyOrder.map((section) => (
+            <li key={section.id}>
+              <a
+                href={`#${section.id}`}
+                aria-current={section.id === activeId ? 'location' : undefined}
+                className={`group/row flex min-h-8 items-baseline gap-2 px-2 py-1.5 text-sm leading-5 text-ink-muted hover:bg-surface-raised hover:text-ink ${currentRowLook}`}
+              >
+                <SectionNumber section={section} />
+                <span className="min-w-0">{section.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </Panel>
     </nav>
   )
 }
 
-export function ContentsBar() {
+export function SectionsBar() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const activeId = useActiveSection(sectionIds)
-  const activeIndex = methodologyOrder.findIndex((section) => section.id === activeId)
-  const active = methodologyOrder[activeIndex]
+  const active = methodologyOrder.find((section) => section.id === activeId)
 
   function pick(event: MouseEvent<HTMLAnchorElement>, id: string) {
     event.preventDefault()
@@ -68,38 +74,44 @@ export function ContentsBar() {
           type="button"
           aria-haspopup="dialog"
           onClick={() => dialogRef.current?.showModal()}
-          className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-surface-raised"
+          className="bracket-frame flex min-h-11 w-full items-center gap-2 fill-inset px-2.5 text-left text-sm hover:bg-surface-raised hover:[--bracket-color:var(--color-ink)]"
         >
           <SectionsIcon className="size-4 shrink-0" />
-          <span className="font-medium">Contents</span>
+          <span className={`font-bold ${active === undefined ? '' : 'max-sm:sr-only'}`}>
+            Sections
+          </span>
           {active === undefined ? null : (
-            <span className="min-w-0 flex-1 truncate text-ink-muted">
+            <span className="min-w-0 flex-1 truncate text-ink sm:text-ink-muted">
               <span className="sr-only">, now reading </span>
-              <span aria-hidden="true">· </span>
-              {activeIndex + 1}. {active.title}
+              <span aria-hidden="true" className="max-sm:hidden">
+                ·{' '}
+              </span>
+              {sectionLookOf(active).mark}. {active.title}
             </span>
           )}
           <ChevronRightIcon className="ml-auto size-3.5 shrink-0 rotate-90 text-ink-muted" />
         </button>
       </div>
-      <Sheet dialogRef={dialogRef} title="Contents" subtitle="Jump to a part of the method">
+      <Sheet dialogRef={dialogRef} title="Sections" subtitle="Jump to a part of the methodology">
         <nav
-          aria-label="Sections of the method"
+          aria-label="Sections of the methodology"
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
           <ol>
-            {methodologyOrder.map((section, index) => (
+            {methodologyOrder.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
                   aria-current={section.id === activeId ? 'location' : undefined}
                   onClick={(event) => pick(event, section.id)}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-raised aria-[current=location]:bg-surface-raised"
+                  className={`group/row flex min-h-11 items-baseline gap-3 px-2 py-1.5 hover:bg-surface-raised ${currentRowLook}`}
                 >
-                  <SectionNumber index={index} />
+                  <SectionNumber section={section} />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium">{section.title}</span>
-                    <span className="block text-xs text-ink-muted">{section.summary}</span>
+                    <span className="block text-sm font-bold">{section.title}</span>
+                    <span className="block text-xs font-normal text-ink-muted group-aria-[current=location]/row:text-select-ink">
+                      {section.summary}
+                    </span>
                   </span>
                 </a>
               </li>

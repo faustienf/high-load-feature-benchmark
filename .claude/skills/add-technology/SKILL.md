@@ -63,9 +63,9 @@ find, or when the library offers two idiomatic React paths and the docs do not p
 8. Repeat `pnpm verify:tech <id> --browser-free` (seconds) until steps 1-5 pass, then run
    `pnpm verify:tech <id>` (3 to 10 minutes, Chrome); its first green count run pins `counts.json`.
    A failure shows only the first divergence; even after an earlier step fails, `pnpm dev` (reload
-   once after the install) and `/run/?tech=<id>&mode=count&pace=drain&users=400&scale=1` list every
-   count of that gate cell (set `users`, `scale`). A profile line that differs (`E-NOTE`) misses a
-   run or the port reruns more than intended: find which and fix that; never edit `counts.json`.
+   once after the install) and `/runner/?tech=<id>&mode=count&pace=drain&users=400&scale=1` list
+   every count of that gate cell (set `users`, `scale`). A profile line that differs (`E-NOTE`)
+   misses a run or the port reruns more than intended: find which, fix it, never edit `counts.json`.
 9. `pnpm verify`, then `pnpm e2e` (one at a time; both rebuild `dist/`).
 
 ## Concept mapping
@@ -90,7 +90,7 @@ find, or when the library offers two idiomatic React paths and the docs do not p
 - **One store with selectors**: `src/technologies/zustand/` (a vanilla store, `derive.*` in the
   `useStore` selector, `useShallow`, `no-input-memo`). A store with memoized selectors over a fixed
   input list (Redux, Nano Stores) lands between the two and declares `fixed-inputs`.
-- **No library**: `src/technologies/reference/` is the baseline profile, not a template.
+- **No library**: `src/technologies/reference/` is the reference profile, not a template.
 - Actors: `src/technologies/xstate/`; query caches: `src/technologies/tanstack-query/`.
 - **Fine-grained** (MobX, Valtio, Legend State, signals): a source is the whole user record. Keep
   each record in its documented immutable-reference form (MobX `observable.box` with `deep: false`
@@ -115,38 +115,38 @@ Answer each question in `derived-values.md`:
 
 `pnpm verify:tech --codes` prints the official table; `docs/contract.md` explains each step.
 
-| Code                | Likely cause                                            | Fix                                                              |
-| ------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
-| `E-USAGE`           | wrong id or flag                                        | `pnpm verify:tech <id>` with a folder in `src/technologies`      |
-| `E-META`            | missing or unchecked file, bad field, stale notes API   | keep only `.ts`/`.tsx`, the note and counts; fix the field       |
-| `E-NOT-IMPLEMENTED` | stubs left                                              | implement each listed piece                                      |
-| `E-PACKAGES`        | a package unpinned, unused or shared with the app       | `pnpm add -E`; list only packages the folder imports             |
-| `E-IMPORTS`         | a package outside `meta.packages`, or a repo path       | list the package, or import kit code from `src/kit/tech.ts` only |
-| `E-FORBIDDEN-API`   | a timer, promise, `then`, `eval` or `constructor`       | apply events synchronously; library delays go through `deferred` |
-| `E-GLOBALS`         | `window`, `Date`, `console`, `Math.random`, `Intl`      | use only the store input and plain built-ins                     |
-| `E-MODULE-SCOPE`    | top-level cache, loop, own call, write, shared options  | move it into `createStore`, or `Object.freeze` the options       |
-| `E-COMPARATOR`      | the kit's `shallowEqual` called, aliased or kept        | pass it only into a library comparator slot                      |
-| `E-TYPECHECK`       | a type error                                            | the types come from `src/kit/tech.ts`                            |
-| `E-LINT`            | a hook rule or lint rule                                | fix the reported rule                                            |
-| `E-FORMAT`          | unformatted files                                       | `pnpm exec prettier --write src/technologies/<id>`               |
-| `E-COMPILER`        | a hook the React Compiler rejects                       | follow the reason; a proxy binding declares `no-memo`            |
-| `E-HOOKS`           | a hook missing from `defineBindings`                    | pass `createStore` and all fifteen hooks, export by default      |
-| `E-RUNTIME`         | an event type not handled, a hook throws                | handle all twelve events; read the stack                         |
-| `E-VIEWS`           | a wrong value after an event, or an uncaptured timer    | check that event's update and the hook; `deferred.capture`       |
-| `E-WASTED`          | a new array or object with equal content                | the library's equality tool on that hook                         |
-| `E-CONTRACT-KINDS`  | a subscription too wide or narrow, or a remount         | narrow or widen that hook's subscription; never remount children |
-| `E-SIDE-EFFECTS`    | effects keyed on the wrong change, or run twice         | one run per side effect per `requestDone` of its feature         |
-| `E-RECOMPUTES`      | a value bypasses `derive`, or reruns too often          | go through `derive.*`; add the middle layer; see below           |
-| `E-LEAK`            | state cached outside `createStore`                      | create it inside; release subscriptions in `dispose`             |
-| `E-BUILD`           | the production build fails                              | `pnpm build` shows the full error                                |
-| `E-CHUNK`           | an unlisted package, or a listed one never loaded       | import it only here; list what the folder imports, no dependency |
-| `E-SMOKE`           | a console error, or a commit outside every window       | `pnpm dev`, `/run/?tech=<id>`: console, `Unattributed commits`   |
-| `E-BROWSER`         | a count run fails, or Chrome is missing                 | open `/run/?tech=<id>&mode=count&pace=drain` with `pnpm dev`     |
-| `E-PACING`          | the library batches or defers by time                   | `deferred.capture`; a timer without a hook: `library-timer`      |
-| `E-GOLDEN`          | the counts differ from the golden row of this id        | rebuild the idiom the row measures; goldens never change         |
-| `E-COUNTS`          | the counts differ from `counts.json`                    | explain why in the note, then `--rewrite-counts`                 |
-| `E-NOTE`            | `[fill in]` left, a stale pin, arithmetic off its count | complete the note; each line computes the pinned count           |
-| `E-MANIFEST`        | manifest, workspace or another port's pin changed       | revert everything but this technology's `meta.packages`          |
+| Code                | Likely cause                                            | Fix                                                               |
+| ------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
+| `E-USAGE`           | wrong id or flag                                        | `pnpm verify:tech <id>` with a folder in `src/technologies`       |
+| `E-META`            | missing or unchecked file, bad field, stale notes API   | keep only `.ts`/`.tsx`, the note and counts; fix the field        |
+| `E-NOT-IMPLEMENTED` | stubs left                                              | implement each listed piece                                       |
+| `E-PACKAGES`        | a package unpinned, unused or shared with the app       | `pnpm add -E`; list only packages the folder imports              |
+| `E-IMPORTS`         | a package outside `meta.packages`, or a repo path       | list the package, or import kit code from `src/kit/tech.ts` only  |
+| `E-FORBIDDEN-API`   | a timer, promise, `then`, `eval` or `constructor`       | apply events synchronously; library delays go through `deferred`  |
+| `E-GLOBALS`         | `window`, `Date`, `console`, `Math.random`, `Intl`      | use only the store input and plain built-ins                      |
+| `E-MODULE-SCOPE`    | top-level cache, loop, own call, write, shared options  | move it into `createStore`, or `Object.freeze` the options        |
+| `E-COMPARATOR`      | the kit's `shallowEqual` called, aliased or kept        | pass it only into a library comparator slot                       |
+| `E-TYPECHECK`       | a type error                                            | the types come from `src/kit/tech.ts`                             |
+| `E-LINT`            | a hook rule or lint rule                                | fix the reported rule                                             |
+| `E-FORMAT`          | unformatted files                                       | `pnpm exec prettier --write src/technologies/<id>`                |
+| `E-COMPILER`        | a hook the React Compiler rejects                       | follow the reason; a proxy binding declares `no-memo`             |
+| `E-HOOKS`           | a hook missing from `defineBindings`                    | pass `createStore` and all fifteen hooks, export by default       |
+| `E-RUNTIME`         | an event type not handled, a hook throws                | handle all twelve events; read the stack                          |
+| `E-VIEWS`           | a wrong value after an event, or an uncaptured timer    | check that event's update and the hook; `deferred.capture`        |
+| `E-WASTED`          | a new array or object with equal content                | the library's equality tool on that hook                          |
+| `E-CONTRACT-KINDS`  | a subscription too wide or narrow, or a remount         | narrow or widen that hook's subscription; never remount children  |
+| `E-SIDE-EFFECTS`    | effects keyed on the wrong change, or run twice         | one run per side effect per `requestDone` of its feature          |
+| `E-RECOMPUTES`      | a value bypasses `derive`, or reruns too often          | go through `derive.*`; add the middle layer; see below            |
+| `E-LEAK`            | state cached outside `createStore`                      | create it inside; release subscriptions in `dispose`              |
+| `E-BUILD`           | the production build fails                              | `pnpm build` shows the full error                                 |
+| `E-CHUNK`           | an unlisted package, or a listed one never loaded       | import it only here; list what the folder imports, no dependency  |
+| `E-SMOKE`           | a console error, or a commit outside every window       | `pnpm dev`, `/runner/?tech=<id>`: console, `Unattributed commits` |
+| `E-BROWSER`         | a count run fails, or Chrome is missing                 | open `/runner/?tech=<id>&mode=count&pace=drain` with `pnpm dev`   |
+| `E-PACING`          | the library batches or defers by time                   | `deferred.capture`; a timer without a hook: `library-timer`       |
+| `E-GOLDEN`          | the counts differ from the golden row of this id        | rebuild the idiom the row measures; goldens never change          |
+| `E-COUNTS`          | the counts differ from `counts.json`                    | explain why in the note, then `--rewrite-counts`                  |
+| `E-NOTE`            | `[fill in]` left, a stale pin, arithmetic off its count | complete the note; each line computes the pinned count            |
+| `E-MANIFEST`        | manifest, workspace or another port's pin changed       | revert everything but this technology's `meta.packages`           |
 
 ## When the library cannot express something idiomatically
 
@@ -167,8 +167,8 @@ Answer each question in `derived-values.md`:
   list what it moves in `timerMovedValues` (held to the reference only). Any change to them or to
   `library-timer` needs the owner: ask; the owner updates `timerMovedApprovals` in `src/harness`.
 - If the contract, gate or rules block an idiomatic port, stop and describe the gap (values, library
-  tool and docs, the closest port's counts, the cells counted on `/run/` in step 8); never edit the
-  kit, harness, gate scripts or goldens, and keep the note truthful even if a check fails.
+  tool and docs, the closest port's counts, the cells counted on `/runner/` in step 8); never edit
+  the kit, harness, gate scripts or goldens, and keep the note truthful even if a check fails.
 
 ## Done when
 

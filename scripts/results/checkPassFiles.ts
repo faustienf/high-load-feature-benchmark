@@ -20,7 +20,7 @@ export type FileVerdict = {
 export const legacyPassSha256 = 'ce8f390a4370f2faf07588f6fda922e725a7ea5980e5fddefaf4cba98185a65c'
 
 export const staleWorkloadProblem =
-  'the workload (src/core, src/harness, src/kit, the run page or its CSS) changed since this pass was measured, but currentVersions.workload in src/results/versions.ts did not: bump it'
+  'the workload (src/core, src/harness, src/kit, the runner page or its CSS) changed since this pass was measured, but currentVersions.workload in src/results/versions.ts did not: bump it'
 
 function sha256Of(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex')

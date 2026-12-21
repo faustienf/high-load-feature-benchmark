@@ -70,15 +70,15 @@ function Strip({ row, toShare }: { row: SpreadRow; toShare: (ratio: number) => n
         } as CSSProperties
       }
     >
-      <span className="absolute inset-x-0 [top:var(--line-top)] border-t border-line" />
+      <span className="absolute inset-x-0 [top:var(--line-top)] border-t border-dashed border-line" />
       <span
-        className="absolute [top:var(--line-top)] left-0 h-0.5 -translate-y-1/2 rounded-full bg-ink-muted"
+        className="absolute [top:var(--line-top)] left-0 h-0.5 -translate-y-1/2 bg-ink-muted"
         style={{ width: percentOf(toShare(highest)) }}
       />
       {row.runs.map((run) => (
         <span
           key={run.order}
-          className={`absolute [top:var(--lane-top)] grid size-4 -translate-x-1/2 place-items-center rounded-full border bg-surface text-[0.5625rem] leading-none font-semibold ${run.isDetails ? 'z-10 border-accent text-accent ring-2 ring-accent/30' : 'border-ink-muted text-ink-muted'}`}
+          className={`absolute [top:var(--lane-top)] grid size-4 -translate-x-1/2 place-items-center border text-[0.625rem] leading-none font-bold ${run.isDetails ? 'z-10 border-ink bg-select text-select-ink' : 'border-ink-muted bg-surface text-ink-muted'}`}
           style={
             {
               left: percentOf(toShare(run.ratio)),
@@ -146,20 +146,17 @@ export function RunSpread({ scenarios, palette, technologies, cpuOptions }: RunS
           <li
             key={row.technology}
             data-tech={row.technology}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)_3.5rem]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_4rem]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5 text-sm">
               <Marker slot={palette.of(row.technology)} className="size-3 shrink-0" />
-              <span className="truncate font-medium">{palette.of(row.technology).label}</span>
+              <span className="truncate">{palette.of(row.technology).label}</span>
               <span className="sr-only">. {rowSentence(row, spreadText)}</span>
             </span>
-            <span
-              aria-hidden="true"
-              className="text-right text-sm font-semibold tabular-nums sm:order-3"
-            >
+            <span aria-hidden="true" className="text-right text-sm font-bold sm:order-3">
               {spreadText(row.spread)}
             </span>
-            <span className="col-span-2 px-2 sm:order-2 sm:col-span-1">
+            <span className="col-span-2 px-3.5 sm:order-2 sm:col-span-1">
               <Strip row={row} toShare={toShare} />
             </span>
           </li>
@@ -167,9 +164,9 @@ export function RunSpread({ scenarios, palette, technologies, cpuOptions }: RunS
       </ul>
       <div
         aria-hidden="true"
-        className="grid max-w-2xl gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)_3.5rem]"
+        className="grid max-w-2xl gap-x-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_4rem]"
       >
-        <div className="relative mx-2 h-4 text-[0.6875rem] leading-4 text-ink-muted sm:col-start-2">
+        <div className="relative mx-3.5 h-4 text-[0.6875rem] leading-4 text-ink-muted sm:col-start-2">
           {axis.ticks.map((tick) => (
             <span
               key={tick}
@@ -184,8 +181,7 @@ export function RunSpread({ scenarios, palette, technologies, cpuOptions }: RunS
       {noise === null ? null : <NoiseLine noise={noise} cpu={cpu} />}
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         Event time of each counted run at scale {scale} as a multiple of the library’s fastest run,
-        numbered in the order they ran; right: slowest ÷ fastest. Outlined: the details run, the
-        median one.
+        numbered in the order they ran; right: slowest ÷ fastest. Filled: the details run.
       </figcaption>
     </figure>
   )

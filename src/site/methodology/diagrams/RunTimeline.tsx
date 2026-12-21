@@ -1,4 +1,5 @@
 import { defaultScenario } from '../../../core/scenario.ts'
+import { buttonClassName } from '../../ui/buttonLooks.ts'
 import { secondsText } from '../facts/describe.ts'
 import { checkpointPauseMs, deadlineAfterScheduleMs } from '../facts/harnessFacts.ts'
 import { checkpointTimesMs } from '../facts/scheduleFacts.ts'
@@ -31,7 +32,7 @@ const steps: readonly TimelineStep[] = [
   {
     title: 'Mount',
     duration: null,
-    body: 'Store created; board and hidden components render and subscribe.',
+    body: 'Store created; the board and the hidden app render and subscribe.',
     measured: [
       { label: 'Mount time', anchor: anchors.mountTime },
       { label: 'Retained heap', anchor: anchors.retainedHeap },
@@ -58,7 +59,7 @@ const steps: readonly TimelineStep[] = [
     title: 'Catching up',
     duration: `up to ${secondsText(deadlineAfterScheduleMs)}`,
     body: 'For a library that fell behind; what waits at the deadline is lost.',
-    measured: [{ label: 'Delivered share', anchor: anchors.deliveredShare }],
+    measured: [{ label: 'Lost events', anchor: anchors.deliveredShare }],
   },
   {
     title: 'Finish',
@@ -77,28 +78,28 @@ export function RunTimeline() {
           <li key={step.title} className="relative pb-4 pl-6 last:pb-0">
             <span
               aria-hidden="true"
-              className="absolute top-1.5 left-0 size-2.5 rounded-full border-2 border-accent bg-surface"
+              className={`absolute top-1.5 left-0 size-2.5 ${step.measured.length === 0 ? 'border-2 border-ink-muted' : 'bg-ink'}`}
             />
             {isLast ? null : (
               <span
                 aria-hidden="true"
-                className="absolute top-4.5 bottom-0 left-[0.28rem] w-px bg-line-strong"
+                className="absolute top-5 bottom-1 left-[0.28rem] w-px bg-line-strong"
               />
             )}
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <p className="text-sm font-semibold">{step.title}</p>
+              <p className="text-sm font-bold">{step.title}</p>
               {step.duration === null ? null : (
                 <p className="text-xs text-ink-muted">{step.duration}</p>
               )}
             </div>
             <p className="text-sm leading-6">{step.body}</p>
             {step.measured.length === 0 ? null : (
-              <ul aria-label="Measured here" className="mt-1.5 flex flex-wrap gap-1.5">
+              <ul aria-label="Measured here" className="mt-2 flex flex-wrap gap-2">
                 {step.measured.map((measured) => (
                   <li key={measured.anchor}>
                     <a
                       href={`#${measured.anchor}`}
-                      className="inline-flex min-h-6 items-center rounded-full border border-line bg-surface-raised px-2 text-xs font-medium hover:border-accent hover:text-accent"
+                      className={buttonClassName('outline', 'inline')}
                     >
                       {measured.label}
                     </a>
