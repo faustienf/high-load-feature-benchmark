@@ -20,7 +20,7 @@ export function ToolbarFrame({
     <div
       role="region"
       aria-label="Page tools"
-      className={`sticky top-0 z-20 bg-surface ${isSlowed ? 'shadow-[0_2px_0_var(--color-warn-fill)]' : 'shadow-[0_1px_0_var(--color-line)]'} ${isWideOnly ? 'hidden lg:block' : ''}`}
+      className={`sticky top-0 z-20 bg-surface ${isSlowed ? 'shadow-[0_2px_0_var(--color-accent)]' : 'shadow-[0_1px_0_var(--color-line)]'} ${isWideOnly ? 'hidden lg:block' : ''}`}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2 py-0.5 page-gutter sm:gap-3">
         {children}

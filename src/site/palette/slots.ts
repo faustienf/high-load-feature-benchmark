@@ -3,14 +3,14 @@ export type PaletteSlot = {
 }
 
 export const paletteSlots: readonly PaletteSlot[] = [
-  { color: '#3987e5' },
-  { color: '#d95926' },
+  { color: '#a06ee0' },
+  { color: '#0d8bb0' },
   { color: '#199e70' },
   { color: '#c98500' },
   { color: '#d55181' },
   { color: '#008300' },
-  { color: '#9085e9' },
-  { color: '#e66767' },
-  { color: '#0f94a8' },
+  { color: '#d95926' },
   { color: '#8a6a4a' },
+  { color: '#8c50a0' },
+  { color: '#e66767' },
 ]

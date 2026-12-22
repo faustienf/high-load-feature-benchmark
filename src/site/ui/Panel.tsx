@@ -5,7 +5,7 @@ type PanelSize = 'section' | 'box' | 'caption'
 
 type PanelActionHeight = 'main' | 'compact' | 'inline' | 'text'
 
-export type PanelLook = 'frame' | 'open' | 'accent'
+export type PanelLook = 'frame' | 'open' | 'focus'
 
 const headingTags = { 2: 'h2', 3: 'h3', 4: 'h4' } as const
 
@@ -14,7 +14,7 @@ const panelDepth = createContext(0)
 const labelLook = 'font-bold uppercase tracking-[0.08em]'
 
 const titleLooks = {
-  section: `text-[0.8125rem] ${labelLook} text-accent`,
+  section: `text-[0.8125rem] ${labelLook} text-ink`,
   box: 'text-sm font-bold text-ink',
   caption: `text-xs ${labelLook} text-ink-muted`,
 } as const satisfies Readonly<Record<PanelSize, string>>
@@ -39,7 +39,7 @@ const bodyPaddings = {
 
 const frameBorders = {
   frame: 'border-line-strong',
-  accent: 'border-accent',
+  focus: 'border-ink-muted',
 } as const
 
 const edgeHeights = {

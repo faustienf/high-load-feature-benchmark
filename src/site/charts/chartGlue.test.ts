@@ -69,7 +69,7 @@ describe('buildLineData', () => {
 
   it('draws each series in its palette slot color, all with one square point in a surface ring', () => {
     expect(data.datasets).toMatchObject(
-      ['#3987e5', '#d55181', '#e66767'].map((color) => ({
+      ['#a06ee0', '#d55181', '#8a6a4a'].map((color) => ({
         borderColor: color,
         pointStyle: 'rect',
         pointBackgroundColor: color,

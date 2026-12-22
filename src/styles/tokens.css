@@ -20,33 +20,29 @@
     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
 
-  --color-canvas: light-dark(#f3f5f7, #181b20);
-  --color-surface: light-dark(#f3f5f7, #181b20);
-  --color-surface-raised: light-dark(#e7ebef, #22262d);
-  --color-plate: light-dark(#ffffff, #1d2127);
-  --color-chart-surface: light-dark(#ffffff, #1d2127);
-  --color-ink: light-dark(#151a21, #eceef1);
-  --color-ink-muted: light-dark(#465060, #a8b0bc);
-  --color-line: light-dark(#e0e5ea, #282d34);
-  --color-line-strong: light-dark(#c9d0d8, #353b44);
-  --color-accent: light-dark(#0c6b70, #6fc6c0);
-  --color-accent-soft: light-dark(#e3f1ef, #1a2c2e);
-  --color-warn-soft: light-dark(#f9efd6, #2a2518);
-  --color-focus: light-dark(#0c6b70, #6fc6c0);
-  --color-select: light-dark(#d6ebe8, #1d3839);
-  --color-select-ink: light-dark(#0c4447, #d6f0ec);
-  --color-hatch: light-dark(#d3dae2, #353b44);
-  --color-scrim: light-dark(#141a2266, #07090ca6);
+  --color-canvas: light-dark(#f4f4f6, #111215);
+  --color-surface: light-dark(#f4f4f6, #111215);
+  --color-surface-raised: light-dark(#e8e9ec, #1e2025);
+  --color-plate: light-dark(#ffffff, #17191d);
+  --color-chart-surface: light-dark(#ffffff, #17191d);
+  --color-ink: light-dark(#141519, #ededf0);
+  --color-ink-muted: light-dark(#494c54, #a6a9b0);
+  --color-line: light-dark(#e1e2e6, #25272c);
+  --color-line-strong: light-dark(#c8cad0, #3a3d44);
+  --color-accent: light-dark(#0a4dff, #6aa8ff);
+  --color-focus: light-dark(#0a4dff, #6aa8ff);
+  --color-select: light-dark(#d8e4ff, #17325e);
+  --color-select-ink: light-dark(#0b349c, #dceaff);
+  --color-hatch: light-dark(#d2d4d9, #3a3d44);
+  --color-scrim: light-dark(#14151966, #050608b3);
 
-  --color-part-1: light-dark(#4b5260, #b8bfc9);
-  --color-part-2: light-dark(#6a7280, #959ca7);
-  --color-part-3: light-dark(#8a919c, #757c87);
+  --color-part-1: light-dark(#4d5058, #b9bbc1);
+  --color-part-2: light-dark(#6c6f77, #95989f);
+  --color-part-3: light-dark(#888b93, #74777e);
 
   --color-ok: light-dark(#1b7543, #7fd49e);
   --color-warn: light-dark(#8a5a00, #e6b85c);
   --color-bad: light-dark(#b3342b, #f08a80);
-  --color-warn-fill: #e9b04a;
-  --color-on-warn-fill: #0d0e0f;
 
   --color-heat-0: light-dark(#7cd899, #83e1a3);
   --color-heat-1: light-dark(#caeb87, #d0f18e);

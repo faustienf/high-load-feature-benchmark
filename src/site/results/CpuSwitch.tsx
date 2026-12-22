@@ -16,7 +16,7 @@ export function CpuSwitch({ cpu, options, onChange }: CpuSwitchProps) {
       options={options.map((option) => ({ value: option, label: `×${option}` }))}
       value={cpu}
       onChange={onChange}
-      tone={cpu === defaultScenario.cpuSlowdown ? 'default' : 'warn'}
+      tone={cpu === defaultScenario.cpuSlowdown ? 'default' : 'strong'}
       segmentClassName="min-w-8 px-1 sm:min-w-10 sm:px-2"
     />
   )

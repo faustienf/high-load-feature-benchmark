@@ -26,8 +26,6 @@
     --color-line: --theme(--color-line inline);
     --color-line-strong: --theme(--color-line-strong inline);
     --color-accent: --theme(--color-accent inline);
-    --color-accent-soft: --theme(--color-accent-soft inline);
-    --color-warn-soft: --theme(--color-warn-soft inline);
     --color-focus: --theme(--color-focus inline);
     --color-select: --theme(--color-select inline);
     --color-select-ink: --theme(--color-select-ink inline);

@@ -69,7 +69,7 @@ export function RunPanel({
           )}
           <Heading
             id={titleId}
-            className={`min-w-0 font-bold break-words ${headingLevel === 1 ? 'text-ink' : 'text-accent'} ${heading.look}`}
+            className={`min-w-0 font-bold break-words text-ink ${heading.look}`}
           >
             {title}
           </Heading>

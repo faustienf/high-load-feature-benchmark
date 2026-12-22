@@ -6,6 +6,3 @@ export function runBoxColors(isDetails: boolean) {
     ? 'border-ink bg-select text-select-ink'
     : 'border-ink-muted bg-surface text-ink-muted'
 }
-
-export const blockRowsMask =
-  'repeating-linear-gradient(to top, black 0 0.1875rem, transparent 0.1875rem 0.25rem)'

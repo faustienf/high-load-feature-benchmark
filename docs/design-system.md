@@ -1,11 +1,12 @@
 # Design system
 
 Two looks share one token file. The site (`/`, `/methodology/`, `/run/`) and the runner page chrome
-are the console, a quiet terminal session on cool paper in light and slate in dark: monospace, few
-lines and almost no rounding, a section drawn by one hairline with its title set into the border
-and the boxes inside it drawn by no line at all, a block cursor after each page title, a status
-line at the bottom, square outlined controls, a teal select fill for the chosen item, dense
-readouts, block meters and a dot-matrix heatmap. The normal, expected state stays quiet and muted;
+are the console, a quiet terminal session in three colors: a near-black that is never pure black
+(the page in dark, the text in light), gray, and one blue. Monospace, few lines and almost no
+rounding, a section drawn by one hairline with its title set into the border and the boxes inside
+it drawn by no line at all, a block cursor after each page title, a status line at the bottom,
+square outlined controls, a blue select fill for the chosen item, dense readouts, block meters, a
+dot-matrix heatmap and a dot-matrix ramp chart. The normal, expected state stays quiet and muted;
 only a deviation is bold or takes a status color.
 The board in `src/kit/views` is the app under test: a light product UI with its own fixed palette
 and font. A reader tells at a glance which pixels are the benchmark and which are the app being
@@ -19,53 +20,60 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   block of `src/styles/runner.css`. Name tokens by role, never by hue (`bg-green` is rejected).
 - **Site and runner chrome**: `light-dark(light, dark)` values; themes switch through `color-scheme`
   (`data-theme` for a manual pick). A token that is the same in both themes is a plain value
-  (`warn-fill`, `on-warn-fill`, `on-heat-*`) and needs no light-scope redeclaration.
-  - `canvas` and `surface` are one color: the page and every box share it (cool paper `#f3f5f7`
-    in light, slate `#181b20` in dark), so a title set into a border sits on one color. Boxes
+  (`on-heat-*`) and needs no light-scope redeclaration.
+  - `canvas` and `surface` are one color: the page and every box share it (light gray `#f4f4f6`
+    in light, near-black `#111215` in dark), so a title set into a border sits on one color. Boxes
     have no fill; `surface` names what a box shows behind its content (a sticky table column, a
     ring gap, the sticky toolbar) and stays equal to `canvas`.
   - `plate` is an inner fill inside a box body, never under a title: readouts, `Formula`, chart
-    plot areas (white in light, `#1d2127`, one step up from the page, in dark). `chart-surface` is
+    plot areas (white in light, `#17191d`, one step up from the page, in dark). `chart-surface` is
     the same color as `plate` in both themes: it is what the slot colors are checked against (3:1,
     which in light holds only on white) and the ring around chart points; a plot area and a chart
     readout take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`: `bg-chart-surface` with a
     `line` hairline and `rounded-xs` corners).
-  - `surface-raised` is a step off the page (`#e7ebef` in light, `#22262d` in dark): hover (a
-    table row under the pointer included), inline `Code`, the Run window title bar and, at 60%,
-    the top of the header wash.
-  - `select` and `select-ink` are the select fill: a pale teal (light `#d6ebe8`, dark `#1d3839`)
-    under bold `select-ink` text (8.7:1 in light, 10.5:1 in dark). It marks the one chosen item
+  - `surface-raised` is a step off the page (`#e8e9ec` in light, `#1e2025` in dark): hover (a
+    table row under the pointer included), inline `Code`, the `Note` fill (`Code` inside a note
+    takes `surface`), the Run window title bar and, at 60%, the top of the header wash.
+  - `select` and `select-ink` are the select fill: a soft blue (light `#d8e4ff`, dark `#17325e`)
+    under bold `select-ink` text (8.3:1 in light, 10.4:1 in dark). It marks the one chosen item
     (States below) and `::selection`. Every text on the fill takes `select-ink`, tinted digits
     included, so the chosen item reads as one.
-  - `ink` (`#151a21` in light, `#eceef1` in dark, 16:1 and 14.9:1 on the page) and `ink-muted`
-    (`#465060`, `#a8b0bc`: 7.5:1 and 7.9:1 on the page, at least 6.5:1 on `surface-raised`, so
+  - `accent` is the only accent: blue, `#0a4dff` in light and `#6aa8ff` in dark, 5.4:1 and 7.7:1
+    against the page, which is also the contrast of `canvas` text on it. Blue means chosen,
+    current or clickable: links, the brand square inside its link, the current tab's underline, a
+    current row's bar, what a picked option lights in a diagram, the picked second of the ramp
+    chart, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
+    queue and the runner page). The icon and title of an `info` note take it too, and `focus`
+    outlines are the same blue. Titles, formula terms, checked boxes, static diagram boxes and
+    decoration are `ink` or `ink-muted`.
+  - `ink` (`#141519` in light, `#ededf0` in dark, 16.6:1 and 16:1 on the page) and `ink-muted`
+    (`#494c54`, `#a6a9b0`: 7.8:1 and 8:1 on the page, at least 6.9:1 on `surface-raised`, so
     leads and prose set in it stay easy to read in monospace) (text, labels; marks, digits and
     idle control text are `ink-muted`),
     `line` (hairlines, plate borders, meter tracks, heat track rows, the header, toolbar and
     status line rules), `line-strong` (every box frame, control outlines, the column rules of
-    tables, the chart grid), `accent` (teal: links, section titles, the solid button, checked
-    boxes, the current tab's underline and digit, a current row's bar, the progress meters of
-    the Run page queue and the runner page), `accent-soft` and `warn-soft` (note fills), `focus`
-    (outlines), `ok`, `warn`, `bad` (status text), `warn-fill` and `on-warn-fill` (the CPU ×4
-    state of the toolbar only, see Toolbar below), `part-1` to `part-3` (the gray parts of a
-    recompute breakdown bar), `hatch` (no data), `scrim` (the `Sheet` backdrop).
+    tables, the chart grid), `ok`, `warn`, `bad` (the text and icons of a real status, at least
+    5.2:1 on the page and 4.7:1 on `surface-raised`), `part-1` to `part-3` (the gray parts of a
+    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also the foot of the ramp
+    chart's gradient), `hatch` (no data), `scrim` (the `Sheet` backdrop).
 - **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
   (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
   and a `line` rule below; there is no dark band. It holds the brand link (a 10 px `accent` square
   before the name), the page tabs and the theme switch, and no shell prompt. Tabs are `ink-muted`
   with a small muted digit; the current tab (`aria-current="page"`) is bold `ink` over a 2 px
-  `accent` underline (an inset shadow) with its digit in `accent`, and takes no fill. The manual
+  `accent` underline (an inset shadow), its digit still muted, and takes no fill. The manual
   runner page's header is the same: `canvas` with a `line` rule below its header `RunPanel`. The
   `theme-color` metas (`scripts/vite-theme-boot.ts`) take the `canvas` of each scheme, so mobile
   browser chrome matches the page; the runner page's measured modes (`top`, `embed`, `count`) keep
   the light `canvas` in both themes.
 - **No tints**: there is no section color cycle and no `tint-*` or `frame-*` token. Every box
-  frame is neutral `line-strong`; only a focused diagram box takes `accent` (`Panel`
-  `look="accent"`) and only the runner page's failed Count check, a failure and the Run failed
-  summary take `bad` (`RunPanel` `tone`); a passed check stays neutral. Section marks, menu numbers
-  and tab digits are `ink-muted`, the current tab's digit too. Wayfinding comes from the mark and the
+  frame is neutral `line-strong`; the one box a diagram focuses on takes `ink-muted` (`Panel`
+  `look="focus"`), a diagram box lit by a picked option `accent` (`EventLife`), and only the runner
+  page's failed Count check, a failure and the Run failed summary take `bad` (`RunPanel` `tone`); a
+  passed check stays neutral. Section marks, menu numbers and tab digits are `ink-muted`, the
+  current tab's digit too. Wayfinding comes from the mark and the
   title, never from a hue, so every color on the page means something: a library slot, a heat
-  stop, a status, `accent` for links, titles and the current item, or the select fill.
+  stop, a status, or blue for what is chosen, current or clickable.
 - **Board**: `board-*` tokens are single fixed values, the same in every theme and mode. Only
   `src/kit/views` and `src/kit/highlight.ts` use them; site and runner chrome code never does, and
   the board uses no site token (see "The board" below). The board uses only `board-*` tokens, so the
@@ -77,9 +85,14 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   square on it, in legends and chips) and `LibraryName` (the square before the label), all in
   `src/site/palette/Marker.tsx` and `src/site/palette/LibraryName.tsx`. Every chart series uses one
   point style, chart.js `rect`, with a 1 px `chart-surface` ring, and every line is solid: series
-  differ by color only, never by shape or dash. In light every slot reaches 3:1 only on white
-  (`plate`, `chart-surface`), not on the paper page or `surface-raised`; a key on the page is
-  always next to its name, which carries the identity (axe checks the name, not the square).
+  differ by color only, never by shape or dash. The slots are a categorical set, apart from the
+  three colors of the chrome: a library known by a hue of its own site keeps it (slot 0 is
+  Reatom's violet, slot 6 TanStack Query's orange), Redux Toolkit is cyan (slot 1) and the
+  reference a brown (slot 7), which stands off TanStack Query and Zustand in the Run page list.
+  Every slot stays at least 10 OKLab ΔE from `accent` in both themes (`palette.test.ts`), so a
+  series never reads as a selection. In light every slot reaches 3:1 only on white (`plate`,
+  `chart-surface`), not on the page or `surface-raised`; a key on the page is always next to its
+  name, which carries the identity (axe checks the name, not the square).
 - **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark
   set a touch lighter): 0 fine is a mint green, then lime, amber, orange, and 4 worst is a coral
   red (light `#7cd899` `#caeb87` `#f7b746` `#ed9040` `#e66a61`, dark `#83e1a3` `#d0f18e`
@@ -169,6 +182,23 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   `ScoreChip` at the right of the title row;
   that Score follows Color by (`useScoreFactors`, `scoreboardFor`) like At a glance and the
   heatmap, while the axes stay one factor each, and its own coverage is read out after the chip.
+- **Ramp chart** (`RampChart.tsx`, `RampDots.tsx`, `rampDots.ts` in
+  `src/site/methodology/diagrams`): the events of each second as a dot matrix in inline SVG, on the
+  page with no plate. A dot row is 25 events in a second and the chart is 40 rows high at every app
+  scale; a second is 2, 3 or 4 dot columns of one height (container under 26 rem, under 44 rem,
+  wider). That height is the rounded total, and a group with any event shows at least one dot
+  (`dotColumnOf`).
+  - Groups differ by dot, not by hue, bottom up: feature events are small `ink-muted` dots, other
+    board events `ink-muted` rings, score events full dots on a vertical gradient from `part-3` to
+    `ink`, brighter toward the top and never under 3:1. The empty field behind is tiny
+    `line-strong` dots at 75%.
+  - The picked second is the one blue thing: its dots, a dotted guide above the column, a round
+    14 px handle under the axis, its time centered under the handle (outside the slider, so the
+    focus ring never crosses it) and its filter phase. A checkpoint is a round `ink` mark under the
+    axis with a dotted `ink-muted` guide. Guides cross the axis and end at their mark.
+  - The two measured windows are thin `ink-muted` outlines with an `ink` label above, never a fill.
+    Ticks are dashed `line-strong` lines behind the dots; ticks and outlines sit on the gap between
+    dots, so no line cuts one. Below `sm` the last axis label drops its unit.
 - **Result blocks** (`src/site/sections/blocks`): the grammar Memory, Recomputes, Internals and
   User scaling share: exact numbers, with the picture carrying the comparison, read like the
   methodology recompute figure. Every block shows every measured app scale (in User scaling, every
@@ -224,9 +254,10 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       or falls in a line is `50 ▁▂▃▄▅▆▇█ 500` (`RateRamp`); such block glyphs join into one slab, so
       a word says what they show ("flat ▃▃▃▃").
     - Marks: the mark is the only bold ink (`LegendSample`: `+n`, `×n`, `├─●─┤`); formula terms
-      stay `ink-muted` and results legends get no accent (methodology `Formula` boxes keep `Var`
-      and `Op` from `src/site/methodology/prose.tsx`). A bar or share is `LegendMeter` (a `Meter`,
-      `h-2 w-8`, four cells, fill `ink-muted`), a bar with a reference tick `LegendReferenceMeter`
+      stay `ink-muted` and nothing in a formula is blue (in a methodology `Formula` box a `Var` is
+      bold `ink` and an `Op` `ink-muted`, `src/site/methodology/prose.tsx`). A bar or share is
+      `LegendMeter` (a `Meter`, `h-2 w-8`, four cells, fill `ink-muted`), a bar with a reference
+      tick `LegendReferenceMeter`
       (`ReferenceMeter`, share 0.75, tick 0.5), a severity a flat `heatChipAt(k)` chip, a line
       `DottedLineMark` or a `StripTrack` tick; never a library color. ASCII only where no primitive
       draws the encoding (a ruler such as `┊ 33 ×3 ┊ 50 ×2 ┊ 80 ×1.25 ┊ 95 ×1`, a ramp, a range),
@@ -531,7 +562,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   sans) only on the board. Monospace system fonts ship 400 and 700 only: build hierarchy with
   `font-bold`, color and size, never `font-medium` or `font-semibold`, and no `tracking-tight`.
 - Sizes: page title `text-2xl sm:text-3xl font-bold`; section titles small bold labels,
-  `text-[0.8125rem]` UPPERCASE with `tracking-[0.08em]` in `accent`, box titles bold `text-sm`
+  `text-[0.8125rem]` UPPERCASE with `tracking-[0.08em]` in `ink`, box titles bold `text-sm`
   `ink`, captions bold UPPERCASE letter-spaced `text-xs` `ink-muted` (all drawn by `Panel`; the
   runner page's `RunPanel` `h2` matches the section title); prose `text-[0.9375rem] leading-7`
   within `68ch`; readouts and controls `text-sm`; axis notes and captions `text-xs`. Titles are
@@ -541,15 +572,16 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   no padding. Corners are `rounded-xs` (2 px) on frames (`Panel`, `RunPanel`) and plates
   (readouts, chart panes, `Formula`, notes, disclosures, empty states). Everything else is
   square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
-  checkboxes and inline code; the radio mark (`radioLook`) is the one round shape. `src/site` and
-  `src/runner` use no `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
+  checkboxes and inline code. The round shapes are the radio mark (`radioLook`) and the ramp
+  chart's dots, swatches, checkpoint marks and handle. `src/site` and `src/runner` use no
+  `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
 - No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
   rule, the current tab's underline, a current row's `accent` bar and the rule after a sticky
   table column while rows scroll under it. No gradient on heat cells, Score chips, heat bars or
   meters. The one decorative gradient is the header wash; every other gradient is a drawing tool
-  (meter cells, heat rows, the `dot-columns` mask, table column rules, hatching, scroll fades) or
-  a continuous severity ramp (Heat scale above). No blur, no transitions, no animation (the block
-  cursor does not blink).
+  (meter cells, heat rows, the `dot-columns` mask, table column rules, hatching, scroll fades),
+  a continuous severity ramp (Heat scale above) or the gray one of the ramp chart's score dots. No
+  blur, no transitions, no animation (the block cursor does not blink).
 - Pages keep a 16 px side gutter (`page-gutter`) and work from 360 px wide; anything wider scrolls
   inside a `ScrollLane` or `DataTable` (`data-scroll-lane`). Never add horizontal chrome around the
   heatmap strips or the Run page frame.
@@ -590,14 +622,14 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   carries a CPU switch of its own (`SectionProps` has no CPU control), and User scaling reads its
   CPU ×1 sweep whatever is picked. At the default ×1 the switch is quiet: a muted prefix, the
   checked option a select fill. Any other slowdown is a deviation and says so: `Segmented`
-  `tone="warn"` draws the group outline in `warn-fill`, the prefix in bold `warn` and the checked
-  option as `bg-warn-fill` with bold `on-warn-fill` text, and the rule under the toolbar becomes a 2
-  px `warn-fill` line, so a slowed page reads as slowed at any scroll position. Nothing else uses
-  `warn-fill`. Methodology diagrams keep their own CPU and scale switches, which are figure controls
+  `tone="strong"` draws the group outline in `accent`, the prefix in bold `accent` and the checked
+  option as a solid `bg-accent` with bold `canvas` text, and the rule under the toolbar becomes a 2
+  px `accent` line, so a slowed page reads as slowed at any scroll position. Nothing else uses the
+  strong tone. Methodology diagrams keep their own CPU and scale switches, which are figure controls
   in the default tone, not page state.
 - **Status line**: a bar at the bottom of every site page (`StatusLine` in
   `src/site/shell/StatusLine.tsx`), a `footer` on `canvas` with a `line` rule on top and no band,
-  `h-6 text-xs`: a prompt mark (`>_` in bold `accent`, `aria-hidden`), the author ("by" in
+  `h-6 text-xs`: a prompt mark (`>_` in bold `ink-muted`, `aria-hidden`), the author ("by" in
   `ink-muted`, from `sm` up, and the name in bold `ink`) and at the right the author links
   (github, twitter, telegram) in `ink-muted`, `accent` and underlined on hover, in a `nav` named
   Author, each at least 24 px wide. It repeats no page name: the top bar has it. Names
@@ -618,7 +650,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   `scheme-dark` root, square, with a 1 px `line-strong` outline and a 36 px (`h-9`)
   `surface-raised` title bar showing the run address (truncated, the full address in
   `title`, empty between runs) and the frame size at the right. The frame area is
-  `scheme-light bg-canvas`, the measured page's paper, so an empty frame does not flash dark.
+  `scheme-light bg-canvas`, the measured page's color, so an empty frame does not flash dark.
   `runWindowChromePx` = 36 + 2 × 1 = 38; with the 88 px status row budget in
   `src/site/run/QueueSection.tsx` the frame is 674 px tall at an 800 px window.
 - **Control frames**: a control is a square outline drawn by the `control-frame` utility: one
@@ -631,11 +663,12 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   inside), the single-choice chips (`ChoiceChips`, `LibraryPicker`), the methodology
   Sections button, and `toggleLook` (off: a dashed `line-strong` frame, muted text; on: a solid
   `line-strong` frame, bold ink, no fill). Every on/off toggle shows its state with a check
-  point, never a check mark: a 16 px square with an `ink-muted` border, hollow when off; on, the
-  border turns `accent` around an `accent` square, the same mark as the library filter and queue
-  checkboxes (`checkboxLook`). Color by shows its checkbox itself; the library chips, being
-  buttons, draw it with `checkPointLook`. The `solid` `Button` is the primary action: an `accent`
-  fill with bold `canvas` text and no outline, `accent` at 85% on hover. `inline` buttons keep
+  point, never a check mark: a 16 px square with an `ink-muted` border, hollow when off, around an
+  `ink` square when on, the same mark as the library filter and queue checkboxes (`checkboxLook`).
+  Color by shows its checkbox itself; the library chips, being buttons, draw it with
+  `checkPointLook`. The `solid` `Button` is the primary action: an `accent`
+  fill with bold `canvas` text and no outline, `accent` at 90% on hover (4.7:1 under its text in
+  light; a paler hover drops below 4.5:1). `inline` buttons keep
   `::before` for their 36 px hit area. The runner page does not load `console.css`; it mirrors the
   outline and the inset with plain classes in `src/runner/runButtonLooks.ts` (`startButtonLook`
   solid, `restartLinkLook` outline).
@@ -667,7 +700,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
 
 | Primitive                  | Use it for                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------- |
-| `Panel`                    | every box: `frame`, `open` or `accent`, with title, mark and actions (Boxes)     |
+| `Panel`                    | every box: `frame`, `open` or `focus`, with title, mark and actions (Boxes)      |
 | `Section`                  | every page section: a framed `Panel` with id, h2, lead, actions and `mark`       |
 | `PageTitle`                | the page `h1` with its block cursor                                              |
 | `Meter`, `meterStyle`      | block meters drawn in CSS by the `meter-blocks` utility (Meters below)           |
@@ -695,7 +728,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   - `look`: `frame` draws a neutral `line-strong` hairline with `rounded-xs` corners and sets the
     title into the top border, built from in-flow pieces, so it wraps at 360 px and needs no
     background patch. `open` draws no line at all: a title row (mark, title, actions at the right),
-    then the body with no padding. `accent` is a frame in `accent`, for the one box a diagram
+    then the body with no padding. `focus` is a frame in `ink-muted`, for the one box a diagram
     focuses on (the shared store of `StoreDiagram`).
   - Depth: a `Panel` hands its depth to its body. Without a `look`, depth 0 (a page section) and
     depth 2 or more are `frame`, depth 1 (a box directly inside a section: a result block, a chart
@@ -707,7 +740,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   - `titleAs`: `heading` (default, `h2` to `h4` by `headingLevel`), `text` (a `<p>`, for boxes
     inside a diagram) or `hidden` (`aria-hidden`, when the element is already named, such as a
     `nav` or a `dl` with `aria-label`).
-  - `size`: `section` (a bold UPPERCASE letter-spaced `text-[0.8125rem]` label in `accent`, body
+  - `size`: `section` (a bold UPPERCASE letter-spaced `text-[0.8125rem]` label in `ink`, body
     `p-3 sm:p-4`, the default for `h2`), `box` (bold `text-sm` `ink` in sentence case, body `p-3`,
     the default for `h3` and `h4`) or `caption` (a bold UPPERCASE letter-spaced `text-xs` label in
     `ink-muted`, body `p-3`). `bodyClassName` replaces the body padding of a frame.
@@ -729,20 +762,25 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   methodology Sections menu) and `checkedRowLook` (a list row around a radio, such as the Run page
   Scenario rows); the two row looks add the 2 px `accent` bar on the left edge. Muted text and
   digits inside a chosen row switch to `select-ink`. The same fill marks the chosen download ("in
-  view"), the judgment that counts, the picked runs of an example, the details run (`runBoxColors`)
-  and the picked second in the methodology diagrams. The top bar's current tab takes no fill: bold
+  view"), the judgment that counts, the picked runs of an example and the details run
+  (`runBoxColors`). The top bar's current tab takes no fill: bold
   `ink` over its `accent` underline (Top bar above). A multi-select toggle stays calm with
   `toggleLook`: on is a solid `line-strong` frame, ink and bold with no fill, off a dashed
   `line-strong` frame in `ink-muted`; hover fills `surface-raised` and turns the frame `ink-muted`;
   it works on `aria-pressed` buttons and checkbox labels alike (library chips, Color by). A native
   checkbox takes `checkboxLook()` (16 px; `checkboxLook('large')`, 20 px, where the box itself is
-  the hit area): square, an `accent` square in an `accent` border when checked. `radioLook` draws a
-  round radio mark, an `ink-muted` ring, `accent` ring and dot when checked, `labelFocusLook` the
+  the hit area): square, an `ink` square in the same `ink-muted` border when checked. `radioLook`
+  draws a round radio mark, an `ink-muted` ring with an `ink` dot when checked, `labelFocusLook` the
   focus ring of a label around a hidden input. Hover is `bg-surface-raised`.
+- **Forced colors**: a fill that carries a choice or data keeps its color through
+  `forced-color-adjust-none`, together with the text or the ground it is read on: the select and
+  strong fills with their text, the ramp chart's plot with its own `bg-canvas`, since the picked
+  theme may differ from the system's. A plain `ink` mark alone on the page is drawn by its border
+  (the ramp swatches, checkpoint marks and handle), which the system repaints.
 - **Notes**: `Note` (`src/site/ui/Note.tsx`) is the one look of a persistent note
-  (`role="note"`): no border, a soft fill with `rounded-xs` corners. `caveat` is `bg-warn-soft`
-  with the caveat icon and a bold `warn` title, `info` is `bg-accent-soft` with the info icon and
-  a bold `accent` title. `Callout` wraps it in methodology
+  (`role="note"`): no border, a gray `surface-raised` fill with `rounded-xs` corners in both tones.
+  Only the icon and the bold title carry the tone: the caveat icon in `warn` for `caveat`, the info
+  icon in `accent` for `info`; the text stays `ink`. `Callout` wraps it in methodology
   prose and the results pass note uses it; transient status lines (Run page notices) are not notes.
   They print as log lines (`noticeLineLook`): an `aria-hidden` `NoticeTag`
   (`src/site/run/NoticeTag.tsx`, looks in `src/site/run/noticeLooks.ts`) in a gutter column
@@ -815,7 +853,7 @@ import `src/site`: it mirrors the panel, the block meter, the checkbox and the b
 the `frame` look only, with no tints: `tone` (`src/runner/runPanelFrames.ts`) is `neutral` (default:
 a `line-strong` frame, a muted mark; a passed or not pinned Count check too, the label alone in
 `warn` when not pinned) or `bad` (frame and mark in `bad`, for a failed Count check, a failure and
-the Run failed summary). Its `h2` titles are the same bold uppercase letter-spaced `accent` labels
+the Run failed summary). Its `h2` titles are the same bold uppercase letter-spaced `ink` labels
 as a section title, its `h1` (the manual header) bold `text-xl sm:text-2xl` `ink`; its actions are
 muted `text-xs`.
 

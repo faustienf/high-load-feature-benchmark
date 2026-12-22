@@ -111,7 +111,7 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
 function FactText({ fact }: { fact: Fact }) {
   return (
     <>
-      <span className={`font-bold ${fact.isDeviation === true ? 'text-warn' : 'text-ink'}`}>
+      <span className={`font-bold ${fact.isDeviation === true ? 'text-accent' : 'text-ink'}`}>
         {fact.value}
       </span>
       {fact.detail === undefined ? null : <span className="text-ink-muted"> {fact.detail}</span>}

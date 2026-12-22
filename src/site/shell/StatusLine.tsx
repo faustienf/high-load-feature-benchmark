@@ -8,7 +8,7 @@ export function StatusLine({ isPinned }: { isPinned: boolean }) {
     >
       <div className="mx-auto flex h-6 max-w-6xl items-stretch page-gutter">
         <p className="flex min-w-0 items-center gap-2 pr-2">
-          <span aria-hidden="true" className="shrink-0 font-bold text-accent">
+          <span aria-hidden="true" className="shrink-0 font-bold text-ink-muted">
             &gt;_
           </span>
           <span className="min-w-0 truncate">

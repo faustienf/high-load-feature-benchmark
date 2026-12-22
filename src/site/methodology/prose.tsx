@@ -78,7 +78,7 @@ export function SubSection({ id, title, factor, children }: SubSectionProps) {
 }
 
 export function Var({ children }: Children) {
-  return <span className="font-bold text-accent">{children}</span>
+  return <span className="font-bold text-ink">{children}</span>
 }
 
 export function Op({ children }: Children) {

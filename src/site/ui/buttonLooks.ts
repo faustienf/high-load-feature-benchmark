@@ -2,7 +2,7 @@ const variants = {
   outline:
     'control-frame fill-inset text-ink hover:bg-surface-raised hover:[--frame-color:var(--color-ink-muted)]',
   quiet: 'text-ink-muted hover:bg-surface-raised hover:text-ink',
-  solid: 'fill-inset bg-accent font-bold text-canvas hover:bg-accent/85',
+  solid: 'fill-inset bg-accent font-bold text-canvas hover:bg-accent/90',
 } as const
 
 const sizes = {

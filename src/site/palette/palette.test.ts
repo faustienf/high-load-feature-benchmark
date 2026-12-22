@@ -3,13 +3,14 @@ import { technologyMetas } from '../../technologies/metas.ts'
 import { buildPalette, styleSource, technologyStyle } from './palette.ts'
 import type { TechnologyStyle } from './palette.ts'
 import { paletteSlots } from './slots.ts'
-import { contrastRatio, oklabLightness } from './testing/colorMath.ts'
+import { contrastRatio, deltaE, oklabLightness } from './testing/colorMath.ts'
 import { heatStops } from './testing/heatStops.ts'
 import { themedColor, themes } from './testing/themeTokens.ts'
 import type { Theme } from './testing/themeTokens.ts'
 
 const seriesContrastMin = 3
 const textContrastMin = 4.5
+const accentGapMin = 10
 const greenRedLightnessGapMin = 0.13
 const limeAmberLightnessGapMin = 0.05
 
@@ -19,6 +20,7 @@ const amberStop = 2
 const redStop = 4
 
 const chartSurface = themedColor('chart-surface')
+const accent = themedColor('accent')
 
 function slotIndexOf({ color }: TechnologyStyle) {
   return paletteSlots.findIndex((slot) => slot.color === color)
@@ -29,15 +31,15 @@ function heatLightness(stop: number, theme: Theme) {
 }
 
 describe('technology slots', () => {
-  test('the first seven keep the published hues in order', () => {
+  test('the first seven belong to the published libraries', () => {
     expect(paletteSlots.slice(0, 7).map((slot) => slot.color)).toEqual([
-      '#3987e5',
-      '#d95926',
+      '#a06ee0',
+      '#0d8bb0',
       '#199e70',
       '#c98500',
       '#d55181',
       '#008300',
-      '#9085e9',
+      '#d95926',
     ])
     expect(paletteSlots).toHaveLength(10)
   })
@@ -47,6 +49,12 @@ describe('technology slots', () => {
       expect(contrastRatio(slot.color, chartSurface[theme])).toBeGreaterThanOrEqual(
         seriesContrastMin,
       )
+    }
+  })
+
+  test.each(themes)('no slot passes for the %s accent', (theme) => {
+    for (const slot of paletteSlots) {
+      expect(deltaE(slot.color, accent[theme]), slot.color).toBeGreaterThanOrEqual(accentGapMin)
     }
   })
 

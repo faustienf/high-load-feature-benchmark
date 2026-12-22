@@ -1,13 +1,14 @@
 export const pressedLook =
-  'aria-pressed:bg-select aria-pressed:font-bold aria-pressed:text-select-ink'
+  'aria-pressed:bg-select aria-pressed:font-bold aria-pressed:text-select-ink aria-pressed:forced-color-adjust-none'
 
-export const checkedLook = 'has-checked:bg-select has-checked:font-bold has-checked:text-select-ink'
+export const checkedLook =
+  'has-checked:bg-select has-checked:font-bold has-checked:text-select-ink has-checked:forced-color-adjust-none'
 
 export const currentRowLook =
-  'aria-[current=location]:bg-select aria-[current=location]:font-bold aria-[current=location]:text-select-ink aria-[current=location]:shadow-[inset_2px_0_0_var(--color-accent)]'
+  'aria-[current=location]:bg-select aria-[current=location]:font-bold aria-[current=location]:text-select-ink aria-[current=location]:forced-color-adjust-none aria-[current=location]:shadow-[inset_2px_0_0_var(--color-accent)]'
 
 export const checkedRowLook =
-  'has-checked:bg-select has-checked:font-bold has-checked:text-select-ink has-checked:shadow-[inset_2px_0_0_var(--color-accent)]'
+  'has-checked:bg-select has-checked:font-bold has-checked:text-select-ink has-checked:forced-color-adjust-none has-checked:shadow-[inset_2px_0_0_var(--color-accent)]'
 
 export const toggleLook =
   'control-frame fill-inset text-ink-muted [--frame-style:dashed] hover:bg-surface-raised hover:text-ink hover:[--frame-color:var(--color-ink-muted)] aria-pressed:font-bold aria-pressed:text-ink aria-pressed:[--frame-style:solid] aria-pressed:hover:[--frame-color:var(--color-ink-muted)] has-checked:font-bold has-checked:text-ink has-checked:[--frame-style:solid] has-checked:hover:[--frame-color:var(--color-ink-muted)]'
@@ -24,11 +25,11 @@ const checkboxSizes = {
 } as const
 
 export function checkboxLook(size: keyof typeof checkboxSizes = 'regular') {
-  return `${checkboxSizes[size]} ${choiceMarkLook} border-ink-muted checked:border-accent checked:bg-accent`
+  return `${checkboxSizes[size]} ${choiceMarkLook} border-ink-muted checked:bg-ink`
 }
 
 export function checkPointLook(isOn: boolean) {
-  return `size-4 shrink-0 border bg-clip-content p-[3px] ${isOn ? 'border-accent bg-accent' : 'border-ink-muted'}`
+  return `size-4 shrink-0 border bg-clip-content p-[3px] border-ink-muted ${isOn ? 'bg-ink' : ''}`
 }
 
-export const radioLook = `size-4 ${choiceMarkLook} rounded-full border-ink-muted checked:border-accent checked:bg-accent`
+export const radioLook = `size-4 ${choiceMarkLook} rounded-full border-ink-muted checked:bg-ink`

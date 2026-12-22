@@ -10,14 +10,15 @@ export type SegmentedOption<Value extends string | number> = {
 
 export type SegmentedSize = 'main' | 'compact'
 
-export type SegmentedTone = 'default' | 'warn'
+export type SegmentedTone = 'default' | 'strong'
 
 const toneLooks = {
   default: { frame: '', prefix: 'text-ink-muted', checked: checkedLook },
-  warn: {
-    frame: '[--frame-color:var(--color-warn-fill)]',
-    prefix: 'font-bold text-warn',
-    checked: 'has-checked:bg-warn-fill has-checked:font-bold has-checked:text-on-warn-fill',
+  strong: {
+    frame: '[--frame-color:var(--color-accent)]',
+    prefix: 'font-bold text-accent',
+    checked:
+      'has-checked:bg-accent has-checked:font-bold has-checked:text-canvas has-checked:forced-color-adjust-none',
   },
 } as const satisfies Readonly<
   Record<SegmentedTone, { frame: string; prefix: string; checked: string }>

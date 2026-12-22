@@ -35,7 +35,7 @@ function Box({ title, isFocus = false, children }: BoxProps) {
       title={title}
       titleAs="text"
       size="box"
-      look={isFocus ? 'accent' : 'frame'}
+      look={isFocus ? 'focus' : 'frame'}
       bodyClassName="px-2.5 pt-1 pb-2 text-xs leading-5 text-ink-muted sm:px-3 sm:text-[0.8125rem]"
     >
       {children}
