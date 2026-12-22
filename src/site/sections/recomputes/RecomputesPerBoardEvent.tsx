@@ -405,16 +405,16 @@ function RecomputeCard({
           </span>
           <ExtraText extra={extra} className="text-right" />
         </div>
+        {hasValueLines || largestExtra > 0 ? (
+          <Meter
+            share={shareOfLargest(Math.max(0, extra ?? 0), largestExtra)}
+            fill={style.color}
+            showsAnyValue
+            className={barLook}
+          />
+        ) : null}
         {hasValueLines ? (
-          <>
-            <Meter
-              share={shareOfLargest(Math.max(0, extra ?? 0), largestExtra)}
-              fill={style.color}
-              showsAnyValue
-              className={barLook}
-            />
-            <TotalLine row={row} change={total} isMultiScale={isMultiScale} />
-          </>
+          <TotalLine row={row} change={total} isMultiScale={isMultiScale} />
         ) : (
           <EqualTotalLine row={row} isMultiScale={isMultiScale} />
         )}
@@ -468,7 +468,7 @@ function RecomputesLegend({
           {hasCounts ? 'Σ(a − b)' : 'Σ(recomputes − reference)'} ÷ board events
         </ReadAs>
       </LegendItem>
-      {hasValueBars && largestExtra > 0 ? (
+      {largestExtra > 0 ? (
         <LegendItem mark={<LegendMeter share={0.5} />}>
           <ReadAs
             text={`card bar: extra recomputes per board event divided by the largest, ${largestText}`}
@@ -516,7 +516,8 @@ function RecomputesHowToRead({ isMultiScale, noChangeText, notes }: RecomputesHo
         {isMultiScale
           ? ' the extra recomputes of the library’s runs at every scale, divided by the board events those runs delivered, so a run that lost events weighs less.'
           : ' the extra recomputes of the library’s run, divided by the board events it delivered.'}{' '}
-        Its bar is <Unbroken>+n ÷ the largest +n</Unbroken>, hidden libraries included.
+        Its bar is <Unbroken>+n ÷ the largest +n</Unbroken>, hidden libraries included; an empty bar
+        means no extra recompute.
       </p>
       <p>
         Under the bar is the change,{' '}
@@ -569,12 +570,12 @@ function RecomputesHowToRead({ isMultiScale, noChangeText, notes }: RecomputesHo
         Each card then lists the library’s derived values that differ from the reference, the one
         with the most extra recomputes first. A value’s bar is its recomputes per board event
         {isMultiScale ? ' in the run at the first scale' : ''}, with a tick at its reference count
-        per board event, so the part past the tick is the extra work, and a run that lost events
-        draws as long as one that delivered every event. Every value bar shares one scale, the
-        largest figure of any library in this scenario; a value above its reference always reaches
-        at least one block past the tick. The last figure is the value’s own extra recomputes per
-        board event; these add up to the card’s figure, give or take rounding. The values that match
-        the reference share one muted line after =.
+        per board event: gray up to the tick and in the library’s color past it, where the extra
+        work is, and a run that lost events draws as long as one that delivered every event. Every
+        value bar shares one scale, the largest figure of any library in this scenario; a value
+        above its reference always reaches at least one block past the tick. The last figure is the
+        value’s own extra recomputes per board event; these add up to the card’s figure, give or
+        take rounding. The values that match the reference share one muted line after =.
       </p>
       {hasGuardNote(notes) ? (
         <p>

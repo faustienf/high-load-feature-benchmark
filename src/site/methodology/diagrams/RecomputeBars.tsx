@@ -15,7 +15,6 @@ import {
   recomputeMechanisms,
 } from '../../data/recomputeNotes.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
-import type { Palette } from '../../palette/palette.ts'
 import {
   Legend,
   LegendItem,
@@ -219,26 +218,24 @@ type RowProps = {
   name: DerivedName
   counts: ActualVsReference
   largest: number
-  color: string
   ratioText: RatioFormat
 }
 
-function RecomputeRow({ name, counts, largest, color, ratioText }: RowProps) {
+function RecomputeRow({ name, counts, largest, ratioText }: RowProps) {
   return (
     <ReferenceMeterRow
       label={name}
       actual={counts.actual}
       reference={counts.reference}
       largest={largest}
-      fill={color}
       changeText={<ChangeMark counts={counts} ratioText={ratioText} />}
     />
   )
 }
 
-type RecomputeBarsProps = { data: ScenarioData; palette: Palette; technologies: readonly string[] }
+type RecomputeBarsProps = { data: ScenarioData; technologies: readonly string[] }
 
-export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProps) {
+export function RecomputeBars({ data, technologies }: RecomputeBarsProps) {
   const scale = data.scales[0] ?? 1
   const [technology, setTechnology] = useState(() =>
     highestRatioTechnologyOf(data, technologies, scale),
@@ -246,7 +243,6 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
   const summary = summaryOf(data, technology, scale)
   const largest = largestCountOf(data, technologies, scale)
   const ratioText = recomputeRatioFormatOf(data, scale)
-  const color = palette.of(technology).color
   const totals = summary === null ? null : recomputeTotalsOf(summary)
   return (
     <figure className="space-y-3">
@@ -271,7 +267,6 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
                 name={name}
                 counts={summary.recomputes[name]}
                 largest={largest}
-                color={color}
                 ratioText={ratioText}
               />
             ))}

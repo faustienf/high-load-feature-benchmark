@@ -416,11 +416,7 @@ export function MeasurementSection() {
             {(shown) => {
               const data = shown.scenarios[0]
               return data === undefined ? null : (
-                <RecomputeBars
-                  data={data}
-                  palette={shown.palette}
-                  technologies={shown.technologies}
-                />
+                <RecomputeBars data={data} technologies={shown.technologies} />
               )
             }}
           </PassFigure>

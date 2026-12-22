@@ -8,6 +8,8 @@ export type MeterLook = {
   referenceShare?: number
 }
 
+export const valueFill = 'var(--color-accent)'
+
 const meterPitch = 'var(--meter-pitch, 0.5rem)'
 
 function clampShare(share: number) {

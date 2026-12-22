@@ -42,7 +42,9 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     current or clickable: links, the last column of the brand mark inside its link, the current tab's underline, a
     current row's bar, what a picked option lights in a diagram, the picked second of the ramp
     chart, the picked scale's name and mark in Key metrics, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
-    queue and the runner page). The icon and title of an `info` note take it too, and `focus`
+    queue and the runner page). One more job, for values that belong to no single library: the marks of a results legend
+    (`LegendMeter`, `LegendReferenceMeter`, `LostKeyMark`, the picked dots of the Key metrics sample) and the
+    extra work in the methodology recompute figure (`valueFill` in `src/site/ui/meterStyle.ts`). The icon and title of an `info` note take it too, and `focus`
     outlines are the same blue. Titles, formula terms, checked boxes, static diagram boxes and
     decoration are `ink` or `ink-muted`.
   - `ink` (`#141519` in light, `#ededf0` in dark, 16.6:1 and 16:1 on the page) and `ink-muted`
@@ -53,7 +55,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     status line rules), `line-strong` (every box frame, control outlines, the column rules of
     tables, the field dots, ticks and axis of the dot charts), `ok`, `warn`, `bad` (the text and icons of a real status, at least
     5.2:1 on the page and 4.7:1 on `surface-raised`), `part-1` to `part-3` (the gray parts of a
-    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also the foot of the dot
+    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also a `ReferenceMeter` up to its tick, the foot of the dot
     gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no data), `scrim` (the `Sheet` backdrop).
 - **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
   (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
@@ -76,7 +78,8 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   passed check stays neutral. Section marks, menu numbers and tab digits are `ink-muted`, the
   current tab's digit too. Wayfinding comes from the mark and the
   title, never from a hue, so every color on the page means something: a library slot, a heat
-  stop, a status, or blue for what is chosen, current or clickable.
+  stop, a status, or blue for what is chosen,
+  current or clickable and for a value of no single library.
 - **Board**: `board-*` tokens are single fixed values, the same in every theme and mode. Only
   `src/kit/views` and `src/kit/highlight.ts` use them; site and runner chrome code never does, and
   the board uses no site token (see "The board" below). The board uses only `board-*` tokens, so the
@@ -301,11 +304,10 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       or falls in a line is `50 ▁▂▃▄▅▆▇█ 500` (`RateRamp`); such block glyphs join into one slab, so
       a word says what they show ("flat ▃▃▃▃").
     - Marks: the mark is the only bold ink (`LegendSample`: `+n`, `×n`, `├─●─┤`); formula terms
-      stay `ink-muted` and nothing in a formula is blue (in a methodology `Formula` box a `Var` is
+      stay `ink-muted` and no text in a formula is blue (in a methodology `Formula` box a `Var` is
       bold `ink` and an `Op` `ink-muted`, `src/site/methodology/prose.tsx`). A bar or share is
-      `LegendMeter` (a `Meter`, `h-2 w-8`, four cells, fill `ink-muted`), a bar with a reference
-      tick `LegendReferenceMeter`
-      (`ReferenceMeter`, share 0.75, tick 0.5), a severity a flat `heatChipAt(k)` chip, a line
+      `LegendMeter` (a `Meter`, `h-2 w-8`, four cells, fill `accent`), a bar with a reference tick `LegendReferenceMeter`
+      (`ReferenceMeter`, share 0.75, tick 0.5: gray, then `accent`), a severity a flat `heatChipAt(k)` chip, a line
       `DottedLineMark` or a `StripTrack` tick; never a library color. ASCII only where no primitive
       draws the encoding (a ruler such as `┊ 33 ×3 ┊ 50 ×2 ┊ 80 ×1.25 ┊ 95 ×1`, a ramp, a range),
       at most about 24 characters in the line's own `text-xs` `ink-muted`, no color.
@@ -346,7 +348,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
     sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
     Both layouts are in the DOM, one `display: none`.
-  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark; `LostKey` prints
+  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark, in `accent`; `LostKey` prints
     it before a muted line in the slot color on a Recomputes per board event card, where it names
     the scales once ("lost events at scales 2–4") instead of marking every value. When every
     library of the pass lost events at every scale (`isLostEverywhere`, over the measured runs, so
@@ -383,11 +385,10 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   when every change is in recomputes, an `sr-only` sentence per scale). A run that lost events
   shrinks its recomputes and reference count together, so a lost row whose ratio holds still
   collapses; its lost scales are said once, on a `LostKey` line in the slot color. A library whose
-  seven values all match the reference wherever it ran draws no bar: its name and a muted `0`,
-  then one muted line, "= in every value at every scale". Otherwise the values that differ from
+  seven values all match the reference wherever it ran keeps its place in the list with an empty bar: its name and
+  a muted `0`, the `Meter` with no cell filled (left out when no library of the pass has an extra recompute), then one muted line, "= in every value at every scale". Otherwise the values that differ from
   the reference follow, the most extra recomputes per board event first, each read like the
-  methodology recompute figure: the label, a `ReferenceMeter` (`h-2.5`, the slot color, the `ink`
-  tick at the reference) of the recomputes per delivered board event in the run at the first scale
+  methodology recompute figure: the label, a `ReferenceMeter` (`h-2.5`, gray up to the `ink` tick at the reference, the slot color past it) of the recomputes per delivered board event in the run at the first scale
   with a run (`valueBarOf`), with the tick at the reference per board event, so a run that lost
   events draws as long as one that did not and the bars compare across cards; then
   `actual / reference` in `ink-muted` when the counts repeat at every scale, the change when it
@@ -855,17 +856,17 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   tick's `referenceShare` keeps its fill at least one cell past the tick when the value is above
   it and one cell short of it when below, so snapping never hides a difference. The fill says what the value is: `ink` or `accent` for progress and
   plain readings (the runner page's Status meters: progress `accent`, Load `ink`), a slot color for
-  a library's value, a heat stop only for a severity, always as flat square cells, never a
+  a library's value, `part-3` for the reference count inside it, a heat stop only for a severity, always as flat square cells, never a
   gradient and never glyph text.
 - **Reference meters** (`src/site/ui/ReferenceMeter.tsx`, `ReferenceMeterRow.tsx`): a count next to
-  the count it should be. `ReferenceMeter` is a `Meter` in the slot color with a 2 px `ink` tick
+  the count it should be. `ReferenceMeter` is a `Meter`, `part-3` gray up to the reference and `fill` past it (the slot color, or `accent` by default), with a 2 px `ink` tick
   (`meter-tick`) at the reference, ringed in `surface` (`chart-surface` on a plate, `isOnPlate`) so
   it stands off the blocks, drawn as a child of the `Meter` so it shares its cells.
   `ReferenceMeterList` is the grid and `ReferenceMeterRow` one row: the label, the bar, then
   `actual / reference` in `ink-muted` (the row prints it, `countsOverReferenceText`) and the change,
   which the caller styles. Every row of a list shares one scale (the largest value or reference
   shown), so ticks compare across rows. The methodology recompute figure (`RecomputeBars`) uses the
-  list; the value rows of Recomputes per board event use `ReferenceMeter` on their own fixed-width
+  list, in `accent` for whichever library is picked; the value rows of Recomputes per board event use `ReferenceMeter` on their own fixed-width
   grid, recomputes per board event on one scale for the whole pass. `ReferenceMeter` passes its
   reference to the `Meter`, so a value above its reference always shows a cell past the tick. The
   methodology's change text comes from `changeFromReferenceText`
