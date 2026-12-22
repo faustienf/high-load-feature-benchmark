@@ -13,6 +13,7 @@ const textContrastMin = 4.5
 const markContrastMin = 2
 const markGapMin = 4.5
 const accentGapMin = 10
+const violetGapMin = 14
 const greenRedLightnessGapMin = 0.13
 const limeAmberLightnessGapMin = 0.05
 
@@ -36,8 +37,8 @@ function heatLightness(stop: number, theme: Theme) {
 describe('technology slots', () => {
   test('the first seven belong to the published libraries', () => {
     expect(paletteSlots.slice(0, 7).map((slot) => slot.color)).toEqual([
-      '#a06ee0',
-      '#0d8bb0',
+      '#7746e0',
+      '#9381ce',
       '#199e70',
       '#c07f00',
       '#d55181',
@@ -59,6 +60,13 @@ describe('technology slots', () => {
     for (const slot of paletteSlots) {
       expect(deltaE(slot.color, accent[theme]), slot.color).toBeGreaterThanOrEqual(accentGapMin)
     }
+  })
+
+  test('the violets of Reatom and Redux Toolkit stay apart, for deutan and protan readers too', () => {
+    const { color: reatom } = technologyStyle('reatom')
+    const { color: redux } = technologyStyle('redux')
+    expect(deltaE(reatom, redux)).toBeGreaterThanOrEqual(violetGapMin)
+    expect(deficientDeltaE(reatom, redux)).toBeGreaterThanOrEqual(violetGapMin)
   })
 
   test('every slot has its own color', () => {

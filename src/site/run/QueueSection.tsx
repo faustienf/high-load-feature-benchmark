@@ -6,6 +6,7 @@ import type { PlannedScenario } from '../../results/scenarioSet.ts'
 import { technologyMetas } from '../../technologies/metas.ts'
 import { countText } from '../format/numberText.ts'
 import { LibraryName } from '../palette/LibraryName.tsx'
+import { inLibraryOrder } from '../data/libraryOrder.ts'
 import { technologyStyle } from '../palette/palette.ts'
 import { useDeviceDataset } from '../data/deviceDatasetState.ts'
 import { deviceResultsPath } from '../state/datasetChoice.ts'
@@ -42,6 +43,7 @@ import type { RunQueue, QueueResult, QueueView } from './useRunQueue.ts'
 
 const base = import.meta.env.BASE_URL
 const catalogIds = technologyMetas.map((meta) => meta.id)
+const shownIds = inLibraryOrder(catalogIds)
 const repeatOptions = Array.from({ length: maxRepeats }, (_, index) => ({
   value: index + 1,
   label: String(index + 1),
@@ -125,7 +127,7 @@ function LibraryPicker() {
     >
       <fieldset aria-labelledby={titleId} className="min-w-0">
         <ul className="-mx-1.5 grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-x-3">
-          {catalogIds.map((technology) => (
+          {shownIds.map((technology) => (
             <li key={technology}>
               <label
                 data-tech={technology}

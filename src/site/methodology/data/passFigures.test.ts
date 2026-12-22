@@ -254,9 +254,12 @@ describe('score walkthrough', () => {
         expect(weighted / seconds).toBeCloseTo(board.rows[rowIndex]?.score?.value ?? Number.NaN, 12)
       }
     }
-    const printed = fullSpeed.scoreboard.rows.map((row) =>
-      row.score === null ? null : formatScore(row.score),
+    const printed = Object.fromEntries(
+      fullSpeed.scoreboard.rows.map((row) => [
+        row.technology,
+        row.score === null ? null : formatScore(row.score),
+      ]),
     )
-    expect(printed.slice(0, 2)).toEqual(['0.8', '3.7'])
+    expect(printed).toMatchObject({ reatom: '0.8', redux: '3.7' })
   })
 })

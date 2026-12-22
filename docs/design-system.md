@@ -93,8 +93,9 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   the slot color is the fill of the dots or the shape, and libraries differ by color, place and
   name, never by the shape of a dot. The slots are a categorical set, apart from the
   three colors of the chrome: a library known by a hue of its own site keeps it (slot 0 is
-  Reatom's violet, slot 6 TanStack Query's orange), Redux Toolkit is cyan (slot 1) and the
-  reference a brown (slot 7), which stands off TanStack Query and Zustand in the Run page list.
+  Reatom's violet, slot 1 Redux Toolkit's, slot 6 TanStack Query's orange). The two violets meet when a reader hides the
+  libraries between them, so Reatom's is deep, saturated and closer to blue and Redux Toolkit's pale and lighter, at least 14 OKLab ΔE apart for every reader. The
+  reference is a brown (slot 7), which stands off TanStack Query and Zustand in the Run page list.
   Every slot stays at least 10 OKLab ΔE from `accent` in both themes (`palette.test.ts`), so a
   series never reads as a selection. Every slot reaches 3:1 on the page and on `chart-surface` in
   both themes (`palette.test.ts`); on a light `surface-raised` hover some fall to 2.7:1, and the
@@ -576,6 +577,11 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   range and the limit past the last scale, the CPU comparison (figures refitted over the app scales
   both slowdowns share), and the bars.
 
+- **Library order**: the site lists libraries in one order everywhere, whatever the order in the pass:
+  Reatom, Zustand, Jotai, Nano Stores, Redux Toolkit, XState, TanStack Query (`inLibraryOrder` in
+  `src/site/data/libraryOrder.ts`), so the two violets, Reatom and Redux Toolkit, never touch in a
+  full list. A library without a place there follows in the order given. The Run page picker uses it
+  too, but its queue runs the libraries in catalog order.
 - **Factor order**: the site always lists the six factors in one order, from building the
   board to losing events: mount time, filter & sort, event time, UI latency, main-thread load,
   lost events (`shownFactors` and `inShownOrder` in `src/site/data/factorOrder.ts`). Color by,
