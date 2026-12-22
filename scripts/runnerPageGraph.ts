@@ -7,11 +7,10 @@ export const sitePages = ['index.html', 'methodology/index.html', 'run/index.htm
 const technologyFolderFile = /^src\/technologies\/[^/]+\/(.+)$/
 
 const outsideRunner = [
+  { pattern: /\/src\/site\/charts\//, reason: 'chart code' },
   { pattern: /\/src\/site\//, reason: 'site code' },
   { pattern: /\/src\/analysis\//, reason: 'analysis code' },
   { pattern: /\/src\/results\//, reason: 'results code' },
-  { pattern: /\/node_modules\/.*chart\.js\//, reason: 'chart code' },
-  { pattern: /\/node_modules\/.*react-chartjs-2\//, reason: 'chart code' },
   { pattern: /\/react[\w-]*\.development\.js$/, reason: 'a React development build' },
 ]
 

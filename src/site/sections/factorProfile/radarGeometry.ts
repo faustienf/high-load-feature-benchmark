@@ -2,6 +2,8 @@ export const radarRadius = 100
 
 const centeredTolerance = 1e-9
 
+export const radarDotPitch = 5
+
 export type RadarPoint = {
   x: number
   y: number
@@ -81,10 +83,24 @@ export function ringPath(count: number, share: number) {
   return `${pathThrough(corners)} Z`
 }
 
-export function spokesPath(count: number) {
-  return tipsOf(count)
-    .map((tip) => `M0 0 L${tip.x} ${tip.y}`)
-    .join(' ')
+function ringShareOf({ x, y }: RadarPoint, count: number) {
+  const apothem = radarRadius * Math.cos(Math.PI / count)
+  const heights = Array.from({ length: count }, (_, index) => {
+    const angle = axisAngle(index + 0.5, count)
+    return x * Math.cos(angle) + y * Math.sin(angle)
+  })
+  return Math.max(...heights) / apothem
+}
+
+export function radarFieldPath(count: number) {
+  const reach = Math.floor(radarRadius / radarDotPitch)
+  const steps = Array.from({ length: 2 * reach + 1 }, (_, index) => (index - reach) * radarDotPitch)
+  const insideShare = 1 - radarDotPitch / 2 / radarRadius
+  return steps
+    .flatMap((y) => steps.map((x) => ({ x, y })))
+    .filter((dot) => ringShareOf(dot, count) <= insideShare)
+    .map(({ x, y }) => `M${x} ${y}h0.01`)
+    .join('')
 }
 
 function runsOf(points: ReadonlyArray<RadarPoint | null>): RadarPoint[][] {

@@ -36,7 +36,9 @@ export function FilterSheet({ palette, visible, filter }: FilterSheetProps) {
             {' '}
             <span className="text-ink-muted">{countText}</span>
           </>
-        ) : null}
+        ) : (
+          <span className="hidden text-ink-muted md:inline lg:hidden">{total}</span>
+        )}
       </Button>
       {openCount === 0 ? null : (
         <LoadBoundary fallback={null}>

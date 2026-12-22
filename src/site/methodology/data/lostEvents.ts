@@ -27,11 +27,16 @@ export function backlogOf(data: ScenarioData, technology: string, scale: number)
   const samples = run?.details?.samples
   if (run === null || samples === undefined) return null
   const schedule = eventsPerSecondOf({ ...defaultScenario, ...data.scenario, scale })
+  const scheduled = cumulative(samples.map((_, second) => schedule[second]?.total ?? 0))
+  const sampled = cumulative(samples.map((sample) => sample.events))
+  const lastSecond = samples.length - 1
+  const deliveredBy = (second: number, count: number) =>
+    Math.min(second === lastSecond ? run.delivered : count, scheduled[second] ?? count)
   const row = data.scoreboard.rows.find((candidate) => candidate.technology === technology)
   const stats = row?.cells[data.scoreboard.scales.indexOf(scale)]?.stats ?? null
   return {
-    scheduled: cumulative(samples.map((_, second) => schedule[second]?.total ?? 0)),
-    delivered: cumulative(samples.map((sample) => sample.events)),
+    scheduled,
+    delivered: sampled.map((count, second) => deliveredBy(second, count)),
     run: { delivered: run.delivered, scheduled: run.scheduled },
     deliveredShare: run.scheduled === 0 ? 0 : run.delivered / run.scheduled,
     medianLostPercent: lostEventsPercentOf(stats),

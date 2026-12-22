@@ -5,7 +5,7 @@ import type { BlockReadout, FactorLine, JudgementPart } from './blockReadout.ts'
 import { FactorTerm } from './FactorSymbol.tsx'
 
 function PartText({ part }: { part: JudgementPart }) {
-  const severity = part.severity === null ? '' : `: ${severityText(part.severity)}`
+  const severity = part.severity === null ? '' : ` ${severityText(part.severity)}`
   return (
     <span className={part.isCounted ? 'font-bold text-ink' : undefined}>
       {part.label}
@@ -14,15 +14,36 @@ function PartText({ part }: { part: JudgementPart }) {
   )
 }
 
+function isEveryPartJudged(parts: readonly JudgementPart[]) {
+  return parts.length > 1 && parts.every((part) => part.severity !== null)
+}
+
+function partsSentence(parts: readonly JudgementPart[]) {
+  const judged = parts
+    .map((part) => {
+      if (part.severity === null) return part.label
+      return `${part.label} ${severityText(part.severity)}${part.isCounted ? ', counted' : ''}`
+    })
+    .join('; ')
+  return isEveryPartJudged(parts) ? `${judged}; the milder counts` : judged
+}
+
 function JudgementParts({ parts }: { parts: readonly JudgementPart[] }) {
+  const isMin = isEveryPartJudged(parts)
+  const separator = isMin ? ', ' : ' · '
   return (
     <span className="col-start-2 col-end-4 truncate text-[0.6875rem] font-normal text-ink-muted min-[25rem]:text-xs">
-      {parts.map((part, index) => (
-        <span key={part.label}>
-          {index === 0 ? null : ' · '}
-          <PartText part={part} />
-        </span>
-      ))}
+      <span aria-hidden="true">
+        {isMin ? 'min(' : null}
+        {parts.map((part, index) => (
+          <span key={part.label}>
+            {index === 0 ? null : separator}
+            <PartText part={part} />
+          </span>
+        ))}
+        {isMin ? ')' : null}
+      </span>
+      <span className="sr-only">{partsSentence(parts)}</span>
     </span>
   )
 }

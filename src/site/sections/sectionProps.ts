@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { PublishedPass } from '../data/publishedData.ts'
 import type { ScenarioData } from '../data/scenarioData.ts'
 import type { Palette } from '../palette/palette.ts'
@@ -11,5 +10,4 @@ export type SectionProps = {
   visibleTechnologies: readonly string[]
   palette: Palette
   cpu: number
-  cpuControl: ReactNode
 }

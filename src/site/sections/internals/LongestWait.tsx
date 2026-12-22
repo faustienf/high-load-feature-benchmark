@@ -2,6 +2,7 @@ import type { ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { MethodLink } from '../MethodLink.tsx'
@@ -31,7 +32,13 @@ import {
   missingRunText,
   scaleSpanText,
 } from '../blocks/blockText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import {
+  cardsOnlyLook,
+  Legend,
+  LegendItem,
+  LegendSample,
+  tableOnlyLook,
+} from '../blocks/Legend.tsx'
 import type { WaitRow, WaitStatus } from './longestWait.ts'
 import {
   beyondAxisNotes,
@@ -45,9 +52,11 @@ import {
   noticeableDelayText,
   problemRunsOf,
   sharedProblemOf,
+  waitAxis,
   waitAxisEndsText,
   waitPosition,
   waitRowsOf,
+  waitRulerLabels,
   waitStatusOf,
   waitStatusText,
   waitTextCh,
@@ -75,13 +84,19 @@ function markStyle({ waitMs, isLost }: WaitMark, color: string) {
   return markPositionStyle(waitPosition(waitMs), { isHollow: isLost, color })
 }
 
+function NoticeableDelayLine() {
+  return (
+    <span
+      className="absolute inset-y-0 border-l border-dashed border-ink-muted"
+      style={positionStyle(waitPosition(noticeableDelayMs))}
+    />
+  )
+}
+
 function WaitStrip({ mark, color }: { mark: WaitMark | null; color: string }) {
   return (
     <StripTrack tickShares={decadeLineShares} className="relative block h-4 min-w-0 flex-1">
-      <span
-        className="absolute inset-y-0 border-l border-dashed border-ink-muted"
-        style={positionStyle(waitPosition(noticeableDelayMs))}
-      />
+      <NoticeableDelayLine />
       {mark === null ? null : (
         <span
           className={`${stripMarkLook} ${mark.isLost ? hollowMarkLook : filledMarkLook}`}
@@ -188,6 +203,42 @@ function DashedLineMark() {
   return <span className="block h-3 border-l border-dashed border-ink-muted" />
 }
 
+const narrowRulerMs: readonly number[] = [waitAxis.lowestMs, noticeableDelayMs]
+
+function WaitRuler({ className }: { className: string }) {
+  return (
+    <span aria-hidden="true" className={`@container block ${className}`}>
+      <span className="relative block h-4 leading-4">
+        {waitRulerLabels.map(({ ms, text }) => (
+          <span
+            key={ms}
+            className={`absolute ${narrowRulerMs.includes(ms) ? '' : 'hidden @min-[14rem]:block'}`}
+            style={positionStyle(waitPosition(ms))}
+          >
+            {text}
+          </span>
+        ))}
+      </span>
+      <StripTrack tickShares={decadeLineShares} className="relative block h-2">
+        <NoticeableDelayLine />
+      </StripTrack>
+    </span>
+  )
+}
+
+const waitRulerSpoken = `strips: a log scale from ${waitAxisEndsText.lowest} to ${waitAxisEndsText.highest}, dotted lines at ${decadeLinesText}, a dashed line at ${noticeableDelayText}`
+
+function ScaleHeader({ scale, valueCh }: { scale: number; valueCh: number }) {
+  return (
+    <span className="flex items-end gap-2">
+      <WaitRuler className="min-w-0 flex-1" />
+      <span className="flex justify-end text-sm" style={{ width: `${valueCh}ch` }}>
+        <span className="text-xs leading-4">Scale {scale}</span>
+      </span>
+    </span>
+  )
+}
+
 type WaitLegendProps = {
   isLost: boolean
   hasQuietRow: boolean
@@ -197,14 +248,31 @@ type WaitLegendProps = {
 function WaitLegend({ isLost, hasQuietRow, scales }: WaitLegendProps) {
   return (
     <Legend>
-      <LegendItem mark={<DashedLineMark />}>{noticeableDelayText}, noticeable</LegendItem>
-      <LegendItem mark={<DottedLineMark />}>{decadeLinesText}</LegendItem>
+      <LegendItem mark={<LegendSample>ms</LegendSample>}>
+        <ReadAs text="wait: the longest time from when an event was due to its dispatch">
+          max(dispatch − due)
+        </ReadAs>
+      </LegendItem>
+      <LegendItem className={cardsOnlyLook}>
+        <ReadAs text={waitRulerSpoken}>
+          <span className="flex gap-1 leading-4">
+            <WaitRuler className="w-56 shrink-0" />
+            {waitAxisEndsText.highest}
+          </span>
+        </ReadAs>
+      </LegendItem>
+      <LegendItem mark={<DashedLineMark />}>
+        <ReadAs text={`${noticeableDelayText}, noticeable`}>noticeable</ReadAs>
+      </LegendItem>
+      <LegendItem className={tableOnlyLook} mark={<DottedLineMark />}>
+        {decadeLinesText}
+      </LegendItem>
       {isLost ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
       {hasQuietRow ? <LegendItem>no verdict: under {noticeableDelayText}</LegendItem> : null}
       {scales.length > 1 ? (
         <LegendItem className={cardsOnlyLook}>{scaleSpanText(scales)}</LegendItem>
       ) : null}
-      <LegendItem>log scale · lower is better ↓</LegendItem>
+      <LegendItem>lower is better ↓</LegendItem>
     </Legend>
   )
 }
@@ -320,6 +388,7 @@ export function LongestWait({
         rowKey={({ technology }) => technology}
         rowTechnology={({ technology }) => technology}
         nameHeader="Library"
+        columnHeader={(scale) => <ScaleHeader scale={scale} valueCh={valueCh} />}
         nameCell={(row) => <NameWithVerdict row={row} hasVerdict={hasRowVerdicts} />}
         scaleCell={(row, scale) => (
           <WaitCell

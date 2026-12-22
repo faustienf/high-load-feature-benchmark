@@ -29,7 +29,7 @@ export function LibraryPicker({ label, technologies, value, onChange }: LibraryP
             <label
               key={technology}
               data-tech={technology}
-              className={`bracket-frame inline-flex min-h-9 cursor-pointer items-center gap-1.5 fill-inset px-2 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink hover:[--bracket-color:var(--color-ink)] sm:text-sm ${checkedLook} ${labelFocusLook}`}
+              className={`control-frame inline-flex min-h-9 cursor-pointer items-center gap-1.5 fill-inset px-2 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink hover:[--frame-color:var(--color-ink-muted)] sm:text-sm ${checkedLook} ${labelFocusLook}`}
             >
               <input
                 type="radio"

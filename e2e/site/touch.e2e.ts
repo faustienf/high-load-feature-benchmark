@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
-import { collectPageProblems, openSite, waitUntilSettled } from './sitePage.ts'
+import {
+  chartReadout,
+  chartScaleCount,
+  collectPageProblems,
+  openSite,
+  pointOnScale,
+  waitUntilSettled,
+} from './sitePage.ts'
 
 test.use({ hasTouch: true })
 
@@ -8,7 +15,11 @@ type Point = { x: number; y: number }
 
 const dragSteps = 16
 
+const restBeforeLiftMs = 100
+
 const edgeInset = 3
+
+const verticalSwipePx = 180
 
 async function touchDrag(page: Page, from: Point, to: Point) {
   const session = await page.context().newCDPSession(page)
@@ -18,6 +29,7 @@ async function touchDrag(page: Page, from: Point, to: Point) {
     const point = { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
   }
+  await page.waitForTimeout(restBeforeLiftMs)
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await session.detach()
 }
@@ -72,5 +84,54 @@ test('a finger drag across the ramp chart moves the selected second', async ({ p
   await dragAcross(page, slider, 'right')
   await expect(slider).toHaveAttribute('aria-valuenow', String(seconds))
   expect(await page.evaluate(() => window.scrollX)).toBe(0)
+  expect(problems.errors).toEqual([])
+})
+
+test('a tap, a finger drag and the scale switch pick the app scale of a key metric chart', async ({
+  page,
+}) => {
+  const problems = collectPageProblems(page)
+  await openSite(page, '/', 390, 'light')
+  await page.locator('#key-metrics').scrollIntoViewIfNeeded()
+  await waitUntilSettled(page)
+  const plot = page.locator('#key-metrics [data-chart-id]')
+  await plot.scrollIntoViewIfNeeded()
+  const readout = await chartReadout(page, plot)
+  await expect(readout).toBeVisible()
+  await expect(readout).toContainText(`Scale ${chartScaleCount} ·`)
+
+  const group = plot.locator('[data-tech]').first()
+  const technology = (await group.getAttribute('data-tech')) ?? ''
+  const tapped = await pointOnScale(plot, technology, 2)
+  await page.touchscreen.tap(tapped.x, tapped.y)
+  await expect(readout).toContainText('Scale 2 ·')
+
+  await dragAcross(page, plot, 'left')
+  await expect(readout).toContainText('Scale 1 ·')
+  await dragAcross(page, plot, 'right')
+  await expect(readout).toContainText(`Scale ${chartScaleCount} ·`)
+
+  const scales = page.locator('#key-metrics').getByRole('radiogroup', { name: 'app scale' })
+  await scales.locator('label').nth(1).tap()
+  await expect(readout).toContainText('Scale 2 ·')
+  expect(await page.evaluate(() => window.scrollX)).toBe(0)
+  expect(problems.errors).toEqual([])
+})
+
+test('a finger that scrolls the page from a key metric chart keeps its app scale', async ({
+  page,
+}) => {
+  const problems = collectPageProblems(page)
+  await openSite(page, '/', 390, 'light')
+  await page.locator('#key-metrics').scrollIntoViewIfNeeded()
+  await waitUntilSettled(page)
+  const plot = page.locator('#key-metrics [data-chart-id]')
+  const readout = await chartReadout(page, plot)
+  const { left } = await edgesOf(plot)
+  const scrolledFrom = await page.evaluate(() => window.scrollY)
+
+  await touchDrag(page, left, { x: left.x, y: left.y - verticalSwipePx })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolledFrom)
+  await expect(readout).toContainText(`Scale ${chartScaleCount} ·`)
   expect(problems.errors).toEqual([])
 })

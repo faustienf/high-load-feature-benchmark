@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { runPanelFrames } from './runPanelFrames.ts'
-import type { RunPanelTint } from './runPanelFrames.ts'
+import type { RunPanelTone } from './runPanelFrames.ts'
 
 const headings = {
   1: {
@@ -11,8 +11,8 @@ const headings = {
   },
   2: {
     tag: 'h2',
-    look: 'text-base sm:text-lg',
-    line: '[--title-line:1.5rem] sm:[--title-line:1.75rem]',
+    look: 'text-[0.8125rem] uppercase tracking-[0.08em]',
+    line: '[--title-line:1.5rem]',
   },
 } as const
 
@@ -20,7 +20,7 @@ const onEdge = 'mt-[calc(var(--title-line)/2)] border-t'
 
 type RunPanelProps = {
   title: ReactNode
-  tint: RunPanelTint
+  tone?: RunPanelTone
   as?: 'section' | 'header' | 'div'
   headingLevel?: 1 | 2
   mark?: string
@@ -34,7 +34,7 @@ type RunPanelProps = {
 
 export function RunPanel({
   title,
-  tint,
+  tone = 'neutral',
   as: Root = 'section',
   headingLevel = 2,
   mark,
@@ -46,7 +46,7 @@ export function RunPanel({
   children,
 }: RunPanelProps) {
   const titleId = useId()
-  const frame = runPanelFrames[tint]
+  const frame = runPanelFrames[tone]
   const heading = headings[headingLevel]
   const Heading = heading.tag
   return (
@@ -56,21 +56,21 @@ export function RunPanel({
       data-count-report={countReport}
       className={`flex min-w-0 flex-col ${heading.line} ${className}`}
     >
-      <div className={`flex items-start ${heading.look}`}>
+      <div className="flex items-start">
         <span
           aria-hidden="true"
-          className={`w-2 shrink-0 self-stretch rounded-tl-md border-l sm:w-2.5 ${onEdge} ${frame.border}`}
+          className={`w-2 shrink-0 self-stretch rounded-tl-xs border-l sm:w-2.5 ${onEdge} ${frame.border}`}
         />
-        <div className="flex min-w-0 items-baseline gap-0.5 px-1 leading-(--title-line)">
+        <div className="flex min-w-0 items-baseline gap-1.5 px-1.5 leading-(--title-line)">
           {mark === undefined ? null : (
-            <span
-              aria-hidden="true"
-              className={`self-start text-[0.6875rem] leading-4 font-bold ${frame.mark}`}
-            >
+            <span aria-hidden="true" className={`text-[0.6875rem] font-bold ${frame.mark}`}>
               {mark}
             </span>
           )}
-          <Heading id={titleId} className="min-w-0 font-bold break-words text-ink">
+          <Heading
+            id={titleId}
+            className={`min-w-0 font-bold break-words text-ink ${heading.look}`}
+          >
             {title}
           </Heading>
         </div>
@@ -82,11 +82,11 @@ export function RunPanel({
         )}
         <span
           aria-hidden="true"
-          className={`w-2 shrink-0 self-stretch rounded-tr-md border-r sm:w-2.5 ${onEdge} ${frame.border}`}
+          className={`w-2 shrink-0 self-stretch rounded-tr-xs border-r sm:w-2.5 ${onEdge} ${frame.border}`}
         />
       </div>
       <div
-        className={`min-w-0 flex-1 rounded-b-md border-x border-b ${frame.border} ${bodyClassName}`}
+        className={`min-w-0 flex-1 rounded-b-xs border-x border-b ${frame.border} ${bodyClassName}`}
       >
         {children}
       </div>

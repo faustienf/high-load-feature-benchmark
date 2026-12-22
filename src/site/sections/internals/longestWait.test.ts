@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
 import { detailsByScale, everyColumnOf, summaryAt } from '../blocks/scaleDetails.ts'
-import { longestWaitColumn, waitStatusOf, waitStatusText } from './longestWait.ts'
+import {
+  decadeLinesMs,
+  longestWaitColumn,
+  noticeableDelayMs,
+  waitAxis,
+  waitPosition,
+  waitRulerLabels,
+  waitStatusOf,
+  waitStatusText,
+} from './longestWait.ts'
 
 const { resultsByScale } = passScenarioLike({ userCount: 400, cpuSlowdown: 1 })
 const measured = detailsByScale(resultsByScale, [1, 2, 3, 4], technologies)
@@ -12,6 +21,27 @@ function summaryOf(technology: string, scale: number) {
   if (summary === null) throw new Error(`no ${technology} run at scale ${scale}`)
   return summary
 }
+
+describe('wait ruler', () => {
+  it('labels the start of the axis and every line the strips draw', () => {
+    expect(waitRulerLabels.map(({ text }) => text)).toEqual(['1 ms', '10', '100', '1 s', '10 s'])
+    expect(waitRulerLabels.map(({ ms }) => ms)).toEqual(
+      [waitAxis.lowestMs, ...decadeLinesMs, noticeableDelayMs].toSorted(
+        (first, second) => first - second,
+      ),
+    )
+  })
+
+  it('spaces the lines evenly, each ten times the one before', () => {
+    expect(waitRulerLabels.map(({ ms }) => waitPosition(ms).toFixed(4))).toEqual([
+      '0.0000',
+      '0.2000',
+      '0.4000',
+      '0.6000',
+      '0.8000',
+    ])
+  })
+})
 
 describe('longest wait', () => {
   it('prints every wait through one column of the pass', () => {

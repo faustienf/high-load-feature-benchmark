@@ -9,10 +9,11 @@ type TableToggleProps = {
 export function TableToggle({ isTable, onToggle }: TableToggleProps) {
   return (
     <Button
+      variant="quiet"
       size="compact"
       aria-pressed={isTable}
       onClick={onToggle}
-      className={`max-sm:px-2 max-sm:text-xs ${pressedLook}`}
+      className={`px-2 text-xs ${pressedLook}`}
     >
       Table
     </Button>

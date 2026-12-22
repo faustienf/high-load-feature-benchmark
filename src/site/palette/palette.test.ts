@@ -3,23 +3,28 @@ import { technologyMetas } from '../../technologies/metas.ts'
 import { buildPalette, styleSource, technologyStyle } from './palette.ts'
 import type { TechnologyStyle } from './palette.ts'
 import { paletteSlots } from './slots.ts'
-import { contrastRatio, oklabLightness } from './testing/colorMath.ts'
+import { contrastRatio, deficientDeltaE, deltaE, oklabLightness } from './testing/colorMath.ts'
 import { heatStops } from './testing/heatStops.ts'
 import { themedColor, themes } from './testing/themeTokens.ts'
 import type { Theme } from './testing/themeTokens.ts'
 
 const seriesContrastMin = 3
 const textContrastMin = 4.5
-const tintContrastMin = 5
-const greenRedLightnessGapMin = 0.13
+const markContrastMin = 2
+const markGapMin = 4.5
+const accentGapMin = 10
+const violetGapMin = 14
+const greenPinkLightnessGapMin = 0.13
 const limeAmberLightnessGapMin = 0.05
 
 const greenStop = 0
 const limeStop = 1
 const amberStop = 2
-const redStop = 4
+const pinkStop = 4
 
+const page = themedColor('canvas')
 const chartSurface = themedColor('chart-surface')
+const accent = themedColor('accent')
 
 function slotIndexOf({ color }: TechnologyStyle) {
   return paletteSlots.findIndex((slot) => slot.color === color)
@@ -30,25 +35,38 @@ function heatLightness(stop: number, theme: Theme) {
 }
 
 describe('technology slots', () => {
-  test('the first seven keep the published hues in order', () => {
+  test('the first seven belong to the published libraries', () => {
     expect(paletteSlots.slice(0, 7).map((slot) => slot.color)).toEqual([
-      '#3987e5',
-      '#d95926',
+      '#7746e0',
+      '#9381ce',
       '#199e70',
-      '#c98500',
+      '#c07f00',
       '#d55181',
       '#008300',
-      '#9085e9',
+      '#d95926',
     ])
     expect(paletteSlots).toHaveLength(10)
   })
 
-  test.each(themes)('every slot reaches 3:1 on the %s chart surface', (theme) => {
-    for (const slot of paletteSlots) {
-      expect(contrastRatio(slot.color, chartSurface[theme])).toBeGreaterThanOrEqual(
-        seriesContrastMin,
-      )
+  test.each(themes)('every slot reaches 3:1 on the %s page and chart surface', (theme) => {
+    for (const { color } of paletteSlots) {
+      for (const ground of [page, chartSurface]) {
+        expect(contrastRatio(color, ground[theme]), color).toBeGreaterThanOrEqual(seriesContrastMin)
+      }
     }
+  })
+
+  test.each(themes)('no slot passes for the %s accent', (theme) => {
+    for (const slot of paletteSlots) {
+      expect(deltaE(slot.color, accent[theme]), slot.color).toBeGreaterThanOrEqual(accentGapMin)
+    }
+  })
+
+  test('the violets of Reatom and Redux Toolkit stay apart, for deutan and protan readers too', () => {
+    const { color: reatom } = technologyStyle('reatom')
+    const { color: redux } = technologyStyle('redux')
+    expect(deltaE(reatom, redux)).toBeGreaterThanOrEqual(violetGapMin)
+    expect(deficientDeltaE(reatom, redux)).toBeGreaterThanOrEqual(violetGapMin)
   })
 
   test('every slot has its own color', () => {
@@ -125,10 +143,10 @@ describe('heat scale', () => {
     }
   })
 
-  test.each(themes)('green and red, lime and amber stay apart in %s lightness', (theme) => {
+  test.each(themes)('green and pink, lime and amber stay apart in %s lightness', (theme) => {
     expect(
-      Math.abs(heatLightness(greenStop, theme) - heatLightness(redStop, theme)),
-    ).toBeGreaterThanOrEqual(greenRedLightnessGapMin)
+      Math.abs(heatLightness(greenStop, theme) - heatLightness(pinkStop, theme)),
+    ).toBeGreaterThanOrEqual(greenPinkLightnessGapMin)
     expect(
       Math.abs(heatLightness(limeStop, theme) - heatLightness(amberStop, theme)),
     ).toBeGreaterThanOrEqual(limeAmberLightnessGapMin)
@@ -153,6 +171,30 @@ describe('heat scale', () => {
   })
 })
 
+describe('heat marks', () => {
+  const marks = heatStops.map((stop) => themedColor(`heat-mark-${stop}`))
+  const page = themedColor('canvas')
+
+  test.each(themes)('every mark stands off the %s page', (theme) => {
+    marks.forEach((color, stop) => {
+      expect(contrastRatio(color[theme], page[theme]), `mark ${stop}`).toBeGreaterThanOrEqual(
+        markContrastMin,
+      )
+    })
+  })
+
+  test.each(themes)('any two marks stay apart for deutan and protan readers in %s', (theme) => {
+    marks.forEach((color, stop) => {
+      marks.slice(stop + 1).forEach((other, offset) => {
+        expect(
+          deficientDeltaE(color[theme], other[theme]),
+          `marks ${stop} and ${stop + 1 + offset}`,
+        ).toBeGreaterThanOrEqual(markGapMin)
+      })
+    })
+  })
+})
+
 describe('status colors', () => {
   test.each(themes)('ok, warn and bad read as text on the %s surface', (theme) => {
     const surface = themedColor('surface')[theme]
@@ -160,19 +202,6 @@ describe('status colors', () => {
       expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
         textContrastMin,
       )
-    }
-  })
-})
-
-describe('panel tints', () => {
-  test.each(themes)('every tint reads as text on the %s surfaces', (theme) => {
-    const surfaces = [themedColor('surface')[theme], themedColor('surface-raised')[theme]]
-    for (const name of ['tint-1', 'tint-2', 'tint-3', 'tint-4']) {
-      for (const surface of surfaces) {
-        expect(contrastRatio(themedColor(name)[theme], surface), name).toBeGreaterThanOrEqual(
-          tintContrastMin,
-        )
-      }
     }
   })
 })

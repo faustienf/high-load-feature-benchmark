@@ -22,17 +22,25 @@ function roundsToZero(value: number, digits: number) {
   return Math.round(Math.abs(value) * 10 ** digits) === 0
 }
 
+function perEventDigitsOf(extra: number) {
+  let digits = perEventDigits
+  while (digits < mostPerEventDigits && roundsToZero(extra, digits)) digits += 1
+  return digits
+}
+
 export function extraPerEventText(extra: number | null) {
   if (extra === null) return '–'
   if (extra === 0) return '0'
-  let digits = perEventDigits
-  while (digits < mostPerEventDigits && roundsToZero(extra, digits)) digits += 1
-  return fixedNumber(extra, digits, { isSigned: true })
+  return fixedNumber(extra, perEventDigitsOf(extra), { isSigned: true })
+}
+
+export function largestExtraText(largest: number) {
+  return fixedNumber(largest, perEventDigitsOf(largest))
 }
 
 const equalMark = '='
 
-export type ChangeTone = 'quiet' | 'fewer' | 'more'
+export type ChangeTone = 'equal' | 'fewer' | 'more'
 
 type ChangeUnit = 'count' | 'ratio'
 
@@ -57,7 +65,7 @@ function ratioOf({ actual, reference }: ActualVsReference) {
 }
 
 function toneOf({ actual, reference }: ActualVsReference): ChangeTone {
-  if (actual === reference) return 'quiet'
+  if (actual === reference) return 'equal'
   return actual < reference ? 'fewer' : 'more'
 }
 
@@ -80,7 +88,7 @@ function plainMark(text: string, tone: ChangeTone): ChangeMark {
 }
 
 const equalChange: ChangeMark = {
-  ...plainMark(equalMark, 'quiet'),
+  ...plainMark(equalMark, 'equal'),
   spoken: 'equal to the reference',
 }
 
@@ -305,7 +313,7 @@ export type ChangeSummary = {
 function sameSignTone(changes: readonly RunChange[]): ChangeTone | null {
   const tones = new Set(changes.map(({ counts }) => toneOf(counts)))
   const [only] = tones
-  return tones.size === 1 && only !== undefined && only !== 'quiet' ? only : null
+  return tones.size === 1 && only !== undefined && only !== 'equal' ? only : null
 }
 
 function isSteady(low: number, high: number) {

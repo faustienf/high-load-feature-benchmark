@@ -1,4 +1,5 @@
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { Measured, Subscript } from '../../ui/FormulaText.tsx'
 import type { FactorSymbolParts } from './factorDetails.ts'
 import { factorSymbols } from './factorDetails.ts'
 import { factorLabels } from './factorText.ts'
@@ -7,10 +8,8 @@ function QuantitySymbol({ operator, quantity, subject }: FactorSymbolParts) {
   return (
     <span className="whitespace-nowrap">
       {operator}
-      <span className="italic">{quantity}</span>
-      <sub className="relative top-[0.2em] ml-px align-baseline text-[0.75em] leading-none">
-        {subject}
-      </sub>
+      <Measured>{quantity}</Measured>
+      <Subscript>{subject}</Subscript>
     </span>
   )
 }

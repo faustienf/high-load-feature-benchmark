@@ -23,7 +23,7 @@ function Placeholder({ sizeClass, isStatus = true, children }: PlaceholderProps)
   return (
     <div
       role={isStatus ? 'status' : undefined}
-      className={`grid place-items-center gap-3 rounded-sm border border-dashed border-line-strong text-sm text-ink-muted ${sizeClass}`}
+      className={`grid place-items-center gap-3 rounded-xs border border-dashed border-line-strong text-sm text-ink-muted ${sizeClass}`}
     >
       {children}
     </div>

@@ -7,7 +7,7 @@ import {
 } from '../../data/recomputeSummaries.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
 import type { RatioFormat } from '../../format/numberText.ts'
-import { changeFromReferenceText } from '../../format/referenceChange.ts'
+import { changeFromReferenceText, printedRatioOf } from '../../format/referenceChange.ts'
 
 export function summaryOf(
   data: ScenarioData,
@@ -40,5 +40,10 @@ export function recomputeRatioFormatOf(data: ScenarioData, scale: number): Ratio
 }
 
 export function countChangeText(counts: ActualVsReference, ratioText: RatioFormat) {
-  return changeFromReferenceText(counts, ratioText, '= reference')
+  return changeFromReferenceText(counts, ratioText, '=')
+}
+
+export function printsDifference(counts: ActualVsReference) {
+  const { actual, reference } = counts
+  return actual !== reference && reference !== 0 && printedRatioOf(counts) === null
 }

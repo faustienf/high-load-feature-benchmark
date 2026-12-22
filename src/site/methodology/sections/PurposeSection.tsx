@@ -2,9 +2,24 @@ import { maxScale } from '../../../core/scenario.ts'
 import { StoreDiagram } from '../diagrams/StoreDiagram.tsx'
 import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
 import { KeyFact, KeyFacts, MethodSection } from '../prose.tsx'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { FactorSymbol } from '../../sections/heatmap/FactorSymbol.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
 
 const anchors = methodologyAnchors
+
+const flatCost = '▃▃▃▃'
+
+const climbingCost = '▂▃▅▇'
+
+function CostRamp({ children }: { children: string }) {
+  return (
+    <span aria-hidden="true" className="text-xs text-ink-muted">
+      {children}
+    </span>
+  )
+}
 
 export function PurposeSection() {
   return (
@@ -23,8 +38,17 @@ export function PurposeSection() {
         </KeyFact>
         <KeyFact term="What grows">
           Only the app, over <TextLink href={`#${anchors.appScales}`}>scales 1–{maxScale}</TextLink>
-          . A flat cost per board event means the board is kept apart; a climbing one means it pays
-          for subscribers elsewhere.
+          . Flat{' '}
+          <ReadAs text="time per board event">
+            <Unbroken>
+              <FactorSymbol factor="eventTime" /> <CostRamp>{flatCost}</CostRamp>
+            </Unbroken>
+          </ReadAs>{' '}
+          means the board is kept apart;{' '}
+          <Unbroken>
+            climbing <CostRamp>{climbingCost}</CostRamp>
+          </Unbroken>{' '}
+          means it pays for subscribers elsewhere.
         </KeyFact>
         <KeyFact term="Not measured">
           React itself (same components and build), bundle size, API comfort, devtools, ecosystem,

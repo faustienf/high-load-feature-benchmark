@@ -1,20 +1,5 @@
 import { expect } from '@playwright/test'
-import type { Page } from '@playwright/test'
-
-type ScaleLook = { ticks?: { color?: unknown }; grid?: { color?: unknown } }
-
-export type MountedChartHandle = {
-  id: string
-  title: string
-  datasetIds: readonly string[]
-  chart: { id: number; options: { scales?: Record<string, ScaleLook | undefined> } }
-}
-
-declare global {
-  interface Window {
-    __benchCharts?: Map<string, MountedChartHandle>
-  }
-}
+import type { Locator, Page } from '@playwright/test'
 
 export type Theme = 'light' | 'dark'
 
@@ -62,7 +47,7 @@ function pendingContentInView() {
     ...[...document.querySelectorAll('[role=status]')].filter((element) =>
       (element.textContent ?? '').startsWith('Loading'),
     ),
-    ...document.querySelectorAll('[data-chart-slot="loading"]'),
+    ...document.querySelectorAll('[data-chart-id]:empty'),
   ]
   return pending.filter((element) => {
     const rect = element.getBoundingClientRect()
@@ -201,9 +186,31 @@ export function readHorizontalOverflow(): OverflowReport {
   }
 }
 
-export function mountedChartCount() {
+export type DrawnChart = { id: string; technologies: string[] }
+
+export function readDrawnCharts(): DrawnChart[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-chart-id]')].map((chart) => ({
+    id: chart.dataset.chartId ?? '',
+    technologies: [...chart.querySelectorAll<SVGElement>('[data-tech]')].map(
+      (group) => group.dataset.tech ?? '',
+    ),
+  }))
+}
+
+export async function chartReadout(page: Page, plot: Locator) {
+  const id = await plot.getAttribute('aria-describedby')
+  if (id === null) throw new Error('the chart names no readout')
+  return page.locator(`[id="${id}"]`)
+}
+
+export const chartScaleCount = 4
+
+export async function pointOnScale(plot: Locator, technology: string, scale: number) {
+  const box = await plot.locator(`[data-tech="${technology}"]`).boundingBox()
+  const plotBox = await plot.boundingBox()
+  if (box === null || plotBox === null) throw new Error(`the chart does not draw ${technology}`)
   return {
-    registered: window.__benchCharts?.size ?? 0,
-    canvases: document.querySelectorAll('main canvas').length,
+    x: box.x + ((scale - 0.5) / chartScaleCount) * box.width,
+    y: plotBox.y + plotBox.height / 4,
   }
 }

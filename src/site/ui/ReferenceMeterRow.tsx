@@ -24,7 +24,6 @@ type ReferenceMeterRowProps = {
   actual: number
   reference: number
   largest: number
-  fill: string
   changeText: ReactNode
 }
 
@@ -33,7 +32,6 @@ export function ReferenceMeterRow({
   actual,
   reference,
   largest,
-  fill,
   changeText,
 }: ReferenceMeterRowProps) {
   const countsText = countsOverReferenceText({ actual, reference })
@@ -46,7 +44,6 @@ export function ReferenceMeterRow({
       <ReferenceMeter
         share={shareOfLargest(actual, largest)}
         referenceShare={shareOfLargest(reference, largest)}
-        fill={fill}
         className="col-span-2 h-2.5 sm:order-2 sm:col-span-1"
       />
     </li>

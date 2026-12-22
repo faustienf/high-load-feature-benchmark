@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
+import { BrandMark } from './BrandMark.tsx'
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx'
-import { panelFrames, panelTintAt } from '../ui/panelTint.ts'
 import { PlayIcon } from '../ui/icons.tsx'
 import { StatusLine } from './StatusLine.tsx'
 
@@ -37,17 +37,17 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
     <div className="min-h-dvh">
       <a
         href="#main"
-        className="sr-only rounded-sm bg-canvas text-ink ring-1 ring-line-strong focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+        className="sr-only rounded-xs bg-canvas text-ink ring-1 ring-line-strong focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
       >
         <span className="block px-4 py-3">Skip to content</span>
       </a>
-      <header className="border-b border-line-strong bg-canvas text-ink scheme-dark">
+      <header className="border-b border-line bg-linear-to-b from-surface-raised/60 to-canvas text-ink">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 pt-1 page-gutter sm:gap-x-4 sm:py-1">
           <a
             href={base}
             className="flex min-h-11 min-w-0 grow basis-0 items-center gap-2 text-[0.9375rem] font-bold text-balance sm:text-base md:grow-0 md:basis-auto"
           >
-            <span aria-hidden="true" className={`size-2.5 shrink-0 ${panelFrames[1].fill}`} />
+            <BrandMark />
             <span className="min-w-0">High-Load Feature Benchmark</span>
           </a>
           <div className="ml-auto md:hidden">
@@ -59,11 +59,11 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
                 key={link.page}
                 href={link.href}
                 aria-current={link.page === page ? 'page' : undefined}
-                className="group inline-flex min-h-11 items-center gap-1 px-2.5 text-ink-muted hover:bg-surface-raised hover:text-ink aria-[current=page]:bg-select aria-[current=page]:font-bold aria-[current=page]:text-select-ink"
+                className="group inline-flex min-h-11 items-center gap-1 px-2.5 text-ink-muted hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
               >
                 <span
                   aria-hidden="true"
-                  className={`-mt-2 text-[0.6875rem] leading-4 font-bold group-aria-[current=page]:text-select-ink ${panelFrames[panelTintAt(index)].mark}`}
+                  className="-mt-2 text-[0.6875rem] leading-4 font-bold text-ink-muted"
                 >
                   {index + 1}
                 </span>

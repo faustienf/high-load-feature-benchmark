@@ -8,7 +8,7 @@ describe('dataset facts', () => {
     expect(facts).toEqual({
       runs: 6,
       failedRuns: 0,
-      technologies: ['reference', 'zustand'],
+      technologies: ['zustand', 'reference'],
       scenarios: [
         '400 users · CPU ×1 · scales 1–2 · 30 s per run',
         '400 users · CPU ×4 · scale 1 · 30 s per run',

@@ -11,7 +11,7 @@ import {
 import type { CountPair, CountStatus, RecomputeCheck, RecomputeCounts } from './countReport.ts'
 import { formatWhole } from './format.ts'
 import { RunPanel } from './RunPanel.tsx'
-import type { RunPanelTint } from './runPanelFrames.ts'
+import type { RunPanelTone } from './runPanelFrames.ts'
 
 function PairCell({ pair }: { pair: CountPair }) {
   const isMatch = pairMatches(pair)
@@ -52,12 +52,12 @@ function ZeroCell({ value }: { value: number }) {
 const columnHeadLook =
   'bg-[linear-gradient(var(--color-line-strong),var(--color-line-strong))] bg-size-[calc(100%-0.5rem)_1px] bg-bottom bg-no-repeat px-1 font-normal sm:bg-size-[calc(100%-1rem)_1px] sm:px-2'
 
-type StatusLook = { label: string; className: string; tint: RunPanelTint }
+type StatusLook = { label: string; className: string; tone: RunPanelTone }
 
 const statusLooks: Readonly<Record<CountStatus, StatusLook>> = {
-  pass: { label: 'PASS', className: 'text-ok', tint: 'ok' },
-  fail: { label: 'FAIL', className: 'text-bad', tint: 'bad' },
-  'not-pinned': { label: 'NOT PINNED', className: 'text-warn', tint: 'neutral' },
+  pass: { label: 'PASS', className: 'text-ok', tone: 'neutral' },
+  fail: { label: 'FAIL', className: 'text-bad', tone: 'bad' },
+  'not-pinned': { label: 'NOT PINNED', className: 'text-warn', tone: 'neutral' },
 }
 
 function expectedValueNote(recomputes: readonly RecomputeCounts[]) {
@@ -103,7 +103,7 @@ export function CountReport({
   return (
     <RunPanel
       data-count-report={report.status}
-      tint={look.tint}
+      tone={look.tone}
       mark={mark}
       className={className}
       title={

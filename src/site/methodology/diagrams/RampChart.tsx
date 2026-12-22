@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { defaultScenario, millisecondsPerSecond, scales } from '../../../core/scenario.ts'
 import { linearAxisRange } from '../../charts/axisRange.ts'
+import { FactorSymbol } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Readout } from '../../ui/Readout.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { filterText, secondsText, spanText } from '../facts/describe.ts'
@@ -10,7 +11,8 @@ import type { EventGroup, SecondCounts } from '../facts/scheduleFacts.ts'
 import { percentOf } from './cssShare.ts'
 import { clampIndex } from '../../ui/clampIndex.ts'
 import { useIndexScrub } from './indexScrub.ts'
-import { blockRowsMask } from './diagramLooks.ts'
+import { dotColumnOf, dotRows } from './rampDots.ts'
+import { RampDots } from './RampDots.tsx'
 import {
   checkpointTimesMs,
   eventGroups,
@@ -22,36 +24,26 @@ import {
 const groupLooks: Readonly<
   Record<EventGroup, { label: string; shortLabel: string; swatch: string }>
 > = {
-  score: { label: 'Board: score', shortLabel: 'score', swatch: 'bg-accent' },
-  board: { label: 'Board: other', shortLabel: 'other', swatch: 'bg-ink' },
-  feature: { label: 'Feature', shortLabel: 'feature', swatch: 'bg-ink-muted' },
+  score: { label: 'Board: score', shortLabel: 'score', swatch: 'size-2 border-4 border-ink' },
+  board: { label: 'Board: other', shortLabel: 'other', swatch: 'size-2 border-2 border-ink-muted' },
+  feature: { label: 'Feature', shortLabel: 'feature', swatch: 'size-1 border-2 border-ink-muted' },
 }
-
-const stackOrder: readonly EventGroup[] = ['score', 'board', 'feature']
 
 const phases = filterPhasesOf(defaultScenario)
 
 const checkpoints = checkpointTimesMs(defaultScenario)
 
-const closeCheckpointsMs = 2 * millisecondsPerSecond
-
-function laneAfter(lanes: readonly number[], index: number) {
-  const atMs = checkpoints[index] ?? 0
-  const previousMs = checkpoints[index - 1]
-  const isClose = previousMs !== undefined && atMs - previousMs < closeCheckpointsMs
-  return isClose && lanes[index - 1] === 0 ? 1 : 0
-}
-
-const checkpointLanes = checkpoints.reduce<number[]>(
-  (lanes, _, index) => [...lanes, laneAfter(lanes, index)],
-  [],
-)
-
 const durationMs = defaultScenario.durationMs
 
 const eventWindowShare = eventTimeWindowMs / durationMs
 
-const loadWindowShare = (endLoadWindowSeconds * millisecondsPerSecond) / durationMs
+const loadWindowMs = endLoadWindowSeconds * millisecondsPerSecond
+
+const loadWindowShare = loadWindowMs / durationMs
+
+const eventWindowText = spanText(0, eventTimeWindowMs)
+
+const loadWindowText = spanText(durationMs - loadWindowMs, durationMs)
 
 let rampAxis: ReturnType<typeof linearAxisRange> | null = null
 
@@ -72,7 +64,7 @@ function windowsOf(second: SecondCounts) {
   const { startMs, endMs } = secondSpan(second)
   const names: string[] = []
   if (startMs < eventTimeWindowMs) names.push('Event-time window')
-  if (endMs > durationMs - endLoadWindowSeconds * millisecondsPerSecond) {
+  if (endMs > durationMs - loadWindowMs) {
     names.push('End-load window')
   }
   return names
@@ -89,7 +81,9 @@ function shortSummary(second: SecondCounts) {
 }
 
 function Swatch({ group }: { group: EventGroup }) {
-  return <span aria-hidden="true" className={`inline-block size-2.5 ${groupLooks[group].swatch}`} />
+  return (
+    <span aria-hidden="true" className={`inline-block rounded-full ${groupLooks[group].swatch}`} />
+  )
 }
 
 function Legend() {
@@ -105,8 +99,20 @@ function Legend() {
         </li>
       ))}
       <li className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="inline-block size-2 rotate-45 bg-ink" />
+        <span
+          aria-hidden="true"
+          className="inline-flex h-4 flex-col items-center before:w-px before:grow before:border-l before:border-dotted before:border-ink-muted after:size-1.5 after:rounded-full after:border-3 after:border-ink"
+        />
         Checkpoint
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className="inline-grid h-4 place-items-center border border-line-strong px-1 text-[0.6875rem] leading-none"
+        >
+          1
+        </span>
+        Filter phase
       </li>
     </ul>
   )
@@ -149,79 +155,69 @@ function SecondReadout({ second }: { second: SecondCounts }) {
   )
 }
 
-function secondColumns(count: number) {
-  return `repeat(${count}, minmax(0, 1fr))`
-}
+const dotVariants = [
+  { dotsPerSecond: 2, className: 'block @min-[26rem]:hidden' },
+  { dotsPerSecond: 3, className: 'hidden @min-[26rem]:block @min-[44rem]:hidden' },
+  { dotsPerSecond: 4, className: 'hidden @min-[44rem]:block' },
+] as const
 
-function Bars({ seconds, selected }: { seconds: readonly SecondCounts[]; selected: number }) {
-  const axis = rampAxisRange()
-  return (
-    <div
-      className="relative grid h-full items-end gap-px"
-      style={{ gridTemplateColumns: secondColumns(seconds.length), maskImage: blockRowsMask }}
-    >
-      {seconds.map((second, index) => (
-        <div
-          key={second.second}
-          className={`flex h-full flex-col justify-end ${index === selected ? 'bg-select' : ''}`}
-        >
-          {stackOrder.map((group) => (
-            <span
-              key={group}
-              className={`block w-full ${groupLooks[group].swatch}`}
-              style={{ height: percentOf(second[group] / axis.max) }}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
+const checkpointShares = checkpoints.map((atMs) => atMs / durationMs)
 
-function SelectedSecondMark({ count, selected }: { count: number; selected: number }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="mt-0.5 grid h-1 gap-px"
-      style={{ gridTemplateColumns: secondColumns(count) }}
-    >
-      <span className="bg-ink" style={{ gridColumnStart: clampIndex(selected, count) + 1 }} />
-    </div>
-  )
+function Dots({ seconds, selected }: { seconds: readonly SecondCounts[]; selected: number }) {
+  const eventsPerDot = rampAxisRange().max / dotRows
+  const columns = seconds.map((second) => dotColumnOf(second, eventsPerDot))
+  return dotVariants.map(({ dotsPerSecond, className }) => (
+    <RampDots
+      key={dotsPerSecond}
+      columns={columns}
+      selected={clampIndex(selected, seconds.length)}
+      checkpointShares={checkpointShares}
+      dotsPerSecond={dotsPerSecond}
+      className={className}
+    />
+  ))
 }
 
 function YAxis() {
   const axis = rampAxisRange()
   return (
     <>
-      {axis.ticks.map((tick) => (
-        <span
-          key={tick}
-          aria-hidden="true"
-          className="absolute inset-x-0 border-t border-dashed border-line"
-          style={{ bottom: percentOf(tick / axis.max) }}
-        >
-          <span className="absolute right-full mr-1.5 -translate-y-1/2 text-[0.6875rem] leading-none text-ink-muted">
-            {countText(tick)}
+      {axis.ticks
+        .filter((tick) => tick > 0)
+        .map((tick) => (
+          <span
+            key={tick}
+            aria-hidden="true"
+            className="absolute inset-x-0 translate-y-1/2 border-t border-dashed border-line-strong"
+            style={{ bottom: percentOf(tick / axis.max) }}
+          >
+            <span className="absolute left-full ml-2 -translate-y-1/2 text-xs leading-none text-ink-muted forced-color-adjust-auto">
+              {countText(tick)}
+            </span>
           </span>
-        </span>
-      ))}
+        ))}
     </>
   )
 }
 
-function WindowBands() {
+const windowFrameLook = 'absolute -top-[0.5px] bottom-0 border-t border-ink-muted'
+
+function windowFrameWidth(share: number) {
+  return `calc(${percentOf(share)} + 0.5px)`
+}
+
+function WindowFrames() {
   return (
     <>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 bg-surface-raised"
-        style={{ width: percentOf(eventWindowShare) }}
+        className={`${windowFrameLook} left-0 border-r`}
+        style={{ width: windowFrameWidth(eventWindowShare) }}
       />
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 bg-surface-raised"
-        style={{ width: percentOf(loadWindowShare) }}
+        className={`${windowFrameLook} right-0 border-l`}
+        style={{ width: windowFrameWidth(loadWindowShare) }}
       />
     </>
   )
@@ -229,9 +225,20 @@ function WindowBands() {
 
 function WindowLabels() {
   return (
-    <div aria-hidden="true" className="relative mb-1 h-4 text-[0.6875rem] leading-4 text-ink-muted">
-      <span className="absolute left-0">Event time</span>
-      <span className="absolute right-0">End load</span>
+    <div
+      aria-hidden="true"
+      className="mb-1 flex justify-between text-xs leading-4 whitespace-nowrap text-ink"
+    >
+      <p>
+        <FactorSymbol factor="eventTime" />
+        <br />
+        {eventWindowText}
+      </p>
+      <p className="text-right">
+        <span className="uppercase">End load</span>
+        <br />
+        {loadWindowText}
+      </p>
     </div>
   )
 }
@@ -241,60 +248,101 @@ const timeTicks = Array.from(
   (_, index) => index * eventTimeWindowMs,
 )
 
-function TimeAxis() {
+function edgeShift(share: number) {
+  if (share <= 0) return ''
+  return share >= 1 ? '-translate-x-full' : '-translate-x-1/2'
+}
+
+function TimeLine() {
   return (
-    <div aria-hidden="true" className="relative h-4 text-[0.6875rem] leading-4 text-ink-muted">
-      {timeTicks.map((atMs, index) => {
-        const isFirst = index === 0
-        const isLast = index === timeTicks.length - 1
-        const shift = isFirst ? '' : isLast ? '-translate-x-full' : '-translate-x-1/2'
-        return (
-          <span
-            key={atMs}
-            className={`absolute whitespace-nowrap ${shift}`}
-            style={{ left: percentOf(atMs / durationMs) }}
-          >
-            {isLast ? `${atMs / millisecondsPerSecond} s` : atMs / millisecondsPerSecond}
-          </span>
-        )
-      })}
+    <div aria-hidden="true" className="relative mt-1 h-1.5 border-t border-line-strong">
+      {timeTicks.map((atMs) => (
+        <span
+          key={atMs}
+          className={`absolute top-0 h-1.5 w-px bg-line-strong ${edgeShift(atMs / durationMs)}`}
+          style={{ left: percentOf(atMs / durationMs) }}
+        />
+      ))}
     </div>
   )
 }
 
-function PhaseStrip() {
+function Markers({ count, selected }: { count: number; selected: number }) {
   return (
-    <div aria-hidden="true" className="relative">
-      <div className="relative h-[1.125rem] sm:h-3">
-        {checkpoints.map((atMs, index) => (
-          <span
-            key={atMs}
-            className={`absolute size-2 -translate-x-1/2 rotate-45 bg-ink ${checkpointLanes[index] === 1 ? 'top-2.5 sm:top-0.5' : 'top-0.5'}`}
-            style={{ left: percentOf(atMs / durationMs) }}
-          />
-        ))}
-      </div>
-      <div className="flex overflow-hidden border border-line-strong text-[0.6875rem] leading-5 text-ink-muted">
-        {phases.map((phase, index) => (
-          <span
-            key={phase.startMs}
-            className="border-l border-line-strong text-center first:border-l-0 even:bg-surface-raised"
-            style={{ width: percentOf((phase.endMs - phase.startMs) / durationMs) }}
-          >
-            {index + 1}
-          </span>
-        ))}
-      </div>
+    <div aria-hidden="true" className="relative h-4">
+      {checkpoints.map((atMs) => (
+        <span
+          key={atMs}
+          className="absolute top-1/2 size-1.5 -translate-1/2 rounded-full border-3 border-ink sm:size-2 sm:border-4"
+          style={{ left: percentOf(atMs / durationMs) }}
+        />
+      ))}
+      <span
+        className="absolute top-1/2 size-3.5 -translate-1/2 rounded-full border-7 border-accent"
+        style={{ left: percentOf((selected + 0.5) / count) }}
+      />
     </div>
   )
 }
 
-function PhaseList() {
+function SelectedTime({ count, selected }: { count: number; selected: number }) {
+  const text = spanText(selected * millisecondsPerSecond, (selected + 1) * millisecondsPerSecond)
+  const leftmost = `${text.length / 2}ch - 0.5rem`
+  return (
+    <div aria-hidden="true" className="relative mt-1 h-4 text-xs leading-4 text-accent">
+      <span
+        className="absolute -translate-x-1/2 whitespace-nowrap"
+        style={{ left: `max(${leftmost}, ${percentOf((selected + 0.5) / count)})` }}
+      >
+        {text}
+      </span>
+    </div>
+  )
+}
+
+function TimeLabels() {
+  return (
+    <div aria-hidden="true" className="relative h-4 text-xs leading-4 text-ink-muted">
+      {timeTicks.map((atMs, index) => (
+        <span
+          key={atMs}
+          className={`absolute whitespace-nowrap ${edgeShift(atMs / durationMs)}`}
+          style={{ left: percentOf(atMs / durationMs) }}
+        >
+          {atMs / millisecondsPerSecond}
+          {index === timeTicks.length - 1 ? <span className="max-sm:hidden"> s</span> : null}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function PhaseStrip({ current }: { current: number }) {
+  return (
+    <div aria-hidden="true" className="mt-1 flex text-xs leading-5 text-ink-muted">
+      {phases.map((phase, index) => (
+        <span
+          key={phase.startMs}
+          className={`border-l border-line-strong text-center last:border-r ${index === current ? 'font-bold text-accent' : ''}`}
+          style={{ width: percentOf((phase.endMs - phase.startMs) / durationMs) }}
+        >
+          {index + 1}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function PhaseList({ current }: { current: number }) {
   return (
     <ol className="grid gap-x-4 gap-y-0.5 text-xs leading-5 text-ink-muted sm:grid-cols-2 sm:text-[0.8125rem]">
       {phases.map((phase, index) => (
         <li key={phase.startMs} className="flex gap-2">
-          <span className="w-3 shrink-0 text-right font-bold text-ink">{index + 1}</span>
+          <span
+            className={`w-3 shrink-0 text-right font-bold ${index === current ? 'text-accent' : 'text-ink'}`}
+          >
+            {index + 1}
+          </span>
           <span className="w-16 shrink-0">{spanText(phase.startMs, phase.endMs)}</span>
           <span className="min-w-0">{filterText(phase.filter)}</span>
         </li>
@@ -310,6 +358,11 @@ export function RampChart() {
   const readoutId = useId()
   const current = seconds[clampIndex(selected, seconds.length)]
 
+  const currentPhase = phases.findIndex(
+    ({ startMs, endMs }) =>
+      selected * millisecondsPerSecond >= startMs && selected * millisecondsPerSecond < endMs,
+  )
+
   const scrub = useIndexScrub(seconds.length, selected, setSelected)
 
   return (
@@ -324,41 +377,46 @@ export function RampChart() {
         />
         <Legend />
       </div>
-      <div className="pl-11">
+      <div className="pr-11">
         <WindowLabels />
-        <div className="relative h-36 sm:h-44">
-          <WindowBands />
-          <YAxis />
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label="Second of the run"
-            aria-valuemin={1}
-            aria-valuemax={seconds.length}
-            aria-valuenow={selected + 1}
-            aria-valuetext={current === undefined ? undefined : shortSummary(current)}
-            aria-describedby={readoutId}
-            className="relative h-full cursor-pointer touch-pan-y select-none"
-            {...scrub}
-          >
-            <Bars seconds={seconds} selected={selected} />
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Second of the run"
+          aria-valuemin={1}
+          aria-valuemax={seconds.length}
+          aria-valuenow={selected + 1}
+          aria-valuetext={current === undefined ? undefined : shortSummary(current)}
+          aria-describedby={readoutId}
+          className="relative cursor-ew-resize touch-pan-y select-none"
+          {...scrub}
+        >
+          <div className="@container relative bg-canvas forced-color-adjust-none">
+            <YAxis />
+            <Dots seconds={seconds} selected={selected} />
+            <WindowFrames />
           </div>
+          <TimeLine />
+          <Markers count={seconds.length} selected={selected} />
         </div>
-        <SelectedSecondMark count={seconds.length} selected={selected} />
-        <TimeAxis />
-        <PhaseStrip />
+        <SelectedTime count={seconds.length} selected={selected} />
+        <TimeLabels />
+        <PhaseStrip current={currentPhase} />
       </div>
       <Readout id={readoutId} lines={4} label="Selected second">
         {current === undefined ? null : <SecondReadout second={current} />}
       </Readout>
       <figcaption className="max-w-[68ch] space-y-2 text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         <p>
-          Events per second, straight from the schedule. Drag across the bars or use the arrow keys.
-          Shaded: the first {eventTimeWindowMs / millisecondsPerSecond} s (event time) and the last{' '}
-          {endLoadWindowSeconds} s (end load, the main-thread load the results charts show).
-          Numbered strip: the filter phases.
+          Events per second, straight from the schedule. Drag across the chart or use the arrow
+          keys.
+          <span className="sr-only">
+            {' '}
+            Outlined: {eventWindowText}, the event-time window, and {loadWindowText}, the end-load
+            window. The filter phases:
+          </span>
         </p>
-        <PhaseList />
+        <PhaseList current={currentPhase} />
       </figcaption>
     </figure>
   )

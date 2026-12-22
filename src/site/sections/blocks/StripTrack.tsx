@@ -10,7 +10,7 @@ type StripTrackProps = {
 export function StripTrack({ tickShares, className, children }: StripTrackProps) {
   return (
     <span aria-hidden="true" className={className}>
-      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line" />
+      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-ink-muted/50" />
       {tickShares.map((share) => (
         <span
           key={share}

@@ -13,7 +13,7 @@ type RunWindowProps = {
 
 export function RunWindow({ address, frame, children }: RunWindowProps) {
   return (
-    <div className="w-fit max-w-full overflow-hidden border border-line-strong scheme-dark">
+    <div className="w-fit max-w-full overflow-hidden border border-line-strong">
       <div className="flex h-9 min-w-0 items-center gap-3 bg-surface-raised px-3 text-xs text-ink contain-inline-size">
         <p title={address ?? undefined} className="min-w-0 flex-1 truncate">
           {address}

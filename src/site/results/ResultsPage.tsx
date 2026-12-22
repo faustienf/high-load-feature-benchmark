@@ -58,7 +58,6 @@ type ScenarioSectionsProps = {
   palette: Palette
   visibleTechnologies: TechnologySelection
   cpu: number
-  cpuControl: ReactNode
 }
 
 function ScenarioSections({
@@ -68,7 +67,6 @@ function ScenarioSections({
   palette,
   visibleTechnologies,
   cpu,
-  cpuControl,
 }: ScenarioSectionsProps) {
   const shown = useShownScenario(request, alternatives)
   const isReady = shown.status === 'ready'
@@ -103,7 +101,6 @@ function ScenarioSections({
     visibleTechnologies,
     palette,
     cpu: data.scenario.cpuSlowdown,
-    cpuControl,
   }
   return (
     <div
@@ -152,6 +149,8 @@ function NothingShown({ filter }: { filter: TechnologyFilter }) {
 type PassSource = { status: 'ready'; pass: PublishedPass } | { status: 'pending'; panel: ReactNode }
 
 const noTechnologies: readonly string[] = []
+
+const noCpuOptions: readonly number[] = []
 
 function NoDeviceResults({ storage }: { storage: DeviceStorage }) {
   return (
@@ -239,7 +238,7 @@ type PassBodyProps = {
 }
 
 function PassBody({ pass, dataset, filter, visibleTechnologies, palette }: PassBodyProps) {
-  const [requestedCpu, chooseCpu] = useRequestedCpu()
+  const [requestedCpu] = useRequestedCpu()
   const cpuOptions = cpuOptionsOf(pass.scenarios)
   const cpu = effectiveCpu(requestedCpu, cpuOptions)
   const entry = mainScenarioAt(pass.scenarios, cpu)
@@ -247,7 +246,6 @@ function PassBody({ pass, dataset, filter, visibleTechnologies, palette }: PassB
     const other = option === cpu ? null : mainScenarioAt(pass.scenarios, option)
     return other === null ? [] : [{ pass, entry: other }]
   })
-  const cpuControl = <CpuSwitch cpu={cpu} options={cpuOptions} onChange={chooseCpu} />
 
   function renderSections() {
     if (entry === null) {
@@ -266,7 +264,6 @@ function PassBody({ pass, dataset, filter, visibleTechnologies, palette }: PassB
         palette={palette}
         visibleTechnologies={visibleTechnologies}
         cpu={cpu}
-        cpuControl={cpuControl}
       />
     )
   }
@@ -288,11 +285,17 @@ export function ResultsPage() {
   const filter = pass === null ? null : technologyFilterFor(technologies)
   const palette = buildPalette(technologies)
   const datasetSwitch = <DatasetSwitch value={dataset} onChange={chooseDataset} />
+  const [requestedCpu, chooseCpu] = useRequestedCpu()
+  const cpuOptions = pass === null ? noCpuOptions : cpuOptionsOf(pass.scenarios)
+  const cpu = effectiveCpu(requestedCpu, cpuOptions)
   return (
     <SiteShell
       page="results"
       toolbar={
-        <ToolbarFrame isPhoneHidden={filter === null}>
+        <ToolbarFrame
+          isWideOnly={filter === null}
+          isSlowed={cpuOptions.length > 1 && cpu !== defaultScenario.cpuSlowdown}
+        >
           {filter === null ? (
             <div key="spacer" className="flex-1" />
           ) : (
@@ -303,14 +306,17 @@ export function ResultsPage() {
               visible={visibleTechnologies}
             />
           )}
-          <div key="dataset" className="hidden py-1 md:block">
+          <div key="dataset" className="hidden py-1 lg:block">
             {datasetSwitch}
+          </div>
+          <div key="cpu" className="py-1">
+            <CpuSwitch cpu={cpu} options={cpuOptions} onChange={chooseCpu} />
           </div>
         </ToolbarFrame>
       }
     >
       <div className="space-y-4 sm:space-y-6">
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <DatasetSwitch value={dataset} onChange={chooseDataset} isFullWidth />
         </div>
         {pass === null || filter === null ? (

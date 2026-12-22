@@ -9,6 +9,8 @@ import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { EmptyState } from '../../ui/EmptyState.tsx'
 import type { SectionProps } from '../sectionProps.ts'
+import { keyLineLook } from '../blocks/blockLooks.ts'
+import { ScaleStepFormula } from '../blocks/ScaleStepFormula.tsx'
 import { usersText } from '../userScaling/userCountText.ts'
 import type { GridAtCpu, MemoryConditions } from './memoryCosts.ts'
 import { componentCostRowsOf } from './memoryCosts.ts'
@@ -42,13 +44,7 @@ function hasShownRuns(grid: StatsByScale, visibleTechnologies: readonly string[]
   return componentCostRowsOf(grid, visibleTechnologies).length > 0
 }
 
-export function Memory({
-  data,
-  published,
-  visibleTechnologies,
-  palette,
-  cpuControl,
-}: SectionProps) {
+export function Memory({ data, published, visibleTechnologies, palette }: SectionProps) {
   const cpu = data.scenario.cpuSlowdown
   const grid = buildStatsByScale(data.results, data.technologies)
   const others = useScenarioList(
@@ -58,11 +54,11 @@ export function Memory({
   const conditions: MemoryConditions = { cpu, userCount: data.scenario.userCount }
 
   return (
-    <ResultsSection id={id} title={title} lead={sectionLead(grid.scales)} actions={cpuControl}>
+    <ResultsSection id={id} title={title} lead={sectionLead(grid.scales)}>
       {hasShownRuns(grid, visibleTechnologies) ? (
         <div className="space-y-3">
-          <p className="max-w-prose text-xs leading-5 text-ink-muted">
-            {memoryConditionsText(conditions)}
+          <p className={`max-w-prose ${keyLineLook}`}>
+            {memoryConditionsText(conditions)} <ScaleStepFormula />.
           </p>
           <MemoryCosts
             grid={grid}

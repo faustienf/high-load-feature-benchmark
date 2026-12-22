@@ -16,9 +16,9 @@ import {
   loadValueCh,
   loadValueText,
   passLoadRowsOf,
-  headroomLinesText,
+  headroomRulerSpeech,
+  headroomRulerText,
   roomStatusOf,
-  roomUnderHeadroomLinesText,
   sharedLoadProblemOf,
   uncertainCellsNote,
 } from './loadByUsers.ts'
@@ -236,8 +236,10 @@ describe('main-thread load by user count', () => {
     expect(sharedLoadProblemOf([problemRow('jotai', tight)])).toBeNull()
   })
 
-  it('names the headroom lines and the room under each', () => {
-    expect(headroomLinesText).toBe('33, 50, 80, 95% load')
-    expect(roomUnderHeadroomLinesText).toBe('room under each: ×3, ×2, ×1.25, ~0')
+  it('draws the headroom lines and the room under each as one ruler', () => {
+    expect(headroomRulerText).toBe('┊ 33 ×3 ┊ 50 ×2 ┊ 80 ×1.25 ┊ 95 ×1')
+    expect(headroomRulerSpeech).toBe(
+      'headroom lines at 33, 50, 80 and 95% load, with ×3, ×2, ×1.25 and almost no room under them',
+    )
   })
 })

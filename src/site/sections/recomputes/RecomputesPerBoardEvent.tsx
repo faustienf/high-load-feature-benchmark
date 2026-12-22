@@ -6,6 +6,7 @@ import { countsOverReferenceText } from '../../format/referenceChange.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { Meter } from '../../ui/Meter.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { ReferenceMeter } from '../../ui/ReferenceMeter.tsx'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
@@ -25,8 +26,15 @@ import {
   missingRunText,
   scaleRunText,
 } from '../blocks/blockText.ts'
-import { Legend, LegendItem } from '../blocks/Legend.tsx'
+import {
+  Legend,
+  LegendItem,
+  LegendMeter,
+  LegendReferenceMeter,
+  LegendSample,
+} from '../blocks/Legend.tsx'
 import { LostKey, LostKeyMark } from '../blocks/LostMark.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import type { RecomputeNote } from './recomputeNote.ts'
 import { hasGuardNote, hasWorkedOutNote, recomputeNoteOf, workedOutText } from './recomputeNote.ts'
 import { MemoizationLink, RecomputeNotes } from './RecomputeNotes.tsx'
@@ -50,6 +58,7 @@ import {
   isLostEverywhere,
   largestBarOf,
   largestExtraOf,
+  largestExtraText,
   libraryRecomputeRows,
   lostScalesOf,
   smallChangeBelow,
@@ -59,7 +68,7 @@ import {
 } from './recomputesText.ts'
 
 const toneLooks: Readonly<Record<ChangeTone, string>> = {
-  quiet: 'text-ink-muted',
+  equal: '',
   fewer: 'font-bold text-warn',
   more: 'font-bold',
 }
@@ -69,6 +78,10 @@ const notesRowsLook = 'lg:grid-rows-[auto_1fr]'
 const labelCh = Math.max(...Object.values(derivedLabels).map((label) => label.length))
 
 const percent = 100
+
+const smallChangeText = `${smallChangeBelow * percent}%`
+
+const steadySpreadText = `×${steadySpreadBelow}`
 
 const valueRowLooks = {
   withCounts:
@@ -112,7 +125,7 @@ function chWidth(ch: number) {
 }
 
 function extraToneOf(extra: number | null): ChangeTone {
-  if (extra === null || extra === 0) return 'quiet'
+  if (extra === null || extra === 0) return 'equal'
   return extra < 0 ? 'fewer' : 'more'
 }
 
@@ -221,7 +234,7 @@ function TotalLine({ row, change, isMultiScale }: TotalLineProps) {
   if (change.mark === null) return <ChangeArrows changes={change.changes} />
   return (
     <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-      <span className={change.isEqual ? toneLooks.quiet : ''}>
+      <span>
         <ChangeText mark={change.mark} />
         {whereOf(row, change, isMultiScale)}
       </span>
@@ -230,9 +243,9 @@ function TotalLine({ row, change, isMultiScale }: TotalLineProps) {
   )
 }
 
-function QuietTotalLine({ row, isMultiScale }: { row: RecomputeRow; isMultiScale: boolean }) {
+function EqualTotalLine({ row, isMultiScale }: { row: RecomputeRow; isMultiScale: boolean }) {
   return (
-    <p className={toneLooks.quiet}>
+    <p>
       <span aria-hidden="true">=</span>
       <span className="sr-only">Equal to the reference</span> in every value
       {isMultiScale ? ` ${everyScaleText(row)}` : ''}
@@ -298,7 +311,7 @@ type MatchingLineProps = {
 
 function MatchingLine({ values, spokenWhere }: MatchingLineProps) {
   return (
-    <li className={`text-pretty ${toneLooks.quiet}`}>
+    <li className="text-pretty">
       <span aria-hidden="true">= </span>
       <span className="sr-only">Equal to the reference{spokenWhere}: </span>
       {listText(values.map(({ label }) => label))}
@@ -392,18 +405,18 @@ function RecomputeCard({
           </span>
           <ExtraText extra={extra} className="text-right" />
         </div>
+        {hasValueLines || largestExtra > 0 ? (
+          <Meter
+            share={shareOfLargest(Math.max(0, extra ?? 0), largestExtra)}
+            fill={style.color}
+            showsAnyValue
+            className={barLook}
+          />
+        ) : null}
         {hasValueLines ? (
-          <>
-            <Meter
-              share={shareOfLargest(Math.max(0, extra ?? 0), largestExtra)}
-              fill={style.color}
-              showsAnyValue
-              className={barLook}
-            />
-            <TotalLine row={row} change={total} isMultiScale={isMultiScale} />
-          </>
+          <TotalLine row={row} change={total} isMultiScale={isMultiScale} />
         ) : (
-          <QuietTotalLine row={row} isMultiScale={isMultiScale} />
+          <EqualTotalLine row={row} isMultiScale={isMultiScale} />
         )}
         {lostScales.length === 0 ? null : (
           <LostKey color={style.color}>
@@ -431,12 +444,9 @@ function RecomputeCard({
   )
 }
 
-function LegendNumber({ children }: { children: string }) {
-  return <span className="font-bold text-ink">{children}</span>
-}
-
 type RecomputesLegendProps = {
   barScale: number | null
+  largestExtra: number
   hasCounts: boolean
   hasValueBars: boolean
   hasLostRun: boolean
@@ -444,31 +454,37 @@ type RecomputesLegendProps = {
 
 function RecomputesLegend({
   barScale,
+  largestExtra,
   hasCounts,
   hasValueBars,
   hasLostRun,
 }: RecomputesLegendProps) {
+  const largestText = largestExtraText(largestExtra)
   return (
     <Legend>
-      <LegendItem mark={<LegendNumber>+n</LegendNumber>}>
-        extra recomputes per board event
+      {hasCounts ? <LegendItem mark="a / b">recomputes / reference</LegendItem> : null}
+      <LegendItem mark={<LegendSample>+n</LegendSample>}>
+        <ReadAs text="extra recomputes per board event: recomputes minus the reference count, summed and divided by the board events delivered">
+          {hasCounts ? 'Σ(a − b)' : 'Σ(recomputes − reference)'} ÷ board events
+        </ReadAs>
       </LegendItem>
-      {hasCounts ? <LegendItem mark="a / b">recomputes / reference count</LegendItem> : null}
-      <LegendItem mark={<LegendNumber>×n</LegendNumber>}>
-        {hasCounts ? 'a ÷ b' : 'recomputes ÷ reference'}
+      {largestExtra > 0 ? (
+        <LegendItem mark={<LegendMeter share={0.5} />}>
+          <ReadAs
+            text={`card bar: extra recomputes per board event divided by the largest, ${largestText}`}
+          >
+            +n ÷ {largestText}
+          </ReadAs>
+        </LegendItem>
+      ) : null}
+      <LegendItem mark={<LegendSample>×n</LegendSample>}>
+        <ReadAs text="change: recomputes divided by the reference count">
+          {hasCounts ? 'a ÷ b' : 'recomputes ÷ reference'}
+        </ReadAs>
       </LegendItem>
       {hasValueBars ? (
-        <LegendItem
-          mark={
-            <ReferenceMeter
-              share={0.75}
-              referenceShare={0.5}
-              fill="var(--color-ink-muted)"
-              className="h-2 w-8 forced-color-adjust-none"
-            />
-          }
-        >
-          recomputes{barScale === null ? '' : ` at scale ${barScale}`}, tick at reference count
+        <LegendItem mark={<LegendReferenceMeter />}>
+          recomputes{barScale === null ? '' : ` at scale ${barScale}`}, tick at reference
         </LegendItem>
       ) : null}
       <LegendItem mark="=">no extra recompute</LegendItem>
@@ -500,35 +516,66 @@ function RecomputesHowToRead({ isMultiScale, noChangeText, notes }: RecomputesHo
         {isMultiScale
           ? ' the extra recomputes of the library’s runs at every scale, divided by the board events those runs delivered, so a run that lost events weighs less.'
           : ' the extra recomputes of the library’s run, divided by the board events it delivered.'}{' '}
-        Its bar shares one scale, the largest figure of any library in this scenario, so a bar keeps
-        its length when you hide a library.
+        Its bar is <Unbroken>+n ÷ the largest +n</Unbroken>, hidden libraries included; an empty bar
+        means no extra recompute.
       </p>
       <p>
-        Under the bar is the change, recomputes ÷ reference. = means no extra recompute and stays
-        muted; a ratio is extra work, and amber means fewer recomputes than the reference. A change
-        under {smallChangeBelow * percent}% of the reference count prints as the difference in
-        recomputes instead, such as +25 recomputes
+        Under the bar is the change,{' '}
+        <ReadAs text="recomputes divided by the reference count">
+          <Unbroken>×n = a ÷ b</Unbroken> (a recomputes, b the reference count)
+        </ReadAs>
+        . <ReadAs text="An equal sign">=</ReadAs> means no extra recompute; fewer recomputes than
+        the reference print in amber. A small change,{' '}
+        <ReadAs text={`under ${smallChangeText} of the reference count,`}>
+          <Unbroken>|a − b| &lt; {smallChangeText} of b,</Unbroken>
+        </ReadAs>{' '}
+        prints as{' '}
+        <ReadAs text="the difference in recomputes">
+          <Unbroken>+k = a − b</Unbroken>
+        </ReadAs>
         {isMultiScale
-          ? `, when every change of its row is; in a row with a bigger change, only a change that would read as ${noChangeText} does`
-          : ''}
-        .
-        {isMultiScale
-          ? ` A change that prints the same at every scale shows once, followed by the counts, recomputes / reference count, when those repeat too; changes on one side of the reference within ×${steadySpreadBelow} of each other print as a range, such as ×2.70–×2.87 or +20 to +21 recomputes; any other row reads from the first scale to the last.`
-          : ' The counts, recomputes / reference count, follow it.'}{' '}
-        A run that lost events, marked with a hollow square, has a smaller reference count, so its
-        recomputes, its reference count and a difference in recomputes shrink together: compare its
-        ratio or its extra recomputes per board event, not its counts.
+          ? ` when every change of its row is small; in a row with a bigger one, only a change that would read as ${noChangeText} does.`
+          : '.'}{' '}
+        {isMultiScale ? (
+          <>
+            A change that prints the same at every scale shows once, with{' '}
+            <ReadAs text="its counts">
+              <Unbroken>a / b</Unbroken>
+            </ReadAs>{' '}
+            beside it when they repeat too. Changes on one side of the reference print as a range,{' '}
+            <ReadAs
+              text={`from the smallest to the largest, when the largest is less than ${steadySpreadText} the smallest;`}
+            >
+              <Unbroken>×lo–×hi</Unbroken> or <Unbroken>+lo to +hi</Unbroken>, when{' '}
+              <Unbroken>hi ÷ lo &lt; {steadySpreadText};</Unbroken>
+            </ReadAs>{' '}
+            any other row reads from the first scale to the last.
+          </>
+        ) : (
+          <>
+            The counts,{' '}
+            <ReadAs text="recomputes and reference count,">
+              <Unbroken>a / b,</Unbroken>
+            </ReadAs>{' '}
+            follow it.
+          </>
+        )}{' '}
+        A run that lost events, marked with a hollow square, has a smaller reference count, so{' '}
+        <ReadAs text="its recomputes, its reference count and their difference">
+          a, b and <Unbroken>a − b</Unbroken>
+        </ReadAs>{' '}
+        shrink together: compare its ratio or its extra recomputes per board event, not its counts.
       </p>
       <p>
         Each card then lists the library’s derived values that differ from the reference, the one
         with the most extra recomputes first. A value’s bar is its recomputes per board event
         {isMultiScale ? ' in the run at the first scale' : ''}, with a tick at its reference count
-        per board event, so the part past the tick is the extra work, and a run that lost events
-        draws as long as one that delivered every event. Every value bar shares one scale, the
-        largest figure of any library in this scenario; a value above its reference always reaches
-        at least one block past the tick. The last figure is the value’s own extra recomputes per
-        board event; these add up to the card’s figure, give or take rounding. The values that match
-        the reference share one muted line after =.
+        per board event: gray up to the tick and in the library’s color past it, where the extra
+        work is, and a run that lost events draws as long as one that delivered every event. Every
+        value bar shares one scale, the largest figure of any library in this scenario; a value
+        above its reference always reaches at least one block past the tick. The last figure is the
+        value’s own extra recomputes per board event; these add up to the card’s figure, give or
+        take rounding. The values that match the reference share one muted line after =.
       </p>
       {hasGuardNote(notes) ? (
         <p>
@@ -623,6 +670,7 @@ export function RecomputesPerBoardEvent({
     <>
       <RecomputesLegend
         barScale={scales.length > 1 ? (scales[0] ?? null) : null}
+        largestExtra={largestExtra}
         hasCounts={hasCounts}
         hasValueBars={hasValueBars}
         hasLostRun={!isLostInEveryRun && rows.some((row) => lostScalesOf(row).length > 0)}

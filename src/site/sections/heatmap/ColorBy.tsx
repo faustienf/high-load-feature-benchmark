@@ -12,10 +12,27 @@ type ColorByProps = {
   onToggle: (factor: CurrentFactor) => void
 }
 
+function OnCount({ count }: { count: number }) {
+  const isEveryFactorOn = count === shownFactors.length
+  return (
+    <>
+      <span
+        className={`ml-1.5 inline-grid min-w-4 place-items-center px-1 tabular-nums ${isEveryFactorOn ? 'bg-surface-raised text-ink-muted' : 'bg-select font-bold text-select-ink'}`}
+      >
+        {count}
+      </span>
+      <span className="sr-only"> of {shownFactors.length} factors on</span>
+    </>
+  )
+}
+
 export function ColorBy({ factors, onToggle }: ColorByProps) {
   return (
     <fieldset id={colorById} className="max-w-full min-w-0">
-      <legend className="mb-1 text-xs text-ink-muted">Color by</legend>
+      <legend className="mb-1 text-xs text-ink-muted">
+        Color by
+        <OnCount count={factors.length} />
+      </legend>
       <ScrollLane className="-mx-1 sm:overflow-visible sm:[mask-image:none]">
         <div className="flex w-max gap-2 p-1 sm:w-auto sm:flex-wrap">
           {shownFactors.map((factor) => {

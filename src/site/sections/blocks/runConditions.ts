@@ -1,3 +1,4 @@
+import { getAppSize } from '../../../core/appLoad.ts'
 import type { AppSize } from '../../../core/appLoad.ts'
 import type { RunSummary } from '../../../results/passTypes.ts'
 import { capitalized } from '../../format/caseText.ts'
@@ -68,18 +69,10 @@ function oneScaleConditions(shown: ScaleColumns, nameOf: NameOf) {
 function isSameApp(first: AppSize, second: AppSize) {
   return (
     first.features === second.features &&
+    first.components === second.components &&
     first.subscriptions === second.subscriptions &&
     first.sideEffects === second.sideEffects
   )
-}
-
-function scaledApp(app: AppSize, fromScale: number, toScale: number): AppSize {
-  return {
-    ...app,
-    features: (app.features * toScale) / fromScale,
-    subscriptions: (app.subscriptions * toScale) / fromScale,
-    sideEffects: (app.sideEffects * toScale) / fromScale,
-  }
 }
 
 function sharedAppOf(columns: readonly DetailsColumn[]) {
@@ -108,27 +101,22 @@ function buildSentences(shown: readonly ScaleColumns[], nameOf: NameOf) {
   })
 }
 
-function loadSentences(shown: readonly ScaleColumns[], nameOf: NameOf) {
+function growsByScaleSteps(shown: readonly ScaleColumns[]) {
+  return shown.every(({ scale, columns }) => {
+    const app = sharedAppOf(columns)
+    return app !== null && isSameApp(app, getAppSize(scale))
+  })
+}
+
+function firstLoadSentences(shown: readonly ScaleColumns[]) {
   const [first] = shown
-  const base = first === undefined ? null : sharedAppOf(first.columns)
+  return first === undefined || first.scale === 1
+    ? []
+    : [`Scale ${first.scale} puts ${appLoadText(getAppSize(first.scale))}.`]
+}
+
+function loadSentences(shown: readonly ScaleColumns[], nameOf: NameOf) {
   const shared = shown.map(({ scale, columns }) => ({ scale, app: sharedAppOf(columns) }))
-  const last = shared.at(-1)
-  const lastApp = last?.app ?? null
-  if (
-    first !== undefined &&
-    base !== null &&
-    last !== undefined &&
-    lastApp !== null &&
-    shared.every(
-      ({ scale, app }) => app !== null && isSameApp(app, scaledApp(base, first.scale, scale)),
-    )
-  ) {
-    if (first.scale === 1) return [`Each app scale adds ${appLoadText(base)}.`]
-    const perScale = listText(loadNumbers(scaledApp(base, first.scale, 1)))
-    return [
-      `Scale ${first.scale} puts ${appLoadText(base)}; each further scale adds ${perScale}, up to ${listText(loadNumbers(lastApp))} at scale ${last.scale}.`,
-    ]
-  }
   const agreed = shared.flatMap(({ scale, app }) => (app === null ? [] : [{ scale, app }]))
   const sentences: string[] = []
   const [firstAgreed, ...laterAgreed] = agreed
@@ -171,16 +159,28 @@ function noteSentences(shown: readonly ScaleColumns[], nameOf: NameOf, scales: r
   })
 }
 
+export type Conditions = {
+  sentences: string[]
+  hasScaleStep: boolean
+  notes: string[]
+}
+
 export function conditionsAcrossScales(
   shown: readonly ScaleColumns[],
   nameOf: NameOf,
   scales: readonly number[],
-): string[] {
+): Conditions {
   const [onlyScale] = shown
-  if (shown.length === 1 && onlyScale !== undefined) return oneScaleConditions(onlyScale, nameOf)
-  return [
-    ...buildSentences(shown, nameOf),
-    ...loadSentences(shown, nameOf),
-    ...noteSentences(shown, nameOf, scales),
-  ]
+  if (shown.length === 1 && onlyScale !== undefined) {
+    return { sentences: oneScaleConditions(onlyScale, nameOf), hasScaleStep: false, notes: [] }
+  }
+  const hasScaleStep = growsByScaleSteps(shown)
+  return {
+    sentences: [
+      ...buildSentences(shown, nameOf),
+      ...(hasScaleStep ? firstLoadSentences(shown) : loadSentences(shown, nameOf)),
+    ],
+    hasScaleStep,
+    notes: noteSentences(shown, nameOf, scales),
+  }
 }

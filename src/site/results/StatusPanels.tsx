@@ -6,7 +6,7 @@ export function LoadingPanel({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="rounded-sm border border-dashed border-line-strong px-4 py-10 text-center text-sm text-ink-muted"
+      className="rounded-xs border border-dashed border-line-strong px-4 py-10 text-center text-sm text-ink-muted"
     >
       {label}…
     </div>
@@ -37,7 +37,7 @@ export function ErrorPanel({ title, message, onRetry, action }: ErrorPanelProps)
   return (
     <div
       role="alert"
-      className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3 rounded-sm border border-line-strong p-3 sm:p-4"
+      className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3 rounded-xs border border-line-strong p-3 sm:p-4"
     >
       <p className="font-bold text-bad">{title}</p>
       <p className="text-sm break-words text-ink-muted">{message}</p>

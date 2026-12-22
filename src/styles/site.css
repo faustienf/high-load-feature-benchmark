@@ -51,6 +51,21 @@
   );
 }
 
+@utility dot-width {
+  width: 100%;
+  width: calc(round(down, 100% + 0.0625rem, 0.25rem) - 0.0625rem);
+}
+
+@utility dot-grid {
+  mask-image: radial-gradient(
+    circle at 0.09375rem 0.15625rem,
+    black 0.078125rem,
+    transparent 0.10625rem
+  );
+  mask-size: 0.25rem 0.25rem;
+  mask-position: left bottom;
+}
+
 @utility meter-flush {
   position: absolute;
   inset-block: 0;

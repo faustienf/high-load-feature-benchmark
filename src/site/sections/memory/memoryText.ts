@@ -1,7 +1,6 @@
 import type { CellStats } from '../../../analysis/cellStats.ts'
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { listText } from '../../format/listText.ts'
-import { countText } from '../../format/numberText.ts'
 import type { NameOf, ShownValue } from '../blocks/blockText.ts'
 import { namedScalesText, noFigure, noReading, scaleRunText } from '../blocks/blockText.ts'
 import { usersText } from '../userScaling/userCountText.ts'
@@ -14,13 +13,7 @@ import type {
   MemoryFormat,
   UnitFormat,
 } from './memoryCosts.ts'
-import {
-  growthElsewhereOf,
-  memoryFormatOf,
-  minusSign,
-  scaleStepAdds,
-  signedNumberText,
-} from './memoryCosts.ts'
+import { growthElsewhereOf, memoryFormatOf, minusSign, signedNumberText } from './memoryCosts.ts'
 
 export type FigureShown = ShownValue & {
   isNegative: boolean
@@ -88,7 +81,7 @@ export function cpuText(cpu: number) {
 }
 
 export function memoryConditionsText({ cpu, userCount }: MemoryConditions) {
-  return `${usersText(userCount)} on the board at ${cpuText(cpu)}. Each app scale adds ${countText(scaleStepAdds.components)} hidden components with ${countText(scaleStepAdds.subscriptions)} subscriptions to ${countText(scaleStepAdds.features)} features, and ${countText(scaleStepAdds.sideEffects)} side effects. No Score factor reads the heap.`
+  return `${usersText(userCount)} on the board at ${cpuText(cpu)}. No Score factor reads the heap.`
 }
 
 function cellsOf(grid: StatsByScale, technologies?: readonly string[]) {

@@ -8,6 +8,7 @@ import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
+import { Measured, ReadAs, Subscript } from '../../ui/FormulaText.tsx'
 import { Meter } from '../../ui/Meter.tsx'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
@@ -16,7 +17,14 @@ import { ArrowLine } from '../blocks/ArrowLine.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { barLook, missingLook, noteLook } from '../blocks/blockLooks.ts'
 import { noFigure, noReadingText } from '../blocks/blockText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import {
+  cardsOnlyLook,
+  Legend,
+  LegendItem,
+  LegendMeter,
+  LegendSample,
+  tableOnlyLook,
+} from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
 import { ShareBar } from '../blocks/ShareBar.tsx'
@@ -35,6 +43,7 @@ import {
   growthShare,
   isEventTimeMeasured,
   largestEventMsOf,
+  largestEventTimeText,
   usersRatioOf,
   usersTimesText,
 } from './eventTimeByUsers.ts'
@@ -137,28 +146,46 @@ type EventLegendProps = {
   rows: readonly EventRow[]
   userCounts: readonly number[]
   usersRatio: number | null
+  largestTimeText: string | null
 }
 
-function EventLegend({ rows, userCounts, usersRatio }: EventLegendProps) {
+function EventLegend({ rows, userCounts, usersRatio, largestTimeText }: EventLegendProps) {
   const first = userCounts[0]
   const last = userCounts.at(-1)
   return (
     <Legend>
-      {first === undefined || last === undefined ? null : (
-        <LegendItem>
-          growth: time at {countText(last)} ÷ time at {usersText(first)}
-        </LegendItem>
-      )}
-      {usersRatio === null ? null : (
-        <LegendItem>
-          growth bars: 0 to {fixedRatioText(usersRatio)}, as fast as the users
-        </LegendItem>
+      {first === undefined || last === undefined || usersRatio === null ? null : (
+        <>
+          <LegendItem mark={<LegendSample>×n</LegendSample>}>
+            <ReadAs
+              text={`growth: event time at ${usersText(last)} divided by event time at ${usersText(first)}`}
+            >
+              <Measured>t</Measured>
+              <Subscript>{countText(last)}</Subscript> ÷ <Measured>t</Measured>
+              <Subscript>{countText(first)}</Subscript>
+            </ReadAs>
+          </LegendItem>
+          <LegendItem mark={<LegendMeter share={0.25} />}>
+            <ReadAs
+              text={`growth bar: growth divided by ${fixedRatioText(usersRatio)}, the growth of the users from ${countText(first)} to ${usersText(last)}`}
+            >
+              ×n ÷ {fixedRatioText(usersRatio)} ({userSpanText(userCounts)})
+            </ReadAs>
+          </LegendItem>
+        </>
       )}
       {rows.some((row) => growsFasterThanUsers(row.growth, usersRatio)) ? (
         <LegendItem mark={<span className={fasterLook}>×</span>}>{fasterThanUsersText}</LegendItem>
       ) : null}
+      {largestTimeText === null ? null : (
+        <LegendItem className={tableOnlyLook} mark={<LegendMeter share={0.5} />}>
+          <ReadAs text={`time bar: event time divided by the largest, ${largestTimeText}`}>
+            ms ÷ {largestTimeText}
+          </ReadAs>
+        </LegendItem>
+      )}
       <LegendItem className={cardsOnlyLook}>ms at {userSpanText(userCounts)}</LegendItem>
-      <LegendItem>ms · lower is better ↓</LegendItem>
+      <LegendItem>lower is better ↓</LegendItem>
     </Legend>
   )
 }
@@ -188,8 +215,7 @@ function EventHowToRead({ userCounts, usersRatio, keyMetricsUserCount }: EventHo
       </p>
       <p>
         Growth divides a library’s time at <Unbroken>{usersText(last)}</Unbroken> by its time at{' '}
-        {countText(first)}, a ratio of medians like the growth views of{' '}
-        {resultsSections.keyMetrics.title}, so it needs a reading at both ends.
+        {countText(first)}, a ratio of medians, so it needs a reading at both ends.
         {ratioText === null || timesText === null ? null : (
           <>
             {' '}
@@ -202,9 +228,6 @@ function EventHowToRead({ userCounts, usersRatio, keyMetricsUserCount }: EventHo
         library; the times are the other columns.
       </p>
       <p>
-        In the table every ms bar shares one linear axis, from 0 to the largest median of any
-        library at any user count, so bars grow from left to right as the users do and compare down
-        a column.{' '}
         {ratioText === null ? (
           'On'
         ) : (
@@ -270,7 +293,12 @@ export function EventTimeByUsers({
     <ResultsBlock title={<FactorTerm factor="eventTime" />} lead={lead}>
       {rows.length === 0 ? null : (
         <>
-          <EventLegend rows={rows} userCounts={userCounts} usersRatio={usersRatio} />
+          <EventLegend
+            rows={rows}
+            userCounts={userCounts}
+            usersRatio={usersRatio}
+            largestTimeText={largestEventTimeText(sweep, columns)}
+          />
           <ScaleTable
             caption={caption}
             scales={userCounts}

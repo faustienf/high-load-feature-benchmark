@@ -1,9 +1,8 @@
 const variants = {
   outline:
-    'bracket-frame fill-inset text-ink hover:bg-surface-raised hover:[--bracket-color:var(--color-ink)]',
+    'control-frame fill-inset text-ink hover:bg-surface-raised hover:[--frame-color:var(--color-ink-muted)]',
   quiet: 'text-ink-muted hover:bg-surface-raised hover:text-ink',
-  solid:
-    'bracket-frame fill-inset bg-select font-bold text-select-ink [--bracket-color:var(--color-ink)] hover:bg-select/70',
+  solid: 'fill-inset bg-accent font-bold text-canvas hover:bg-accent/90',
 } as const
 
 const sizes = {

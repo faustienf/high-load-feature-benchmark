@@ -1,3 +1,4 @@
+import { inLibraryOrder } from '../data/libraryOrder.ts'
 import { scalesOf } from '../../analysis/scales.ts'
 import { wholeSecondsOf } from '../../core/scenario.ts'
 import type { Pass, ScenarioResults } from '../../results/passTypes.ts'
@@ -55,7 +56,9 @@ export function datasetFactsOf(pass: Pass): DatasetFacts {
   return {
     runs,
     failedRuns,
-    technologies: Object.keys(pass.libraries).filter((technology) => technologies.has(technology)),
+    technologies: inLibraryOrder(Object.keys(pass.libraries)).filter((technology) =>
+      technologies.has(technology),
+    ),
     scenarios: pass.scenarios.map(scenarioText),
     saved: savedRangeText(pass.scenarios),
     build: buildText(pass),

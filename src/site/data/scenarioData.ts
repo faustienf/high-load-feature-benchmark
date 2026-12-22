@@ -4,6 +4,7 @@ import type { Scoreboard } from '../../analysis/scoreboard.ts'
 import { isDefaultFactorSet, scoringRules } from '../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../analysis/scoringRules.ts'
 import type { PassScenario, ResultsByScale, ScenarioResults } from '../../results/passTypes.ts'
+import { inLibraryOrder } from './libraryOrder.ts'
 import type { PassHeader, ScenarioEntry } from './publishedData.ts'
 
 export type ScenarioData = {
@@ -18,7 +19,7 @@ export type ScenarioData = {
 }
 
 export function technologiesOfHeader(header: PassHeader): readonly string[] {
-  return Object.keys(header.libraries)
+  return inLibraryOrder(Object.keys(header.libraries))
 }
 
 export function analyzeScenario(

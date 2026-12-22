@@ -4,6 +4,7 @@ import {
   collectPageProblems,
   openDisclosures,
   openSite,
+  readDrawnCharts,
   scrollThrough,
   waitUntilSettled,
 } from './sitePage.ts'
@@ -40,22 +41,11 @@ function readStoredHidden(page: Page) {
   return page.evaluate((key) => localStorage.getItem(key), hiddenKey)
 }
 
-function chartDatasets() {
-  return [...(window.__benchCharts?.values() ?? [])].map((entry) => ({
-    id: entry.id,
-    datasetIds: [...entry.datasetIds],
-  }))
-}
-
-function chartCount() {
-  return window.__benchCharts?.size ?? 0
-}
-
 async function chartedTechnologies(page: Page) {
   const charted = new Set<string>()
   await scrollThrough(page, async () => {
-    for (const chart of await page.evaluate(chartDatasets)) {
-      for (const technology of chart.datasetIds) charted.add(technology)
+    for (const chart of await page.evaluate(readDrawnCharts)) {
+      for (const technology of chart.technologies) charted.add(technology)
     }
   })
   return charted
@@ -72,10 +62,10 @@ async function expectInEveryPart(page: Page, parts: readonly string[], technolog
 async function expectGoneFromResults(page: Page, hidden: string, shown: readonly string[]) {
   let chartsSeen = 0
   await scrollThrough(page, async () => {
-    for (const chart of await page.evaluate(chartDatasets)) {
+    for (const chart of await page.evaluate(readDrawnCharts)) {
       chartsSeen += 1
-      expect(chart.datasetIds, chart.id).not.toContain(hidden)
-      expect(chart.datasetIds.length, chart.id).toBeGreaterThan(0)
+      expect(chart.technologies, chart.id).not.toContain(hidden)
+      expect(chart.technologies.length, chart.id).toBeGreaterThan(0)
     }
     await expect(page.locator(`main [data-tech="${hidden}"]`)).toHaveCount(0)
   })
@@ -151,7 +141,7 @@ test('with no library shown, both pages offer Show all', async ({ page }) => {
   await sheet.getByRole('button', { name: 'None', exact: true }).click()
   await sheet.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByText('No libraries shown', { exact: true })).toBeVisible()
-  await expect.poll(() => page.evaluate(chartCount)).toBe(0)
+  await expect(page.locator('[data-chart-id]')).toHaveCount(0)
 
   await page.goto('/methodology/')
   await waitUntilSettled(page)

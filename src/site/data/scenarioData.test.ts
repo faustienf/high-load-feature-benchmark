@@ -6,6 +6,7 @@ import type { Scoreboard } from '../../analysis/scoreboard.ts'
 import { scoringRules } from '../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../analysis/scoringRules.ts'
 import { loadPass } from '../../results/loadPass.ts'
+import { inLibraryOrder } from './libraryOrder.ts'
 import { publishPasses } from './publishPasses.ts'
 import { analyzeScenario, scoreboardFor } from './scenarioData.ts'
 
@@ -21,12 +22,17 @@ function firstScenario() {
 }
 
 function scaleScores(board: Scoreboard) {
-  return board.rows.map((row) => scaleScoresOf(row).map((score) => score?.value.toFixed(2) ?? null))
+  return Object.fromEntries(
+    board.rows.map((row) => [
+      row.technology,
+      scaleScoresOf(row).map((score) => score?.value.toFixed(2) ?? null),
+    ]),
+  )
 }
 
-test('analyzes a scenario over every technology of the pass, in pass order', () => {
+test('analyzes a scenario over every technology of the pass, in the library order', () => {
   const { pass, data } = firstScenario()
-  const technologies = Object.keys(pass.libraries)
+  const technologies = inLibraryOrder(Object.keys(pass.libraries))
   expect(data.technologies).toEqual(technologies)
   expect(data.scales).toEqual([1, 2, 3, 4])
   expect(data.scoreboard.rows.map((row) => row.technology)).toEqual(technologies)
@@ -42,16 +48,16 @@ test('scores only the chosen factors for any other selection', () => {
   const { data } = firstScenario()
   const board = scoreboardFor(data, ['mountTime'])
   expect(board).not.toBe(data.scoreboard)
-  expect(scaleScores(data.scoreboard).slice(4)).toEqual([
-    ['1.59', '1.66', '1.34', '1.60'],
-    ['1.31', '0.73', '0.23', '0.57'],
-    ['3.20', '3.65', '3.67', '3.79'],
-  ])
-  expect(scaleScores(board).slice(4)).toEqual([
-    ['0.00', '0.00', '0.00', '0.00'],
-    ['0.00', '0.02', '0.14', '0.00'],
-    ['3.20', '3.65', '3.67', '3.79'],
-  ])
+  expect(scaleScores(data.scoreboard)).toMatchObject({
+    zustand: ['1.59', '1.66', '1.34', '1.60'],
+    xstate: ['1.31', '0.73', '0.23', '0.57'],
+    'tanstack-query': ['3.20', '3.65', '3.67', '3.79'],
+  })
+  expect(scaleScores(board)).toMatchObject({
+    zustand: ['0.00', '0.00', '0.00', '0.00'],
+    xstate: ['0.00', '0.02', '0.14', '0.00'],
+    'tanstack-query': ['3.20', '3.65', '3.67', '3.79'],
+  })
 })
 
 test('builds every Score over all libraries of the pass, so the library filter cannot move one', () => {
@@ -63,5 +69,5 @@ test('builds every Score over all libraries of the pass, so the library filter c
     buildScoreboard(data.results, data.scenario, factors, data.technologies, scoringRules),
   )
   const shownOnly = buildScoreboard(data.results, data.scenario, factors, shown, scoringRules)
-  expect(scaleScores(shownOnly)[0]).not.toEqual(scaleScores(board)[0])
+  expect(scaleScores(shownOnly).reatom).not.toEqual(scaleScores(board).reatom)
 })

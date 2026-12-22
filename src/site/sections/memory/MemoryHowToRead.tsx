@@ -1,6 +1,7 @@
 import { heapTolerance } from '../../../analysis/cellStats.ts'
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { countText } from '../../format/numberText.ts'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
@@ -99,11 +100,19 @@ function StepsParagraph() {
   return (
     <p>
       Steps divide what each scale step added by the same {componentsPerScaleStepText} components,
-      so they read like the figure. A step is off the line when it misses the line’s own step by
-      more than <Unbroken>{toleranceMbText} MB</Unbroken>, more than {tolerancePercentText} of that
-      step and more than the runs at its two scales spread together; the library then gets the
-      verdict uneven growth under its steps, its off steps print in bold and color, and its figure
-      averages unequal steps. Otherwise the steps print muted, as their range.
+      so they read like the figure. A step is off the line when{' '}
+      <ReadAs
+        text={`what it added in MB misses the line’s MB per scale times the scales between by more than the largest of ${toleranceMbText} MB, ${tolerancePercentText} of that product and the spread,`}
+      >
+        <Unbroken>|ΔMB − slope × Δscale|</Unbroken>{' '}
+        <Unbroken>&gt; max({toleranceMbText} MB,</Unbroken>{' '}
+        <Unbroken>{tolerancePercentText} of |slope × Δscale|,</Unbroken>{' '}
+        <Unbroken>spread),</Unbroken>
+      </ReadAs>{' '}
+      where slope is the line’s MB per scale and spread adds up <Unbroken>max − min</Unbroken> of
+      the kept readings at its two scales. The library then gets the verdict uneven growth under its
+      steps, its off steps print in bold and color, and its figure averages unequal steps. Otherwise
+      the steps print muted, as their range.
     </p>
   )
 }

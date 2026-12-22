@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { Judgement, Reading } from '../../../analysis/scoreboard.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { SeverityChip } from '../../palette/SeverityChip.tsx'
@@ -7,8 +8,9 @@ import type { AmountFormat } from '../../sections/heatmap/factorAmounts.ts'
 import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 import { isLimit, judgedUnitOf, limitLabelOf } from '../../sections/heatmap/factorScales.ts'
 import { capitalized } from '../../format/caseText.ts'
+import { Op } from '../prose.tsx'
 import { blockCellsMask } from './diagramLooks.ts'
-import { domainOf, litCellsClip, shareOf, trackGradient } from './severityScale.ts'
+import { domainOf, litCellsClip, severityBands, shareOf } from './severityScale.ts'
 
 function useOf(factor: CurrentFactor, judgement: Judgement): ScaleUse {
   return {
@@ -25,46 +27,62 @@ function labelOf(factor: CurrentFactor, judgement: Judgement, cpuSlowdown: numbe
 type GaugeProps = {
   factor: CurrentFactor
   judgement: Judgement
+  value: number
   isCounted: boolean
   cpuSlowdown: number
-  formatLimit?: AmountFormat
+  formatValue: AmountFormat
+  showsRatioWorking: boolean
 }
 
-function gaugeFormat(use: ScaleUse, judgement: Judgement, formatLimit: AmountFormat | undefined) {
-  if (formatLimit !== undefined && isLimit(judgement)) return formatLimit
+function gaugeFormat(use: ScaleUse, judgement: Judgement, formatValue: AmountFormat) {
+  if (isLimit(judgement)) return formatValue
   return amountFormatter(use.unit, [judgement.judgedValue])
 }
 
-function Gauge({ factor, judgement, isCounted, cpuSlowdown, formatLimit }: GaugeProps) {
+type RatioWorkingProps = { value: number; best: number; formatValue: AmountFormat }
+
+function RatioWorking({ value, best, formatValue }: RatioWorkingProps) {
+  return (
+    <span className="whitespace-nowrap">
+      <Op>=</Op> {formatValue(value)} <Op>÷</Op> {formatValue(best)}
+    </span>
+  )
+}
+
+function Gauge({
+  factor,
+  judgement,
+  value,
+  isCounted,
+  cpuSlowdown,
+  formatValue,
+  showsRatioWorking,
+}: GaugeProps) {
   const use = useOf(factor, judgement)
-  const format = gaugeFormat(use, judgement, formatLimit)
+  const format = gaugeFormat(use, judgement, formatValue)
   const share = shareOf(domainOf(use), judgement.judgedValue)
   return (
     <li className={`space-y-1 ${isCounted ? '' : 'text-ink-muted'}`}>
       <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-        <span className="inline-flex items-center gap-1.5">
-          <span className={isCounted ? 'font-bold' : ''}>
-            {labelOf(factor, judgement, cpuSlowdown)}
-          </span>
-          {isCounted ? (
-            <span className="bg-select px-1 text-[0.6875rem] leading-4 font-bold text-select-ink">
-              counts
-            </span>
-          ) : null}
+        <span className={isCounted ? 'font-bold' : ''}>
+          {labelOf(factor, judgement, cpuSlowdown)}
         </span>
-        <span className="ml-auto inline-flex items-center gap-1.5">
+        <span className="ml-auto inline-flex flex-wrap items-center justify-end gap-x-1.5">
           {format(judgement.judgedValue)}
+          {judgement.baseline === null || !showsRatioWorking ? null : (
+            <RatioWorking value={value} best={judgement.baseline.value} formatValue={formatValue} />
+          )}
           <span aria-hidden="true">→</span>
           <span className="sr-only">gives severity</span>
           <SeverityChip size="small" printed={exactSeverity(judgement.severity)} />
         </span>
       </p>
-      <div aria-hidden="true" className="relative h-2.5">
+      <div aria-hidden="true" className="relative h-2.5 bg-canvas forced-color-adjust-none">
         <span className="absolute inset-0 bg-line" style={{ maskImage: blockCellsMask }} />
         <span
           className="absolute inset-0"
           style={{
-            backgroundImage: trackGradient(use),
+            backgroundImage: severityBands(use),
             maskImage: blockCellsMask,
             clipPath: litCellsClip(share),
           }}
@@ -78,31 +96,66 @@ function Gauge({ factor, judgement, isCounted, cpuSlowdown, formatLimit }: Gauge
   )
 }
 
+function judgementName(judgement: Judgement) {
+  return isLimit(judgement) ? 'limit' : 'vs best'
+}
+
+function MilderLine({ reading }: { reading: Reading }) {
+  const { counted, judgements } = reading
+  if (counted === null || judgements.length < 2) return null
+  const name = judgementName(counted)
+  return (
+    <p className="text-sm leading-7">
+      <span aria-hidden="true">
+        min(
+        {judgements.map((judgement, index) => (
+          <Fragment key={judgementName(judgement)}>
+            {index === 0 ? null : ', '}
+            <SeverityChip size="small" printed={exactSeverity(judgement.severity)} />
+          </Fragment>
+        ))}
+        ) <Op>=</Op> <SeverityChip size="small" printed={exactSeverity(counted.severity)} />:{' '}
+        <span className="font-bold whitespace-nowrap">{name}</span>
+      </span>
+      <span className="sr-only">
+        The milder judgment counts: {name}, severity {exactSeverity(counted.severity)}.
+      </span>
+    </p>
+  )
+}
+
 type JudgementGaugesProps = {
   factor: CurrentFactor
   reading: Reading
   cpuSlowdown: number
-  formatLimit?: AmountFormat
+  formatValue: AmountFormat
+  showsRatioWorking?: boolean
 }
 
 export function JudgementGauges({
   factor,
   reading,
   cpuSlowdown,
-  formatLimit,
+  formatValue,
+  showsRatioWorking = false,
 }: JudgementGaugesProps) {
   return (
-    <ul className="space-y-2.5">
-      {reading.judgements.map((judgement) => (
-        <Gauge
-          key={isLimit(judgement) ? 'limit' : 'versusBest'}
-          factor={factor}
-          judgement={judgement}
-          isCounted={judgement === reading.counted}
-          cpuSlowdown={cpuSlowdown}
-          formatLimit={formatLimit}
-        />
-      ))}
-    </ul>
+    <div className="space-y-2">
+      <ul className="space-y-2.5">
+        {reading.judgements.map((judgement) => (
+          <Gauge
+            key={judgementName(judgement)}
+            factor={factor}
+            judgement={judgement}
+            value={reading.value}
+            isCounted={judgement === reading.counted}
+            cpuSlowdown={cpuSlowdown}
+            formatValue={formatValue}
+            showsRatioWorking={showsRatioWorking}
+          />
+        ))}
+      </ul>
+      <MilderLine reading={reading} />
+    </div>
   )
 }

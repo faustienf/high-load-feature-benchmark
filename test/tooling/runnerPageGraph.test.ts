@@ -142,13 +142,38 @@ describe('E-CHUNK from a synthetic build manifest', () => {
   })
 })
 
+describe('the site chart code on the runner page', () => {
+  const chart = `${root}/src/site/charts/DotChart.tsx`
+
+  function problemsWith(runnerImports: Pick<BuiltChunk, 'imports' | 'dynamicImports'>) {
+    return checkRunnerPageGraph({
+      chunks: [
+        chunk('run.js', { facadeModuleId: `${root}/runner/index.html`, ...runnerImports }),
+        chunk('charts.js', { moduleIds: [chart] }),
+      ],
+      packagesById: new Map(),
+      dependenciesById: new Map(),
+      selected: null,
+      root,
+    }).problems
+  }
+
+  it('fails the page, loaded at once or lazily, and passes a page without it', () => {
+    const problem =
+      'the runner page loads chart code: src/site/charts/DotChart.tsx through charts.js'
+    expect(problemsWith({ imports: ['charts.js'], dynamicImports: [] })).toEqual([problem])
+    expect(problemsWith({ imports: [], dynamicImports: ['charts.js'] })).toEqual([problem])
+    expect(problemsWith({ imports: [], dynamicImports: [] })).toEqual([])
+  })
+})
+
 describe('the technology code the site pages load', () => {
-  function siteManifest(chartModules: readonly string[]): BuiltChunk[] {
+  function siteManifest(sectionModules: readonly string[]): BuiltChunk[] {
     return [
       chunk('index.js', {
         facadeModuleId: `${root}/index.html`,
         imports: ['metas.js'],
-        dynamicImports: ['charts.js'],
+        dynamicImports: ['key-metrics.js'],
         moduleIds: [`${root}/src/site/results/ResultsPage.tsx`],
       }),
       chunk('methodology.js', {
@@ -163,16 +188,16 @@ describe('the technology code the site pages load', () => {
           `${root}/src/kit/tech.ts`,
         ],
       }),
-      chunk('charts.js', {
+      chunk('key-metrics.js', {
         isDynamicEntry: true,
-        moduleIds: [packageModule('chart.js'), ...chartModules],
+        moduleIds: [`${root}/src/site/charts/DotChart.tsx`, ...sectionModules],
       }),
     ]
   }
 
-  function siteGraphWith(chartModules: readonly string[]) {
+  function siteGraphWith(sectionModules: readonly string[]) {
     return checkSiteGraph({
-      chunks: siteManifest(chartModules),
+      chunks: siteManifest(sectionModules),
       packagesById: new Map([['library', ['library-core']]]),
       dependenciesById: new Map([['library', ['library-utils', 'react']]]),
       root,
@@ -194,8 +219,8 @@ describe('the technology code the site pages load', () => {
         `${root}/src/technologies/library/bindings.tsx`,
       ]).problems,
     ).toEqual([
-      'the site loads src/technologies/library/store.ts through charts.js; it may read only meta.ts',
-      'the site loads src/technologies/library/bindings.tsx through charts.js; it may read only meta.ts',
+      'the site loads src/technologies/library/store.ts through key-metrics.js; it may read only meta.ts',
+      'the site loads src/technologies/library/bindings.tsx through key-metrics.js; it may read only meta.ts',
     ])
   })
 
@@ -207,8 +232,8 @@ describe('the technology code the site pages load', () => {
         packageModule('react'),
       ]).problems,
     ).toEqual([
-      'the site loads library-core, a package of technology library, through charts.js',
-      'the site loads library-utils, a package of technology library, through charts.js',
+      'the site loads library-core, a package of technology library, through key-metrics.js',
+      'the site loads library-utils, a package of technology library, through key-metrics.js',
     ])
   })
 })

@@ -21,7 +21,8 @@ import { firstFocusable, isGridKey, stepInGrid } from '../../ui/rovingGrid.ts'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
-import { factorCountText, factorList } from '../heatmap/factorText.ts'
+import { factorCountText } from '../heatmap/factorText.ts'
+import { WorstFactorFormula } from '../heatmap/WorstFactorFormula.tsx'
 import { countText, lostText } from '../../format/numberText.ts'
 import { lostShareOf } from '../heatmap/lostShare.ts'
 import { heatmapSectionId, showColorBy, showInHeatmap } from '../heatmap/heatmapRequest.ts'
@@ -107,11 +108,31 @@ function ScoreCellButton({
   )
 }
 
-function countedText(factors: readonly CurrentFactor[], isDefault: boolean) {
-  const names = factorList(factors)
-  if (isDefault) return names
-  if (factors.length === 1) return `only ${names}, not the default`
-  return `${factorCountText(factors.length)}, not the default: ${names}`
+type ScoreFormulaProps = {
+  factors: readonly CurrentFactor[]
+  isDefault: boolean
+}
+
+function ScoreFormula({ factors, isDefault }: ScoreFormulaProps) {
+  return (
+    <>
+      <span className="block">
+        <MethodLink to="score">Score</MethodLink>
+        <span aria-hidden="true">&nbsp;= Σ(block × seconds) ÷&nbsp;Σ&nbsp;seconds</span>
+        <span className="sr-only"> is the mean of its blocks weighted by their seconds, and </span>
+      </span>
+      <span className="block">
+        <WorstFactorFormula factors={factors} fit="every" />
+        {isDefault ? null : (
+          <>
+            <span aria-hidden="true"> · </span>
+            <span className="sr-only">: </span>
+            {factorCountText(factors.length)}, not the default
+          </>
+        )}
+      </span>
+    </>
+  )
 }
 
 function followColorByLink(event: MouseEvent<HTMLAnchorElement>) {
@@ -134,8 +155,8 @@ function CountedFactors({ factors, onRestore }: CountedFactorsProps) {
 
   return (
     <div className="space-y-2">
-      <p ref={textRef} tabIndex={-1} className="rounded-sm">
-        The <MethodLink to="score">Score</MethodLink> counts {countedText(factors, isDefault)}.
+      <p ref={textRef} tabIndex={-1} className="rounded-xs">
+        <ScoreFormula factors={factors} isDefault={isDefault} />
       </p>
       <p>
         Pick factors with{' '}
@@ -172,8 +193,17 @@ function GlanceKey({ showsLost, showsTimedOut, factors, onRestore }: GlanceKeyPr
           <span>
             <span className="font-bold text-ink">
               %<span className="hidden sm:inline"> lost</span>
-            </span>{' '}
-            events <MethodLink to="delivered-share">not delivered by the deadline</MethodLink>
+            </span>
+            <span className="sm:hidden"> lost</span>{' '}
+            <MethodLink to="delivered-share">
+              <span aria-hidden="true">
+                <span className="whitespace-nowrap">100% −</span>{' '}
+                <span className="whitespace-nowrap">median(delivered ÷ scheduled)</span>
+              </span>
+              <span className="sr-only">
+                events not delivered by the deadline: 100% minus the median delivered share
+              </span>
+            </MethodLink>
           </span>
         ) : null}
         {showsTimedOut ? (
@@ -253,17 +283,17 @@ function cellDomId(idPrefix: string, { technology, scale }: CellAddress) {
   return `${idPrefix}-${technology}-${scale}`
 }
 
-export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl }: SectionProps) {
+export function AtAGlance({ data, visibleTechnologies, palette, cpu }: SectionProps) {
   const idPrefix = useId()
   const [focused, setFocused] = useState<CellAddress | null>(null)
   const [factors, factorSelection] = useScoreFactors()
   const board = scoreboardFor(data, factors)
   const rows = board.rows.filter((row) => visibleTechnologies.includes(row.technology))
-  const lead = '0 is best, 4 is worst. Tap a cell to see why.'
+  const lead = 'Tap a cell to see why.'
 
   if (rows.length === 0) {
     return (
-      <ResultsSection id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+      <ResultsSection id={glance.id} title={glance.title} lead={lead}>
         <EmptyState title="No Score for the libraries shown">
           None of the libraries shown has runs in this scenario.
         </EmptyState>
@@ -302,7 +332,7 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu, cpuControl 
   }
 
   return (
-    <ResultsSection id={glance.id} title={glance.title} lead={lead} actions={cpuControl}>
+    <ResultsSection id={glance.id} title={glance.title} lead={lead}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <table className="-mx-1 w-[calc(100%+0.5rem)] table-fixed border-separate border-spacing-1">
           <caption className="sr-only">

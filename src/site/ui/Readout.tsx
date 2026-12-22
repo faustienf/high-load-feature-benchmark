@@ -15,7 +15,7 @@ export function Readout({ id, lines, label, isLive = true, children }: ReadoutPr
       aria-label={label}
       aria-live={isLive ? 'polite' : 'off'}
       aria-atomic="true"
-      className="rounded-sm border border-line bg-chart-surface px-3 py-2 text-sm leading-6"
+      className="rounded-xs border border-line bg-chart-surface px-3 py-2 text-sm leading-6"
       style={{ minHeight: `calc(${lines} * 1.5rem + 1rem + 2px)` }}
     >
       {children}

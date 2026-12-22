@@ -31,7 +31,6 @@ const sideEffectImport = /^import\s+'/gm
 const fromClause = /\sfrom\s+'/g
 const browserGlobals = /\b(window|document|requestAnimationFrame|MessageChannel|performance)\b/
 const reactPackages = new Set(['react', 'react-dom'])
-const chartPackages = new Set(['chart.js', 'react-chartjs-2'])
 const passTypes = 'src/results/passTypes.ts'
 const techContract = 'src/kit/tech.ts'
 const technologyCatalog = 'src/technologies/catalog.ts'
@@ -312,12 +311,12 @@ describe('import boundaries', () => {
       isReactPackage(edge) ||
       isTypeOnlyPassTypes(edge)
     expect(edgesBreaking('src/runner/', isAllowed)).toEqual([])
-    const chartEdges = modulesUnder('src/runner/')
-      .flatMap(({ edges }) => edges)
-      .filter(
-        ({ target }) => chartPackages.has(target) || isUnder(target, 'src/site/', 'src/analysis/'),
-      )
-    expect(chartEdges.map(describeEdge)).toEqual([])
+    const charts = modulesUnder('src/site/charts/')
+    expect(charts.length).toBeGreaterThan(0)
+    const chartImports = charts.map(({ file }) =>
+      edgeOf('src/runner/RunApp.tsx', file.replace('src/', '../'), 'static', false),
+    )
+    expect(chartImports.filter(isAllowed).map(describeEdge)).toEqual([])
   })
 
   it('lets the runner entry import only the runner page and styles', () => {

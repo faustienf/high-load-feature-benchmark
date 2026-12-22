@@ -11,7 +11,7 @@ const anchors = methodologyAnchors
 
 function RecordPlaceholder({ text }: { text: string }) {
   return (
-    <p className="grid min-h-48 place-items-center rounded-sm border border-dashed border-line-strong text-sm text-ink-muted">
+    <p className="grid min-h-48 place-items-center rounded-xs border border-dashed border-line-strong text-sm text-ink-muted">
       {text}
     </p>
   )

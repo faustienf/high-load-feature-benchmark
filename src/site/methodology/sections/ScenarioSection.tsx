@@ -222,7 +222,8 @@ export function ScenarioSection() {
           <p>
             {secondsText(checkpointDelayMs)} after each filter or sort change the run pauses{' '}
             {checkpointPauseMs} ms, untimed, and compares every view with the expected one: at{' '}
-            {listText(checkpoints.map(secondsOf))} s (the diamonds), plus a final check.
+            {listText(checkpoints.map(secondsOf))} s (the round marks under the ramp), plus a final
+            check.
           </p>
         </Prose>
       </SubSection>

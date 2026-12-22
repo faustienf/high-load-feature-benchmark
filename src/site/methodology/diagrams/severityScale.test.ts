@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { keyboardStep, largeKeyboardStep, sliderSteps, steppedByKey } from './severityScale.ts'
+import { linearScale } from '../../../analysis/severity.ts'
+import {
+  keyboardStep,
+  largeKeyboardStep,
+  severityBands,
+  sliderSteps,
+  steppedByKey,
+} from './severityScale.ts'
 
 const anchorSteps = [200, 400, 600, 800, 900]
 
@@ -22,4 +29,21 @@ it('jumps to the next anchor with Shift', () => {
 it('leaves other keys to the browser', () => {
   expect(steppedByKey(500, 'Home', false, anchorSteps)).toBeNull()
   expect(steppedByKey(500, 'PageUp', true, anchorSteps)).toBeNull()
+})
+
+it('paints each heat stop flat, changing where the severity rounds up', () => {
+  const bands = severityBands({ role: 'limit', scale: linearScale([2, 10, 25, 50, 75]), unit: '%' })
+  const stops = [...bands.matchAll(/--color-heat-mark-(\d)/g)].map((match) => Number(match[1]))
+  const edges = [
+    ...new Set([...bands.matchAll(/round\(nearest, ([\d.]+)%/g)].map((match) => match[1])),
+  ]
+  expect(stops).toEqual([0, 1, 2, 3, 4])
+  expect(edges.map(Number).map((edge) => edge.toFixed(3))).toEqual([
+    '6.000',
+    '17.500',
+    '37.500',
+    '62.500',
+  ])
+  expect(bands).toMatch(/^linear-gradient\(to right, var\(--color-heat-mark-0\) 0% /)
+  expect(bands).toMatch(/ 100%\)$/)
 })

@@ -4,7 +4,6 @@ import {
   axisRangeOf,
   decadesBetween,
   fittedLinearRange,
-  fittedRangeOfValues,
   linearAxisRange,
   logAxisRange,
   niceCeiling,
@@ -83,15 +82,10 @@ describe('fitted ranges', () => {
     expect(fittedLinearRange([12]).max).toBe(16)
     expect(fittedLinearRange([0.7]).max).toBe(0.8)
   })
-
-  it('ignores the minimum range of the full axis', () => {
-    expect(fittedRangeOfValues('log', [4, 10]).max).toBeCloseTo(11.5)
-    expect(fittedRangeOfValues('linear', [3, 4]).max).toBe(5)
-  })
 })
 
 describe('axisRangeOf', () => {
-  it('fits the medians and the spread of the series it is given', () => {
+  it('fits the medians and the highest runs of the series it is given', () => {
     const wide = seriesOf('a', [{ median: 2, min: 1, max: 40 }, null])
     const narrow = seriesOf('b', [
       { median: 2, min: 1.5, max: 9 },
@@ -101,5 +95,24 @@ describe('axisRangeOf', () => {
 
     expect(axisRangeOf(axis, [wide, narrow]).max).toBeCloseTo(46)
     expect(axisRangeOf(axis, [narrow]).max).toBeCloseTo(10.35)
+  })
+
+  it('starts at the lowest median, not at a lowest run that no dot shows', () => {
+    const axis = { kind: 'log', unit: 'ms', minRange: 1 } as const
+    const library = seriesOf('a', [
+      { median: 8075, min: 421, max: 9000 },
+      { median: 30_910, min: 30_900, max: 30_920 },
+    ])
+    expect(axisRangeOf(axis, [library]).min).toBeCloseTo(8075 / 1.15)
+  })
+
+  it('reaches a library far above the rest on both kinds of axis', () => {
+    const near = seriesOf('a', [{ median: 8, min: 7, max: 9 }])
+    const far = seriesOf('b', [{ median: 21_729, min: 21_000, max: 22_000 }])
+    const log = axisRangeOf({ kind: 'log', unit: 'ms', minRange: 1 }, [near, far])
+    expect(log.max).toBeGreaterThanOrEqual(22_000)
+    expect(log.min).toBeLessThanOrEqual(8)
+    const linear = axisRangeOf({ kind: 'linear', unit: 'count', minRange: 10 }, [near, far])
+    expect(linear).toMatchObject({ min: 0, max: 40_000 })
   })
 })

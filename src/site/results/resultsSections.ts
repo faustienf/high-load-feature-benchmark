@@ -1,5 +1,4 @@
 import { blockSeconds } from '../../analysis/scoreboard.ts'
-import { panelFrames, panelTintAt } from '../ui/panelTint.ts'
 
 export type ResultsSectionEntry = {
   id: string
@@ -26,8 +25,7 @@ export const resultsSections = {
   keyMetrics: {
     id: 'key-metrics',
     title: 'Key metrics',
-    summary:
-      'One chart per Score factor as the app grows; mount time and event time also as growth',
+    summary: 'One chart per Score factor as the app grows',
   },
   userScaling: {
     id: 'user-scaling',
@@ -79,7 +77,5 @@ export function sectionPosition(id: string) {
 }
 
 export function resultsSectionLook(id: string) {
-  const position = sectionPosition(id)
-  const tint = panelTintAt(position)
-  return { tint, mark: String(position + 1), text: panelFrames[tint].mark }
+  return { mark: String(sectionPosition(id) + 1) }
 }

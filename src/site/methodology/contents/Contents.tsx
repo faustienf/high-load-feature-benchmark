@@ -18,7 +18,7 @@ function SectionNumber({ section }: { section: MethodologySection }) {
   return (
     <span
       aria-hidden="true"
-      className={`w-[2ch] shrink-0 text-right text-xs font-bold tabular-nums group-aria-[current=location]/row:text-select-ink ${look.text}`}
+      className={`w-[2ch] shrink-0 text-right text-xs font-bold text-ink-muted tabular-nums group-aria-[current=location]/row:text-select-ink`}
     >
       {look.mark}
     </span>
@@ -74,7 +74,7 @@ export function SectionsBar() {
           type="button"
           aria-haspopup="dialog"
           onClick={() => dialogRef.current?.showModal()}
-          className="bracket-frame flex min-h-11 w-full items-center gap-2 fill-inset px-2.5 text-left text-sm hover:bg-surface-raised hover:[--bracket-color:var(--color-ink)]"
+          className="control-frame flex min-h-11 w-full items-center gap-2 fill-inset px-2.5 text-left text-sm hover:bg-surface-raised hover:[--frame-color:var(--color-ink-muted)]"
         >
           <SectionsIcon className="size-4 shrink-0" />
           <span className={`font-bold ${active === undefined ? '' : 'max-sm:sr-only'}`}>
@@ -86,7 +86,7 @@ export function SectionsBar() {
               <span aria-hidden="true" className="max-sm:hidden">
                 ·{' '}
               </span>
-              {sectionLookOf(active).mark}. {active.title}
+              {sectionLookOf(active).mark} {active.title}
             </span>
           )}
           <ChevronRightIcon className="ml-auto size-3.5 shrink-0 rotate-90 text-ink-muted" />

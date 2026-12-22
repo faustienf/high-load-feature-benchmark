@@ -75,7 +75,7 @@ function sectionLead(isMultiScale: boolean, onlyScale: number | undefined) {
 }
 
 export function Internals(props: SectionProps) {
-  const { data, visibleTechnologies, palette, cpuControl } = props
+  const { data, visibleTechnologies, palette } = props
   const grid = buildStatsByScale(data.results, data.technologies)
   const shown = detailsByScale(data.results, data.scales, visibleTechnologies)
   const measured = detailsByScale(data.results, data.scales, data.technologies)
@@ -83,7 +83,7 @@ export function Internals(props: SectionProps) {
 
   if (shown.length === 0) {
     return (
-      <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+      <ResultsSection id={id} title={title} lead={lead}>
         <EmptyState title="No details runs for the libraries shown">
           This scenario saved no details run for the libraries shown.
         </EmptyState>
@@ -92,7 +92,7 @@ export function Internals(props: SectionProps) {
   }
 
   return (
-    <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+    <ResultsSection id={id} title={title} lead={lead}>
       <div className="space-y-3">
         <RunConditions shown={shown} scales={data.scales} palette={palette} />
         <InternalsBlocks {...props} grid={grid} shown={shown} measured={measured} />

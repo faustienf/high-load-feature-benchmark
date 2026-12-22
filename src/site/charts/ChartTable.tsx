@@ -19,6 +19,17 @@ type CategoryRow = {
   index: number
 }
 
+const longestUnbrokenRange = 12
+
+function RangeText({ range }: { range: string }) {
+  const isUnbroken = range.length <= longestUnbrokenRange
+  return (
+    <span className={`block text-xs text-ink-muted ${isUnbroken ? '' : 'whitespace-normal'}`}>
+      {isUnbroken ? range : range.replace(' ', '\u00a0')}
+    </span>
+  )
+}
+
 type SpreadCellProps = {
   spread: Spread | null
   format: AlignedColumn
@@ -30,17 +41,17 @@ function SpreadCell({ spread, format }: SpreadCellProps) {
   return (
     <>
       <span className="block">{text.value}</span>
-      {text.range === null ? null : (
-        <span className="block text-xs text-ink-muted">{text.range}</span>
-      )}
+      {text.range === null ? null : <RangeText range={text.range} />}
     </>
   )
 }
 
 function SeriesName({ style }: ChartSeries) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <Marker slot={style} />
+    <span className="inline-flex gap-2 whitespace-normal">
+      <span className="flex h-5 shrink-0 items-center">
+        <Marker slot={style} />
+      </span>
       {style.label}
     </span>
   )

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 
 const allowedRegistry = 'https://registry.npmjs.org/'
 const maxFileBytes = 2_000_000
@@ -16,7 +16,7 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
   encoding: 'utf8',
 })
   .split('\n')
-  .filter(Boolean)
+  .filter((file) => file !== '' && existsSync(file))
 
 for (const file of files) {
   if (statSync(file).size > maxFileBytes)

@@ -10,7 +10,7 @@ type CheckLineProps = {
 
 export function CheckLine({ isOk, label, children }: CheckLineProps) {
   return (
-    <p className={`flex items-start gap-2 text-sm ${isOk ? 'text-ink-muted' : 'text-ink'}`}>
+    <p className="flex items-start gap-2 text-sm text-ink">
       {isOk ? (
         <CheckIcon className="mt-1 size-3 shrink-0" />
       ) : (

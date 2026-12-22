@@ -253,9 +253,9 @@ describe('heap per component', () => {
     expect(growthElsewhereNotes(rows, [], nameOf)).toEqual([])
   })
 
-  it('names what the board holds and what each app scale adds', () => {
+  it('names what the board holds and that no Score factor reads the heap', () => {
     expect(memoryConditionsText({ cpu: 1, userCount: 400 })).toBe(
-      `400${nbsp}users on the board at CPU${nbsp}×1. Each app scale adds 1,300 hidden components with 6,500 subscriptions to 150 features, and 70 side effects. No Score factor reads the heap.`,
+      `400${nbsp}users on the board at CPU${nbsp}×1. No Score factor reads the heap.`,
     )
   })
 

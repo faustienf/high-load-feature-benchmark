@@ -1,10 +1,13 @@
 # Design system
 
 Two looks share one token file. The site (`/`, `/methodology/`, `/run/`) and the runner page chrome
-are the monitor, a terminal session styled after btop and tmux: monospace, boxes drawn only by
-their lines with the title set into the border, a block cursor after each page title, a status
-line at the bottom, controls in brackets, a btop selection bar for the chosen item, dense readouts
-and block meters.
+are the console, a quiet terminal session in three colors: a near-black that is never pure black
+(the page in dark, the text in light), gray, and one blue. Monospace, few lines and almost no
+rounding, a section drawn by one hairline with its title set into the border and the boxes inside
+it drawn by no line at all, a block cursor after each page title, a status line at the bottom,
+square outlined controls, a blue select fill for the chosen item, dense readouts, block meters, and
+a dot matrix for the heatmap, the ramp chart and the Key metrics charts. The normal, expected state stays quiet and muted;
+only a deviation is bold or takes a status color.
 The board in `src/kit/views` is the app under test: a light product UI with its own fixed palette
 and font. A reader tells at a glance which pixels are the benchmark and which are the app being
 measured. Reuse the primitives in `src/site/ui`; a section adds only what is its own.
@@ -16,46 +19,67 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   palette classes, and wants every `light-dark()` token redeclared in the `[data-light-scope]`
   block of `src/styles/runner.css`. Name tokens by role, never by hue (`bg-green` is rejected).
 - **Site and runner chrome**: `light-dark(light, dark)` values; themes switch through `color-scheme`
-  (`data-theme` for a manual pick).
-  - `canvas` and `surface` are one color: the page and every box share it (paper `#f4f3ee` in
-    light, near-black `#0d0e0f` in dark), so a title set into a border sits on one color. Boxes
+  (`data-theme` for a manual pick). A token that is the same in both themes is a plain value
+  (`on-heat-*`) and needs no light-scope redeclaration.
+  - `canvas` and `surface` are one color: the page and every box share it (light gray `#f4f4f6`
+    in light, near-black `#111215` in dark), so a title set into a border sits on one color. Boxes
     have no fill; `surface` names what a box shows behind its content (a sticky table column, a
-    ring gap) and stays equal to `canvas`.
-  - `plate` is an inner fill inside a box body, never under a title: readouts, `Formula`, chart
-    plot areas (white in light, one step up in dark). `chart-surface` is white in light and the
-    page itself in dark, so a dark chart has no fill of its own: it is what the slot colors are
-    checked against (3:1, which in light holds only on white) and the ring around chart points; a
-    plot area and a chart readout take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`:
-    `bg-chart-surface` with a `line` hairline).
-  - `surface-raised` is a step off the page (darker paper in light, lighter in dark): hover (a
-    table row under the pointer included), inline `Code` and the status line band.
-  - `select` and `select-ink` are btop's selection bar (`selected_bg`): a muted cyan fill (light
-    `#b5dbe8`, dark `#1f4652`) under bold `select-ink` text (12.6:1 in light, 8.6:1 in dark). It
-    marks the one chosen item (States below) and `::selection`, and stays apart from `canvas`,
-    `surface-raised`, `accent-soft` and every heat stop. Tints and `ink-muted` can drop under
-    4.5:1 on it, so every text on the bar takes `select-ink`.
-  - `ink` and `ink-muted` (text, labels), `line` (hairlines, plate borders, meter tracks, heat
-    track rows), `line-strong` (neutral box frames, the column rules of tables, the chart grid,
-    the top bar, toolbar and status line rules, idle toggle brackets), `accent` (links, the
-    progress meters of the Run page queue and the runner page), `focus` (outlines), `ok`, `warn`,
-    `bad` (status text), `hatch` (no data), `scrim` (the `Sheet` backdrop).
-- **Top bar**: the site header is a dark scope (`scheme-dark bg-canvas text-ink`, a `line-strong`
-  rule below): every token inside it resolves to its dark value in both themes, so the bar is
-  near-black on the paper page and, in dark, the page color above a rule. It holds the brand link,
-  the page tabs and the theme switch, and no shell prompt. Tab digits show in their
-  tints; the current tab takes the selection bar (`bg-select`, bold `select-ink`) like every other
-  chosen item. The manual runner page opens with the same band around its header `RunPanel`. The
-  `theme-color` metas (`scripts/vite-theme-boot.ts`) take the dark `canvas` in both themes, so
-  mobile browser chrome matches the bar; the runner page's measured modes have no band and keep the
-  light `canvas`.
-- **Tints**: `tint-1` to `tint-4` (green, olive, violet, red), at least 5:1 on `surface` and
-  `surface-raised` (more on `plate`), so they may color marks and numbers. `frame-1` to `frame-4`
-  are the box borders, the tint mixed 70% toward the canvas. Tints are wayfinding only: they tell
-  which section a frame, digit, tab or diagram accent belongs to, and never judge a value. A red
-  frame is not a warning and an olive one is not heat 2; a judgment takes the heat scale or `ok`,
-  `warn`, `bad` (the runner page's Count check frame is `ok` or `bad`, never a tint). A tint never
-  colors a chart series or a library mark, which keep their palette slot, nor a meter (Meters
-  below).
+    ring gap, the sticky toolbar) and stays equal to `canvas`.
+  - `plate` is an inner fill inside a box body, never under a title: readouts and `Formula`
+    (white in light, `#17191d`, one step up from the page, in dark). `chart-surface` is the same
+    color as `plate` in both themes: it is one of the two grounds the slot colors are checked
+    against (the other is the page), and a `Readout` takes it with a `line` hairline and
+    `rounded-xs` corners. The dot charts and the factor radar stand on the page.
+  - `surface-raised` is a step off the page (`#e8e9ec` in light, `#1e2025` in dark): hover (a
+    table row under the pointer included), inline `Code`, the `Note` fill (`Code` inside a note
+    takes `surface`), the Run window title bar and, at 60%, the top of the header wash.
+  - `select` and `select-ink` are the select fill: a soft blue (light `#d8e4ff`, dark `#17325e`)
+    under bold `select-ink` text (8.3:1 in light, 10.4:1 in dark). It marks the one chosen item
+    (States below) and `::selection`. Every text on the fill takes `select-ink`, tinted digits
+    included, so the chosen item reads as one.
+  - `accent` is the only accent: blue, `#0a4dff` in light and `#6aa8ff` in dark, 5.4:1 and 7.7:1
+    against the page, which is also the contrast of `canvas` text on it. Blue means chosen,
+    current or clickable: links, the last column of the brand mark inside its link, the current tab's underline, a
+    current row's bar, what a picked option lights in a diagram, the picked second of the ramp
+    chart, the picked scale's name and mark in Key metrics, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
+    queue and the runner page). One more job, for values that belong to no single library: the marks of a results legend
+    (`LegendMeter`, `LegendReferenceMeter`, `LostKeyMark`, the picked dots of the Key metrics sample) and the
+    extra work in the methodology recompute figure (`valueFill` in `src/site/ui/meterStyle.ts`). The icon and title of an `info` note take it too, and `focus`
+    outlines are the same blue. Titles, formula terms, checked boxes, static diagram boxes and
+    decoration are `ink` or `ink-muted`.
+  - `ink` (`#141519` in light, `#ededf0` in dark, 16.6:1 and 16:1 on the page) and `ink-muted`
+    (`#494c54`, `#a6a9b0`: 7.8:1 and 8:1 on the page, at least 6.9:1 on `surface-raised`, so
+    leads and prose set in it stay easy to read in monospace) (text, labels; marks, digits and
+    idle control text are `ink-muted`),
+    `line` (hairlines, plate borders, meter tracks, the header, toolbar and
+    status line rules), `line-strong` (every box frame, control outlines, the column rules of
+    tables, the field dots, ticks and axis of the dot charts), `ok`, `warn`, `bad` (the text and icons of a real status, at least
+    5.2:1 on the page and 4.7:1 on `surface-raised`), `part-1` to `part-3` (the gray parts of a
+    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also a `ReferenceMeter` up to its tick, the foot of the dot
+    gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no data), `scrim` (the `Sheet` backdrop).
+- **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
+  (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
+  and a `line` rule below; there is no dark band. It holds the brand link (`BrandMark`,
+  the favicon's nine dots without its tile, 14 px, before the name), the page tabs and the theme switch, and no shell prompt. Tabs are `ink-muted`
+  with a small muted digit; the current tab (`aria-current="page"`) is bold `ink` over a 2 px
+  `accent` underline (an inset shadow), its digit still muted, and takes no fill. The manual
+  runner page's header is the same: `canvas` with a `line` rule below its header `RunPanel`. The
+  `theme-color` metas (`scripts/vite-theme-boot.ts`) take the `canvas` of each scheme, so mobile
+  browser chrome matches the page; the runner page's measured modes (`top`, `embed`, `count`) keep
+  the light `canvas` in both themes.
+- **Favicon** (`public/favicon.svg`, every page): the ramp in nine dots on a `canvas` tile of the
+  dark theme, in both themes: columns of one, two and three dots, gray, `ink` and `accent`, over the
+  small dots of the field. Three columns, because at 16 px each dot is 3 px wide with a 1 px gap,
+  and the dots keep 2.5 px to the edge of the tile.
+- **No tints**: there is no section color cycle and no `tint-*` or `frame-*` token. Every box
+  frame is neutral `line-strong`; the one box a diagram focuses on takes `ink-muted` (`Panel`
+  `look="focus"`), a diagram box lit by a picked option `accent` (`EventLife`), and only the runner
+  page's failed Count check, a failure and the Run failed summary take `bad` (`RunPanel` `tone`); a
+  passed check stays neutral. Section marks, menu numbers and tab digits are `ink-muted`, the
+  current tab's digit too. Wayfinding comes from the mark and the
+  title, never from a hue, so every color on the page means something: a library slot, a heat
+  stop, a status, or blue for what is chosen,
+  current or clickable and for a value of no single library.
 - **Board**: `board-*` tokens are single fixed values, the same in every theme and mode. Only
   `src/kit/views` and `src/kit/highlight.ts` use them; site and runner chrome code never does, and
   the board uses no site token (see "The board" below). The board uses only `board-*` tokens, so the
@@ -63,105 +87,249 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   grid scrollbar on a dark runner page) and the redeclarations the token check requires.
 - **Library identity**: a palette slot is a color, taken from `label` and `paletteSlot` of
   `meta.ts` through `technologyStyle`. Every library is drawn with the same mark, an 8 px filled
-  square in its slot color (a btop block cell): `Marker` alone, `SeriesKey` (a 2 px line with the
-  square on it, in legends and chips) and `LibraryName` (the square before the label), all in
-  `src/site/palette/Marker.tsx` and `src/site/palette/LibraryName.tsx`. Every chart series uses one
-  point style, chart.js `rect`, with a 1 px `chart-surface` ring, and every line is solid: series
-  differ by color only, never by shape or dash. In light every slot reaches 3:1 only on white
-  (`plate`, `chart-surface`), not on the paper page or `surface-raised`; a key on the page is
-  always next to its name, which carries the identity (axe checks the name, not the square).
-- **Heat scale**: `heat-0` to `heat-4` are a terminal's saturated hues in the spirit of btop's
-  `cpu_start` to `cpu_end`, the same hues in both themes (the dark set a little lighter, so it
-  glows on near-black): 0 fine is a clean green, then lime, amber, orange, and 4 worst is red.
-  Every stop carries the same near-black `on-heat-*` text at 4.9:1 or more (the red is the
-  lowest), and the worst stop reaches 3:1 on `chart-surface`. The order reads from the hue walk,
-  the printed number and the bar height together; lightness is not monotone: lime is the lightest
-  stop and each stop after it is darker. Green and red differ by at least 0.13 OKLab L, lime and
-  amber by at least 0.05 (amber is `heat-2`, moved off yellow for this), so the two stay apart for
-  deutan and protan readers. A value is drawn in whole stops (`heatVar`, `heatStopOf`): a
-  severity takes the stop of its printed value, so a bar and the chip under it agree. A number on
-  a heat color uses its `on-heat-*` text (`heatChipFor`, `heatChipAt`): a severity prints in
-  `SeverityChip`, a Score in `ScoreChip`. Continuous ramps run only along a severity axis and
-  never carry text: `heatGradient` (the methodology factor chips) and `trackGradient` in
-  `src/site/methodology/diagrams/severityScale.ts` (the severity explorer and gauge tracks).
-  `palette.test.ts` checks contrast, color-blind distance and the tints.
-- **Heat bars**: a severity as a btop graph bar, from `src/site/palette/heat.ts`. Rows 3 px tall on
-  a 4 px pitch, drawn by a `repeating-linear-gradient` (no glyphs), sit over a track of `line`
-  rows (`heatTrackStyle`) with a `line-strong` baseline. `heatBarStyle(severity, rowCount)` lights
-  1 + round(severity / 4 × (rowCount − 1)) rows in the stop color, so 0 still shows a floor row
-  and 4 fills the track. Heatmap blocks (`src/site/sections/heatmap/BlockStrip.tsx`) are `h-10`
-  buttons, 10 rows, each face inset 1 px so the columns read apart; the selected block takes
-  `ring-2 ring-ink` with a `canvas` offset, hover a `line-strong` ring, never a lit track. The bar
-  fills the block's width; main-thread load is read in the block readout, not drawn. `HeatScaleKey`
-  ("fine 0 1 2 3 4 worst", the At a glance key and the heatmap legend) prints each stop as a
-  numbered chip in its color; `ScoreWalkthrough` puts a bar over each block. A cell with no
-  reading is hatched; a timed-out cell is a solid `heat-4` block with the clock icon. The heatmap
-  legend lists "No reading" and "Timed out" only when a cell on screen shows them (`legendNeedsOf`).
-- **Factor squares**: every measured heatmap cell shows `FactorPips`, six 10 px squares in the
-  shown factor order, after its `ScoreChip` on wide screens and on their own line under the
-  strip on phones. A square takes the heat color of that factor's Score alone at that scale (the
-  radar axis, per scale: `factorPipsOf`). A factor with no reading in any block (event time when
-  not every event of the first seconds was delivered, filter & sort when no change was) is a
-  `line-strong` outline hatched in `ink-muted` at a 4 px pitch (`hatched` with `--hatch-color`
-  and `--hatch-pitch`); a factor off in Color by, or read but not scored, is the empty outline.
-  The legend's second line keys the order with the factor symbols and names the hatched and
-  empty squares only when a cell shows them. Screen readers get one sentence per cell ("by
-  factor: event time not timed, main-thread load 1.2, …"). The cell's last line wraps, so the share
-  of lost events drops to its own line, right-aligned, when the cell is narrow.
-- **Heat chips**: every number or label on a heat color is one look, a square cell with bold
-  `on-heat-*` text and no ring or border: `SeverityChip` and `ScoreChip`
+  square in its slot color (a block cell): `Marker` alone (`src/site/palette/Marker.tsx`: filter
+  chips, readouts, chart groups) and `LibraryName` (`src/site/palette/LibraryName.tsx`: the square
+  before the label). In a chart
+  the slot color is the fill of the dots or the shape, and libraries differ by color, place and
+  name, never by the shape of a dot. The slots are a categorical set, apart from the
+  three colors of the chrome: a library known by a hue of its own site keeps it (slot 0 is
+  Reatom's violet, slot 1 Redux Toolkit's, slot 6 TanStack Query's orange). The two violets meet when a reader hides the
+  libraries between them, so Reatom's is deep, saturated and closer to blue and Redux Toolkit's pale and lighter, at least 14 OKLab ΔE apart for every reader. The
+  reference is a brown (slot 7), which stands off TanStack Query and Zustand in the Run page list.
+  Every slot stays at least 10 OKLab ΔE from `accent` in both themes (`palette.test.ts`), so a
+  series never reads as a selection. Every slot reaches 3:1 on the page and on `chart-surface` in
+  both themes (`palette.test.ts`); on a light `surface-raised` hover some fall to 2.7:1, and the
+  name beside the square carries the identity there.
+- **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark set
+  a touch lighter): 0 fine is a mint green, then lime, amber, coral orange, and 4 worst is a rose pink
+  (light `#6dd9aa` `#c1e565` `#f4b039` `#f7854f` `#ec5b7d`, dark `#7ce2b0` `#d3f08b` `#f6c35a`
+  `#ff935e` `#f56a89`). Every stop carries the one near-black `on-heat-*` text (`#0d0e0f`, a plain
+  value in both themes; a heat color never takes light text) at 5.8:1 or more (the pink is the
+  lowest), and the worst stop reaches 3:1 on `chart-surface`. The order reads from the hue walk, the
+  printed number and the bar height together; lightness is not monotone: lime is the lightest stop
+  and each stop after it is darker. Green and pink differ by at least 0.13 OKLab L, lime and amber by
+  at least 0.05 (amber is `heat-2`, kept off yellow for this), so the two stay apart for deutan and
+  protan readers. A value is drawn in whole stops (`heatVar`, `heatStopOf`): a severity takes the
+  stop of its printed value, so a bar and the chip under it agree. A number on a heat color uses its
+  `on-heat-*` text (`heatChipFor`, `heatChipAt`): a severity prints in `SeverityChip`, a Score in
+  `ScoreChip`. These are fills under a number. A heat color drawn as a bare mark, with no text on it
+  (the dots of a bar, a factor dash, a severity track), is `heat-mark-0` to `heat-mark-4`
+  (`heatMarkVar`, `heatMarkFor`): the same colors in dark, deeper ones in light (`#02ad89` `#70a100`
+  `#e6a100` `#f16c32` `#e0295e`), because 3 px of a soft fill disappear on the page. Every mark
+  reaches 2:1 on `canvas` (amber is the lowest, the others 2.6:1 or more), and any two marks stay
+  apart for deutan and protan readers, not only neighbors, which a dash needs: it has no height and
+  no number. A swatch that keys a band of fills keeps the fill color. Heat cells, chips and bars are
+  flat stop colors, never a gradient. A continuous ramp runs only along a severity axis and never
+  carries text: `trackGradient` in `src/site/methodology/diagrams/severityScale.ts` (the severity
+  explorer and gauge tracks). `palette.test.ts` checks contrast and color-blind distance.
+- **Heat bars**: a severity as a dot-matrix bar, from `src/site/palette/heat.ts`. Round 3 px dots on
+  a 4 px pitch, like the ramp chart and Key metrics, stand on a field of small `heat-field` dots at
+  the same pitch (`heatFieldStyle`), with no baseline. The grid comes from two utilities in
+  `src/styles/site.css`: `dot-width` sizes the face to whole columns (its width rounded down to a
+  multiple of 0.25 rem plus one gap, minus that trailing gap, so the face ends on a dot), centered
+  in the block, and `dot-grid` masks everything to the round dots, so every block of a strip shows
+  the same whole number of dot columns and no column is cut or followed by a stray gap.
+  `heatBarStyle(severity, rowCount)` lights 1 + round(severity / 4 × (rowCount − 1)) rows in the
+  flat mark color, so 0 still shows a floor row and 4 fills the track. Heatmap blocks
+  (`src/site/sections/heatmap/BlockStrip.tsx`) are `h-10` buttons, 10 rows, 2 px apart (`gap-0.5`).
+  The rings sit on the dotted face, not the button, so they stand the same distance from the dots on
+  both sides: the selected block takes `ring-2 ring-ink` with a 1 px `canvas` offset, hover a 1 px
+  `ink-muted` ring with the same offset, keyboard focus an outline 4 px out; never a lit track. The
+  bar fills the block's dot columns; main-thread load is read in the block readout, not drawn.
+  `HeatScaleKey` ("fine 0 1 2 3 4 worst", the At a glance key) prints each stop as a numbered chip
+  in its color; `ScoreWalkthrough` puts the same dot bar (`h-6`) over each block
+  (`dot-width dot-grid`). A cell with no reading is hatched; a timed-out cell is a solid
+  `heat-mark-4` block with the clock icon, the pink of a measured 4; both take the same face width as
+  the dots. The heatmap legend lists "No reading" and "Timed out" only when a cell on screen shows
+  them (`legendNeedsOf`).
+- **Factor dashes**: every measured heatmap cell shows `FactorPips`, six 8 × 3 px dashes 2 px
+  apart in the shown factor order (`src/site/sections/heatmap/factorPipLooks.ts`), after its
+  Score on wide screens and on their own line under the strip on phones. Dashes are small so the
+  bars lead, but every one keeps its color, good ones included: a dash takes the mark color of
+  that factor's Score alone at that scale (the radar axis, per scale: `factorPipsOf`). A factor
+  with no reading in any block (event time when not every event of the first seconds was
+  delivered, filter & sort when no change was) is a dash hatched in `ink-muted` at a 3 px pitch
+  (`hatched` with `--hatch-color` and `--hatch-pitch`); a factor off in Color by, or read but not
+  scored, is a plain gray dash (`line-strong`), the same size as the others. The legend's second
+  line gives the formula, "dash = Σ(factor × seconds) ÷ Σ seconds" (from `sm` after three dashes in
+  the colors 0, 2 and 4), then the order as one sample dash per factor symbol, three to a row below
+  `sm`, and names the hatched and gray dashes only when a cell shows them. When the cells print
+  their own Score (wide screens, two scales or more) the first line also keys the two looks of a
+  Score, "[0.5] this scale" and a chip "every scale", taken from the first row that has both
+  (`scoreSampleOf`). Color by prints the number of factors on
+  beside its label (`ColorBy.tsx`): a muted `surface-raised` count when all six are on, a bold
+  select fill when some are off, spoken "4 of 6 factors on". Screen readers get one sentence per
+  cell ("by factor: event time not timed, main-thread load 1.2, …"). The cell's last line wraps,
+  so the share of lost events drops to its own line, right-aligned, when the cell is narrow.
+- **Heat chips**: every number or label on a heat color is one look, a square cell in the flat
+  stop color with bold near-black `on-heat-*` text and no ring, border or rounding: `SeverityChip`
+  and `ScoreChip`
   (`src/site/palette/SeverityChip.tsx`, `src/site/palette/ScoreChip.tsx`), and the methodology
   anchor table and headroom bands (`AnchorTable.tsx`, `HeadroomBands.tsx` in
   `src/site/methodology/diagrams`). An empty chip is an outlined square (`ring-line-strong`).
 - **Heat numbers**: where chips would crowd, a heat value prints as bold text in square brackets,
-  number and brackets in its `heat-ink-*` color, with no chip (the brackets are `aria-hidden`): the per-cell Score of the heatmap (`ScoreText` in
-  `src/site/palette/ScoreText.tsx`, `heatInkFor` in `heat.ts`), next to the factor squares and the
-  share of lost events, while the row Score keeps its `ScoreChip`. `heat-ink-*` is the heat stop itself in
-  dark and a darker shade of it in light, each at 4.8:1 or more on `canvas`; a missing Score
-  prints a muted "[–]".
-- **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one
-  hexagon per library in inline SVG, not Chart.js. Each axis is a Score factor, clockwise from the top
-  in the shown factor order, and its value the library's Score counted with that factor
-  alone. The geometry is inverted: Score 0 reaches the outer ring and 4 sits at the center, so the
-  fuller the hexagon, the better. Rings for 3, 2 and 1 and the spokes are `line`, the outer ring
-  (0) is `line-strong`, all on a `plotPlateLook` plate; the shape is the slot color, a fill at 0.18
-  opacity under a 1.5 px non-scaling stroke, with the chart point at each vertex (a 6 px slot cell
-  in a 1 px `chart-surface` ring). Each tip prints the factor symbol in `ink` over a `ScoreChip`,
-  on one line, in a gutter sized from the longest side symbol, so no label meets another or the
-  plate edge from 360 px up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
-  the shape and a "–" chip, never a 0. A Score over fewer scales than the scenario has draws a
-  hollow point (an 8 px square with a 2 px slot border), and a line under the plate, after the same
-  hollow square in `ink`, names it with the At a glance note ("2 of 4 scales: event time and filter
-  & sort"); the tips have no room for that note at 360 and 640 px. A library with a timed-out cell keeps 4 on every axis there and gets a line under the
-  plate with `TimedOutIcon` ("every run timed out at scale 4"). Those lines are `aria-hidden`: the
-  radar is one `role="img"` named with the six values, each coverage note in brackets and the
-  timed-out scales. Its box title is the `LibraryName` with the overall `ScoreChip` in the border;
-  that Score follows Color by (`useScoreFactors`, `scoreboardFor`) like At a glance and the
-  heatmap, while the axes stay one factor each, and its own coverage is read out after the chip.
+  number and brackets in its `heat-ink-*` color, with no chip (the brackets are `aria-hidden`;
+  `ScoreText` in `src/site/palette/ScoreText.tsx`, `heatInkFor` in `heat.ts`): the per-cell Score of
+  the heatmap, next to the factor squares and the share of lost events, and the axis Scores of the
+  factor radar, while the Score of a row or a library keeps its `ScoreChip`. The brackets say
+  nothing about scope, so the text beside them does ("this scale", "over every scale"). `heat-ink-*`
+  is the heat stop itself in dark and a darker shade of it in light, each at 5.3:1 or more on
+  `canvas`; a missing Score prints a muted "[–]". The "18% lost" and "timed out" notes under a
+  heatmap strip (`CellIssueBadge.tsx`) take `heat-ink-4`, not `bad`: a red would clash with the pink
+  bars and numbers beside them.
+- **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one hexagon
+  per library in inline SVG. Each axis is a Score factor, clockwise from the top in the shown factor
+  order, and its value the library's Score counted with that factor alone. The geometry is inverted:
+  Score 0 reaches the outer ring and 4 sits at the center, so the fuller the hexagon, the better. It
+  stands on the page, with no plate: the hexagon holds the dot field of the dot charts
+  (`radarFieldPath`), the outer ring (0) is a `line-strong` hairline and the rings for 3, 2 and 1
+  are dotted `line-strong`, without spokes. The shape is the slot color, a flat fill at 0.18 opacity
+  under a 1.5 px non-scaling stroke, never dots, with a round point at each vertex (an 8 px slot dot
+  in a 1 px `canvas` ring). Each tip prints the factor symbol in `ink` over its Score as a
+  `ScoreText`, in a gutter sized from the longest side symbol, so no label meets another from 360 px
+  up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
+  the shape and a muted "[–]", never a 0. A Score over fewer scales than the scenario has draws a
+  hollow point (a 10 px ring with a 2 px slot border), and a line under the radar, after the same
+  ring in `ink`, names it with the At a glance note ("2 of 4 scales: event time and filter & sort");
+  the tips have no room for that note at 360 and 640 px. A library with a timed-out cell keeps 4 on
+  every axis there and gets a line under the radar with `TimedOutIcon` ("every run timed out at
+  scale 4"). Those lines are `aria-hidden`: the radar is one `role="img"` named with the six values,
+  each coverage note in brackets and the timed-out scales. Its box is an open `Panel` titled with
+  the `LibraryName`, the overall `ScoreChip` at the right of the title row; that Score follows Color
+  by (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes stay one
+  factor each, and its own coverage is read out after the chip.
+- **Ramp chart** (`RampChart.tsx`, `RampDots.tsx`, `rampDots.ts` in
+  `src/site/methodology/diagrams`): the events of each second as a dot matrix in inline SVG, on the
+  page with no plate. A dot row is 25 events in a second and the chart is 40 rows high at every app
+  scale; a second is 2, 3 or 4 dot columns of one height (container under 26 rem, under 44 rem,
+  wider). That height is the rounded total, and a group with any event shows at least one dot
+  (`dotColumnOf`).
+  - Groups differ by dot, not by hue, bottom up: feature events are small `ink-muted` dots, other
+    board events `ink-muted` rings, score events full dots on a vertical gradient from `part-3` to
+    `ink`, brighter toward the top and never under 3:1. The empty field behind is tiny
+    `line-strong` dots at 75%.
+  - The picked second is the one blue thing: its dots, a dotted guide above the column, a round
+    14 px handle under the axis, its time centered under the handle (outside the slider, so the
+    focus ring never crosses it) and its filter phase. A checkpoint is a round `ink` mark under the
+    axis with a dotted `ink-muted` guide. Guides cross the axis and end at their mark.
+  - The two measured windows are thin `ink-muted` outlines with an `ink` label above, never a fill.
+    Ticks are dashed `line-strong` lines behind the dots; ticks and outlines sit on the gap between
+    dots, so no line cuts one. Below `sm` the last axis label drops its unit.
+- **Dot columns** (`DotChart.tsx`, `DotColumns.tsx`, `PointColumn.tsx`, `DotFrame.tsx`,
+  `dotLayout.ts` in `src/site/charts`): the Key metrics charts, inline SVG in the look of the ramp
+  chart, on the page with no plate. A library is a group of columns, one per app scale from left to
+  right, each 1 to 8 dots wide at a pitch of about 6.4 px, with 2 dots or more between groups
+  (`groupLayoutOf`). One library alone fills the plot (up to 28 dots per scale). The plot is 208 px
+  high, 264 px from a card of 27 rem. `chartRoomOf` (`chartRoom.ts`) takes this from the card, never
+  from the plot, and the rows are spread over that height, so the two charts of a row share their
+  base line.
+  - Filled dots reach the median of the counted runs and rings go on to the highest run; the lowest
+    run is only in the readout and the Table. A value above zero has at least one dot, zero is one
+    row of small dots, and a scale with no reading leaves its column empty.
+  - A dot is a step of the axis, not an exact number, and on a log axis the height of a column is
+    not proportional to its value. So the exact value always stands near the chart, and every How to
+    read ends with this limit (`DotStepLimit`).
+  - The picked scale is in the slot color in every group. The other scales are gray: dots on a
+    vertical gradient from `part-3` to `ink-muted`, so a low, good value stays at 3:1 or more, a
+    zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a 2 px dash of one length,
+    `line-strong`, the picked one `accent`: the column already shows the pick, so the mark stays quiet. A dash takes 70% of
+    its column, 16 px at most, and dashes never touch.
+  - The axis covers every value the dots show, the medians and the highest runs (`axisRangeOf`):
+    nothing is cut or left out, and a lowest run, which no dot shows, takes no room. Times take a log
+    axis; shares a linear one from 0.
+  - The y labels stand at the right, in a gutter as wide as the longest one (`axisLabelChars`).
+    Ticks are dashed `line-strong` lines behind the dots; headroom lines are dotted
+    `ink-muted` lines over them (`MarkLine`). A tick under 14 px from such a line is left out, and the
+    lowest tick draws no line of its own: its label stands at the axis line.
+  - In a card of 27 rem or wider, when every name and value fits its group with a gap to the next
+    (`hasGroupLabels` of `chartRoomOf`: seven libraries from about 32 rem), the picked value and the
+    library name stand under each group (`GroupLabels`), the picked scale at the right of the axis
+    note, and the readout is for screen readers only. In a group of 120 px or wider the value stands
+    under the picked mark. When a value is over 8 characters, every value of the
+    row from 1 s up prints in seconds (`shownValueText`).
+  - Otherwise the readout list is visible and names the groups, under a compact "Scale 1 2 3 4"
+    switch: there a column can be 6 px wide, too narrow for a finger.
+  - A legend or a How to read shows the dots it speaks of: `DotSample` and `MarkLineSample`
+    (`DotSample.tsx`) paint them as the chart does, and `ColumnsReading`
+    (`src/site/sections/metricCharts`) sets a small group before its meaning (flat, climbing, no
+    column, zero).
 - **Result blocks** (`src/site/sections/blocks`): the grammar Memory, Recomputes, Internals and
   User scaling share: exact numbers, with the picture carrying the comparison, read like the
   methodology recompute figure. Every block shows every measured app scale (in User scaling, every
-  user count) at once, with no scale switch. A block is a neutral box, `ResultsBlock`: a `Panel`
-  section with an `h3` title and a one-sentence lead. Recomputes and Internals put one muted
+  user count) at once, with no scale switch. A block is `ResultsBlock`: a `Panel` `section` with
+  an `h3` title and a one-sentence lead, open inside its framed section (a title row, no lines,
+  no body padding). Recomputes and Internals put one muted
   `text-xs` run conditions line under their section lead (`RunConditions`,
-  `conditionsAcrossScales`: the build, what each app scale adds, each environment note with the
-  library and scales it covers).
+  `conditionsAcrossScales`: the build, what each app scale adds as a
+  formula, "+1 scale → +1,300 hidden components, …" (`ScaleStepFormula`, from `getAppSize`), each
+  environment note with the library and scales it covers).
   - **Little text**: the picture says it, so there are no takeaway sentences. A block lead is one
     short sentence (what is measured, with `MethodLink`s to the reference count or the details
     run it reads);
     everything else a reader needs to read the picture is a `Legend` (`Legend.tsx`: an
-    `aria-label="Key"` list of `LegendItem`s, each a mark (swatch, glyph or bold sample) and two
-    or three words, `text-xs` `ink-muted`, wrapping between items, and inside an item only when
-    it is wider than the line; `tableOnlyLook` and
-    `cardsOnlyLook` keep an item to one layout). Explanations live in the collapsed How to read.
-    Notes under a block only say what is missing, excluded, loose or off the axis, in one short
-    line each.
-  - **Quiet normal state**: the expected state is silent or a muted mark, so the eye lands on the
-    few problems. A value that matches the reference prints a muted `=`, a zero extra a muted `0`,
-    a wait under `noticeableDelayMs` no verdict at all, and a check that passed a muted line with
-    a muted check icon. Bold and the `ok`, `warn`, `bad` colors are for deviations only: a ratio
-    or a difference in recomputes, fewer recomputes than the reference, stalled, fell behind, a
-    failed check, a missing reading. Legends and lost-event lines are muted.
+    `aria-label="Key"` list of `LegendItem`s, each a mark (swatch, glyph or bold sample), then a
+    formula or at most three words, `text-xs` `ink-muted`, `gap-1.5` inside an item and `gap-x-4`
+    between items, wrapping between items, and inside an item only when it is wider than the line;
+    `tableOnlyLook` and `cardsOnlyLook` keep an item to one layout). Explanations live in the
+    collapsed How to read. Notes under a block only say what is missing, excluded, loose or off
+    the axis, in one short line each.
+  - **Formulas and mini marks**: a description or a legend shows the computation inline, as a
+    formula in the one notation below next to a mini visual drawn with the primitive the figure
+    itself uses, and the pair replaces words: it never adds a sentence or a paragraph. A
+    conditional item shows only when its case occurs (the Recomputes `=`, the methodology `+k`).
+    - Operators: `÷` for every division, a spaced `×` for a product (`× 30 s`), `−` (U+2212) for a
+      minus. `/` only joins a printed pair of counts, `a / b` = recomputes / reference
+      (`countsOverReferenceText`). `·` only separates items, never inside a sentence or a formula.
+    - Ratios: a ratio prints as `×n` with no space (`ratioText`, `fixedRatioText`), and a formula
+      leads with it: `×n = a ÷ b`, `×r = v ÷ best`, growth `×n = t₁,₆₀₀ ÷ t₁₀₀`.
+      The step-by-step working of the heatmap readout is the one exception: each step ends with
+      its result (`10 ms ÷ 7 ms (Nano Stores) = ×1.43`), so the next step starts from it. The room
+      under a headroom line is `room ×n ≈ 100% ÷ line` (`roomRuleText`, `roomFormulaText` in
+      `src/site/data/headroomBands.ts`). A bar is `x ÷ largest`, printed with the real largest
+      value (`ms ÷ 11.4 ms`, `+n ÷ 6.81`), never as a range.
+    - Letters: `a` recomputes and `b` reference count (Recomputes only), `v` a value, named once
+      where it first appears ("value v"), `aₖ` anchor k, `k` a severity index, and the factor
+      symbols, which inside `max()` or `min()` stand for that factor's severity. No other letters;
+      seconds are written out. A measured letter is italic (`Measured`), a name or data subscript
+      uses `Subscript` (both `src/site/ui/FormulaText.tsx`) with numbers through `countText`;
+      Unicode subscripts only for fixed indices (`a₀`…`a₄`, `aₖ₊₁`, the Life of one event stages
+      `t₁`…`t₈`). A moment is a named time (`MomentTime`: `Δt_UI = t_commit(N) − t_due(N)`). The
+      block variable is lowercase `block` everywhere.
+    - Aggregates: `max(…)` the worst one counts (`block = max(t_mount … %lost)`,
+      `WorstFactorFormula` in `src/site/sections/heatmap/WorstFactorFormula.tsx`, every symbol
+      with `fit="every"` where there is room, first `…` last with `fit="ends"`, one factor with no
+      `max()`, the last two symbols and the bracket kept together), `min(…)` the milder one counts
+      (load and UI latency), `Score = Σ(block × seconds) ÷ Σ seconds` word for word, `median(…)`
+      over the counted runs.
+    - Arrows and ranges: `→` maps an input to its result (`aₖ → k`, `v ≥ a₄ → 4`, `100 → 1,600
+users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 center`), an en dash a
+      range (`16 ms–2 s`), `├─●─┤` the min · median · max key, its dot placed to scale where it
+      prints real values (`spreadBarText`), `├──┼──┤` a range that crosses a line. A rate that rises
+      or falls in a line is `50 ▁▂▃▄▅▆▇█ 500` (`RateRamp`); such block glyphs join into one slab, so
+      a word says what they show ("flat ▃▃▃▃").
+    - Marks: the mark is the only bold ink (`LegendSample`: `+n`, `×n`, `├─●─┤`); formula terms
+      stay `ink-muted` and no text in a formula is blue (in a methodology `Formula` box a `Var` is
+      bold `ink` and an `Op` `ink-muted`, `src/site/methodology/prose.tsx`). A bar or share is
+      `LegendMeter` (a `Meter`, `h-2 w-8`, four cells, fill `accent`), a bar with a reference tick `LegendReferenceMeter`
+      (`ReferenceMeter`, share 0.75, tick 0.5: gray, then `accent`), a severity a flat `heatChipAt(k)` chip, a line
+      `DottedLineMark` or a `StripTrack` tick; never a library color. ASCII only where no primitive
+      draws the encoding (a ruler such as `┊ 33 ×3 ┊ 50 ×2 ┊ 80 ×1.25 ┊ 95 ×1`, a ramp, a range),
+      at most about 24 characters in the line's own `text-xs` `ink-muted`, no color.
+    - Breaks: a formula breaks only between its terms, never inside a ratio, a bracket or a value
+      and its unit: `Unbroken` (`src/site/sections/blocks/Unbroken.tsx`) or a no-break space
+      (`÷ Σ seconds`, `median(delivered ÷ scheduled)`; `unbrokenTerms` for a worked step built as
+      text). A new line starts with its operator or arrow (`→ Score = …`, `= 2.39`), never ends on
+      it; on a narrow line a rule and its formula
+      stack rather than leave a `·` at a line end.
+    - Screen readers: the formula and the mark are `aria-hidden` and one `sr-only` sentence says
+      them in words (`ReadAs`), without a stray period before visible text that follows.
+  - **Quiet normal state**: the expected state carries no emphasis, so the eye lands on the few
+    problems, but it stays readable: a good value or a zero prints in plain `ink`, never bold,
+    colored or grayed out. A value that matches the reference prints `=`, a zero extra `0`, a wait
+    under `noticeableDelayMs` no verdict at all, and a check that passed a plain line with a check
+    icon. Bold and the `ok`, `warn`, `bad` colors are for deviations only: a ratio or a difference
+    in recomputes, fewer recomputes than the reference, stalled, fell behind, a failed check, a
+    missing reading. Legends and lost-event lines are muted.
   - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature events, Longest wait and Memory are
     each a fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row header 10 rem
     unless the block sets `nameWidthRem` to `wideNameColumnRem`, 15 rem (Memory, where the column
@@ -184,8 +352,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
     sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
     Both layouts are in the DOM, one `display: none`.
-  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside (the radar's
-    hollow point), marks a run that lost events. `LostKeyMark` is the legend mark; `LostKey` prints
+  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark, in `accent`; `LostKey` prints
     it before a muted line in the slot color on a Recomputes per board event card, where it names
     the scales once ("lost events at scales 2–4") instead of marking every value. When every
     library of the pass lost events at every scale (`isLostEverywhere`, over the measured runs, so
@@ -194,9 +361,9 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     strip the hollow mark is the strip's point, filled with `surface` so the strip's lines do not
     show through it.
 - **Recomputes** (`src/site/sections/recomputes`): after Memory and before Internals on the page.
-  It follows the CPU switch. Under a one-sentence section lead and the run conditions line sits one
-  `ResultsBlock`, Recomputes per board event. `Recomputes` builds the details runs of every scale
-  (`detailsByScale`, shown and measured).
+  It reads the CPU slowdown picked in the toolbar. Under a one-sentence section lead and the run
+  conditions line sits one `ResultsBlock`, Recomputes per board event. `Recomputes` builds the
+  details runs of every scale (`detailsByScale`, shown and measured).
 - Recomputes per board event (`RecomputesPerBoardEvent.tsx`, `recomputesText.ts`): no table and
   no disclosure; one library card per row at every width, each derived value shown at once, cards
   split by a `line` rule (`divide-y`, 20 px above and below) so a short card never merges with its
@@ -222,11 +389,10 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   when every change is in recomputes, an `sr-only` sentence per scale). A run that lost events
   shrinks its recomputes and reference count together, so a lost row whose ratio holds still
   collapses; its lost scales are said once, on a `LostKey` line in the slot color. A library whose
-  seven values all match the reference wherever it ran draws no bar: its name and a muted `0`,
-  then one muted line, "= in every value at every scale". Otherwise the values that differ from
+  seven values all match the reference wherever it ran keeps its place in the list with an empty bar: its name and
+  a muted `0`, the `Meter` with no cell filled (left out when no library of the pass has an extra recompute), then one muted line, "= in every value at every scale". Otherwise the values that differ from
   the reference follow, the most extra recomputes per board event first, each read like the
-  methodology recompute figure: the label, a `ReferenceMeter` (`h-2.5`, the slot color, the `ink`
-  tick at the reference) of the recomputes per delivered board event in the run at the first scale
+  methodology recompute figure: the label, a `ReferenceMeter` (`h-2.5`, gray up to the `ink` tick at the reference, the slot color past it) of the recomputes per delivered board event in the run at the first scale
   with a run (`valueBarOf`), with the tick at the reference per board event, so a run that lost
   events draws as long as one that did not and the bars compare across cards; then
   `actual / reference` in `ink-muted` when the counts repeat at every scale, the change when it
@@ -264,10 +430,11 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   reference count" (the first scale of the scenario, "recomputes, tick at reference count" with
   one scale; when a card has values off the reference), `=` "no extra recompute", and the hollow
   mark when a run lost events.
-- **Internals** (`src/site/sections/internals`): three neutral boxes (Feature events, Longest
-  wait, Checks) under a one-sentence section lead and the run conditions line. It
-  follows the CPU switch. `Internals` builds the per-scale statistics (`buildStatsByScale`) and the
-  details runs of every scale (`detailsByScale`, shown and measured) once.
+- **Internals** (`src/site/sections/internals`): three blocks (Feature events, Longest wait,
+  Checks) under a one-sentence section lead and the run conditions line. It reads the CPU
+  slowdown picked in the toolbar. `Internals` builds the per-scale statistics
+  (`buildStatsByScale`) and the details runs of every scale (`detailsByScale`, shown and measured)
+  once.
   - Feature events (`FeatureEvents.tsx`, `featureEvents.ts`): the feature event time, the time of
     one feature event (a feature counter changing, a feature request starting or finishing: state
     in the same store that the board does not show), next to the library's own Event time, the
@@ -286,13 +453,15 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     two arrow lines, each after a 2 px tick, gray for features and the slot color for the board. A
     missing median is "no reading"; a cell with neither reading prints it once over one hatched
     bar the height of the pair. The legend: the gray tick "feature event time", "library color:
-    event time", the scales on cards, "ms · lower is better". Notes: runs ×2 (`looseSpreadFrom`)
-    or more apart in feature event time per scale with their ranges, missing readings and missing
-    runs with their scales. Not rendered when no cell of the pass has a feature reading.
+    event time" and, for the table only, the bar `ms ÷ 6.27 ms`, the largest median
+    (`largestEventText`); cards, which have no bars, get the scales instead. Notes: runs ×2
+    (`looseSpreadFrom`) or more apart in feature event time per scale with their ranges, missing
+    readings and missing runs with their scales. Not rendered when no cell of the pass has a
+    feature reading.
   - Longest wait (`LongestWait.tsx`, `longestWait.ts`): the longest time an event waited between
     its planned time and its delivery, from one run per library and scale (the details run). Each
     cell is one line: a log strip 1 ms to 100 s (`waitAxis`, the same at every scale and CPU
-    slowdown) with a `line` baseline, dotted `line-strong` decade lines and a dashed `ink-muted`
+    slowdown) with an `ink-muted` baseline at 50% (`StripTrack`), so the marks sit on a visible track, dotted `line-strong` decade lines and a dashed `ink-muted`
     line at `noticeableDelayMs`, the 8 px slot mark filled with a `surface` ring when the run
     delivered every event and hollow when it lost events, clamped at the axis ends; then the value
     through one pass column (`longestWaitColumn`) in a fixed `ch` width (the longest wait text of
@@ -306,10 +475,15 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     over the measured runs, so the library filter never changes it), it is said once above the table
     ("fell behind in every library at every scale") and the rows carry none. Cards: the verdict as
     the headline in the same looks, then the strip with the row's longest wait at any scale and the
-    waits as an arrow line, problem values in their status look, on one wrapping line. The legend:
-    the dashed line "100 ms, noticeable", the dotted lines "10 ms, 1 s, 10 s", the hollow mark when
-    a run lost events, "log scale · lower is better". Every "100 ms" and axis text prints from those
-    constants; a note names a wait beyond the axis.
+    waits as an arrow line, problem values in their status look, on one wrapping line. The scale is
+    a ruler (`WaitRuler`): the strip itself, same track and lines, under a row of labels that start
+    at their lines (`waitRulerLabels`, "1 ms", "10", "100", "1 s", "10 s"), so no label covers a
+    line. In the table it is the column header, on the same axis as the strips under it; a strip
+    narrower than 14 rem labels only 1 ms and 100. On cards, whose strips differ in length, it is a
+    legend item, 14 rem wide, with "100 s" after it. The legend: `ms` "max(dispatch − due)", the
+    dashed line "noticeable", the dotted line "10 ms, 1 s, 10 s" (table only), the hollow mark when
+    a run lost events, "lower is better". Every "100 ms" and axis text prints from those constants;
+    a note names a wait beyond the axis.
   - Checks, last: no per-component render table, since the count gate pins every component's
     renders, mounts and wasted renders to the reference, so libraries that delivered every event
     can only agree and a lower count only mirrors lost events. Three lines (`CheckLine`: a label,
@@ -333,11 +507,11 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   the sweep at app scale 1, CPU ×1 (`buildUserCountSweep` in
   `src/analysis/userCountSweep.ts`: each cell's statistics and its headroom cell, `headroomAt` in
   `src/analysis/scaleVerdicts.ts`, the golden-tested band of the scale verdicts, so a user count
-  whose every run timed out stays). No CPU switch and no charts: under the section lead a muted
-  conditions line (at 400 users these are the runs Key metrics shows at scale 1, CPU ×1, and the
-  Score reads no other user count), one muted note per visible library with no runs at a user count
-  (said once for the section; a library with none leaves every block) and one per visible library
-  whose every run timed out (it leaves the time block), then two neutral
+  whose every run timed out stays). It ignores the toolbar's CPU pick and draws no charts: under
+  the section lead a muted conditions line (at 400 users these are the runs Key metrics shows at
+  scale 1, CPU ×1, and the Score reads no other user count), one muted note per visible library
+  with no runs at a user count (said once for the section; a library with none leaves every block)
+  and one per visible library whose every run timed out (it leaves the time block), then two
   `ResultsBlock`s titled with their factor term (`FactorTerm`: %<sub>load</sub> Main-thread load,
   t<sub>event</sub> Event time, the names of the Key metrics charts they extend), whose
   `ScaleTable` columns are user counts ("1,600 users", `columnHeader`) and whose `ArrowLine`s speak
@@ -370,13 +544,13 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     grows faster than the users. Cards: the growth as the headline and
     bar, the times as an arrow line.
 - **Memory** (`src/site/sections/memory`): the retained heap after mount in one `ResultsBlock`,
-  "Heap per component", after User scaling and before Recomputes. It follows the CPU switch
-  (`cpuControl`, labels from `data.scenario.cpuSlowdown` through `cpuText`, which keeps "CPU ×4" on
-  one line) and reads the scenario shown (`buildStatsByScale`); other slowdowns load through
+  "Heap per component", after User scaling and before Recomputes. It reads the CPU slowdown
+  picked in the toolbar (its texts name it through `cpuText`, which keeps "CPU ×4" on one line)
+  and the scenario shown (`buildStatsByScale`); other slowdowns load through
   `useScenarioList` only for the How to read comparison and the uneven-growth note, silently while
   loading or on error. Under the section lead a muted conditions line gives the users on the board,
-  the CPU, what each app scale adds (`scaleStepAdds`) and that no Score factor reads the heap. The
-  shared one grid: from `lg` a `ScaleTable` whose first column, 15 rem (`nameWidthRem`), shows
+  the CPU, that no Score factor reads the heap and what each app scale adds (`ScaleStepFormula`).
+  The shared one grid: from `lg` a `ScaleTable` whose first column, 15 rem (`nameWidthRem`), shows
   the difference between the libraries and reads like a card. Its header puts "Library" at the start
   and "per component" over a muted "fit over scales 1–4" at the end. Each cell gives the name with
   the figure at the end of its line (the least-squares slope of the medians over the scales × 1024 ÷
@@ -405,14 +579,18 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   range and the limit past the last scale, the CPU comparison (figures refitted over the app scales
   both slowdowns share), and the bars.
 
+- **Library order**: the site lists libraries in one order everywhere, whatever the order in the pass:
+  Reatom, Zustand, Jotai, Nano Stores, Redux Toolkit, XState, TanStack Query (`inLibraryOrder` in
+  `src/site/data/libraryOrder.ts`), so the two violets, Reatom and Redux Toolkit, never touch in a
+  full list. A library without a place there follows in the order given. The Run page picker uses it
+  too, but its queue runs the libraries in catalog order.
 - **Factor order**: the site always lists the six factors in one order, from building the
   board to losing events: mount time, filter & sort, event time, UI latency, main-thread load,
   lost events (`shownFactors` and `inShownOrder` in `src/site/data/factorOrder.ts`). Color by,
   the factor squares and their key, the block readout, the formula list, the radar axes and key,
   every factor list in prose (`factorList`), the `?factors=` link, the methodology chips, pickers
   and anchor groups and the Key metrics charts (one per factor at every CPU slowdown: mount time,
-  filter & sort, event time, UI latency p95, main-thread load, lost events, the first and
-  third with a growth view) follow it. `scoringRules.factors` in
+  filter & sort, event time, UI latency p95, main-thread load, lost events) follow it. `scoringRules.factors` in
   `src/analysis` keeps the rule order, which breaks ties for the deciding factor of a block; the
   site never lists in it.
 - **Factor symbols**: every factor has one symbol, written like a physical quantity: an italic
@@ -424,27 +602,42 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   baseline without changing the line height; `FactorTerm` puts the full name, or the `name` it is
   given (a chart title), after it and hides the symbol from assistive technology. Where there is
   room a factor shows as a term (Color by, the factor chips and pickers in the methodology, the
-  block readout, the formula list, the User scaling block titles) and a Key metrics chart title as
-  the symbol before the chart's own title, where there is not as the symbol alone with the name kept
-  for screen readers (`max-sm:sr-only`, `max-[25rem]:sr-only`, `sr-only`): the radar axes, the score
-  walkthrough rows, the two-judgment switch below `sm` and the Key metrics tabs, which keep the
-  chart title.
+  block readout, the formula list, the User scaling block titles, and every methodology place that
+  names a factor: the measurement subsection titles through `SubSection` `factor`, their key facts,
+  the metric and run timeline links) and a Key metrics chart title as the symbol before the chart's
+  own title, where there is not as the symbol alone with the name kept for screen readers
+  (`max-sm:sr-only`, `max-[25rem]:sr-only`, `sr-only`): the radar axes, the score walkthrough rows,
+  the two-judgment switch below `sm` and the Key metrics tabs, which keep the chart title. In a
+  formula the symbol stands alone, as the quantity it names (the Life of one event readout
+  `t_event = t₈ − t₃`, `block = max(…)`).
 
 ## Type and spacing
 
 - `font-mono` on `body`: a system monospace stack, no package and no web font; `font-board` (system
   sans) only on the board. Monospace system fonts ship 400 and 700 only: build hierarchy with
   `font-bold`, color and size, never `font-medium` or `font-semibold`, and no `tracking-tight`.
-- Sizes: page title `text-2xl sm:text-3xl font-bold`; section titles bold `text-base` and
-  `sm:text-lg`, box titles `text-sm`, captions `text-xs` (all drawn by `Panel`); prose
-  `text-[0.9375rem] leading-7` within `68ch`; readouts and controls `text-sm`; axis notes and
-  captions `text-xs`. Titles and captions are sentence case. `tabular-nums` everywhere.
-- Panels pad `p-3 sm:p-4` with `gap-3` inside; corners `rounded-md` on boxes and `rounded-sm` on
-  plates (readouts, chart panes, notes, disclosures, empty states). Everything else is square:
-  chips, heat cells, tabs, menu rows, selection bars, inline code and every bracketed control.
-  No shadows (the `Sheet` backdrop aside), no gradients but meters, heat bars, keys, the bracket
-  mask and the table column rules, and hatching, no blur, no transitions, no animation (the block
-  cursor does not blink).
+- Sizes: page title `text-2xl sm:text-3xl font-bold`; section titles small bold labels,
+  `text-[0.8125rem]` UPPERCASE with `tracking-[0.08em]` in `ink`, box titles bold `text-sm`
+  `ink`, captions bold UPPERCASE letter-spaced `text-xs` `ink-muted` (all drawn by `Panel`; the
+  runner page's `RunPanel` `h2` matches the section title); prose `text-[0.9375rem] leading-7`
+  within `68ch`; readouts and controls `text-sm`; axis notes and captions `text-xs`. Titles are
+  written in sentence case; section and caption titles show in capitals only through
+  `uppercase`. `tabular-nums` everywhere.
+- A framed `Panel` pads its body `p-3 sm:p-4` (section) or `p-3` (box, caption); an open one adds
+  no padding. Corners are `rounded-xs` (2 px) on frames (`Panel`, `RunPanel`) and plates
+  (readouts, `Formula`, notes, disclosures, empty states). Everything else is
+  square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
+  checkboxes and inline code. The round shapes are the radio mark (`radioLook`), the
+  dots of the heat bars, the dots and rings of Key metrics, the points of the factor
+  radar, and the ramp chart's dots, swatches, checkpoint marks and handle. `src/site` and `src/runner` use no
+  `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
+- No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
+  rule, the current tab's underline, a current row's `accent` bar and the rule after a sticky
+  table column while rows scroll under it. No gradient on heat cells, Score chips, heat bars or
+  meters. The one decorative gradient is the header wash; every other gradient is a drawing tool
+  (meter cells, the heat dot field, the `dot-grid` mask, table column rules, hatching, scroll fades),
+  a continuous severity ramp (Heat scale above) or the gray one of the ramp chart's score dots and of
+  the Key metrics columns not picked. No blur, no transitions, no animation (the block cursor does not blink).
 - Pages keep a 16 px side gutter (`page-gutter`) and work from 360 px wide; anything wider scrolls
   inside a `ScrollLane` or `DataTable` (`data-scroll-lane`). Never add horizontal chrome around the
   heatmap strips or the Run page frame.
@@ -465,70 +658,98 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
 
 ## Console chrome
 
-One idea, applied everywhere the chrome is drawn: the site is a terminal session. The pieces live
-in `src/styles/console.css` (utilities shared by any Tailwind entry), `src/styles/site.css` (site
-base rules), `src/site/shell` and `src/site/ui`.
+One idea, applied everywhere the chrome is drawn: the site is a quiet terminal session. The pieces
+live in `src/styles/console.css` (the `control-frame`, `fill-inset` and `block-cursor` utilities,
+imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and utilities such as
+`dot-grid`, `hatched` and `meter-flush`), `src/site/shell` and `src/site/ui`.
 
 - **Block cursor**: every page title is a `PageTitle` (`src/site/ui/PageTitle.tsx`): the `h1`
   ends in an empty `aria-hidden` span with the `block-cursor` utility (one cell, 0.6 em by
-  1.05 em, `ink-muted`), static. It adds no text to the heading.
-- **Status line**: a tmux-style bar at the bottom of every site page (`StatusLine` in
-  `src/site/shell/StatusLine.tsx`), a `footer` in `scheme-dark bg-surface-raised`, `h-6 text-xs`:
-  a prompt mark (`>_` in `accent`, `aria-hidden`), the author ("by", from `sm` up, and the name
-  in bold `tint-1`) and at the right the author links (github, twitter, telegram) in a
-  `nav` named Author, each at least 24 px wide. It repeats no page name: the top bar has it. Names
+  1.05 em, `ink-muted` through `--cursor-color`), static. It adds no text to the heading.
+- **Toolbar**: the results page keeps its page tools in a sticky bar under the header
+  (`ToolbarFrame` in `src/site/results/ResultsToolbar.tsx`, a `region` named Page tools): `surface`,
+  with a 1 px `line` rule below drawn as an outset shadow, so the bar keeps its height. It holds the
+  Sections button, the library chips, Filter and, from `lg`, the dataset switch (below that it is
+  the first row of the page). From `md` to `lg` the Filter icon carries the number of libraries,
+  because the chips may end without a cut one that hints at the rest. The last item at every width
+  is the one CPU switch of the site (`CpuSwitch` in `src/site/results/CpuSwitch.tsx`, a `Segmented`
+  "CPU ×1 ×4" named CPU slowdown, not rendered when the pass has one slowdown). It picks the
+  scenario every results section reads (`?cpu=`, `src/site/state/cpuSlowdown.ts`); no section
+  carries a CPU switch of its own (`SectionProps` has no CPU control), and User scaling reads its
+  CPU ×1 sweep whatever is picked. At the default ×1 the switch is quiet: a muted prefix, the
+  checked option a select fill. Any other slowdown is a deviation and says so: `Segmented`
+  `tone="strong"` draws the group outline in `accent`, the prefix in bold `accent` and the checked
+  option as a solid `bg-accent` with bold `canvas` text, and the rule under the toolbar becomes a 2
+  px `accent` line, so a slowed page reads as slowed at any scroll position. Nothing else uses the
+  strong tone. Methodology diagrams keep their own CPU and scale switches, which are figure controls
+  in the default tone, not page state.
+- **Status line**: a bar at the bottom of every site page (`StatusLine` in
+  `src/site/shell/StatusLine.tsx`), a `footer` on `canvas` with a `line` rule on top and no band,
+  `h-6 text-xs`: a prompt mark (`>_` in bold `ink-muted`, `aria-hidden`), the author ("by" in
+  `ink-muted`, from `sm` up, and the name in bold `ink`) and at the right the author links
+  (github, twitter, telegram) in `ink-muted`, `accent` and underlined on hover, in a `nav` named
+  Author, each at least 24 px wide. It repeats no page name: the top bar has it. Names
   and addresses live in `src/site/shell/projectLinks.ts`, which About the data also reads for
   the repository link. It is `sticky bottom-0` on results and methodology
   (`data-status-line="pinned"` adds `scroll-padding-bottom`), and in flow at the end of the Run
   page, where the run frame fills the window. It is static, so the Run page stays still during runs.
-  The runner page has its own `StatusBar` (`src/runner/StatusBar.tsx`) in the same look, in manual
-  mode only, sticky at the bottom: a muted bold MANUAL tag, `tech <id>` from `sm` up, the run's
-  state (Done in `ok`, Failed in `bad`) and second, and a small load meter at the right from `sm`
-  up. Unlike the site's line it keeps a `role="status"` part (the state and the second), not
-  `aria-hidden`, because it is the only place that shows them. The panel above it is `LiveReadings`
-  in the same file, titled "Readings": a full-width progress meter row and the eight readings. The
-  top, embed and count modes have no bar and stay static.
+  The runner page has its own `StatusBar` (`src/runner/StatusBar.tsx`) in the same look (`canvas`,
+  a `line` rule on top), in manual mode only, sticky at the bottom: a muted bold MANUAL tag,
+  `tech <id>` from `sm` up, the run's state (Done in `ok`, Failed in `bad`) and second, and a
+  small load meter at the right from `sm` up. Unlike the site's line it keeps a `role="status"`
+  part (the state and the second), not `aria-hidden`, because it is the only place that shows
+  them. The panel above it is `LiveReadings` in the same file, titled "Readings": a full-width
+  progress meter row and the eight readings. The top, embed and count modes have no bar and stay
+  static.
 - **Run window**: the Run page plays each run in a terminal window (`RunWindow` in
-  `src/site/run/RunWindow.tsx`): a `scheme-dark` root with a 1 px `line-strong` outline and a
-  36 px (`h-9`) `surface-raised` title bar showing the run address (truncated, the full address in
+  `src/site/run/RunWindow.tsx`), the one dark scope left on the site in both themes: a
+  `scheme-dark` root, square, with a 1 px `line-strong` outline and a 36 px (`h-9`)
+  `surface-raised` title bar showing the run address (truncated, the full address in
   `title`, empty between runs) and the frame size at the right. The frame area is
-  `scheme-light bg-canvas`, the measured page's paper, so an empty frame does not flash dark.
+  `scheme-light bg-canvas`, the measured page's color, so an empty frame does not flash dark.
   `runWindowChromePx` = 36 + 2 × 1 = 38; with the 88 px status row budget in
   `src/site/run/QueueSection.tsx` the frame is 674 px tall at an 800 px window.
-- **Brackets**: controls are drawn as `[ Label ]` by the `bracket-frame` utility: one `::after`
-  layer with an empty `content`, a 1 px border and a mask that keeps 0.5 rem ticks at the top and
-  bottom of each side. Variables: `--bracket-color` (default `ink-muted`), `--bracket-style`
-  (`solid` or `dashed`), `--bracket-tick`, `--bracket-inset`. The accessible name never contains a
-  bracket. Uses: the `outline` `Button` (hover fills `surface-raised` and turns the brackets `ink`;
-  the methodology metric links and the run timeline's "Measured here" links take it through
-  `buttonClassName`), `Segmented` (the brackets wrap the group, the checked option is a selection
-  bar inside), the single-choice chips (`ChoiceChips`, `LibraryPicker`), the methodology Sections
-  button, and `toggleLook` (off: dashed `line-strong` brackets, muted text; on: solid `ink-muted`
-  brackets, bold ink, no fill). Every on/off toggle shows its state with a check point, never a
-  check mark: a 16 px square, hollow when off and holding an ink square when on, the same mark as
-  the library filter and queue checkboxes (`checkboxLook`). Color by shows its checkbox itself; the
-  library chips, being buttons, draw it with `checkPointLook`. The `solid` `Button` is the primary
-  action: a selection bar in `ink` brackets, bold, a fainter bar on hover. `inline` buttons keep
-  `::before` for their 36 px hit area. The runner page mirrors the bracket, with the same 0.5 rem
-  ticks, in `src/runner/runButtonLooks.ts`.
-- **Fill inset**: a fill never touches a bracket. The `fill-inset` utility gives the element a
-  3 px transparent border with `background-clip: padding-box` and sets `--bracket-inset: -3px`, so
-  the bracket sits on the outer edge and hover and selection fills stand 2 px clear of its ticks.
-  Bracketed controls and `toggleLook` carry it; `Segmented` puts it on each option inside the
-  group's brackets. Its border counts toward the size: heights stay 44, 32 or 24 px; segments and
-  chips take 2 px less side padding, so they grow by 1 px a side, and buttons keep theirs.
-- **Selection bar**: the one chosen item is a btop selection bar, `bg-select` with bold
-  `select-ink` (States below), and `::selection` is `select` with `select-ink`. There is no
-  inverse video: an `ink` block read as a rendering fault in both themes.
+- **Control frames**: a control is a square outline drawn by the `control-frame` utility: one
+  `::after` layer with an empty `content`, inset by `--frame-inset` (default 0) and a full 1 px
+  border, with no ticks and no rounding. Variables: `--frame-color` (default `line-strong`),
+  `--frame-style` (`solid` or `dashed`) and `--frame-inset`. Uses: the `outline` `Button` (hover fills `surface-raised` and turns the frame
+  `ink-muted`; the methodology metric links and the run timeline's "Measured here" links take it
+  through `buttonClassName`), `Segmented` (one outline around the group, inset 3 px top and
+  bottom so it is as tall as the framed buttons beside it, the checked option a select fill
+  inside), the single-choice chips (`ChoiceChips`, `LibraryPicker`), the methodology
+  Sections button, and `toggleLook` (off: a dashed `line-strong` frame, muted text; on: a solid
+  `line-strong` frame, bold ink, no fill). Every on/off toggle shows its state with a check
+  point, never a check mark: a 16 px square with an `ink-muted` border, hollow when off, around an
+  `ink` square when on, the same mark as the library filter and queue checkboxes (`checkboxLook`).
+  Color by shows its checkbox itself; the library chips, being buttons, draw it with
+  `checkPointLook`. The `solid` `Button` is the primary action: an `accent`
+  fill with bold `canvas` text and no outline, `accent` at 90% on hover (4.7:1 under its text in
+  light; a paler hover drops below 4.5:1). `inline` buttons keep
+  `::before` for their 36 px hit area. The runner page does not load `console.css`; it mirrors the
+  outline and the inset with plain classes in `src/runner/runButtonLooks.ts` (`startButtonLook`
+  solid, `restartLinkLook` outline).
+- **Fill inset**: the `fill-inset` utility gives the element a 3 px transparent border with
+  `background-clip: padding-box`. `control-frame` draws its outline at the padding edge, so the
+  hit area keeps its 44, 32 or 24 px while the visible box is 6 px smaller, and a hover, select or
+  solid fill coincides with the outline. Framed controls, the `solid` `Button` and `toggleLook`
+  carry it; `Segmented` puts it on each option inside the group's outline, so a checked option's
+  fill meets the outline at the top and bottom and stands clear of it at the sides. Its border counts toward the size: segments and chips take 2 px less
+  side padding, so they grow by 1 px a side, and buttons keep theirs.
+- **Select fill**: the one chosen item takes `bg-select` with bold `select-ink` (States below); a
+  chosen row of a menu or list adds a 2 px `accent` bar on its left edge (an inset shadow).
+  `::selection` is `select` with `select-ink`. There is no inverse video: an `ink` block read as a
+  rendering fault in both themes.
 - **Tables** read like `column -t` output (`DataTable`): no box and no row rules, a header row in
   `ink-muted` underlined per column by a `line-strong` rule inset to the cell padding (a
   background gradient, so it survives the sticky first column), and a `surface-raised` row hover
   that covers the sticky first cell too (`highlightsHoveredRow`); the result-block scale tables
-  turn it off, since the gray hover blends with their gray meter cells. The runner page's Count
+  turn it off, since the gray hover blends with their gray meter cells. In the Table view of a chart
+  (`ChartTable`) library names wrap, and a run range over 12 characters breaks after its dash, so
+  four scales fit a desktop card or show a cut column. The runner page's Count
   check tables and Run complete summary follow the same rules.
 - **Prose headings**: methodology subsections (`SubSection` in `src/site/methodology/prose.tsx`)
   start with a muted `###`, which is also the permalink (`aria-label` "Link to …"); section titles
-  stay in the box border with their btop digit.
+  stay in the box border after their muted digit.
 - **Scrollbars**: thin everywhere on the site, `line-strong` thumbs on a `canvas` page track and
   a transparent track in inner scrollers (`src/styles/site.css`). The runner page keeps the
   browser's own, so the measured page does not change.
@@ -537,8 +758,8 @@ base rules), `src/site/shell` and `src/site/ui`.
 
 | Primitive                  | Use it for                                                                       |
 | -------------------------- | -------------------------------------------------------------------------------- |
-| `Panel`                    | every box: title in the top border, tint, mark and actions (Boxes below)         |
-| `Section`                  | every page section: a `Panel` with id, h2, lead, actions, `tint` and `mark`      |
+| `Panel`                    | every box: `frame`, `open` or `focus`, with title, mark and actions (Boxes)      |
+| `Section`                  | every page section: a framed `Panel` with id, h2, lead, actions and `mark`       |
 | `PageTitle`                | the page `h1` with its block cursor                                              |
 | `Meter`, `meterStyle`      | block meters drawn in CSS by the `meter-blocks` utility (Meters below)           |
 | `ReferenceMeterRow`        | a count against its reference: bar, 2 px reference tick, `actual / reference`    |
@@ -557,51 +778,68 @@ base rules), `src/site/shell` and `src/site/ui`.
 | `LoadBoundary`             | a lazy chunk that may fail to load                                               |
 | icons, `iconClass`         | stroke icons in `icons.tsx` and `sectionIcons.tsx`, `size-4` unless sized        |
 
-- **Boxes** (`Panel`): drawn only by their lines, like every TUI. The title sits in the top border,
-  built from in-flow pieces, so it wraps at 360 px and needs no background patch. A box has no
-  fill: the page, the box and the title share one background in both themes. Anything that needs
-  its own fill is a `plate` inside the body (readouts, formulas, chart plot areas), never under a
-  title. `RunPanel` follows the same rule. The mark (the btop hotkey digit) is an `aria-hidden`
-  sibling of the title; no text comes from CSS `content`.
+- **Boxes** (`Panel`): one hairline or none. A box has no fill: the page, the box and the title
+  share one background in both themes. Anything that needs its own fill is a `plate` inside the
+  body (readouts, formulas), never under a title. `RunPanel` follows the same
+  rule. The mark (the section digit) is an `aria-hidden` sibling of the title in `ink-muted`, on
+  the title's baseline in a frame; no text comes from CSS `content`.
+  - `look`: `frame` draws a neutral `line-strong` hairline with `rounded-xs` corners and sets the
+    title into the top border, built from in-flow pieces, so it wraps at 360 px and needs no
+    background patch. `open` draws no line at all: a title row (mark, title, actions at the right),
+    then the body with no padding. `focus` is a frame in `ink-muted`, for the one box a diagram
+    focuses on (the shared store of `StoreDiagram`).
+  - Depth: a `Panel` hands its depth to its body. Without a `look`, depth 0 (a page section) and
+    depth 2 or more are `frame`, depth 1 (a box directly inside a section: a result block, a chart
+    card, a radar) is `open`, so a section's boxes drop their lines and the boxes inside those get
+    them back. `Sheet` forces `frame`.
   - `as`: `div` (default), `section`, `figure` or `li`. A `section` or `figure` takes
     `aria-labelledby` from its title by itself; `titleId` sets the title id. Other attributes
     (`id`, `data-tech`, `role`) pass to the root.
   - `titleAs`: `heading` (default, `h2` to `h4` by `headingLevel`), `text` (a `<p>`, for boxes
     inside a diagram) or `hidden` (`aria-hidden`, when the element is already named, such as a
     `nav` or a `dl` with `aria-label`).
-  - `size`: `section` (`text-base sm:text-lg`, body `p-3 sm:p-4`, the default for `h2`), `box`
-    (`text-sm`, body `p-3`, the default for `h3` and `h4`) or `caption` (`text-xs`, a muted title).
-    `bodyClassName` replaces the body padding.
-  - `tint`: 1 to 4 (border `frame-N`, mark `tint-N`) or `neutral` (default: `line-strong`,
-    `ink-muted`); `mark`: a short string such as `'3'`.
-  - `actions` sit in the top border at the right; `actionHeight` names the tallest one: `main`
-    (44 px, default), `compact` (32 px), `inline` (24 px) or `text` (plain text on the line).
-  - Sections cycle `tint-1` to `tint-4` in page order (`panelTintAt`): results sections through
-    `ResultsSection` (`resultsSectionLook` in `src/site/results/resultsSections.ts`), methodology
-    sections through `MethodSection` (`sectionLookOf` in `src/site/methodology/sectionLook.ts`);
-    menus and diagram accents read the same look, so a digit always matches its frame. The Run
-    page fixes its two: Queue `tint-1`, This device `tint-3`. Boxes inside a section (chart
-    cards, sub-blocks) are a neutral `Panel` with `headingLevel={3}`, or a plain `border-line`
-    rule when small. `panelFrames` in `src/site/ui/panelTint.ts` holds each tint's `border` and
-    `mark` classes, its `color` (a CSS color for inline styles) and `fill`
-    class: read a tint's color there, never spell `var(--color-tint-N)` by hand.
-- **States** (`src/site/ui/choiceLooks.ts`): the selection bar (`bg-select`, bold `select-ink`)
-  marks the one chosen item of a single choice only: `pressedLook` (an `aria-pressed` button such as
-  the Table toggle; its brackets turn `ink`), `checkedLook` (a label around a radio: `Segmented`,
-  single-choice chips), `currentRowLook` (the current row of a menu, such as the methodology
-  Sections menu) and `checkedRowLook` (a list row around a radio, such as the Run page Scenario
-  rows). Muted text and tinted digits inside a chosen row switch to `select-ink`. The same bar marks
-  the chosen download ("in view"), the judgment that counts, the details run and the picked second
-  in the methodology diagrams, and the top bar's current tab. A multi-select toggle stays calm with
-  `toggleLook`: on is solid `ink-muted` brackets, ink and bold with no fill, off is dashed
-  `line-strong` brackets in `ink-muted`; it works on `aria-pressed` buttons and checkbox labels
-  alike (library chips, Color by). A native checkbox takes `checkboxLook()` (16 px;
-  `checkboxLook('large')`, 20 px, where the box itself is the hit area): an ink square when checked.
-  `radioLook` draws a radio mark, `labelFocusLook` the focus ring of a label around a hidden input.
-  Hover is `bg-surface-raised`.
+  - `size`: `section` (a bold UPPERCASE letter-spaced `text-[0.8125rem]` label in `ink`, body
+    `p-3 sm:p-4`, the default for `h2`), `box` (bold `text-sm` `ink` in sentence case, body `p-3`,
+    the default for `h3` and `h4`) or `caption` (a bold UPPERCASE letter-spaced `text-xs` label in
+    `ink-muted`, body `p-3`). `bodyClassName` replaces the body padding of a frame.
+  - `mark`: a short string such as `'3'`. There is no `tint` prop on `Panel`, `Section`,
+    `ResultsSection`, `MethodSection` or the Run page sections.
+  - `actions` sit at the right of the title, in the top border of a frame; `actionHeight` names
+    the tallest one: `main` (44 px, default), `compact` (32 px), `inline` (24 px) or `text` (plain
+    text on the line).
+  - Sections cycle no colors: results sections take their mark from their place in `sectionOrder`
+    through `ResultsSection` (`resultsSectionLook` in `src/site/results/resultsSections.ts`),
+    methodology sections through `MethodSection` (`sectionLookOf` in
+    `src/site/methodology/sectionLook.ts`); menus read the same mark, so a menu digit always
+    matches its section. Boxes inside a section (chart cards, result blocks) are a `Panel` with
+    `headingLevel={3}`, open at that depth, or a plain `border-line` rule when small.
+- **States** (`src/site/ui/choiceLooks.ts`): the select fill (`bg-select`, bold `select-ink`)
+  marks the one chosen item of a single choice only: `pressedLook` (an `aria-pressed` button such
+  as the Table toggle), `checkedLook` (a label around a radio:
+  `Segmented`, single-choice chips), `currentRowLook` (the current row of a menu, such as the
+  methodology Sections menu) and `checkedRowLook` (a list row around a radio, such as the Run page
+  Scenario rows); the two row looks add the 2 px `accent` bar on the left edge. Muted text and
+  digits inside a chosen row switch to `select-ink`. The same fill marks the chosen download ("in
+  view"), the judgment that counts, the picked runs of an example and the details run
+  (`runBoxColors`). The top bar's current tab takes no fill: bold
+  `ink` over its `accent` underline (Top bar above). A multi-select toggle stays calm with
+  `toggleLook`: on is a solid `line-strong` frame, ink and bold with no fill, off a dashed
+  `line-strong` frame in `ink-muted`; hover fills `surface-raised` and turns the frame `ink-muted`;
+  it works on `aria-pressed` buttons and checkbox labels alike (library chips, Color by). A native
+  checkbox takes `checkboxLook()` (16 px; `checkboxLook('large')`, 20 px, where the box itself is
+  the hit area): square, an `ink` square in the same `ink-muted` border when checked. `radioLook`
+  draws a round radio mark, an `ink-muted` ring with an `ink` dot when checked, `labelFocusLook` the
+  focus ring of a label around a hidden input. Hover is `bg-surface-raised`.
+- **Forced colors**: a fill that carries a choice or data keeps its color through
+  `forced-color-adjust-none`, together with the text or the ground it is read on: the select and
+  strong fills with their text, the plots of the dot charts with their own `bg-canvas`, since the
+  picked theme may differ from the system's. A plain `ink` mark alone on the page is drawn by its border
+  (the ramp swatches, checkpoint marks and handle, the scale marks of Key metrics), which the system
+  repaints; the picked scale mark, told apart by color alone, takes the system's `Highlight`.
 - **Notes**: `Note` (`src/site/ui/Note.tsx`) is the one look of a persistent note
-  (`role="note"`): `caveat` is `border-warn/40 bg-warn-soft` with the caveat icon and a bold warn
-  title, `info` the `accent-soft` variant with the info icon. `Callout` wraps it in methodology
+  (`role="note"`): no border, a gray `surface-raised` fill with `rounded-xs` corners in both tones.
+  Only the icon and the bold title carry the tone: the caveat icon in `warn` for `caveat`, the info
+  icon in `accent` for `info`; the text stays `ink`. `Callout` wraps it in methodology
   prose and the results pass note uses it; transient status lines (Run page notices) are not notes.
   They print as log lines (`noticeLineLook`): an `aria-hidden` `NoticeTag`
   (`src/site/run/NoticeTag.tsx`, looks in `src/site/run/noticeLooks.ts`) in a gutter column
@@ -626,23 +864,24 @@ base rules), `src/site/shell` and `src/site/ui`.
   tick's `referenceShare` keeps its fill at least one cell past the tick when the value is above
   it and one cell short of it when below, so snapping never hides a difference. The fill says what the value is: `ink` or `accent` for progress and
   plain readings (the runner page's Status meters: progress `accent`, Load `ink`), a slot color for
-  a library's value, a heat stop only for a severity. Never a panel tint, which would read as a
-  judgment, and never glyph text.
+  a library's value, `part-3` for the reference count inside it, a heat stop only for a severity, always as flat square cells, never a
+  gradient and never glyph text.
 - **Reference meters** (`src/site/ui/ReferenceMeter.tsx`, `ReferenceMeterRow.tsx`): a count next to
-  the count it should be. `ReferenceMeter` is a `Meter` in the slot color with a 2 px `ink` tick
+  the count it should be. `ReferenceMeter` is a `Meter`, `part-3` gray up to the reference and `fill` past it (the slot color, or `accent` by default), with a 2 px `ink` tick
   (`meter-tick`) at the reference, ringed in `surface` (`chart-surface` on a plate, `isOnPlate`) so
   it stands off the blocks, drawn as a child of the `Meter` so it shares its cells.
   `ReferenceMeterList` is the grid and `ReferenceMeterRow` one row: the label, the bar, then
   `actual / reference` in `ink-muted` (the row prints it, `countsOverReferenceText`) and the change,
   which the caller styles. Every row of a list shares one scale (the largest value or reference
   shown), so ticks compare across rows. The methodology recompute figure (`RecomputeBars`) uses the
-  list; the value rows of Recomputes per board event use `ReferenceMeter` on their own fixed-width
+  list, in `accent` for whichever library is picked; the value rows of Recomputes per board event use `ReferenceMeter` on their own fixed-width
   grid, recomputes per board event on one scale for the whole pass. `ReferenceMeter` passes its
   reference to the `Meter`, so a value above its reference always shows a cell past the tick. The
   methodology's change text comes from `changeFromReferenceText`
   (`src/site/format/referenceChange.ts`); Recomputes per board event prints its own through
   `changeSummaryOf` (one figure, a range or an arrow line per row).
-- **Readouts**: dense `label value` rows on a `plate` with a `line` hairline, labels `ink-muted`,
+- **Readouts**: dense `label value` rows on a `rounded-xs` `plate` with a `line` hairline, labels
+  `ink-muted`,
   values right-aligned. Tables follow `column -t` (Console chrome above): headers `ink-muted`
   over per-column `line-strong` rules, no row rules, no zebra fills. Fact and record lists do the
   same (`KeyFacts`, the pass record, the Run page dataset summary, the scenario event lists, the
@@ -656,23 +895,38 @@ base rules), `src/site/shell` and `src/site/ui`.
 
 Hooks: `useScrubGesture`, `useMediaQuery` (`desktopPointer` gates the Run page runs),
 `useIsNearViewport`; `rovingGrid` is a helper module (`stepInGrid`, `isGridKey`), and `clampIndex`
-keeps a picked index inside a list. Charts go through `LineChartFigure` (it draws its own box) or
+keeps a picked index inside a list. Charts go through `ChartFigure` (it draws its own box) or
 `MetricCharts`, which sets its charts two to a row from 48 rem, none full width, and below that
 shows one at a time behind tabs. Key metrics holds one chart per Score factor: four plot the value
 the Score judges, while load and UI latency, which the Score judges per block, show each run's end
 load and p95. Retained heap, which no factor reads, is the Memory section: the medians at every
 app scale and KB per component fitted through them, at the CPU slowdown picked.
 Methodology prose uses `MethodSection`, `SubSection`, `Prose`, `Formula`, `Callout` and `More`
-from `src/site/methodology/prose.tsx`; a title followed by a rule takes
-`TitleRule` (`src/site/ui/TitleRule.tsx`). The runner page cannot import `src/site`: it mirrors the
-panel, the block meter and the checkbox with `RunPanel`, `BlockMeter` and `highlightCheckboxLook`
-(`src/runner/runChoiceLooks.ts`, a copy of `checkboxLook()`).
+from `src/site/methodology/prose.tsx`; a worked example or a window under a formula, in the same
+box, is a `FormulaLine` (`text-xs` `ink-muted`), and a time window of the run is a `RunWindow`, the
+whole schedule as a cell strip with the cells of the window filled, before its span ("25–30 s"); a
+title followed by a rule takes `TitleRule` (`src/site/ui/TitleRule.tsx`). The runner page cannot
+import `src/site`: it mirrors the panel, the block meter, the checkbox and the buttons with
+`RunPanel`, `BlockMeter`, `highlightCheckboxLook` (`src/runner/runChoiceLooks.ts`, a copy of
+`checkboxLook()`) and `src/runner/runButtonLooks.ts`. `RunPanel` (`src/runner/RunPanel.tsx`) mirrors
+the `frame` look only, with no tints: `tone` (`src/runner/runPanelFrames.ts`) is `neutral` (default:
+a `line-strong` frame, a muted mark; a passed or not pinned Count check too, the label alone in
+`warn` when not pinned) or `bad` (frame and mark in `bad`, for a failed Count check, a failure and
+the Run failed summary). Its `h2` titles are the same bold uppercase letter-spaced `ink` labels
+as a section title, its `h1` (the manual header) bold `text-xl sm:text-2xl` `ink`; its actions are
+muted `text-xs`.
 
 ## Interaction
 
-- No floating tooltips. Values show in a fixed-height readout under or beside the visualization.
+- No floating tooltips. Values show in a fixed-height readout under or beside the visualization,
+  or under each group of a dot column chart.
 - A point is picked by tap or horizontal drag (`touch-action: pan-y`, so the page still scrolls)
-  and by the arrow keys; `useScrubGesture` and `rovingGrid` implement both.
+  and by the arrow keys; `useScrubGesture` and `rovingGrid` implement both. A Key metrics chart
+  picks its app scale by a click, a drag, a tap or the arrow keys (`indexAfterKey`), never on hover:
+  its columns are narrow, and the colors would flicker under the pointer. A tap picks when the
+  finger lifts, so a swipe that scrolls the page changes nothing. The gap between two groups belongs
+  half to each (`pointAt`), and axis labels, values and names pick nothing. Where the list shows, the
+  scale switch over it picks too.
 - Long explanations live in `<details>` (`Disclosure`, `HowToRead`, `More`); a hint is never only
   a `title` attribute.
 - Tap targets are at least 24 × 24 px, toolbar controls 44 px tall; focus shows the `focus` ring.
@@ -680,50 +934,30 @@ panel, the block meter and the checkbox with `RunPanel`, `BlockMeter` and `highl
   pointer, arrow keys step), so its blocks may be narrower than 24 px on desktop.
 - One library filter for the whole site: `/methodology/` hides hidden libraries in the diagrams,
   legends and pickers it builds from the pass (`useShownPass`); explanatory diagrams and prose stay.
-- Charts take the token colors (`useChartTheme`: `ink-muted` ticks, a dotted `line-strong` grid)
-  on a `plotPlateLook` plate and repaint on a theme change without a rebuild; fonts follow the
-  body. Each chart sits in a `ChartPane` (`src/site/charts/ChartPane.tsx`): the plot plate, whose
-  first line is the axis note ("ms · log scale · lower is better ↓"). Chart readouts print
-  `Label: value range` rows like `column -t`; from a 24 rem readout the range has its own column,
-  below that it sits under the value. A readout is a polite live region for picks made on its own
-  chart; when the selected point moves for any other reason (a default point that changes) it
-  updates with `aria-live="off"` (`LineChartFigure`).
-- Growth is a view of the Key metrics Mount time and Event time charts, not a section of its own
-  (old `/#scaling` links land on `#key-metrics`, `movedSectionIds` in `sectionNavigation.ts`). A
-  `MetricChart` with a `growth` view gets a compact `Segmented` named "<title> values" with
-  "ms" and "× first scale", in 12 px type below 40 rem like Table: in the box title before Table
-  from 64 rem, where it fits, and as the first row of the box body below that, in the two-column
-  grid and the phone tabs alike. In the grid the chart beside it keeps an empty row of the same
-  height (`reservesSwitchRow`), so the plots of a row line up. Each
-  chart keeps its own choice (the tabs remember it per chart), and the pick of a point carries
-  over. The growth view divides each library's medians by its own first measured scale
-  (`relativeToFirst`, `growthPoints` in `keyMetricDefinitions.ts`): a linear × axis with the ×1
-  reference line, no whiskers, "median ratio" in the readout, a gap where a scale has no reading,
-  and it is offered only when a library has readings at two scales. Without it the Key metrics
-  lead drops its growth sentence and a line under the charts says why: the scenario has one
-  scale, or no library has two readings (`growthNotes`). The axis note reads
-  "× first scale · flatter is better"; the box title stays the factor's, while the chart id
-  (`key-metrics-mountTime-growth` or `key-metrics-eventTime-growth`), its registry title, the screen reader description, the readout
-  label and the Table caption switch to "Mount time growth" or "Event time growth"; the
-  description gives the unit as "times the first measured scale". Its
-  how-to-read says that a flat line can still belong to a slow library, since it compares a
-  library only with itself.
+- A Key metrics chart opens with its axis note ("ms · log scale · lower is better ↓"; Main-thread
+  load adds `room ×n ≈ 100% ÷ line`). Chart readouts print `Label: value range` rows like
+  `column -t`; from a 24 rem readout the range has its own column, below that it sits under the
+  value. The readout is what `aria-describedby` of the plot reads out, so it takes no `aria-label`,
+  which would replace its text. A readout is a polite live region for picks made on its own chart; when the picked scale
+  moves for any other reason (a default scale that changes) it updates with `aria-live="off"`
+  (`ChartFigure`).
+- Key metrics charts show measured values only, with no view switch. Old `/#scaling` links land on
+  `#key-metrics` (`movedSectionIds` in `sectionNavigation.ts`). The Table button (`TableToggle`) is
+  rarely needed, so it is a `quiet` 12 px `ink-muted` word at the right of the box title, without a
+  frame; it keeps the 32 px target, and the select fill while the table is open.
 - Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
   strips, in the User scaling "Main-thread load" block, not in a section of their own. A
-  chart look's `limitLines` (`src/site/charts/chartTypes.ts`) adds a right-hand Chart.js scale: its
-  grid draws each limit as a dashed (4 on, 3 off) `line-strong` line across the plot, under the
-  whiskers, points and cursor, and its ticks print short `ink-muted` labels in a gutter of their
-  own right of the plot, so no label meets a point, a whisker, the off-scale cues or the y ticks.
-  The limits are `headroomLoadLimits` (33, 50, 80, 95%), and each label names the room of the
-  band under its line: "room ×3", "×2", "×1.25" and "~0" (`headroomLimitLines` in
-  `src/site/sections/metricCharts/headroomLines.ts`, from `roomMultiple` and `bandRooms` in
-  `src/site/data/headroomBands.ts`, which the methodology band list shares). A limit outside a
-  fitted range is left out. The lines are references, not judgments, so they take no heat
-  color. They read load alone: when a shown library lost events below 95% load, a note under
-  the chart names it, since such a point has no room whatever headroom line it sits under
-  (`lostEventsRoomNote`). The chart description and the Table view add the limits' summary
-  sentence, and the how-to-read explains the bands, no room from 95% or with lost events,
-  and that room for 3× is not a slower-device prediction (`headroomHowToRead`).
+  chart look's `limitLines` (`src/site/charts/chartTypes.ts`) draws each limit as a dotted line
+  across the plot (Dot columns above). The limits are `headroomLoadLimits` (33, 50, 80, 95%), and
+  each label prints the load and the room left under its line: "33% ×3", "50% ×2", "80% ×1.25" and
+  "95% ×1" (`headroomLimitLines` in `src/site/sections/metricCharts/headroomLines.ts`, from
+  `roomRatioText` in `src/site/data/headroomBands.ts`, which the methodology band list shares);
+  the axis note gives the rule behind ×n (`RoomRule`). The lines are references, not judgments, so
+  they take no heat color. They read load alone: when a shown library lost events below 95% load, a
+  note under the chart names it, since it has no room there whatever headroom line its column stays
+  under (`lostEventsRoomNote`). The chart description and the Table view add the limits' summary
+  sentence, and the how-to-read works out the ×3 line, no room from 95% or with lost events, and
+  that room ×3 is not a slower-device prediction (`headroomLineReading`, `headroomLinesLimit`).
 
 ## The board (`src/kit/views`)
 
@@ -767,10 +1001,11 @@ no site token.
 1. Add its id, title and summary to `resultsSections` and its place to `sectionOrder` in
    `src/site/results/resultsSections.ts`; the Sections menu and the hash links read them.
 2. Write `src/site/sections/<name>/<Name>.tsx` taking `SectionProps`, wrapped in
-   `ResultsSection` (`src/site/results/ResultsSection.tsx`: `Section`'s props without `tint` and
-   `mark`, which it takes from its place in `sectionOrder`), and register it at the same place in
+   `ResultsSection` (`src/site/results/ResultsSection.tsx`: `Section`'s props without `mark`, which
+   it takes from its place in `sectionOrder`), and register it at the same place in
    `deferredSections` (`src/site/results/lazySections.ts`), which the page renders in order, so its
-   chunk loads near the viewport.
+   chunk loads near the viewport. Put no CPU switch in its actions: it reads `data` at the CPU
+   slowdown picked in the toolbar.
 3. Show only `visibleTechnologies`, style each through `palette.of`, put `data-tech` on library
    rows, and render `EmptyState` when the library filter leaves nothing ("No libraries shown",
    "No runs for the libraries shown").

@@ -41,7 +41,7 @@ export default function SectionsDialog({ request }: { request: SectionsRequest }
                 >
                   <span
                     aria-hidden="true"
-                    className={`w-5 shrink-0 text-right text-sm leading-5 font-bold ${look.text}`}
+                    className="w-5 shrink-0 text-right text-sm leading-5 font-bold text-ink-muted"
                   >
                     {look.mark}
                   </span>

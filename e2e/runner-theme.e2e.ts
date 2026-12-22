@@ -6,8 +6,8 @@ type ThemeSnapshot = { theme: string | null; colorScheme: string; canvas: string
 
 type ThemeTrace = { firstFrame: ThemeSnapshot | null; changesAfterFirstFrame: string[] }
 
-const lightCanvas = 'rgb(244, 243, 238)'
-const darkCanvas = 'rgb(13, 14, 15)'
+const lightCanvas = 'rgb(244, 244, 246)'
+const darkCanvas = 'rgb(17, 18, 21)'
 const boardBackground = 'rgb(243, 241, 251)'
 const shortRun = { tech: 'reference', users: '60', seconds: '2', rate: '100' }
 

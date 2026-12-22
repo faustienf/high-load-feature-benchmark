@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react'
 import { Panel } from './Panel.tsx'
-import type { PanelTint } from './panelTint.ts'
 
 type SectionProps = {
   id: string
   title: string
   lead?: ReactNode
   actions?: ReactNode
-  tint?: PanelTint
   mark?: string
   children?: ReactNode
 }
 
-export function Section({ id, title, lead, actions, tint, mark, children }: SectionProps) {
+export function Section({ id, title, lead, actions, mark, children }: SectionProps) {
   const titleId = `${id}-title`
   return (
     <Panel
@@ -20,8 +18,8 @@ export function Section({ id, title, lead, actions, tint, mark, children }: Sect
       id={id}
       titleId={titleId}
       title={title}
-      tint={tint}
       mark={mark}
+      anchor={{ id, label: title }}
       actions={actions}
     >
       {lead === undefined ? null : (

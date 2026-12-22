@@ -1,5 +1,5 @@
 import { trustedHeapReadings } from '../../../analysis/cellStats.ts'
-import { blockSeconds } from '../../../analysis/scoreboard.ts'
+import { blockSeconds, fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
 import { defaultScenario, maxCpuSlowdown, millisecondsPerSecond } from '../../../core/scenario.ts'
 import { componentKinds, derivedNames } from '../../../core/types.ts'
 import { PassFigure } from '../data/PassFigure.tsx'
@@ -8,10 +8,10 @@ import { EventLife } from '../diagrams/EventLife.tsx'
 import { LostEventsChart } from '../diagrams/LostEventsChart.tsx'
 import { RecomputeBars } from '../diagrams/RecomputeBars.tsx'
 import { RunTimeline } from '../diagrams/RunTimeline.tsx'
+import { RunWindow } from '../diagrams/RunWindow.tsx'
 import { buttonClassName } from '../../ui/buttonLooks.ts'
-import { listText } from '../../format/listText.ts'
-import { filterText, secondsText } from '../facts/describe.ts'
-import { countText } from '../../format/numberText.ts'
+import { filterText, secondsText, spanText } from '../facts/describe.ts'
+import { countText, percentText } from '../../format/numberText.ts'
 import {
   countGateScale,
   deadlineAfterScheduleMs,
@@ -22,6 +22,8 @@ import {
   uiLatencyPercentile,
 } from '../facts/harnessFacts.ts'
 import { filterAtMs, filterPhasesOf, paceOf } from '../facts/scheduleFacts.ts'
+import { FormulaLine } from '../FormulaLine.tsx'
+import { MomentTime } from '../MomentTime.tsx'
 import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
 import {
   Callout,
@@ -37,27 +39,36 @@ import {
 } from '../prose.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { TextLink } from '../../ui/TextLink.tsx'
+import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { FactorSymbol, FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
+import { Measured, ReadAs } from '../../ui/FormulaText.tsx'
+import { Meter } from '../../ui/Meter.tsx'
 import { Code } from '../../ui/Code.tsx'
 
 const anchors = methodologyAnchors
 
-const metricLinks = [
-  { label: 'Event time', anchor: anchors.eventTime },
-  { label: 'Load', anchor: anchors.mainThreadLoad },
-  { label: 'Lost events', anchor: anchors.deliveredShare },
-  { label: 'UI latency', anchor: anchors.uiLatency },
-  { label: 'Mount', anchor: anchors.mountTime },
+type MetricLink = { label: string; anchor: string; factor?: CurrentFactor }
+
+const metricLinks: readonly MetricLink[] = [
+  { label: 'Event time', anchor: anchors.eventTime, factor: 'eventTime' },
+  { label: 'Load', anchor: anchors.mainThreadLoad, factor: 'load' },
+  { label: 'Lost events', anchor: anchors.deliveredShare, factor: 'lostEvents' },
+  { label: 'UI latency', anchor: anchors.uiLatency, factor: 'uiLatency' },
+  { label: 'Mount', anchor: anchors.mountTime, factor: 'mountTime' },
   { label: 'Heap', anchor: anchors.retainedHeap },
   { label: 'Derive', anchor: anchors.deriveTime },
   { label: 'Renders, recomputes', anchor: anchors.renderCounting },
   { label: 'Checks', anchor: anchors.correctness },
   { label: 'Count gate', anchor: anchors.countGate },
   { label: `CPU ×${emulatedCpuSlowdown}`, anchor: anchors.cpuSlowdown },
-] as const
+]
 
 const exampleHeapReadingsMb = [17.6, 17.1, 11.2]
 
-const megabytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+const megabytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+const blockMs = blockSeconds * millisecondsPerSecond
 
 function MetricIndex() {
   return (
@@ -66,7 +77,11 @@ function MetricIndex() {
         {metricLinks.map((link) => (
           <li key={link.anchor}>
             <a href={`#${link.anchor}`} className={buttonClassName('outline', 'compact')}>
-              {link.label}
+              {link.factor === undefined ? (
+                link.label
+              ) : (
+                <FactorTerm factor={link.factor} name={link.label} />
+              )}
             </a>
           </li>
         ))}
@@ -75,24 +90,99 @@ function MetricIndex() {
   )
 }
 
+const exampleDeliveredPercent = 90
+
+function DeliveredShareExample() {
+  const lostPercent = fullDeliveryPercent - exampleDeliveredPercent
+  return (
+    <FormulaLine>
+      <Meter
+        share={exampleDeliveredPercent / fullDeliveryPercent}
+        fill="var(--color-ink)"
+        track="var(--color-line)"
+        className="h-2 w-20 forced-color-adjust-none"
+      />
+      <span>
+        <span className="sr-only">For example, </span>
+        {percentText(exampleDeliveredPercent)} delivered, {percentText(lostPercent)} lost
+      </span>
+    </FormulaLine>
+  )
+}
+
+function WindowFromStart({ endMs }: { endMs: number }) {
+  const isWholeRun = endMs === defaultScenario.durationMs
+  return (
+    <ReadAs text={isWholeRun ? 'Whole schedule:' : `First ${secondsText(endMs)} of the schedule:`}>
+      <span className="mr-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
+        <RunWindow endMs={endMs} />
+        {spanText(0, endMs)}
+      </span>
+    </ReadAs>
+  )
+}
+
+function BlockWindows({ aggregate }: { aggregate: string }) {
+  return (
+    <FormulaLine>
+      <RunWindow cellMs={blockMs} />
+      <span>
+        Score: {blockSeconds}-s <TextLink href={`#${anchors.blocks}`}>block</TextLink> {aggregate}
+      </span>
+    </FormulaLine>
+  )
+}
+
+function HeapRule() {
+  const { minMb, percentOfLargest } = heapTolerance
+  return (
+    <ReadAs
+      text={`the largest minus v is at most ${minMb} MB or ${percentOfLargest}% of the largest, whichever is larger`}
+    >
+      <Unbroken>
+        <Var>largest</Var> <Op>−</Op>{' '}
+        <Var>
+          <Measured>v</Measured>
+        </Var>
+      </Unbroken>{' '}
+      <Unbroken>
+        <Op>≤</Op> max({minMb} MB, {percentText(percentOfLargest)} <Op>×</Op> <Var>largest</Var>)
+      </Unbroken>
+    </ReadAs>
+  )
+}
+
 function HeapExample() {
   const kept = trustedHeapReadings(exampleHeapReadingsMb)
   const dropped = exampleHeapReadingsMb.filter((reading) => !kept.includes(reading))
   const largest = Math.max(...exampleHeapReadingsMb)
   const tolerance = Math.max(heapTolerance.minMb, (largest * heapTolerance.percentOfLargest) / 100)
-  return (
-    <p>
-      Example: of {listText(exampleHeapReadingsMb.map(megabytes.format))} MB the largest is{' '}
-      {megabytes.format(largest)} MB and the allowed gap {megabytes.format(tolerance)} MB, so{' '}
-      {listText(dropped.map(megabytes.format))} MB is dropped and the median comes from the other{' '}
-      {kept.length}.
-    </p>
-  )
+  const keptText = kept.map(megabytes.format).join(', ')
+  return dropped.map((reading) => {
+    const largestText = megabytes.format(largest)
+    const readingText = megabytes.format(reading)
+    const gapText = megabytes.format(largest - reading)
+    const toleranceText = `${megabytes.format(tolerance)} MB`
+    return (
+      <FormulaLine key={reading}>
+        <span className="sr-only">
+          {`For example, ${readingText} MB is ${gapText} MB below the largest, ${largestText} MB, more than ${toleranceText}: it is dropped, and the median comes from ${keptText}.`}
+        </span>
+        <span aria-hidden="true" className="flex flex-wrap gap-x-1.5">
+          <Unbroken>
+            {largestText} − {readingText} = {gapText}
+          </Unbroken>
+          <Unbroken>&gt; {toleranceText}</Unbroken>
+          <Unbroken>→ drop {readingText},</Unbroken>
+          <Unbroken>median({keptText})</Unbroken>
+        </span>
+      </FormulaLine>
+    )
+  })
 }
 
 export function MeasurementSection() {
   const { durationMs, warmupMs, userCount } = defaultScenario
-  const eventWindow = secondsText(eventTimeWindowMs)
   const loadWindowStartMs = durationMs - endLoadWindowSeconds * millisecondsPerSecond
   const loadWindowFilter = filterAtMs(filterPhasesOf(defaultScenario), loadWindowStartMs)?.filter
   return (
@@ -110,7 +200,7 @@ export function MeasurementSection() {
         <EventLife />
       </SubSection>
 
-      <SubSection id={anchors.eventTime} title="Event time">
+      <SubSection id={anchors.eventTime} title="Event time" factor="eventTime">
         <Prose>
           <p>
             Like a socket message, each event gets its own task: the harness reads the clock,
@@ -120,34 +210,46 @@ export function MeasurementSection() {
           </p>
         </Prose>
         <KeyFacts label="Averages of the windows">
-          <KeyFact term="Event time">
-            Mean time per board event in the first {eventWindow}: everyone shown, no filter or sort
-            change yet. Empty unless all were delivered.
+          <KeyFact term={<FactorTerm factor="eventTime" />}>
+            <WindowFromStart endMs={eventTimeWindowMs} /> Mean time per board event: everyone shown,
+            no filter or sort change yet. Empty unless all were delivered.
           </KeyFact>
           <KeyFact term="Feature event time">
-            Mean time per feature event (a counter, a request) in the same {eventWindow}; the board
-            shows none.
+            <WindowFromStart endMs={eventTimeWindowMs} /> Mean time per feature event (a counter, a
+            request); the board shows none.
           </KeyFact>
-          <KeyFact term="Filter & sort">
-            Mean time per filter or sort change over the whole run; each rebuilds the grid.
+          <KeyFact term={<FactorTerm factor="filterSort" />}>
+            <WindowFromStart endMs={durationMs} /> Mean time per filter or sort change; each
+            rebuilds the grid.
           </KeyFact>
         </KeyFacts>
       </SubSection>
 
-      <SubSection id={anchors.mainThreadLoad} title="Main-thread load">
+      <SubSection id={anchors.mainThreadLoad} title="Main-thread load" factor="load">
         <Formula label="For each second of the schedule, capped at 100%">
-          <Var>load</Var> <Op>=</Op> Σ <Var>event windows</Var> <Op>÷</Op> <Var>second</Var>{' '}
+          <ReadAs text="Main-thread load is the sum of the event windows divided by the second,">
+            <Var>
+              <FactorSymbol factor="load" />
+            </Var>{' '}
+            <Op>=</Op> Σ <Var>event windows</Var>{' '}
+            <Unbroken>
+              <Op>÷</Op> <Var>second</Var>
+            </Unbroken>
+          </ReadAs>{' '}
           <Op>(checkpoint pauses left out)</Op>
+          <BlockWindows aggregate="mean" />
+          <FormulaLine>
+            <RunWindow startMs={loadWindowStartMs} />
+            <span>End load: {spanText(loadWindowStartMs, durationMs)} mean</span>
+          </FormulaLine>
         </Formula>
         <Prose>
           <p>
-            The Score’s Main-thread load is the mean of each {blockSeconds}-s{' '}
-            <TextLink href={`#${anchors.blocks}`}>block</TextLink>; the results charts show the end
-            load, the mean of the last <strong>{endLoadWindowSeconds} s</strong>, against the{' '}
+            The results charts show the end load against the{' '}
             <TextLink href={`#${methodologySections.headroom.id}`}>headroom bands</TextLink>.
             {loadWindowFilter === undefined
               ? null
-              : ` The filter then shows ${filterText(loadWindowFilter)}: fewer cards than during event time.`}
+              : ` At ${spanText(loadWindowStartMs, durationMs)} the filter shows ${filterText(loadWindowFilter)}: fewer cards than during event time.`}
           </p>
         </Prose>
         <Callout tone="caveat" title="A lower bound">
@@ -155,9 +257,20 @@ export function MeasurementSection() {
         </Callout>
       </SubSection>
 
-      <SubSection id={anchors.deliveredShare} title="Lost events and the deadline">
-        <Formula label="Delivered share; the Score counts the rest as lost events">
-          <Var>delivered</Var> <Op>÷</Op> <Var>scheduled</Var>
+      <SubSection
+        id={anchors.deliveredShare}
+        title="Lost events and the deadline"
+        factor="lostEvents"
+      >
+        <Formula>
+          <Var>
+            <FactorSymbol factor="lostEvents" />
+          </Var>{' '}
+          <Op>=</Op> {percentText(fullDeliveryPercent)} <Op>−</Op>{' '}
+          <span className="whitespace-nowrap">
+            median(<Var>delivered</Var> <Op>÷</Op> <Var>scheduled</Var>)
+          </span>
+          <DeliveredShareExample />
         </Formula>
         <Prose>
           <p>
@@ -170,7 +283,7 @@ export function MeasurementSection() {
         <div id={anchors.lostEvents}>
           <PassFigure
             pickCpus={slowestCpu}
-            placeholderClass="min-h-[39rem] min-[24rem]:min-h-[37.5rem] min-[30rem]:min-h-[33.5rem] min-[35rem]:min-h-[30.5rem] sm:min-h-[35.5rem] md:min-h-[34rem] xl:min-h-[32.5rem]"
+            placeholderClass="min-h-[39rem] min-[24rem]:min-h-[35.5rem] min-[30rem]:min-h-[33.5rem] min-[35rem]:min-h-[30.5rem] sm:min-h-[35.5rem] md:min-h-[34rem] xl:min-h-[32.5rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]
@@ -186,30 +299,50 @@ export function MeasurementSection() {
         </div>
       </SubSection>
 
-      <SubSection id={anchors.uiLatency} title="UI latency">
+      <SubSection id={anchors.uiLatency} title="UI latency" factor="uiLatency">
+        <Formula label="When the badge commits N, against when the N-th unread event was due">
+          <ReadAs text="UI latency is the time of the commit that shows N minus the time the N-th unread event was due">
+            <Var>
+              <FactorSymbol factor="uiLatency" />
+            </Var>{' '}
+            <Op>=</Op> <MomentTime moment="commit">(N)</MomentTime>{' '}
+            <Unbroken>
+              <Op>−</Op> <MomentTime moment="due">(N)</MomentTime>
+            </Unbroken>
+          </ReadAs>
+          <BlockWindows aggregate="max" />
+        </Formula>
         <Prose>
           <p>
             Each unread event adds 1 to the badge, <strong>{paceOf('unread').perSecond}</strong>{' '}
-            times a second. When the badge commits N, the harness subtracts the time the N-th was
-            due: the delay a person sees, queue included.
+            times a second, so this is the delay a person sees, queue included.
           </p>
           <p>
-            Each run reports the median, p{uiLatencyPercentile} and maximum. The Score’s UI latency
-            is the slowest response in each <TextLink href={`#${anchors.blocks}`}>block</TextLink>{' '}
-            of the <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink>; the results
-            charts show UI latency p{uiLatencyPercentile}, median of the counted runs. Two events in
-            one commit time only the newer, so latency can only look better.
+            Each run reports the median, p{uiLatencyPercentile} and maximum. The Score reads the{' '}
+            <TextLink href={`#${anchors.detailsRun}`}>details run</TextLink>; the results charts
+            show UI latency p{uiLatencyPercentile}, median of the counted runs. Two events in one
+            commit time only the newer, so latency can only look better.
           </p>
         </Prose>
       </SubSection>
 
-      <SubSection id={anchors.mountTime} title="Mount time">
+      <SubSection id={anchors.mountTime} title="Mount time" factor="mountTime">
+        <Formula label="From the initial state ready to a probe posted after the first effects">
+          <ReadAs text="Mount time is the time of the probe minus the time the state was ready">
+            <Var>
+              <FactorSymbol factor="mountTime" />
+            </Var>{' '}
+            <Op>=</Op> <MomentTime moment="probe" />{' '}
+            <Unbroken>
+              <Op>−</Op> <MomentTime moment="ready" />
+            </Unbroken>
+          </ReadAs>
+        </Formula>
         <Prose>
           <p>
-            From the initial state being ready to a message posted after the first effects: mounting
-            the app, that is creating the store, rendering the board and the hidden app,
-            subscribing. Includes a paint if one happens; misses work deferred to a later task. One
-            reading per run, then a {secondsText(warmupMs)} warm-up.
+            It covers creating the store, rendering the board and the hidden app, and subscribing.
+            Includes a paint if one happens; misses work deferred to a later task. One reading per
+            run, then a {secondsText(warmupMs)} warm-up.
           </p>
         </Prose>
       </SubSection>
@@ -224,10 +357,18 @@ export function MeasurementSection() {
         <More summary="Why some heap readings are dropped">
           <p>
             A shared heap can free memory during another run’s window, which only makes a reading
-            too low, so a reading over {heapTolerance.minMb} MB or {heapTolerance.percentOfLargest}%
-            (whichever is larger) below the cell’s largest is dropped.
+            too low.
           </p>
-          <HeapExample />
+          <Formula
+            label={
+              <>
+                So a cell keeps a reading <Measured>v</Measured> when
+              </>
+            }
+          >
+            <HeapRule />
+            <HeapExample />
+          </Formula>
         </More>
       </SubSection>
 
@@ -262,21 +403,20 @@ export function MeasurementSection() {
           </p>
         </Prose>
         <Formula label="Per derived value and for all of them">
-          <Var>change</Var> <Op>=</Op> <Var>recomputes</Var> <Op>÷</Op> <Var>reference</Var>
+          <span aria-hidden="true">
+            <Var>×n</Var> <Op>=</Op> <Var>a</Var> <Op>÷</Op> <Var>b</Var>
+          </span>
+          <span className="sr-only">Change: recomputes divided by the reference count</span>
         </Formula>
         <div id={anchors.recomputes} className="space-y-3">
           <PassFigure
             pickCpus={fullSpeedCpu}
-            placeholderClass="min-h-[64rem] min-[24rem]:min-h-[61rem] min-[30rem]:min-h-[52rem] min-[35rem]:min-h-[48rem] sm:min-h-[40.5rem] md:min-h-[39rem]"
+            placeholderClass="min-h-[65.25rem] min-[24rem]:min-h-[62.25rem] min-[30rem]:min-h-[53.5rem] min-[35rem]:min-h-[49rem] sm:min-h-[40.5rem]"
           >
             {(shown) => {
               const data = shown.scenarios[0]
               return data === undefined ? null : (
-                <RecomputeBars
-                  data={data}
-                  palette={shown.palette}
-                  technologies={shown.technologies}
-                />
+                <RecomputeBars data={data} technologies={shown.technologies} />
               )
             }}
           </PassFigure>

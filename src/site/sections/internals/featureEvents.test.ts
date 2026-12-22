@@ -5,10 +5,14 @@ import { passScenarioLike, technologies } from '../../../analysis/testing/golden
 import { buildPalette } from '../../palette/palette.ts'
 import { detailsByScale, everyColumnOf } from '../blocks/scaleDetails.ts'
 import {
+  featureEventColumnsOf,
   featureEventRowsOf,
   eventWindowSeconds,
   eventWindowText,
+  largestEventMs,
+  largestEventText,
   noReadingNotes,
+  readingText,
 } from './featureEvents.ts'
 
 const nbsp = '\u00a0'
@@ -55,5 +59,18 @@ describe('feature events', () => {
         eventWindowText(columns),
       ),
     ).toEqual([])
+  })
+
+  it('prints the largest median, the full bar, as its own cell prints it', () => {
+    const largest = largestEventMs(grid)
+    const columnAt = featureEventColumnsOf(grid)
+    const cells = featureEventRowsOf(grid, technologies).flatMap((row) => row.cells)
+    const texts = cells.flatMap(({ scale, feature, board }) =>
+      [feature, board]
+        .filter((reading) => reading?.median === largest)
+        .map((reading) => readingText(reading, columnAt(scale))),
+    )
+    expect(texts).toEqual([largestEventText(grid, columnAt)])
+    expect(largestEventText({ ...grid, scales: [], rows: [] }, columnAt)).toBeNull()
   })
 })

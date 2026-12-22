@@ -48,11 +48,11 @@ function markOf(actual: number, reference: number, ratioText: RatioFormat = fixe
 }
 
 describe('changeSummaryOf', () => {
-  it('reads recomputes equal to the reference count as a quiet equal sign', () => {
+  it('reads recomputes equal to the reference count as an equal sign', () => {
     expect(markOf(34005, 34005)).toMatchObject({
       text: '=',
       spoken: 'equal to the reference',
-      tone: 'quiet',
+      tone: 'equal',
     })
     expect(changeOf([counts(34005, 34005)], fixedRatioText).isEqual).toBe(true)
   })
@@ -123,7 +123,7 @@ describe('extraPerEventText', () => {
 })
 
 describe('the total against the reference', () => {
-  it('prints the change of every library at scale 1, bold above the reference and quiet when equal', () => {
+  it('prints the change of every library at scale 1, bold above the reference and plain when equal', () => {
     const measured = detailsByScale(resultsByScale, [1], technologies)
     const ratioText = changeRatioFormatOf(everySummaryOf(measured))
     const totals = libraryRecomputeRows(measured, [1], technologies).map((row) => {
@@ -131,9 +131,9 @@ describe('the total against the reference', () => {
       return [row.technology, mark?.text ?? null, mark?.tone ?? null]
     })
     expect(totals).toEqual([
-      ['reatom', '=', 'quiet'],
+      ['reatom', '=', 'equal'],
       ['redux', '×1.12', 'more'],
-      ['jotai', '=', 'quiet'],
+      ['jotai', '=', 'equal'],
       ['nanostores', '×1.12', 'more'],
       ['zustand', '×2.82', 'more'],
       ['xstate', '×2.13', 'more'],

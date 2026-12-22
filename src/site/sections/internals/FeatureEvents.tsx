@@ -2,6 +2,7 @@ import type { Spread } from '../../../analysis/spread.ts'
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
@@ -16,6 +17,7 @@ import {
   featureEventRowsOf,
   eventWindowText,
   largestEventMs,
+  largestEventText,
   looseRunsNotes,
   noReadingNotes,
   noRunsNotes,
@@ -26,7 +28,7 @@ import { everyColumnOf } from '../blocks/scaleDetails.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { missingLook, noteLook } from '../blocks/blockLooks.ts'
 import { captionScalesText, noReadingText, scaleSpanText } from '../blocks/blockText.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import { cardsOnlyLook, Legend, LegendItem, LegendMeter, tableOnlyLook } from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable } from '../blocks/ScaleTable.tsx'
 import { ShareBar } from '../blocks/ShareBar.tsx'
@@ -157,15 +159,27 @@ function EventTimeCardLines({ row, columnAt, color }: EventTimeCardLinesProps) {
   )
 }
 
-function FeatureEventsLegend({ scales }: { scales: readonly number[] }) {
+type FeatureEventsLegendProps = {
+  scales: readonly number[]
+  largestText: string | null
+}
+
+function FeatureEventsLegend({ scales, largestText }: FeatureEventsLegendProps) {
   return (
     <Legend>
       <LegendItem mark={<ColorTick color={featureFill} />}>feature event time</LegendItem>
       <LegendItem>library color: event time</LegendItem>
+      {largestText === null ? null : (
+        <LegendItem className={tableOnlyLook} mark={<LegendMeter share={0.5} />}>
+          <ReadAs text={`bars: the median divided by the largest median, ${largestText}`}>
+            ms ÷ {largestText}
+          </ReadAs>
+        </LegendItem>
+      )}
       {scales.length > 1 ? (
         <LegendItem className={cardsOnlyLook}>{scaleSpanText(scales)}</LegendItem>
       ) : null}
-      <LegendItem>ms · lower is better ↓</LegendItem>
+      <LegendItem>lower is better ↓</LegendItem>
     </Legend>
   )
 }
@@ -253,7 +267,9 @@ export function FeatureEvents({
     >
       {rows.length === 0 ? null : (
         <>
-          {hasReading ? <FeatureEventsLegend scales={scales} /> : null}
+          {hasReading ? (
+            <FeatureEventsLegend scales={scales} largestText={largestEventText(grid, columnAt)} />
+          ) : null}
           <ScaleTable
             caption={caption}
             scales={scales}

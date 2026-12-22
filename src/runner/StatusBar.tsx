@@ -24,7 +24,7 @@ const stateTones: Readonly<Record<BenchState, string>> = {
   warming: 'text-ink',
   running: 'text-ink',
   finishing: 'text-ink',
-  done: 'text-ok',
+  done: 'text-ink',
   failed: 'text-bad',
 }
 
@@ -36,11 +36,15 @@ function readingText(sample: LiveSample | null, read: (sample: LiveSample) => st
   return sample === null ? noReading : read(sample)
 }
 
+function readingValueLook(value: string) {
+  return value === noReading ? 'text-ink-muted' : 'font-bold'
+}
+
 function Reading({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-ink-muted">{label}</dt>
-      <dd className="text-right font-bold">{value}</dd>
+      <dd className={`text-right ${readingValueLook(value)}`}>{value}</dd>
     </div>
   )
 }
@@ -59,7 +63,7 @@ function MeteredReading({ label, value, share, fill, className = '' }: MeteredRe
       <dt className="shrink-0 text-ink-muted">{label}</dt>
       <dd className="flex min-w-0 flex-1 items-center gap-3">
         <BlockMeter share={share} fill={fill} className="h-2 min-w-0 flex-1" />
-        <span className="shrink-0 font-bold">{value}</span>
+        <span className={`shrink-0 ${readingValueLook(value)}`}>{value}</span>
       </dd>
     </div>
   )
@@ -70,7 +74,7 @@ type ProgressProps = { progress: ProgressStore; seconds: number }
 export function LiveReadings({ progress, seconds }: ProgressProps) {
   const sample = useProgressValue(progress, (current) => current.sample)
   return (
-    <RunPanel title="Readings" tint={2} mark="2">
+    <RunPanel title="Readings" mark="2">
       <dl className="grid gap-x-6 gap-y-0.5 text-sm leading-6 sm:grid-cols-2 lg:grid-cols-4">
         <MeteredReading
           label="Progress"
@@ -114,13 +118,13 @@ export function LiveReadings({ progress, seconds }: ProgressProps) {
 
 type StatusBarProps = ProgressProps & { mode: string; technology: string }
 
-const fieldLook = 'border-l border-line-strong px-2'
+const fieldLook = 'border-l border-line px-2'
 
 export function StatusBar({ progress, seconds, mode, technology }: StatusBarProps) {
   const state = useProgressValue(progress, (current) => current.state)
   const sample = useProgressValue(progress, (current) => current.sample)
   return (
-    <footer className="sticky bottom-0 z-20 bg-surface-raised pb-[env(safe-area-inset-bottom)] text-xs leading-6 text-ink scheme-dark">
+    <footer className="sticky bottom-0 z-20 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] text-xs leading-6 text-ink">
       <div className="mx-auto flex h-6 max-w-[1046px] items-stretch px-4">
         <span className="shrink-0 pr-2 font-bold text-ink-muted uppercase">{mode}</span>
         <span className={`hidden shrink-0 sm:block ${fieldLook}`}>
@@ -144,7 +148,7 @@ export function StatusBar({ progress, seconds, mode, technology }: StatusBarProp
             fill={loadFill}
             className="h-2 w-16"
           />
-          <span className="w-[6ch] text-right">
+          <span className={`w-[6ch] text-right ${sample === null ? 'text-ink-muted' : ''}`}>
             {readingText(sample, (live) => formatPercent(live.loadPercent))}
           </span>
         </span>

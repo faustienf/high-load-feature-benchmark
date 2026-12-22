@@ -1,7 +1,7 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { maxSeverity } from '../../../analysis/severity.ts'
 import type { ScoreCell } from '../../../analysis/scoreboard.ts'
-import { heatBarStyle, heatChipAt, heatTrackStyle } from '../../palette/heat.ts'
+import { heatBarStyle, heatChipAt, heatFieldStyle, heatMarkVar } from '../../palette/heat.ts'
 import { clampIndex } from '../../ui/clampIndex.ts'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { useScrubGesture } from '../../ui/useScrubGesture.ts'
@@ -10,28 +10,47 @@ import { isSameBlock } from './heatmapSelection.ts'
 import type { BlockFaceLook } from './heatmapLook.ts'
 import { blockDomId, blockFaceOf, stripRowCount } from './heatmapLook.ts'
 
-type BlockFaceProps = BlockFaceLook & { rowCount: number }
+const faceRings = {
+  selected: 'ring-2 ring-ink ring-offset-1 ring-offset-canvas',
+  pickable:
+    'group-hover/block:ring-1 group-hover/block:ring-ink-muted group-hover/block:ring-offset-1 group-hover/block:ring-offset-canvas',
+  none: '',
+} as const
 
-export function BlockFace({ look, severity, rowCount }: BlockFaceProps) {
+type BlockFaceProps = BlockFaceLook & {
+  rowCount: number
+  ring?: keyof typeof faceRings
+}
+
+function BlockFill({ look, severity, rowCount }: BlockFaceProps) {
   if (look === 'timedOut') {
     return (
       <span
-        className="absolute inset-x-px inset-y-0 grid place-items-center"
-        style={heatChipAt(maxSeverity)}
+        className="absolute inset-0 grid place-items-center"
+        style={{ ...heatChipAt(maxSeverity), backgroundColor: heatMarkVar(maxSeverity) }}
       >
         <TimedOutIcon />
       </span>
     )
   }
   if (look === 'empty') {
-    return <span className="absolute inset-x-px inset-y-0 hatched ring-1 ring-line ring-inset" />
+    return <span className="absolute inset-0 hatched ring-1 ring-line ring-inset" />
   }
   return (
-    <span
-      className="absolute inset-x-px inset-y-0 border-b border-line-strong"
-      style={heatTrackStyle}
-    >
+    <span className="absolute inset-0 dot-grid" style={heatFieldStyle}>
       <span className="absolute inset-x-0 bottom-0" style={heatBarStyle(severity ?? 0, rowCount)} />
+    </span>
+  )
+}
+
+export function BlockFace({ ring = 'none', ...fill }: BlockFaceProps) {
+  return (
+    <span className="absolute inset-0 flex justify-center">
+      <span
+        className={`relative h-full dot-width bg-canvas forced-color-adjust-none group-focus-visible/block:outline-2 group-focus-visible/block:outline-offset-4 group-focus-visible/block:outline-focus ${faceRings[ring]}`}
+      >
+        <BlockFill {...fill} />
+      </span>
     </span>
   )
 }
@@ -112,9 +131,13 @@ export function BlockStrip({
               if (!isSelected) onPick(address)
             }}
             onKeyDown={(event) => onStepKey(event, address)}
-            className="relative h-10 min-w-0 cursor-pointer overflow-hidden not-aria-pressed:hover:ring-1 not-aria-pressed:hover:ring-line-strong aria-pressed:z-1 aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-1 aria-pressed:ring-offset-canvas"
+            className="group/block relative h-10 min-w-0 cursor-pointer outline-none aria-pressed:z-1"
           >
-            <BlockFace {...blockFaceOf(cell, address.blockIndex)} rowCount={stripRowCount} />
+            <BlockFace
+              {...blockFaceOf(cell, address.blockIndex)}
+              rowCount={stripRowCount}
+              ring={isSelected ? 'selected' : 'pickable'}
+            />
           </button>
         )
       })}

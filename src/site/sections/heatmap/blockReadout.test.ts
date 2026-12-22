@@ -94,7 +94,7 @@ describe('the readout of a block', () => {
       'Limit: 0 + (22.1% − 20.0%) ÷ (33.0% − 20.0%) = 0.16',
       'Vs best: 22.1% ÷ 20.6% (Nano Stores) = ×1.07',
       '×1.07 is below ×1.2, so 0',
-      'Milder of 0.16 and 0.00: vs best counts',
+      'min(0.16, 0.00) = 0.00: vs best',
     ])
   })
 

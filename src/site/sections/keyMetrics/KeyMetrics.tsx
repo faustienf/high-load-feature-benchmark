@@ -1,29 +1,49 @@
-import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
 import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { scaleCategories } from '../../charts/categories.ts'
-import { listText } from '../../format/listText.ts'
+import { DotSample } from '../../charts/DotSample.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
+import { valueFill } from '../../ui/meterStyle.ts'
+import { Legend, LegendItem } from '../blocks/Legend.tsx'
 import { MetricCharts } from '../metricCharts/MetricCharts.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
-import { growthNotes, keyMetricChart, keyMetricsFor } from './keyMetricDefinitions.ts'
+import { BlockFactorReadings } from './BlockFactorReadings.tsx'
+import { keyMetricChart, keyMetricsFor } from './keyMetricDefinitions.tsx'
 
-function growthSentence(titles: readonly string[]) {
-  if (titles.length === 0) return null
-  const verb = titles.length === 1 ? 'shows' : 'show'
-  return ` ${listText(titles)} also ${verb} growth: each library’s medians divided by its own first measured scale.`
+const sampleRows = 2
+const medianSample = [{ filled: 2 }, { filled: 2 }] as const
+const highestRunSample = [
+  { filled: 0, rings: 2 },
+  { filled: 0, rings: 2 },
+] as const
+
+function KeyMetricsLegend({ scaleCount }: { scaleCount: number }) {
+  const groupSample = Array.from({ length: scaleCount }, () => ({ filled: sampleRows }))
+  return (
+    <Legend>
+      <LegendItem mark={<DotSample rows={sampleRows} columns={medianSample} />}>
+        up to the median
+      </LegendItem>
+      <LegendItem mark={<DotSample rows={sampleRows} columns={highestRunSample} />}>
+        on to the highest run
+      </LegendItem>
+      {scaleCount < 2 ? null : (
+        <LegendItem
+          mark={<DotSample rows={sampleRows} columns={groupSample} lastColor={valueFill} />}
+        >
+          color: picked scale, gray: others
+        </LegendItem>
+      )}
+    </Legend>
+  )
 }
 
-export function KeyMetrics({ data, visibleTechnologies, palette, cpuControl }: SectionProps) {
+export function KeyMetrics({ data, visibleTechnologies, palette }: SectionProps) {
   const grid = buildStatsByScale(data.results, data.technologies)
   const metrics = keyMetricsFor(grid)
   const charts = metrics.map((metric) => keyMetricChart(metric, grid, visibleTechnologies, palette))
-  const growthTitles = charts
-    .filter((chart) => chart.growth !== undefined)
-    .map(({ title }) => title)
-  const notes = growthNotes(metrics, grid)
   return (
     <ResultsSection
       id={resultsSections.keyMetrics.id}
@@ -31,32 +51,23 @@ export function KeyMetrics({ data, visibleTechnologies, palette, cpuControl }: S
       lead={
         <>
           One chart for each <MethodLink to="factors">Score factor</MethodLink> as{' '}
-          <MethodLink to="app-scales">the app around the board grows</MethodLink>. The Score judges
-          load and UI latency per {`${blockSeconds}-second`} block ({resultsSections.heatmap.title}
-          ); here they are each run's load over its last {endLoadWindowSeconds}&nbsp;s and its p95.
-          Every point is the median of the counted runs; the thin bar beside it spans the lowest and
-          highest run.{growthSentence(growthTitles)}
+          <MethodLink to="app-scales">the app around the board grows</MethodLink>. Here{' '}
+          <BlockFactorReadings durationMs={data.scenario.durationMs} />; the Score judges both per{' '}
+          {`${blockSeconds}-second`} block ({resultsSections.heatmap.title}).
         </>
       }
-      actions={cpuControl}
     >
       {charts.length === 0 ? (
         <p className="text-sm text-ink-muted">This scenario has no key metrics to show.</p>
       ) : (
         <div className="space-y-3">
+          <KeyMetricsLegend scaleCount={grid.scales.length} />
           <MetricCharts
             idPrefix="key-metrics"
             switchLabel="Metric"
             charts={charts}
             categories={scaleCategories(grid.scales)}
           />
-          {notes.length === 0 ? null : (
-            <ul className="space-y-1 text-sm text-ink-muted">
-              {notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          )}
         </div>
       )}
     </ResultsSection>

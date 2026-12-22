@@ -6,6 +6,7 @@ import type { PlannedScenario } from '../../results/scenarioSet.ts'
 import { technologyMetas } from '../../technologies/metas.ts'
 import { countText } from '../format/numberText.ts'
 import { LibraryName } from '../palette/LibraryName.tsx'
+import { inLibraryOrder } from '../data/libraryOrder.ts'
 import { technologyStyle } from '../palette/palette.ts'
 import { useDeviceDataset } from '../data/deviceDatasetState.ts'
 import { deviceResultsPath } from '../state/datasetChoice.ts'
@@ -42,6 +43,7 @@ import type { RunQueue, QueueResult, QueueView } from './useRunQueue.ts'
 
 const base = import.meta.env.BASE_URL
 const catalogIds = technologyMetas.map((meta) => meta.id)
+const shownIds = inLibraryOrder(catalogIds)
 const repeatOptions = Array.from({ length: maxRepeats }, (_, index) => ({
   value: index + 1,
   label: String(index + 1),
@@ -50,7 +52,6 @@ const isProductionBuild = import.meta.env.PROD
 const runFrameLook = isProductionBuild ? 'measured' : 'highlighted'
 const runPanelChromePx = 88 + runWindowChromePx
 const smallestFrameHeightPx = 480
-const queueTint = 1
 const unitSpace = '\u00a0'
 
 const queueProgressFill = 'var(--color-accent)'
@@ -122,11 +123,11 @@ function LibraryPicker() {
           </Button>
         </>
       }
-      bodyClassName="space-y-2 px-1.5 pt-1.5 pb-3"
+      bodyClassName="space-y-2"
     >
       <fieldset aria-labelledby={titleId} className="min-w-0">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-x-3">
-          {catalogIds.map((technology) => (
+        <ul className="-mx-1.5 grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-x-3">
+          {shownIds.map((technology) => (
             <li key={technology}>
               <label
                 data-tech={technology}
@@ -146,7 +147,7 @@ function LibraryPicker() {
           ))}
         </ul>
       </fieldset>
-      <p className="px-1.5 text-xs text-ink-muted">
+      <p className="text-xs text-ink-muted">
         The same choice sets the library filter of the results and methodology pages.
       </p>
     </Panel>
@@ -161,14 +162,9 @@ type ScenarioPickerProps = {
 function ScenarioPicker({ value, onChange }: ScenarioPickerProps) {
   const titleId = useId()
   return (
-    <Panel
-      title="Scenario"
-      titleId={titleId}
-      headingLevel={3}
-      bodyClassName="space-y-2 px-1.5 pt-1.5 pb-3"
-    >
+    <Panel title="Scenario" titleId={titleId} headingLevel={3} bodyClassName="space-y-2">
       <fieldset aria-labelledby={titleId} className="min-w-0">
-        <div className="grid gap-0.5">
+        <div className="-mx-1.5 grid gap-0.5">
           {runPageScenarios.map((planned) => (
             <label
               key={planned.key}
@@ -183,7 +179,7 @@ function ScenarioPicker({ value, onChange }: ScenarioPickerProps) {
                 className={radioLook}
               />
               <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span className="w-28 font-bold">{runPageScenarioTitle(planned)}</span>
+                <span className="w-28">{runPageScenarioTitle(planned)}</span>
                 <span className="text-xs font-normal text-ink-muted group-has-checked:text-select-ink">
                   {runPageScenarioDetail(planned)}
                 </span>
@@ -192,7 +188,7 @@ function ScenarioPicker({ value, onChange }: ScenarioPickerProps) {
           ))}
         </div>
       </fieldset>
-      <p className="max-w-prose px-1.5 text-xs leading-5 text-ink-muted">
+      <p className="max-w-prose text-xs leading-5 text-ink-muted">
         CPU ×1 only. The published CPU ×4 scenario slows the processor through the DevTools
         protocol, which only the <Code>pnpm bench</Code> driver can reach; a web page cannot slow
         itself down.
@@ -208,7 +204,7 @@ type RepeatPickerProps = {
 
 function RepeatPicker({ value, onChange }: RepeatPickerProps) {
   return (
-    <Panel title="Runs per cell" headingLevel={3} bodyClassName="space-y-2 p-3">
+    <Panel title="Runs per cell" headingLevel={3} bodyClassName="space-y-2">
       <Segmented label="Runs per cell" options={repeatOptions} value={value} onChange={onChange} />
       <p className="w-0 min-w-full text-xs leading-5 text-ink-muted">
         A cell is one library at one scale. Even repeats run the cells in reverse order.
@@ -493,7 +489,6 @@ export function QueueSection({ queue }: { queue: RunQueue }) {
     <Section
       id="queue"
       title="Queue"
-      tint={queueTint}
       mark="1"
       lead="Each run plays the live board in a frame of this page, one library and scale at a time."
     >

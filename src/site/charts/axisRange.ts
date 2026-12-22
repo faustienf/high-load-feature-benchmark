@@ -1,4 +1,4 @@
-import type { AxisKind, ChartSeries, LineChartLook, ValueAxis } from './chartTypes.ts'
+import type { ChartSeries, ValueAxis } from './chartTypes.ts'
 
 export type AxisRange = {
   min: number
@@ -19,7 +19,6 @@ const niceLinearSteps = [1, 2, 4, 5, 6, 8, 10] as const
 const fittedLinearSteps = [1, 1.2, 1.6, 2, 4, 5, 6, 8, 10] as const
 const fittedLinearPadding = 1.1
 const roundingTolerance = 1e-9
-const noMinRange = 0
 
 function cleanPower(step: number, exponent: number) {
   return Number((step * 10 ** exponent).toPrecision(12))
@@ -107,19 +106,9 @@ export function fittedLinearRange(values: readonly number[]): AxisRange {
   return { min: 0, max, ticks: [0, max / 2, max] }
 }
 
-export type RangeExtras = {
-  hasWhiskers?: boolean
-  include?: readonly number[]
-}
-
-export type SettledExtras = Required<RangeExtras>
-
-export function plottedValues(series: readonly ChartSeries[], hasWhiskers = true) {
+function plottedValues(series: readonly ChartSeries[]) {
   return series.flatMap(({ points }) =>
-    points.flatMap((spread) => {
-      if (spread === null) return []
-      return hasWhiskers ? [spread.median, spread.min, spread.max] : [spread.median]
-    }),
+    points.flatMap((spread) => (spread === null ? [] : [spread.median, spread.max])),
   )
 }
 
@@ -129,22 +118,6 @@ function rangeOfValues(axis: ValueAxis, values: readonly number[]): AxisRange {
     : linearAxisRange(values, axis.minRange)
 }
 
-export function fittedRangeOfValues(kind: AxisKind, values: readonly number[]): AxisRange {
-  return kind === 'log' ? logAxisRange(values, noMinRange) : fittedLinearRange(values)
-}
-
-export function axisRangeOf(
-  axis: ValueAxis,
-  series: readonly ChartSeries[],
-  { hasWhiskers = true, include = [] }: RangeExtras = {},
-): AxisRange {
-  return rangeOfValues(axis, [...plottedValues(series, hasWhiskers), ...include])
-}
-
-export function rangeExtrasOf(look: LineChartLook): SettledExtras {
-  const reference = look.referenceLine
-  return {
-    hasWhiskers: look.hasWhiskers ?? true,
-    include: reference === undefined ? [] : [reference.value],
-  }
+export function axisRangeOf(axis: ValueAxis, series: readonly ChartSeries[]): AxisRange {
+  return rangeOfValues(axis, plottedValues(series))
 }
