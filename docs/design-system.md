@@ -67,7 +67,8 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   the light `canvas` in both themes.
 - **Favicon** (`public/favicon.svg`, every page): the ramp in nine dots on a `canvas` tile of the
   dark theme, in both themes: columns of one, two and three dots, gray, `ink` and `accent`, over the
-  small dots of the field. Three columns, because at 16 px each dot is 4 px wide with a 1 px gap.
+  small dots of the field. Three columns, because at 16 px each dot is 3 px wide with a 1 px gap,
+  and the dots keep 2.5 px to the edge of the tile.
 - **No tints**: there is no section color cycle and no `tint-*` or `frame-*` token. Every box
   frame is neutral `line-strong`; the one box a diagram focuses on takes `ink-muted` (`Panel`
   `look="focus"`), a diagram box lit by a picked option `accent` (`EventLife`), and only the runner
