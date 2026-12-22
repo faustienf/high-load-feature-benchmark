@@ -25,12 +25,11 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     in light, near-black `#111215` in dark), so a title set into a border sits on one color. Boxes
     have no fill; `surface` names what a box shows behind its content (a sticky table column, a
     ring gap, the sticky toolbar) and stays equal to `canvas`.
-  - `plate` is an inner fill inside a box body, never under a title: readouts, `Formula`, the
-    factor radar (white in light, `#17191d`, one step up from the page, in dark). `chart-surface`
-    is the same color as `plate` in both themes: it is one of the two grounds the slot colors are
-    checked against (the other is the page) and the ring around the radar's points; a `Readout`
-    and the radar take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`: `bg-chart-surface`
-    with a `line` hairline and `rounded-xs` corners). The dot charts stand on the page.
+  - `plate` is an inner fill inside a box body, never under a title: readouts and `Formula`
+    (white in light, `#17191d`, one step up from the page, in dark). `chart-surface` is the same
+    color as `plate` in both themes: it is one of the two grounds the slot colors are checked
+    against (the other is the page), and a `Readout` takes it with a `line` hairline and
+    `rounded-xs` corners. The dot charts and the factor radar stand on the page.
   - `surface-raised` is a step off the page (`#e8e9ec` in light, `#1e2025` in dark): hover (a
     table row under the pointer included), inline `Code`, the `Note` fill (`Code` inside a note
     takes `surface`), the Run window title bar and, at 60%, the top of the header wash.
@@ -162,26 +161,27 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   nothing about scope, so the text beside them does ("this scale", "over every scale"). `heat-ink-*`
   is the heat stop itself in dark and a darker shade of it in light, each at 5.3:1 or more on
   `canvas`; a missing Score prints a muted "[–]".
-- **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one
-  hexagon per library in inline SVG. Each axis is a Score factor, clockwise from the top
-  in the shown factor order, and its value the library's Score counted with that factor
-  alone. The geometry is inverted: Score 0 reaches the outer ring and 4 sits at the center, so the
-  fuller the hexagon, the better. Rings for 3, 2 and 1 and the spokes are `line`, the outer ring
-  (0) is `line-strong`, all on a `plotPlateLook` plate; the shape is the slot color, a fill at 0.18
-  opacity under a 1.5 px non-scaling stroke, with a point at each vertex (a 6 px slot cell
-  in a 1 px `chart-surface` ring). Each tip prints the factor symbol in `ink` over its Score as a
-  `ScoreText`, in a gutter sized from the longest side symbol, so no label meets another or the
-  plate edge from 360 px up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
+- **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one hexagon
+  per library in inline SVG. Each axis is a Score factor, clockwise from the top in the shown factor
+  order, and its value the library's Score counted with that factor alone. The geometry is inverted:
+  Score 0 reaches the outer ring and 4 sits at the center, so the fuller the hexagon, the better. It
+  stands on the page, with no plate: the hexagon holds the dot field of the dot charts
+  (`radarFieldPath`), the outer ring (0) is a `line-strong` hairline and the rings for 3, 2 and 1
+  are dotted `line-strong`, without spokes. The shape is the slot color, a flat fill at 0.18 opacity
+  under a 1.5 px non-scaling stroke, never dots, with a round point at each vertex (an 8 px slot dot
+  in a 1 px `canvas` ring). Each tip prints the factor symbol in `ink` over its Score as a
+  `ScoreText`, in a gutter sized from the longest side symbol, so no label meets another from 360 px
+  up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
   the shape and a muted "[–]", never a 0. A Score over fewer scales than the scenario has draws a
-  hollow point (an 8 px square with a 2 px slot border), and a line under the plate, after the same
-  hollow square in `ink`, names it with the At a glance note ("2 of 4 scales: event time and filter
-  & sort"); the tips have no room for that note at 360 and 640 px. A library with a timed-out cell keeps 4 on every axis there and gets a line under the
-  plate with `TimedOutIcon` ("every run timed out at scale 4"). Those lines are `aria-hidden`: the
-  radar is one `role="img"` named with the six values, each coverage note in brackets and the
-  timed-out scales. Its box is an open `Panel` titled with the `LibraryName`, the overall
-  `ScoreChip` at the right of the title row;
-  that Score follows Color by (`useScoreFactors`, `scoreboardFor`) like At a glance and the
-  heatmap, while the axes stay one factor each, and its own coverage is read out after the chip.
+  hollow point (a 10 px ring with a 2 px slot border), and a line under the radar, after the same
+  ring in `ink`, names it with the At a glance note ("2 of 4 scales: event time and filter & sort");
+  the tips have no room for that note at 360 and 640 px. A library with a timed-out cell keeps 4 on
+  every axis there and gets a line under the radar with `TimedOutIcon` ("every run timed out at
+  scale 4"). Those lines are `aria-hidden`: the radar is one `role="img"` named with the six values,
+  each coverage note in brackets and the timed-out scales. Its box is an open `Panel` titled with
+  the `LibraryName`, the overall `ScoreChip` at the right of the title row; that Score follows Color
+  by (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes stay one
+  factor each, and its own coverage is read out after the chip.
 - **Ramp chart** (`RampChart.tsx`, `RampDots.tsx`, `rampDots.ts` in
   `src/site/methodology/diagrams`): the events of each second as a dot matrix in inline SVG, on the
   page with no plate. A dot row is 25 events in a second and the chart is 40 rows high at every app
@@ -336,8 +336,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
     sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
     Both layouts are in the DOM, one `display: none`.
-  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside (the radar's
-    hollow point), marks a run that lost events. `LostKeyMark` is the legend mark; `LostKey` prints
+  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark; `LostKey` prints
     it before a muted line in the slot color on a Recomputes per board event card, where it names
     the scales once ("lost events at scales 2–4") instead of marking every value. When every
     library of the pass lost events at every scale (`isLostEverywhere`, over the measured runs, so
@@ -607,10 +606,10 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   `uppercase`. `tabular-nums` everywhere.
 - A framed `Panel` pads its body `p-3 sm:p-4` (section) or `p-3` (box, caption); an open one adds
   no padding. Corners are `rounded-xs` (2 px) on frames (`Panel`, `RunPanel`) and plates
-  (readouts, the factor radar, `Formula`, notes, disclosures, empty states). Everything else is
+  (readouts, `Formula`, notes, disclosures, empty states). Everything else is
   square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
   checkboxes and inline code. The round shapes are the radio mark (`radioLook`), the
-  dots, rings and scale marks of Key metrics, and the ramp chart's dots, swatches, checkpoint marks
+  dots, rings and scale marks of Key metrics, the points of the factor radar, and the ramp chart's dots, swatches, checkpoint marks
   and handle. `src/site` and `src/runner` use no
   `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
 - No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
@@ -762,7 +761,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
 
 - **Boxes** (`Panel`): one hairline or none. A box has no fill: the page, the box and the title
   share one background in both themes. Anything that needs its own fill is a `plate` inside the
-  body (readouts, formulas, the factor radar), never under a title. `RunPanel` follows the same
+  body (readouts, formulas), never under a title. `RunPanel` follows the same
   rule. The mark (the section digit) is an `aria-hidden` sibling of the title in `ink-muted`, on
   the title's baseline in a frame; no text comes from CSS `content`.
   - `look`: `frame` draws a neutral `line-strong` hairline with `rounded-xs` corners and sets the
