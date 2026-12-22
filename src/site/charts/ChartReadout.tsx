@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import type { AlignedColumn } from '../format/alignedFormat.ts'
 import { Marker } from '../palette/Marker.tsx'
 import { Readout } from '../ui/Readout.tsx'
@@ -12,7 +12,6 @@ type ChartReadoutProps = {
   columns: ChartColumns
   index: number
   isLive: boolean
-  valueNote?: ReactNode
 }
 
 type ReadoutRowProps = {
@@ -74,15 +73,7 @@ function ReadoutRow({ item, index, format, stackedLines }: ReadoutRowProps) {
   )
 }
 
-export function ChartReadout({
-  id,
-  category,
-  series,
-  columns,
-  index,
-  isLive,
-  valueNote = 'median · runs',
-}: ChartReadoutProps) {
+export function ChartReadout({ id, category, series, columns, index, isLive }: ChartReadoutProps) {
   const lineCounts = stackedLineCounts(series, columns)
   const format = columns(index)
   const titleLines = 1
@@ -94,7 +85,7 @@ export function ChartReadout({
             {category === undefined ? 'No scale picked' : category.label}
           </span>
           <span className="sr-only shrink-0 text-xs text-ink-muted @2xs:not-sr-only">
-            {valueNote}
+            median · runs
           </span>
         </p>
         <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2 @sm:grid-cols-[auto_minmax(0,auto)_auto_auto] @sm:justify-start @sm:gap-x-3">

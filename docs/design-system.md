@@ -228,13 +228,14 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     read ends with this limit (`DotStepLimit`).
   - The picked scale is in the slot color in every group. The other scales are gray: dots on a
     vertical gradient from `part-3` to `ink-muted`, so a low, good value stays at 3:1 or more, a
-    zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a round `ink-muted` mark;
-    the picked one is larger and `accent`. Both shrink with a narrow column and never touch.
+    zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a 2 px dash of one length,
+    `line-strong`, the picked one `accent`: the column already shows the pick, so the mark stays quiet. A dash takes 70% of
+    its column, 16 px at most, and dashes never touch.
   - The axis covers every value the dots show, the medians and the highest runs (`axisRangeOf`):
     nothing is cut or left out, and a lowest run, which no dot shows, takes no room. Times take a log
-    axis; shares and growth a linear one from 0.
+    axis; shares a linear one from 0.
   - The y labels stand at the right, in a gutter as wide as the longest one (`axisLabelChars`).
-    Ticks are dashed `line-strong` lines behind the dots; headroom and reference lines are dotted
+    Ticks are dashed `line-strong` lines behind the dots; headroom lines are dotted
     `ink-muted` lines over them (`MarkLine`). A tick under 14 px from such a line is left out, and the
     lowest tick draws no line of its own: its label stands at the axis line.
   - In a card of 27 rem or wider, when every name and value fits its group with a gap to the next
@@ -277,7 +278,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
       minus. `/` only joins a printed pair of counts, `a / b` = recomputes / reference
       (`countsOverReferenceText`). `·` only separates items, never inside a sentence or a formula.
     - Ratios: a ratio prints as `×n` with no space (`ratioText`, `fixedRatioText`), and a formula
-      leads with it: `×n = a ÷ b`, `×r = v ÷ best`, growth `×n = t₁,₆₀₀ ÷ t₁₀₀` or `m ÷ m_first`.
+      leads with it: `×n = a ÷ b`, `×r = v ÷ best`, growth `×n = t₁,₆₀₀ ÷ t₁₀₀`.
       The step-by-step working of the heatmap readout is the one exception: each step ends with
       its result (`10 ms ÷ 7 ms (Nano Stores) = ×1.43`), so the next step starts from it. The room
       under a headroom line is `room ×n ≈ 100% ÷ line` (`roomRuleText`, `roomFormulaText` in
@@ -581,8 +582,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   the factor squares and their key, the block readout, the formula list, the radar axes and key,
   every factor list in prose (`factorList`), the `?factors=` link, the methodology chips, pickers
   and anchor groups and the Key metrics charts (one per factor at every CPU slowdown: mount time,
-  filter & sort, event time, UI latency p95, main-thread load, lost events, the first and
-  third with a growth view) follow it. `scoringRules.factors` in
+  filter & sort, event time, UI latency p95, main-thread load, lost events) follow it. `scoringRules.factors` in
   `src/analysis` keeps the rule order, which breaks ties for the deciding factor of a block; the
   site never lists in it.
 - **Factor symbols**: every factor has one symbol, written like a physical quantity: an italic
@@ -620,7 +620,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   (readouts, `Formula`, notes, disclosures, empty states). Everything else is
   square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
   checkboxes and inline code. The round shapes are the radio mark (`radioLook`), the
-  dots of the heat bars, the dots, rings and scale marks of Key metrics, the points of the factor
+  dots of the heat bars, the dots and rings of Key metrics, the points of the factor
   radar, and the ramp chart's dots, swatches, checkpoint marks and handle. `src/site` and `src/runner` use no
   `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
 - No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
@@ -827,7 +827,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   strong fills with their text, the plots of the dot charts with their own `bg-canvas`, since the
   picked theme may differ from the system's. A plain `ink` mark alone on the page is drawn by its border
   (the ramp swatches, checkpoint marks and handle, the scale marks of Key metrics), which the system
-  repaints.
+  repaints; the picked scale mark, told apart by color alone, takes the system's `Highlight`.
 - **Notes**: `Note` (`src/site/ui/Note.tsx`) is the one look of a persistent note
   (`role="note"`): no border, a gray `surface-raised` fill with `rounded-xs` corners in both tones.
   Only the icon and the bold title carry the tone: the caveat icon in `warn` for `caveat`, the info
@@ -933,25 +933,10 @@ muted `text-xs`.
   which would replace its text. A readout is a polite live region for picks made on its own chart; when the picked scale
   moves for any other reason (a default scale that changes) it updates with `aria-live="off"`
   (`ChartFigure`).
-- Growth is a view of the Key metrics Mount time and Event time charts, not a section of its own
-  (old `/#scaling` links land on `#key-metrics`, `movedSectionIds` in `sectionNavigation.ts`). A
-  `MetricChart` with a `growth` view gets a compact `Segmented` named "<title> values" with
-  "ms" and "× first scale", in 12 px type below 40 rem like Table: in the box title before Table
-  from 64 rem, where it fits, and as the first row of the box body below that, in the two-column
-  grid and the phone tabs alike. In the grid the chart beside it keeps an empty row of the same
-  height (`reservesSwitchRow`), so the plots of a row line up. Each
-  chart keeps its own choice (the tabs remember it per chart), and the picked scale carries
-  over. The growth view divides each library's medians by its own first measured scale
-  (`relativeToFirst`, `growthPoints` in `keyMetricDefinitions.tsx`): a linear × axis with the ×1
-  reference line, no rings, no column where a scale has no reading, and it is offered only when a
-  library has readings at two scales. Without it the Key metrics legend drops its ×n item and a
-  line under the charts says why: the scenario has one scale, or no library has two readings
-  (`growthNotes`). The axis note and the readout print `m ÷ m_first` (`GrowthFormula`), and the
-  legend adds "flatter is better"; the box title stays the factor's, while the chart id
-  (`key-metrics-mountTime-growth` or `key-metrics-eventTime-growth`), the screen reader description, the scale switch
-  label and the Table caption switch to "Mount time growth" or "Event time growth"; the
-  description gives the unit as "times the first measured scale". Its
-  how-to-read says that flat is not fast, since it compares a library only with itself.
+- Key metrics charts show measured values only, with no view switch. Old `/#scaling` links land on
+  `#key-metrics` (`movedSectionIds` in `sectionNavigation.ts`). The Table button (`TableToggle`) is
+  rarely needed, so it is a `quiet` 12 px `ink-muted` word at the right of the box title, without a
+  frame; it keeps the 32 px target, and the select fill while the table is open.
 - Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
   strips, in the User scaling "Main-thread load" block, not in a section of their own. A
   chart look's `limitLines` (`src/site/charts/chartTypes.ts`) draws each limit as a dotted line

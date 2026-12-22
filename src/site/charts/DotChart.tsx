@@ -2,7 +2,7 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { useElementWidth } from '../ui/useElementWidth.ts'
 import { useScrubGesture } from '../ui/useScrubGesture.ts'
 import { axisLabelChars } from './axisLabels.ts'
-import { axisRangeOf, rangeExtrasOf } from './axisRange.ts'
+import { axisRangeOf } from './axisRange.ts'
 import { indexAfterKey } from './chartKeys.ts'
 import type { ChartLook, DotChartProps } from './chartTypes.ts'
 import { DotColumns } from './DotColumns.tsx'
@@ -26,7 +26,7 @@ export function DotChart({
   valueText,
 }: DotChartProps) {
   const [plotRef, width] = useElementWidth<HTMLDivElement>()
-  const range = axisRangeOf(axis, series, rangeExtrasOf(look))
+  const range = axisRangeOf(axis, series)
   const layout = groupLayoutOf(width, series.length, categories.length)
   const grid = dotGridOf(width, room.plotHeight, layout.columns)
   const isMeasured = width > 0

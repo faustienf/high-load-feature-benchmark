@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { buildPalette } from '../palette/palette.ts'
-import { axisRangeOf, rangeExtrasOf } from './axisRange.ts'
+import { axisRangeOf } from './axisRange.ts'
 import { scaleCategories } from './categories.ts'
 import type { ChartLook, ChartSeries, ValueAxis } from './chartTypes.ts'
 import { DotColumns } from './DotColumns.tsx'
@@ -39,7 +39,7 @@ function markupOf({ series, axis = percent, look = {}, selectedIndex = 3 }: Char
         grid={grid}
         layout={layout}
         axis={axis}
-        range={axisRangeOf(axis, series, rangeExtrasOf(look))}
+        range={axisRangeOf(axis, series)}
         look={look}
         categories={categories}
         series={series}
@@ -124,7 +124,7 @@ describe('readings', () => {
     expect(zero?.stroke).toBe('var(--color-ink-muted)')
   })
 
-  it('goes on in rings to the highest run and leaves them out when the look has no spread', () => {
+  it('goes on in rings to the highest run', () => {
     const { color } = palette.of('reatom')
     const series: ChartSeries[] = [
       { style: palette.of('reatom'), points: [null, null, null, { median: 40, min: 20, max: 80 }] },
@@ -135,7 +135,6 @@ describe('readings', () => {
     expect(ring?.top).toBeLessThan(median?.top ?? 0)
     expect(hole?.top).toBe(ring?.top)
     expect(hole?.dotSize).toBeLessThan(ring?.dotSize ?? 0)
-    expect(marksOf(markupOf({ series, look: { hasSpread: false } }), 'reatom')).toHaveLength(1)
   })
 
   it('keeps every library of a chart with a far outlier, the outlier below the top edge', () => {
@@ -195,19 +194,10 @@ describe('axis labels', () => {
   })
 
   it('leaves out a headroom line above the axis', () => {
-    const growth: ValueAxis = { kind: 'linear', unit: '×', minRange: 2 }
+    const ratio: ValueAxis = { kind: 'linear', unit: '×', minRange: 2 }
     const lines = [{ value: 95, label: 'above' }]
     const low = [flat('reatom', [1, 1, 2, 2])]
     const look = { limitLines: { lines, summary: '' } }
-    expect(axisLabelsOf(markupOf({ series: low, axis: growth, look }))).toEqual(['×0', '×1', '×2'])
-  })
-
-  it('keeps a reference line on the axis and labels it', () => {
-    const look = { hasSpread: false, referenceLine: { value: 1, label: 'first scale' } }
-    const labels = axisLabelsOf(
-      markupOf({ series: [flat('redux', [3, 4, 5, 6])], axis: msLog, look }),
-    )
-    expect(labels).toContain('first scale')
-    expect(labels).not.toContain('1 ms')
+    expect(axisLabelsOf(markupOf({ series: low, axis: ratio, look }))).toEqual(['×0', '×1', '×2'])
   })
 })

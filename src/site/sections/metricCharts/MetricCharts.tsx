@@ -1,65 +1,30 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ValueUnit } from '../../../analysis/formatValue.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { ChartPoints } from '../../charts/chartColumns.ts'
 import type { ChartCategory, ChartSeries, ChartLook, ValueAxis } from '../../charts/chartTypes.ts'
 import { ChartFigure } from '../../charts/ChartFigure.tsx'
 import { clampIndex } from '../../ui/clampIndex.ts'
-import { Segmented } from '../../ui/Segmented.tsx'
 import { useMediaQuery } from '../../ui/useMediaQuery.ts'
 import { ViewSwitch } from '../../ui/ViewSwitch.tsx'
 import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import type { MethodTarget } from '../MethodLink.tsx'
 import { DotStepLimit } from './ColumnsReading.tsx'
-import { unitName } from './directionNote.ts'
 
-export type ChartView = {
+export type MetricChart<Id extends string = string> = {
+  id: Id
   title: string
+  tab: string
   note: ReactNode
   axis: ValueAxis
   series: readonly ChartSeries[]
   passSeries: readonly ChartPoints[]
   howToRead: ReactNode
   look?: ChartLook
-  readoutNote?: ReactNode
   footnote?: string | null
-}
-
-export type MetricChart<Id extends string = string> = ChartView & {
-  id: Id
-  tab: string
   factor?: CurrentFactor
   method?: MethodTarget
-  growth?: ChartView
-}
-
-export type ValueView = 'measured' | 'growth'
-
-const growthLabel = '× first scale'
-
-type GrowthSwitchProps = {
-  title: string
-  unit: ValueUnit
-  view: ValueView
-  onChange: (view: ValueView) => void
-}
-
-function GrowthSwitch({ title, unit, view, onChange }: GrowthSwitchProps) {
-  return (
-    <Segmented
-      label={`${title} values`}
-      size="compact"
-      segmentClassName="min-w-8 px-2 max-sm:text-xs"
-      options={[
-        { value: 'measured', label: unitName(unit) },
-        { value: 'growth', label: growthLabel },
-      ]}
-      value={view}
-      onChange={onChange}
-    />
-  )
 }
 
 type FigureProps = {
@@ -68,28 +33,13 @@ type FigureProps = {
   categories: readonly ChartCategory[]
   selectedIndex: number
   onSelectIndex: (index: number) => void
-  view: ValueView
-  onViewChange: (view: ValueView) => void
-  reservesSwitchRow?: boolean
 }
 
-export function MetricFigure({
-  idPrefix,
-  chart,
-  categories,
-  selectedIndex,
-  onSelectIndex,
-  view,
-  onViewChange,
-  reservesSwitchRow,
-}: FigureProps) {
-  const { growth } = chart
-  const showsGrowth = view === 'growth' && growth !== undefined
-  const shown: ChartView = showsGrowth ? growth : chart
+function MetricFigure({ idPrefix, chart, categories, selectedIndex, onSelectIndex }: FigureProps) {
   return (
     <ChartFigure
-      chartId={showsGrowth ? `${idPrefix}-${chart.id}-growth` : `${idPrefix}-${chart.id}`}
-      title={shown.title}
+      chartId={`${idPrefix}-${chart.id}`}
+      title={chart.title}
       heading={
         chart.factor === undefined ? (
           chart.title
@@ -97,33 +47,21 @@ export function MetricFigure({
           <FactorTerm factor={chart.factor} name={chart.title} />
         )
       }
-      note={shown.note}
-      axis={shown.axis}
+      note={chart.note}
+      axis={chart.axis}
       categories={categories}
-      series={shown.series}
-      passSeries={shown.passSeries}
-      look={shown.look}
+      series={chart.series}
+      passSeries={chart.passSeries}
+      look={chart.look}
       selectedIndex={selectedIndex}
       onSelectIndex={onSelectIndex}
-      readoutNote={shown.readoutNote}
-      reservesSwitchRow={reservesSwitchRow}
-      viewSwitch={
-        growth === undefined ? undefined : (
-          <GrowthSwitch
-            title={chart.title}
-            unit={chart.axis.unit}
-            view={view}
-            onChange={onViewChange}
-          />
-        )
-      }
     >
-      {shown.footnote === null || shown.footnote === undefined ? null : (
-        <p className="text-xs text-ink-muted">{shown.footnote}</p>
+      {chart.footnote === null || chart.footnote === undefined ? null : (
+        <p className="text-xs text-ink-muted">{chart.footnote}</p>
       )}
       <HowToRead method={chart.method}>
-        {shown.howToRead}
-        <DotStepLimit axisKind={shown.axis.kind} />
+        {chart.howToRead}
+        <DotStepLimit axisKind={chart.axis.kind} />
       </HowToRead>
     </ChartFigure>
   )
@@ -161,7 +99,6 @@ function MetricTabs<Id extends string>({
 }: MetricTabsProps<Id>) {
   const [chosenId, setChosenId] = useState<Id | null>(null)
   const [selectedIndex, setSelectedIndex] = useChosenIndex(categories.length)
-  const [views, setViews] = useState<Partial<Record<Id, ValueView>>>({})
   const chart = charts.find((candidate) => candidate.id === chosenId) ?? charts[0]
   if (chart === undefined) return null
   return (
@@ -181,8 +118,6 @@ function MetricTabs<Id extends string>({
         categories={categories}
         selectedIndex={selectedIndex}
         onSelectIndex={setSelectedIndex}
-        view={views[chart.id] ?? 'measured'}
-        onViewChange={(view) => setViews({ ...views, [chart.id]: view })}
       />
     </div>
   )
@@ -192,12 +127,10 @@ type GridCardProps = {
   idPrefix: string
   chart: MetricChart
   categories: readonly ChartCategory[]
-  reservesSwitchRow: boolean
 }
 
-function GridCard({ idPrefix, chart, categories, reservesSwitchRow }: GridCardProps) {
+function GridCard({ idPrefix, chart, categories }: GridCardProps) {
   const [selectedIndex, setSelectedIndex] = useChosenIndex(categories.length)
-  const [view, setView] = useState<ValueView>('measured')
   return (
     <MetricFigure
       idPrefix={idPrefix}
@@ -205,15 +138,8 @@ function GridCard({ idPrefix, chart, categories, reservesSwitchRow }: GridCardPr
       categories={categories}
       selectedIndex={selectedIndex}
       onSelectIndex={setSelectedIndex}
-      view={view}
-      onViewChange={setView}
-      reservesSwitchRow={reservesSwitchRow}
     />
   )
-}
-
-function rowPartnerOf<Chart>(charts: readonly Chart[], index: number) {
-  return charts[index % 2 === 0 ? index + 1 : index - 1]
 }
 
 type MetricChartsProps<Id extends string> = {
@@ -229,16 +155,8 @@ export function MetricCharts<Id extends string>(props: MetricChartsProps<Id>) {
   const { idPrefix, charts, categories } = props
   return (
     <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-      {charts.map((chart, index) => (
-        <GridCard
-          key={chart.id}
-          idPrefix={idPrefix}
-          chart={chart}
-          categories={categories}
-          reservesSwitchRow={
-            chart.growth === undefined && rowPartnerOf(charts, index)?.growth !== undefined
-          }
-        />
+      {charts.map((chart) => (
+        <GridCard key={chart.id} idPrefix={idPrefix} chart={chart} categories={categories} />
       ))}
     </div>
   )

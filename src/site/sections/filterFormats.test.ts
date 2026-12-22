@@ -27,7 +27,7 @@ import { longestWaitColumn, waitRowsOf } from './internals/longestWait.ts'
 import { keyMetricChart, keyMetricsFor } from './keyMetrics/keyMetricDefinitions.tsx'
 import { componentCostRowsOf, memoryFormatOf, signedNumberText } from './memory/memoryCosts.ts'
 import { cellDeviationTexts, figureValue } from './memory/memoryText.ts'
-import type { ChartView, MetricChart } from './metricCharts/MetricCharts.tsx'
+import type { MetricChart } from './metricCharts/MetricCharts.tsx'
 import {
   changeSummaryOf,
   derivedValuesOf,
@@ -67,27 +67,21 @@ function keyMetricCharts(shown: readonly string[]) {
   return keyMetricsFor(grid).map((metric) => keyMetricChart(metric, grid, shown, palette))
 }
 
-function viewsOf(chart: MetricChart): ChartView[] {
-  return chart.growth === undefined ? [chart] : [chart, chart.growth]
+function seriesOf(chart: MetricChart, technology: string) {
+  return chart.series.find((candidate: ChartSeries) => candidate.style.technology === technology)
 }
 
-function seriesOf(view: ChartView, technology: string) {
-  return view.series.find((candidate: ChartSeries) => candidate.style.technology === technology)
-}
-
-function seriesTexts(view: ChartView, technology: string): Texts {
-  const columns = chartColumns(view.passSeries, view.axis.unit, grid.scales.length)
-  return (seriesOf(view, technology)?.points ?? []).map((point, index) => {
+function seriesTexts(chart: MetricChart, technology: string): Texts {
+  const columns = chartColumns(chart.passSeries, chart.axis.unit, grid.scales.length)
+  return (seriesOf(chart, technology)?.points ?? []).map((point, index) => {
     if (point === null) return null
     const text = columns(index).spread(point.median, point.min, point.max)
-    return `${view.title}: ${text.value} ${text.range ?? ''}`
+    return `${chart.title}: ${text.value} ${text.range ?? ''}`
   })
 }
 
 const keyMetricTexts: TextsOf = (shown, technology) =>
-  keyMetricCharts(shown).flatMap((chart) =>
-    viewsOf(chart).flatMap((view) => seriesTexts(view, technology)),
-  )
+  keyMetricCharts(shown).flatMap((chart) => seriesTexts(chart, technology))
 
 const userScalingTexts: TextsOf = (shown, technology) => {
   const eventColumns = eventColumnsOf(sweep)

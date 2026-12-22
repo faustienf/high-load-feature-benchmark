@@ -34,8 +34,6 @@ export type LimitLines = {
 }
 
 export type ChartLook = {
-  hasSpread?: boolean
-  referenceLine?: ReferenceLine
   limitLines?: LimitLines
 }
 

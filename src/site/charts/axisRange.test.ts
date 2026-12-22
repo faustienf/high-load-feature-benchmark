@@ -8,7 +8,6 @@ import {
   logAxisRange,
   niceCeiling,
   oneTwoFiveBetween,
-  rangeExtrasOf,
 } from './axisRange.ts'
 import type { ChartSeries } from './chartTypes.ts'
 
@@ -115,25 +114,5 @@ describe('axisRangeOf', () => {
     expect(log.min).toBeLessThanOrEqual(8)
     const linear = axisRangeOf({ kind: 'linear', unit: 'count', minRange: 10 }, [near, far])
     expect(linear).toMatchObject({ min: 0, max: 40_000 })
-  })
-
-  it('leaves the spread out of the range when the look does not draw it', () => {
-    const spread = seriesOf('a', [
-      { median: 1, min: 1, max: 1 },
-      { median: 6, min: 4, max: 9 },
-    ])
-    const axis = { kind: 'log', unit: 'ms', minRange: 1 } as const
-    expect(axisRangeOf(axis, [spread], rangeExtrasOf({})).max).toBeCloseTo(9 * 1.15)
-    expect(axisRangeOf(axis, [spread], rangeExtrasOf({ hasSpread: false })).max).toBeCloseTo(
-      6 * 1.15,
-    )
-  })
-
-  it('takes in the reference line', () => {
-    const above = seriesOf('b', [{ median: 3, min: 3, max: 3 }])
-    const axis = { kind: 'log', unit: '×', minRange: 1 } as const
-    const look = { referenceLine: { value: 0.5, label: 'reference' } }
-    expect(axisRangeOf(axis, [above]).min).toBeGreaterThan(0.5)
-    expect(axisRangeOf(axis, [above], rangeExtrasOf(look)).min).toBeLessThan(0.5)
   })
 })

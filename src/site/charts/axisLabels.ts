@@ -2,8 +2,8 @@ import { formatValue } from '../../analysis/formatValue.ts'
 import type { AxisRange } from './axisRange.ts'
 import type { ChartLook, ReferenceLine, ValueAxis } from './chartTypes.ts'
 
-export function marksOf({ limitLines, referenceLine }: ChartLook): readonly ReferenceLine[] {
-  return [...(limitLines?.lines ?? []), ...(referenceLine === undefined ? [] : [referenceLine])]
+export function marksOf({ limitLines }: ChartLook): readonly ReferenceLine[] {
+  return limitLines?.lines ?? []
 }
 
 export function axisLabelChars(axis: ValueAxis, range: AxisRange, look: ChartLook) {

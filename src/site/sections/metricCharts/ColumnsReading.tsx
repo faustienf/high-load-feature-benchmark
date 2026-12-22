@@ -8,7 +8,6 @@ const sampleRows = 3
 const columnShapes = {
   flat: [{ filled: 2 }, { filled: 2 }, { filled: 2 }, { filled: 2 }],
   climbing: [{ filled: 1 }, { filled: 1 }, { filled: 2 }, { filled: 3 }],
-  doubling: [{ filled: 1 }, { filled: 1 }, { filled: 2 }, { filled: 2 }],
   missing: [{ filled: 1 }, { filled: 2 }, 'missing', 'missing'],
   zero: ['zero', 'zero', 'zero', 'zero'],
 } as const satisfies Record<string, readonly SampleColumn[]>

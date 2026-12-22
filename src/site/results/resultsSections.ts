@@ -25,8 +25,7 @@ export const resultsSections = {
   keyMetrics: {
     id: 'key-metrics',
     title: 'Key metrics',
-    summary:
-      'One chart per Score factor as the app grows; mount time and event time also as growth',
+    summary: 'One chart per Score factor as the app grows',
   },
   userScaling: {
     id: 'user-scaling',

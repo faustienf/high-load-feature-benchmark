@@ -8,7 +8,7 @@ const unitNames: Readonly<Record<ValueAxis['unit'], string>> = {
   ms: 'milliseconds',
   MB: 'megabytes',
   '%': 'percent',
-  '×': 'times the first measured scale',
+  '×': 'times',
   count: 'count',
 }
 

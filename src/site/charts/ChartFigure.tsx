@@ -4,7 +4,6 @@ import { Panel } from '../ui/Panel.tsx'
 import { Segmented } from '../ui/Segmented.tsx'
 import { TableToggle } from '../ui/TableToggle.tsx'
 import { useElementWidth } from '../ui/useElementWidth.ts'
-import { useMediaQuery } from '../ui/useMediaQuery.ts'
 import { chartColumns } from './chartColumns.ts'
 import type { ChartPoints } from './chartColumns.ts'
 import { ChartReadout } from './ChartReadout.tsx'
@@ -27,21 +26,7 @@ type ChartFigureProps = {
   look?: ChartLook
   selectedIndex: number
   onSelectIndex: (index: number) => void
-  readoutNote?: ReactNode
-  viewSwitch?: ReactNode
-  reservesSwitchRow?: boolean
   children?: ReactNode
-}
-
-type BodySwitchRowProps = {
-  viewSwitch: ReactNode
-  reservesSwitchRow: boolean
-}
-
-function BodySwitchRow({ viewSwitch, reservesSwitchRow }: BodySwitchRowProps) {
-  if (viewSwitch !== undefined) return <div>{viewSwitch}</div>
-  if (reservesSwitchRow) return <div aria-hidden="true" className="h-7.5" />
-  return null
 }
 
 type ScaleSwitchProps = {
@@ -89,12 +74,8 @@ export function ChartFigure({
   look,
   selectedIndex,
   onSelectIndex,
-  readoutNote,
-  viewSwitch,
-  reservesSwitchRow = false,
   children,
 }: ChartFigureProps) {
-  const isWide = useMediaQuery('wide')
   const [isTable, setIsTable] = useState(false)
   const readout = useReadoutLiveness(selectedIndex)
   const titleId = `${chartId}-title`
@@ -126,18 +107,10 @@ export function ChartFigure({
       titleId={titleId}
       title={heading}
       headingLevel={3}
-      actions={
-        <>
-          {isWide ? viewSwitch : null}
-          <TableToggle isTable={isTable} onToggle={() => setIsTable(!isTable)} />
-        </>
-      }
+      actions={<TableToggle isTable={isTable} onToggle={() => setIsTable(!isTable)} />}
       actionHeight="compact"
       bodyClassName="space-y-3 p-3"
     >
-      {isWide ? null : (
-        <BodySwitchRow viewSwitch={viewSwitch} reservesSwitchRow={reservesSwitchRow} />
-      )}
       {isTable ? (
         <>
           <p className="text-xs leading-6 text-ink-muted">{note}</p>
@@ -191,7 +164,6 @@ export function ChartFigure({
               columns={columns}
               index={selectedIndex}
               isLive={readout.isLive}
-              valueNote={readoutNote}
             />
           </div>
         </div>

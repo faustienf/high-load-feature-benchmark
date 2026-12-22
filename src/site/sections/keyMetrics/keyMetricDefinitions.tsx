@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
 import type { CellStats } from '../../../analysis/cellStats.ts'
-import { relativeToFirst } from '../../../analysis/relativeToFirst.ts'
 import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
 import { fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { Spread } from '../../../analysis/spread.ts'
-import type { StatsByScale, TechnologyStatsRow } from '../../../analysis/statsByScale.ts'
+import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import type { ChartLook, ValueAxis } from '../../charts/chartTypes.ts'
 import { MarkLineSample } from '../../charts/DotSample.tsx'
-import { exactSpread } from '../../charts/spreadValues.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
-import { listText } from '../../format/listText.ts'
 import { secondsText } from '../../methodology/facts/describe.ts'
 import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import type { Palette } from '../../palette/palette.ts'
@@ -27,10 +24,9 @@ import {
   lostEventsRoomNote,
 } from '../metricCharts/headroomLines.ts'
 import type { Direction } from '../metricCharts/directionNote.ts'
-import type { ChartView, MetricChart } from '../metricCharts/MetricCharts.tsx'
+import type { MetricChart } from '../metricCharts/MetricCharts.tsx'
 import { isMeasuredAtAnyScale, pointsByScale } from '../metricCharts/scalePoints.ts'
 import { AxisNote } from './AxisNote.tsx'
-import { GrowthFormula } from './GrowthFormula.tsx'
 import type { SpreadReader } from '../metricCharts/scalePoints.ts'
 
 export type KeyMetric<Factor extends CurrentFactor = CurrentFactor> = {
@@ -41,35 +37,9 @@ export type KeyMetric<Factor extends CurrentFactor = CurrentFactor> = {
   read: SpreadReader
   howToRead: ReactNode
   look?: ChartLook
-  growth?: GrowthText
 }
 
-type GrowthText = Pick<ChartView, 'title' | 'howToRead'>
-
-const leastScalesForGrowth = 2
-
-const growthParts = {
-  note: <GrowthFormula />,
-  axis: { kind: 'linear', unit: '×', minRange: 2 },
-  look: { hasSpread: false, referenceLine: { value: 1, label: '×1' } },
-  readoutNote: <GrowthFormula />,
-} as const satisfies Pick<ChartView, 'note' | 'axis' | 'look' | 'readoutNote'>
-
 const eventTimeWindow = secondsText(eventTimeWindowMs)
-
-const growthMeaning = (
-  <p>
-    <Unbroken>
-      ×n = <GrowthFormula />
-    </Unbroken>
-    : the median at a scale over the median at the first scale this library measured. A ratio of
-    medians has no run range, so there are no rings.
-  </p>
-)
-
-const comparesWithItself = (
-  <p>Flat is not fast: a library is compared only with itself. The times are under ms.</p>
-)
 
 const seeLostEvents = 'Lost events shows how far the library fell behind.'
 
@@ -100,21 +70,6 @@ const mountTime: KeyMetric<'mountTime'> = {
       <ColumnsReading shape="climbing">climbing: {sharedClimb}</ColumnsReading>
     </>
   ),
-  growth: {
-    title: 'Mount time growth',
-    howToRead: (
-      <>
-        {growthMeaning}
-        <ColumnsReading shape="flat">
-          flat at ×1: the growing app adds nothing to the start.
-        </ColumnsReading>
-        <ColumnsReading shape="doubling">
-          up to ×2: mounting takes twice as long; {sharedClimb}
-        </ColumnsReading>
-        {comparesWithItself}
-      </>
-    ),
-  },
 }
 
 const filterSort: KeyMetric<'filterSort'> = {
@@ -162,21 +117,6 @@ const eventTime: KeyMetric<'eventTime'> = {
       </ColumnsReading>
     </>
   ),
-  growth: {
-    title: 'Event time growth',
-    howToRead: (
-      <>
-        {growthMeaning}
-        <ColumnsReading shape="flat">
-          flat at ×1: the growing app costs the board nothing; below ×1 an event got faster.
-        </ColumnsReading>
-        <ColumnsReading shape="doubling">
-          up to ×2: every event takes twice as long, since the rest of the app slows it down.
-        </ColumnsReading>
-        {comparesWithItself}
-      </>
-    ),
-  },
 }
 
 const uiLatency: KeyMetric<'uiLatency'> = {
@@ -257,36 +197,6 @@ export const keyMetrics: { readonly [Factor in CurrentFactor]: KeyMetric<Factor>
   lostEvents,
 }
 
-export function growthPoints(metric: KeyMetric, row: TechnologyStatsRow) {
-  const medians = pointsByScale(row, metric.read).map((spread) => spread?.median ?? null)
-  return relativeToFirst(medians).map(exactSpread)
-}
-
-function hasGrowth(metric: KeyMetric, grid: StatsByScale) {
-  return grid.rows.some(
-    (row) =>
-      growthPoints(metric, row).filter((point) => point !== null).length >= leastScalesForGrowth,
-  )
-}
-
-function growthViewOf(
-  metric: KeyMetric,
-  grid: StatsByScale,
-  shownRows: readonly TechnologyStatsRow[],
-  palette: Palette,
-): ChartView | undefined {
-  if (metric.growth === undefined || !hasGrowth(metric, grid)) return undefined
-  return {
-    ...growthParts,
-    ...metric.growth,
-    series: shownRows.map((row) => ({
-      style: palette.of(row.technology),
-      points: growthPoints(metric, row),
-    })),
-    passSeries: grid.rows.map((row) => ({ points: growthPoints(metric, row) })),
-  }
-}
-
 export function keyMetricChart(
   metric: KeyMetric,
   grid: StatsByScale,
@@ -312,7 +222,6 @@ export function keyMetricChart(
             palette,
           )
         : null,
-    growth: growthViewOf(metric, grid, shownRows, palette),
   }
 }
 
@@ -320,19 +229,4 @@ export function keyMetricsFor(grid: StatsByScale): KeyMetric[] {
   return shownFactors
     .map((factor) => keyMetrics[factor])
     .filter((metric) => isMeasuredAtAnyScale(grid, metric.read))
-}
-
-export function growthNotes(metrics: readonly KeyMetric[], grid: StatsByScale): string[] {
-  const withGrowth = metrics.filter((metric) => metric.growth !== undefined)
-  if (withGrowth.length === 0) return []
-  if (grid.scales.length < leastScalesForGrowth) {
-    const titles = listText(withGrowth.map((metric) => metric.title))
-    const verb = withGrowth.length === 1 ? 'has' : 'have'
-    return [
-      `${titles} ${verb} no growth view: growth compares a library with its own first scale, and this scenario has one scale.`,
-    ]
-  }
-  return withGrowth
-    .filter((metric) => !hasGrowth(metric, grid))
-    .map((metric) => `${metric.title} has no growth view: no library has a reading at two scales.`)
 }

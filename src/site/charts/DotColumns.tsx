@@ -6,8 +6,8 @@ import type { DotGrid, GroupLayout } from './dotLayout.ts'
 import { dotRowsOf } from './dotLayout.ts'
 import { otherScaleColor, otherScaleRingLook, PointColumn } from './PointColumn.tsx'
 
-const otherMarkSize = { most: 4, columnShare: 0.45 } as const
-const pickedMarkSize = { most: 10, columnShare: 1.1 } as const
+const longestMarkPx = 16
+const markColumnShare = 0.7
 
 type PointMarksProps = {
   grid: DotGrid
@@ -18,7 +18,7 @@ type PointMarksProps = {
 
 function PointMarks({ grid, layout, categories, selectedIndex }: PointMarksProps) {
   const { groups, slot, dotsPerPoint } = layout
-  const columnWidth = dotsPerPoint * grid.pitch
+  const markWidth = Math.min(longestMarkPx, dotsPerPoint * grid.pitch * markColumnShare)
   return (
     <div
       aria-hidden="true"
@@ -26,21 +26,16 @@ function PointMarks({ grid, layout, categories, selectedIndex }: PointMarksProps
       style={{ marginTop: axisGapPx }}
     >
       {Array.from({ length: groups }, (_, group) =>
-        categories.map(({ label }, index) => {
-          const isPicked = index === selectedIndex
-          const { most, columnShare } = isPicked ? pickedMarkSize : otherMarkSize
-          const size = Math.min(most, columnWidth * columnShare)
-          return (
-            <span
-              key={`${group} ${label}`}
-              className={`absolute top-3 -translate-1/2 rounded-full ${isPicked ? 'border-accent' : 'border-ink-muted'}`}
-              style={{
-                left: (group * slot + (index + 0.5) * dotsPerPoint) * grid.pitch,
-                borderWidth: size / 2,
-              }}
-            />
-          )
-        }),
+        categories.map(({ label }, index) => (
+          <span
+            key={`${group} ${label}`}
+            className={`absolute top-2.5 -translate-x-1/2 border-t-2 ${index === selectedIndex ? 'border-accent forced-colors:border-[Highlight]' : 'border-line-strong'}`}
+            style={{
+              left: (group * slot + (index + 0.5) * dotsPerPoint) * grid.pitch,
+              width: markWidth,
+            }}
+          />
+        )),
       )}
     </div>
   )
@@ -96,7 +91,7 @@ export function DotColumns({
                   x={group * slot + index * dotsPerPoint}
                   dots={dotsPerPoint}
                   medianRow={rowOf(spread.median)}
-                  highestRow={look.hasSpread === false ? 0 : rowOf(spread.max)}
+                  highestRow={rowOf(spread.max)}
                   paint={
                     index === selectedIndex
                       ? { stroke: style.color, zeroStroke: style.color }

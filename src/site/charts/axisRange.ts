@@ -1,4 +1,4 @@
-import type { ChartSeries, ChartLook, ValueAxis } from './chartTypes.ts'
+import type { ChartSeries, ValueAxis } from './chartTypes.ts'
 
 export type AxisRange = {
   min: number
@@ -106,17 +106,9 @@ export function fittedLinearRange(values: readonly number[]): AxisRange {
   return { min: 0, max, ticks: [0, max / 2, max] }
 }
 
-type RangeExtras = {
-  hasSpread?: boolean
-  include?: readonly number[]
-}
-
-function plottedValues(series: readonly ChartSeries[], hasSpread = true) {
+function plottedValues(series: readonly ChartSeries[]) {
   return series.flatMap(({ points }) =>
-    points.flatMap((spread) => {
-      if (spread === null) return []
-      return hasSpread ? [spread.median, spread.max] : [spread.median]
-    }),
+    points.flatMap((spread) => (spread === null ? [] : [spread.median, spread.max])),
   )
 }
 
@@ -126,18 +118,6 @@ function rangeOfValues(axis: ValueAxis, values: readonly number[]): AxisRange {
     : linearAxisRange(values, axis.minRange)
 }
 
-export function axisRangeOf(
-  axis: ValueAxis,
-  series: readonly ChartSeries[],
-  { hasSpread = true, include = [] }: RangeExtras = {},
-): AxisRange {
-  return rangeOfValues(axis, [...plottedValues(series, hasSpread), ...include])
-}
-
-export function rangeExtrasOf(look: ChartLook): Required<RangeExtras> {
-  const reference = look.referenceLine
-  return {
-    hasSpread: look.hasSpread ?? true,
-    include: reference === undefined ? [] : [reference.value],
-  }
+export function axisRangeOf(axis: ValueAxis, series: readonly ChartSeries[]): AxisRange {
+  return rangeOfValues(axis, plottedValues(series))
 }

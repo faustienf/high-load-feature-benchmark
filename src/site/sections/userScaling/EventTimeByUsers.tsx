@@ -215,8 +215,7 @@ function EventHowToRead({ userCounts, usersRatio, keyMetricsUserCount }: EventHo
       </p>
       <p>
         Growth divides a library’s time at <Unbroken>{usersText(last)}</Unbroken> by its time at{' '}
-        {countText(first)}, a ratio of medians like the growth views of{' '}
-        {resultsSections.keyMetrics.title}, so it needs a reading at both ends.
+        {countText(first)}, a ratio of medians, so it needs a reading at both ends.
         {ratioText === null || timesText === null ? null : (
           <>
             {' '}
