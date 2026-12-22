@@ -33,9 +33,7 @@
       "verify": "pnpm check:hygiene && pnpm check:tokens && pnpm skills:check && pnpm lint && pnpm format:check && pnpm check:compiler && pnpm results:check && pnpm build && pnpm check:runner-page && pnpm test"
     },
     "dependencies": {
-      "chart.js": "4.6.2",
       "react": "19.3.1",
-      "react-chartjs-2": "5.3.1",
       "react-dom": "19.3.1"
     },
     "devDependencies": {

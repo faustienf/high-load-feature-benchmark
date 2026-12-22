@@ -1,51 +1,72 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { collectPageProblems, mountedChartCount, openSite, scrollThrough } from './sitePage.ts'
+import {
+  chartReadout,
+  chartScaleCount,
+  collectPageProblems,
+  openSite,
+  pointOnScale,
+  readDrawnCharts,
+  waitUntilSettled,
+} from './sitePage.ts'
 
-const mostChartsOnPhone = 6
+const plots = '#key-metrics [data-chart-id]'
 
-type ChartLook = { id: string; instance: number; tickColor: string; gridColor: string }
+type ChartPaint = { id: string; surface: string; field: string; column: string; label: string }
 
-function readChartLooks(): ChartLook[] {
-  return [...(window.__benchCharts?.values() ?? [])].map(({ id, chart }) => ({
-    id,
-    instance: chart.id,
-    tickColor: String(chart.options.scales?.x?.ticks?.color),
-    gridColor: String(chart.options.scales?.y?.grid?.color),
-  }))
-}
-
-function markCanvases() {
-  for (const canvas of document.querySelectorAll('main canvas')) {
-    canvas.setAttribute('data-theme-probe', '')
-  }
-  return document.querySelectorAll('main canvas').length
-}
-
-function markedCanvases() {
-  return {
-    marked: document.querySelectorAll('main canvas[data-theme-probe]').length,
-    all: document.querySelectorAll('main canvas').length,
-  }
-}
-
-async function repaintedFrom(page: Page, before: readonly ChartLook[]) {
-  const beforeById = new Map(before.map((look) => [look.id, look]))
-  return (await page.evaluate(readChartLooks)).map((look) => {
-    const previous = beforeById.get(look.id)
+function readChartPaints(): ChartPaint[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-chart-id]')].map((chart) => {
+    function paintOf(selector: string, property: string) {
+      const element = chart.querySelector(selector)
+      return element === null ? '' : getComputedStyle(element).getPropertyValue(property)
+    }
     return {
-      id: look.id,
-      instance: look.instance,
-      isRepainted:
-        previous !== undefined &&
-        look.tickColor !== previous.tickColor &&
-        look.gridColor !== previous.gridColor,
+      id: chart.dataset.chartId ?? '',
+      surface: paintOf('svg', 'background-color'),
+      field: paintOf('svg > path', 'stroke'),
+      column: paintOf('linearGradient stop', 'stop-color'),
+      label: paintOf('svg ~ span', 'color'),
     }
   })
 }
 
-function sameInstancesRepainted(before: readonly ChartLook[]) {
-  return before.map(({ id, instance }) => ({ id, instance, isRepainted: true }))
+function markDrawings() {
+  const drawings = document.querySelectorAll('[data-chart-id] svg')
+  for (const drawing of drawings) drawing.setAttribute('data-theme-probe', '')
+  return drawings.length
+}
+
+function countMarkedDrawings() {
+  return document.querySelectorAll('[data-chart-id] svg[data-theme-probe]').length
+}
+
+function readPlotFit(plot: Element) {
+  const roundingPx = 1
+  const figure = plot.closest('figure')
+  if (figure === null) throw new Error('the chart is outside a figure')
+  const { right } = figure.getBoundingClientRect()
+  const labels = [...plot.querySelectorAll('svg ~ span')]
+  return {
+    hasAxisLabels: labels.length > 0,
+    cutLabels: labels.filter((label) => label.getBoundingClientRect().right > right + roundingPx)
+      .length,
+    scrollsSideways: figure.scrollWidth > figure.clientWidth,
+    isInScrollLane: plot.closest('[data-scroll-lane]') !== null,
+  }
+}
+
+const wholePlot = {
+  hasAxisLabels: true,
+  cutLabels: 0,
+  scrollsSideways: false,
+  isInScrollLane: false,
+}
+
+async function openKeyMetrics(page: Page, width: number) {
+  await openSite(page, '/', width, 'light')
+  await page.locator('#key-metrics').scrollIntoViewIfNeeded()
+  await waitUntilSettled(page)
+  await expect(page.locator(plots).first()).toBeVisible()
 }
 
 async function chooseTheme(page: Page, name: string) {
@@ -55,41 +76,127 @@ async function chooseTheme(page: Page, name: string) {
     .click()
 }
 
-test('a phone mounts at most six charts at once', async ({ page }) => {
-  const problems = collectPageProblems(page)
-  await openSite(page, '/', 390, 'light')
-  let most = 0
-  await scrollThrough(
-    page,
-    async () => {
-      const { registered, canvases } = await page.evaluate(mountedChartCount)
-      most = Math.max(most, registered, canvases)
-      expect(registered).toBeLessThanOrEqual(mostChartsOnPhone)
-      expect(canvases).toBeLessThanOrEqual(mostChartsOnPhone)
-    },
-    0.25,
-  )
-  expect(most).toBeGreaterThan(0)
-  expect(problems.errors).toEqual([])
-})
-
-test('switching the theme repaints the mounted charts without recreating them', async ({
+test('a phone shows one key metric at a time, whole and without a sideways scroll', async ({
   page,
 }) => {
   const problems = collectPageProblems(page)
-  await openSite(page, '/', 1280, 'light')
-  await page.locator('#key-metrics').scrollIntoViewIfNeeded()
-  await expect.poll(() => page.evaluate(() => window.__benchCharts?.size ?? 0)).toBeGreaterThan(0)
-  const light = await page.evaluate(readChartLooks)
-  const canvasCount = await page.evaluate(markCanvases)
-  expect(canvasCount).toBe(light.length)
+  await openKeyMetrics(page, 360)
+  const metrics = page.getByRole('radiogroup', { name: 'Metric' }).locator('label')
+  const metricCount = await metrics.count()
+  expect(metricCount).toBeGreaterThan(1)
+  const shown = new Set<string>()
+  for (let index = 0; index < metricCount; index += 1) {
+    await metrics.nth(index).click()
+    await waitUntilSettled(page)
+    await expect(page.locator(plots)).toHaveCount(1)
+    const [chart] = await page.evaluate(readDrawnCharts)
+    expect(chart?.technologies.length, chart?.id).toBeGreaterThan(0)
+    expect(await page.locator(plots).evaluate(readPlotFit), chart?.id).toEqual(wholePlot)
+    shown.add(chart?.id ?? '')
+  }
+  expect(shown.size).toBe(metricCount)
+  expect(problems.errors).toEqual([])
+})
+
+test('a wide page shows every key metric at once, each plot whole', async ({ page }) => {
+  const problems = collectPageProblems(page)
+  await openKeyMetrics(page, 1280)
+  const charts = await page.evaluate(readDrawnCharts)
+  expect(charts.length).toBeGreaterThan(1)
+  const technologies = charts[0]?.technologies ?? []
+  expect(technologies.length).toBeGreaterThan(1)
+  for (const [index, chart] of charts.entries()) {
+    expect(chart.technologies, chart.id).toEqual(technologies)
+    expect(await page.locator(plots).nth(index).evaluate(readPlotFit), chart.id).toEqual(wholePlot)
+  }
+  expect(problems.errors).toEqual([])
+})
+
+test('switching the theme recolors the charts in place', async ({ page }) => {
+  const problems = collectPageProblems(page)
+  await openKeyMetrics(page, 1280)
+  const light = await page.evaluate(readChartPaints)
+  expect(light.length).toBeGreaterThan(0)
+  const drawingCount = await page.evaluate(markDrawings)
+  expect(drawingCount).toBe(light.length)
 
   await chooseTheme(page, 'Dark theme')
-  await expect.poll(() => repaintedFrom(page, light)).toEqual(sameInstancesRepainted(light))
-  expect(await page.evaluate(markedCanvases)).toEqual({ marked: canvasCount, all: canvasCount })
+  await expect
+    .poll(async () => {
+      const dark = await page.evaluate(readChartPaints)
+      return light.filter(({ surface, field, column, label }, index) => {
+        const now = dark[index]
+        return (
+          now?.surface !== surface &&
+          now?.field !== field &&
+          now?.column !== column &&
+          now?.label !== label
+        )
+      }).length
+    })
+    .toBe(light.length)
+  expect(await page.evaluate(countMarkedDrawings)).toBe(drawingCount)
 
   await chooseTheme(page, 'Light theme')
-  await expect.poll(() => page.evaluate(readChartLooks)).toEqual(light)
-  expect(await page.evaluate(markedCanvases)).toEqual({ marked: canvasCount, all: canvasCount })
+  await expect.poll(() => page.evaluate(readChartPaints)).toEqual(light)
+  expect(await page.evaluate(countMarkedDrawings)).toBe(drawingCount)
+  expect(problems.errors).toEqual([])
+})
+
+test('a click and a drag pick the app scale of one chart, hovering does not', async ({ page }) => {
+  const problems = collectPageProblems(page)
+  await openKeyMetrics(page, 1280)
+  const plot = page.locator(plots).first()
+  await plot.scrollIntoViewIfNeeded()
+  const readout = await chartReadout(page, plot)
+  const otherReadout = await chartReadout(page, page.locator(plots).nth(1))
+  const lastScale = `Scale ${chartScaleCount} ·`
+  await expect(readout).toContainText(lastScale)
+  const [first, second] = (await page.evaluate(readDrawnCharts))[0]?.technologies ?? []
+  if (first === undefined || second === undefined) throw new Error('the chart draws one library')
+  const figure = page.locator('#key-metrics figure').first()
+  const values = await figure.innerText()
+
+  const scaleOne = await pointOnScale(plot, first, 1)
+  await page.mouse.move(scaleOne.x, scaleOne.y)
+  await expect(readout).toContainText(lastScale)
+
+  const scaleTwo = await pointOnScale(plot, second, 2)
+  await page.mouse.click(scaleTwo.x, scaleTwo.y)
+  await expect(readout).toContainText('Scale 2 ·')
+  expect(await figure.innerText()).not.toBe(values)
+  await expect(otherReadout).toContainText(lastScale)
+
+  const scaleThree = await pointOnScale(plot, second, 3)
+  const plotTop = (await plot.boundingBox())?.y ?? 0
+  await page.mouse.down()
+  await page.mouse.move(scaleThree.x, scaleThree.y, { steps: 4 })
+  await expect(readout).toContainText('Scale 3 ·')
+  await page.mouse.move(scaleThree.x, plotTop - 40, { steps: 4 })
+  await page.mouse.up()
+  await page.mouse.move(scaleOne.x, scaleOne.y, { steps: 4 })
+  await expect(readout).toContainText('Scale 3 ·')
+  expect(problems.errors).toEqual([])
+})
+
+test('the arrow keys pick the app scale and stop at both ends', async ({ page }) => {
+  const problems = collectPageProblems(page)
+  await openKeyMetrics(page, 1280)
+  const plot = page.locator(plots).first()
+  const readout = await chartReadout(page, plot)
+  await plot.focus()
+  const steps = [
+    { key: 'ArrowRight', scale: chartScaleCount },
+    { key: 'ArrowLeft', scale: chartScaleCount - 1 },
+    { key: 'Home', scale: 1 },
+    { key: 'ArrowLeft', scale: 1 },
+    { key: 'ArrowRight', scale: 2 },
+    { key: 'End', scale: chartScaleCount },
+  ]
+  for (const { key, scale } of steps) {
+    await page.keyboard.press(key)
+    await expect(readout, key).toContainText(`Scale ${scale} ·`)
+  }
+  await expect(plot).toBeFocused()
   expect(problems.errors).toEqual([])
 })

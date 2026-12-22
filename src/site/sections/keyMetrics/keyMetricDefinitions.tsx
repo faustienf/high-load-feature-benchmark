@@ -1,28 +1,35 @@
+import type { ReactNode } from 'react'
 import type { CellStats } from '../../../analysis/cellStats.ts'
 import { relativeToFirst } from '../../../analysis/relativeToFirst.ts'
 import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
-import { blockSeconds, fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
+import { fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { Spread } from '../../../analysis/spread.ts'
 import type { StatsByScale, TechnologyStatsRow } from '../../../analysis/statsByScale.ts'
-import type { LineChartLook, ValueAxis } from '../../charts/chartTypes.ts'
+import type { ChartLook, ValueAxis } from '../../charts/chartTypes.ts'
+import { MarkLineSample } from '../../charts/DotSample.tsx'
 import { exactSpread } from '../../charts/spreadValues.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import { listText } from '../../format/listText.ts'
 import { secondsText } from '../../methodology/facts/describe.ts'
 import { eventTimeWindowMs } from '../../methodology/facts/harnessFacts.ts'
 import type { Palette } from '../../palette/palette.ts'
-import { resultsSections } from '../../results/resultsSections.ts'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { factorMethods } from '../heatmap/factorDetails.ts'
-import { directionNote } from '../metricCharts/directionNote.ts'
+import { FactorSymbol } from '../heatmap/FactorSymbol.tsx'
+import { noticeableDelayText } from '../internals/longestWait.ts'
+import { ColumnsReading } from '../metricCharts/ColumnsReading.tsx'
 import {
-  headroomHowToRead,
   headroomLimitLines,
+  headroomLineReading,
+  headroomLinesLimit,
+  largestRoomFormula,
   lostEventsRoomNote,
 } from '../metricCharts/headroomLines.ts'
 import type { Direction } from '../metricCharts/directionNote.ts'
 import type { ChartView, MetricChart } from '../metricCharts/MetricCharts.tsx'
 import { isMeasuredAtAnyScale, pointsByScale } from '../metricCharts/scalePoints.ts'
+import { AxisNote } from './AxisNote.tsx'
 import { GrowthFormula } from './GrowthFormula.tsx'
 import type { SpreadReader } from '../metricCharts/scalePoints.ts'
 
@@ -32,8 +39,8 @@ export type KeyMetric<Factor extends CurrentFactor = CurrentFactor> = {
   axis: ValueAxis
   better: Direction
   read: SpreadReader
-  howToRead: string
-  look?: LineChartLook
+  howToRead: ReactNode
+  look?: ChartLook
   growth?: GrowthText
 }
 
@@ -44,14 +51,30 @@ const leastScalesForGrowth = 2
 const growthParts = {
   note: <GrowthFormula />,
   axis: { kind: 'linear', unit: '×', minRange: 2 },
-  look: { hasWhiskers: false, referenceLine: { value: 1, label: '×1' } },
+  look: { hasSpread: false, referenceLine: { value: 1, label: '×1' } },
   readoutNote: <GrowthFormula />,
 } as const satisfies Pick<ChartView, 'note' | 'axis' | 'look' | 'readoutNote'>
 
 const eventTimeWindow = secondsText(eventTimeWindowMs)
 
-const comparesWithItself =
-  'A flat line can still belong to a slow library, because it compares a library only with itself; the times themselves are the other view.'
+const growthMeaning = (
+  <p>
+    <Unbroken>
+      ×n = <GrowthFormula />
+    </Unbroken>
+    : the median at a scale over the median at the first scale this library measured. A ratio of
+    medians has no run range, so there are no rings.
+  </p>
+)
+
+const comparesWithItself = (
+  <p>Flat is not fast: a library is compared only with itself. The times are under ms.</p>
+)
+
+const seeLostEvents = 'Lost events shows how far the library fell behind.'
+
+const sharedClimb =
+  'every library renders the same growing app, so part of the climb is shared: compare the groups with each other.'
 
 function lostEventsOf({ deliveredPercent }: CellStats): Spread {
   return {
@@ -67,11 +90,30 @@ const mountTime: KeyMetric<'mountTime'> = {
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
   better: 'lower',
   read: (stats) => stats.mountTimeMs,
-  howToRead:
-    'Time to start the page before the first event: create the store, render the board and the rest of the app, and subscribe every component to its data. Part of the growth is shared by all libraries, since they render the same components, so compare slopes and the gaps between lines. Work a library defers to a later task is not counted. One reading per run.',
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="mountTime" /> = create the store + render the board and the app +
+        subscribe the components, before the first event. One reading per run; work a library puts
+        off to a later task is not counted.
+      </p>
+      <ColumnsReading shape="climbing">climbing: {sharedClimb}</ColumnsReading>
+    </>
+  ),
   growth: {
     title: 'Mount time growth',
-    howToRead: `How many times longer the page takes to start than at the smallest scale this library measured. On the ×1 line the growing app adds nothing to the start; ×2 means mounting takes twice as long. Every library renders the same growing app, so part of the climb is shared: compare the lines with each other. ${comparesWithItself} Each point is a ratio of medians, so it has no run range.`,
+    howToRead: (
+      <>
+        {growthMeaning}
+        <ColumnsReading shape="flat">
+          flat at ×1: the growing app adds nothing to the start.
+        </ColumnsReading>
+        <ColumnsReading shape="doubling">
+          up to ×2: mounting takes twice as long; {sharedClimb}
+        </ColumnsReading>
+        {comparesWithItself}
+      </>
+    ),
   },
 }
 
@@ -81,8 +123,21 @@ const filterSort: KeyMetric<'filterSort'> = {
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
   better: 'lower',
   read: (stats) => stats.filterSortEventTimeMs,
-  howToRead:
-    'Main-thread time for a filter or sort change: the board rebuilds its list, and users enter and leave the screen. These changes fall outside the Event time window, and every delivered change in the run counts. A line that climbs to the right means the rest of the app slows this work down as well. A line that stops means no filter or sort change was delivered at the next scales, so none could be timed: Lost events shows how far the library fell behind.',
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="filterSort" /> = main-thread time of one filter or sort change: the
+        board rebuilds its list, and users enter and leave the screen. Every delivered change of the
+        run counts; all of them fall outside the Event time window.
+      </p>
+      <ColumnsReading shape="climbing">
+        climbing: the rest of the app slows this work down too.
+      </ColumnsReading>
+      <ColumnsReading shape="missing">
+        no column: no change was delivered at that scale, so none could be timed. {seeLostEvents}
+      </ColumnsReading>
+    </>
+  ),
 }
 
 const eventTime: KeyMetric<'eventTime'> = {
@@ -91,10 +146,36 @@ const eventTime: KeyMetric<'eventTime'> = {
   axis: { kind: 'log', unit: 'ms', minRange: 1 },
   better: 'lower',
   read: (stats) => stats.boardEventTimeMs,
-  howToRead: `Main-thread time for one board event, from the dispatch to the end of the React commit, averaged over the first ${eventTimeWindow} of the ramp. A flat line means the growing app leaves the board alone; a line that climbs to the right means every event pays for the rest of the app too. A line that stops means some of those events were never delivered at the next scales, so they could not be timed: Lost events shows how far the library fell behind.`,
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="eventTime" /> = main-thread time of one board event, from the dispatch
+        to the end of the React commit: the mean of the first {eventTimeWindow} of the ramp.
+      </p>
+      <ColumnsReading shape="flat">flat: the growing app leaves the board alone.</ColumnsReading>
+      <ColumnsReading shape="climbing">
+        climbing: every event pays for the rest of the app too.
+      </ColumnsReading>
+      <ColumnsReading shape="missing">
+        no column: some of these events were never delivered at that scale, so they could not be
+        timed. {seeLostEvents}
+      </ColumnsReading>
+    </>
+  ),
   growth: {
     title: 'Event time growth',
-    howToRead: `How many times longer one board event takes than at the smallest scale this library measured. On the ×1 line the growing app costs the board nothing; ×2 means every event takes twice as long, and below ×1 it got faster. A steeper climb means the rest of the app slows this library down more. ${comparesWithItself} It reads the same first ${eventTimeWindow} of the ramp as the times, and each point is a ratio of medians, so it has no run range.`,
+    howToRead: (
+      <>
+        {growthMeaning}
+        <ColumnsReading shape="flat">
+          flat at ×1: the growing app costs the board nothing; below ×1 an event got faster.
+        </ColumnsReading>
+        <ColumnsReading shape="doubling">
+          up to ×2: every event takes twice as long, since the rest of the app slows it down.
+        </ColumnsReading>
+        {comparesWithItself}
+      </>
+    ),
   },
 }
 
@@ -104,7 +185,19 @@ const uiLatency: KeyMetric<'uiLatency'> = {
   axis: { kind: 'log', unit: 'ms', minRange: 100 },
   better: 'lower',
   read: (stats) => stats.uiLatencyP95Ms,
-  howToRead: `Time from the moment an event was due to the commit that puts it on screen; 95% of events arrive at least this fast. Past about 100 ms the delay is easy to notice. Events that were never delivered are not counted, so in a run that lost events the delay is even longer than this. The Score judges the slowest response in each ${blockSeconds}-second block of the details run instead; the ${resultsSections.heatmap.title} shows those.`,
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="uiLatency" /> = commit − due: from the moment an event was due to the
+        commit that puts it on screen. p95: 95% of events are at least this fast. From about{' '}
+        <Unbroken>{noticeableDelayText}</Unbroken> the delay is easy to notice.
+      </p>
+      <p>
+        Events that were never delivered are not counted, so in a run that lost events the delay is
+        even longer.
+      </p>
+    </>
+  ),
 }
 
 const load: KeyMetric<'load'> = {
@@ -113,7 +206,22 @@ const load: KeyMetric<'load'> = {
   axis: { kind: 'linear', unit: '%', minRange: 100 },
   better: 'lower',
   read: (stats) => stats.endLoadPercent,
-  howToRead: `How much of each second the main thread spends on events over the last ${endLoadWindowSeconds} s of the ramp, when the stream is at its densest. The Score judges the mean load of each ${blockSeconds}-second block of the details run instead; the ${resultsSections.heatmap.title} shows those. ${headroomHowToRead}`,
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="load" /> = ms spent on events ÷ <Unbroken>1,000 ms</Unbroken>, the
+        mean of the last <Unbroken>{endLoadWindowSeconds} s</Unbroken> of the ramp, when the stream
+        is at its densest.
+      </p>
+      <p>
+        <Unbroken>
+          <MarkLineSample /> <strong>{headroomLimitLines.lines[0]?.label}</strong>:
+        </Unbroken>{' '}
+        <Unbroken>{largestRoomFormula}</Unbroken>. {headroomLineReading}
+      </p>
+      <p>{headroomLinesLimit}</p>
+    </>
+  ),
   look: { limitLines: headroomLimitLines },
 }
 
@@ -123,8 +231,21 @@ const lostEvents: KeyMetric<'lostEvents'> = {
   axis: { kind: 'linear', unit: '%', minRange: 100 },
   better: 'lower',
   read: lostEventsOf,
-  howToRead:
-    'The share of scheduled events that had not reached the store when the run was stopped, shortly after the schedule ended: 100% minus the delivered share. 0% means the library kept up with the stream, even if it fell behind for a while on the way; UI latency shows that delay. Above 0% the library never caught up, so its other numbers count only the events it did handle.',
+  howToRead: (
+    <>
+      <p>
+        <FactorSymbol factor="lostEvents" /> = 100% − delivered: the share of scheduled events that
+        had not reached the store when the run was stopped, shortly after the schedule ended.
+      </p>
+      <ColumnsReading shape="zero">
+        small dots at the bottom are 0%: the library kept up with the stream, even if it fell behind
+        on the way; UI latency shows that delay.
+      </ColumnsReading>
+      <ColumnsReading shape="climbing">
+        above 0% it never caught up, so its other numbers count only the events it handled.
+      </ColumnsReading>
+    </>
+  ),
 }
 
 export const keyMetrics: { readonly [Factor in CurrentFactor]: KeyMetric<Factor> } = {
@@ -178,7 +299,7 @@ export function keyMetricChart(
     id: metric.factor,
     tab: metric.title,
     method: factorMethods[metric.factor],
-    note: directionNote(metric.axis, metric.better),
+    note: <AxisNote axis={metric.axis} better={metric.better} look={metric.look} />,
     series: shownRows.map((row) => ({
       style: palette.of(row.technology),
       points: pointsByScale(row, metric.read),

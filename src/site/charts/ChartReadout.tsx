@@ -7,7 +7,6 @@ import type { ChartCategory, ChartSeries } from './chartTypes.ts'
 
 type ChartReadoutProps = {
   id: string
-  label: string
   category: ChartCategory | undefined
   series: readonly ChartSeries[]
   columns: ChartColumns
@@ -77,7 +76,6 @@ function ReadoutRow({ item, index, format, stackedLines }: ReadoutRowProps) {
 
 export function ChartReadout({
   id,
-  label,
   category,
   series,
   columns,
@@ -89,13 +87,15 @@ export function ChartReadout({
   const format = columns(index)
   const titleLines = 1
   return (
-    <Readout id={id} lines={titleLines + series.length} label={label} isLive={isLive}>
+    <Readout id={id} lines={titleLines + series.length} isLive={isLive}>
       <div className="@container">
         <p className="flex items-baseline justify-between gap-3">
           <span className="truncate font-bold">
-            {category === undefined ? 'No point selected' : category.label}
+            {category === undefined ? 'No scale picked' : category.label}
           </span>
-          <span className="hidden shrink-0 text-xs text-ink-muted @2xs:inline">{valueNote}</span>
+          <span className="sr-only shrink-0 text-xs text-ink-muted @2xs:not-sr-only">
+            {valueNote}
+          </span>
         </p>
         <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2 @sm:grid-cols-[auto_minmax(0,auto)_auto_auto] @sm:justify-start @sm:gap-x-3">
           {series.map((item, row) => (

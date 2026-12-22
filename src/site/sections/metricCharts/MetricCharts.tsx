@@ -3,13 +3,8 @@ import type { ReactNode } from 'react'
 import type { ValueUnit } from '../../../analysis/formatValue.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { ChartPoints } from '../../charts/chartColumns.ts'
-import type {
-  ChartCategory,
-  ChartSeries,
-  LineChartLook,
-  ValueAxis,
-} from '../../charts/chartTypes.ts'
-import { LineChartFigure } from '../../charts/LineChartFigure.tsx'
+import type { ChartCategory, ChartSeries, ChartLook, ValueAxis } from '../../charts/chartTypes.ts'
+import { ChartFigure } from '../../charts/ChartFigure.tsx'
 import { clampIndex } from '../../ui/clampIndex.ts'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { useMediaQuery } from '../../ui/useMediaQuery.ts'
@@ -17,6 +12,7 @@ import { ViewSwitch } from '../../ui/ViewSwitch.tsx'
 import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import type { MethodTarget } from '../MethodLink.tsx'
+import { DotStepLimit } from './ColumnsReading.tsx'
 import { unitName } from './directionNote.ts'
 
 export type ChartView = {
@@ -25,8 +21,8 @@ export type ChartView = {
   axis: ValueAxis
   series: readonly ChartSeries[]
   passSeries: readonly ChartPoints[]
-  howToRead: string
-  look?: LineChartLook
+  howToRead: ReactNode
+  look?: ChartLook
   readoutNote?: ReactNode
   footnote?: string | null
 }
@@ -91,7 +87,7 @@ export function MetricFigure({
   const showsGrowth = view === 'growth' && growth !== undefined
   const shown: ChartView = showsGrowth ? growth : chart
   return (
-    <LineChartFigure
+    <ChartFigure
       chartId={showsGrowth ? `${idPrefix}-${chart.id}-growth` : `${idPrefix}-${chart.id}`}
       title={shown.title}
       heading={
@@ -126,9 +122,10 @@ export function MetricFigure({
         <p className="text-xs text-ink-muted">{shown.footnote}</p>
       )}
       <HowToRead method={chart.method}>
-        <p>{shown.howToRead}</p>
+        {shown.howToRead}
+        <DotStepLimit axisKind={shown.axis.kind} />
       </HowToRead>
-    </LineChartFigure>
+    </ChartFigure>
   )
 }
 
@@ -231,7 +228,7 @@ export function MetricCharts<Id extends string>(props: MetricChartsProps<Id>) {
   if (!isTwoColumns) return <MetricTabs {...props} />
   const { idPrefix, charts, categories } = props
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-x-8 gap-y-6">
       {charts.map((chart, index) => (
         <GridCard
           key={chart.id}

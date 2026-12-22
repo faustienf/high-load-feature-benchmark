@@ -1,6 +1,7 @@
 import type { ValueUnit } from '../../analysis/formatValue.ts'
 import type { Spread } from '../../analysis/spread.ts'
 import type { TechnologyStyle } from '../palette/palette.ts'
+import type { ChartRoom } from './chartRoom.ts'
 
 export type AxisKind = 'linear' | 'log'
 
@@ -12,7 +13,7 @@ export type ValueAxis = {
 
 export type ChartCategory = {
   tick: readonly string[]
-  compactTick?: readonly string[]
+  short: string
   label: string
   title: string
 }
@@ -32,25 +33,23 @@ export type LimitLines = {
   summary: string
 }
 
-export type LineChartLook = {
-  hasWhiskers?: boolean
+export type ChartLook = {
+  hasSpread?: boolean
   referenceLine?: ReferenceLine
   limitLines?: LimitLines
 }
 
-export type ReadoutTrigger = 'announce' | 'silent'
-
-export type LineChartProps = {
+export type DotChartProps = {
   chartId: string
-  title: string
   description: string
   readoutId: string
   axis: ValueAxis
   categories: readonly ChartCategory[]
   series: readonly ChartSeries[]
-  look?: LineChartLook
+  look?: ChartLook
+  room: ChartRoom
   selectedIndex: number
   onSelectIndex: (index: number) => void
-  onReadoutTrigger: (trigger: ReadoutTrigger) => void
-  formatValueAt: (index: number, value: number) => string
+  onPickStart: () => void
+  valueText: (value: number) => string
 }

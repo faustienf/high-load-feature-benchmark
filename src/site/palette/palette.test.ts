@@ -19,6 +19,7 @@ const limeStop = 1
 const amberStop = 2
 const redStop = 4
 
+const page = themedColor('canvas')
 const chartSurface = themedColor('chart-surface')
 const accent = themedColor('accent')
 
@@ -36,7 +37,7 @@ describe('technology slots', () => {
       '#a06ee0',
       '#0d8bb0',
       '#199e70',
-      '#c98500',
+      '#c07f00',
       '#d55181',
       '#008300',
       '#d95926',
@@ -44,11 +45,11 @@ describe('technology slots', () => {
     expect(paletteSlots).toHaveLength(10)
   })
 
-  test.each(themes)('every slot reaches 3:1 on the %s chart surface', (theme) => {
-    for (const slot of paletteSlots) {
-      expect(contrastRatio(slot.color, chartSurface[theme])).toBeGreaterThanOrEqual(
-        seriesContrastMin,
-      )
+  test.each(themes)('every slot reaches 3:1 on the %s page and chart surface', (theme) => {
+    for (const { color } of paletteSlots) {
+      for (const ground of [page, chartSurface]) {
+        expect(contrastRatio(color, ground[theme]), color).toBeGreaterThanOrEqual(seriesContrastMin)
+      }
     }
   })
 

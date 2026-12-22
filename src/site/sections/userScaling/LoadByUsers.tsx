@@ -5,7 +5,7 @@ import { headroomLoadLimits } from '../../../analysis/headroom.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { userCountSweepScale } from '../../../analysis/userCountSweep.ts'
 import { defaultScenario } from '../../../core/scenario.ts'
-import { bandRooms, roomRatioText, roomRuleText } from '../../data/headroomBands.ts'
+import { bandRooms, roomRatioText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { countText, lostText } from '../../format/numberText.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
@@ -32,6 +32,7 @@ import { LostKeyMark } from '../blocks/LostMark.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
 import { StripTrack } from '../blocks/StripTrack.tsx'
+import { RoomRule } from '../blocks/RoomRule.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { LoadCell, LoadRow, RoomStatus } from './loadByUsers.ts'
@@ -278,9 +279,7 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
         <ReadAs text={headroomRulerSpeech}>{headroomRulerText}</ReadAs>
       </LegendItem>
       <LegendItem>
-        <ReadAs text="the room under a line is about 100% divided by its load">
-          {roomRuleText}
-        </ReadAs>
+        <RoomRule />
       </LegendItem>
       {hasLostCell(rows) ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
       {hasNoticeableLatency(rows) ? (

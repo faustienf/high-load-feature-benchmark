@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SeriesKey } from '../palette/Marker.tsx'
+import { Marker } from '../palette/Marker.tsx'
 import type { Palette } from '../palette/palette.ts'
 import type { TechnologyFilter, TechnologySelection } from '../state/technologyFilter.ts'
 import { Button } from '../ui/Button.tsx'
@@ -62,7 +62,7 @@ export default function FilterDialog({
                 onChange={() => filter.toggle(style.technology)}
                 className={checkboxLook('large')}
               />
-              <SeriesKey slot={style} />
+              <Marker slot={style} />
               <span className="truncate">{style.label}</span>
             </label>
             <Button

@@ -1,4 +1,4 @@
-import { SeriesKey } from '../palette/Marker.tsx'
+import { Marker } from '../palette/Marker.tsx'
 import type { Palette } from '../palette/palette.ts'
 import type { TechnologySelection } from '../state/technologyFilter.ts'
 import { checkPointLook, toggleLook } from '../ui/choiceLooks.ts'
@@ -26,9 +26,9 @@ export function TechnologyChips({ palette, visible, onToggle }: TechnologyChipsP
                 className={`inline-flex min-h-11 items-center gap-1.5 px-2 text-sm whitespace-nowrap ${toggleLook}`}
               >
                 <span aria-hidden="true" className={checkPointLook(isShown)} />
-                <SeriesKey
+                <Marker
                   slot={style}
-                  className={isShown ? undefined : 'h-3.5 w-6 shrink-0 opacity-40'}
+                  className={isShown ? undefined : 'size-3.5 shrink-0 opacity-40'}
                 />
                 <span className={isShown ? undefined : 'line-through decoration-ink-muted'}>
                   {style.label}

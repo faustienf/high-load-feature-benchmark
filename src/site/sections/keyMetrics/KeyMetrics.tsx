@@ -1,10 +1,10 @@
 import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { scaleCategories } from '../../charts/categories.ts'
+import { DotSample } from '../../charts/DotSample.tsx'
 import { listText } from '../../format/listText.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
-import { ReadAs } from '../../ui/FormulaText.tsx'
 import { Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
 import { MetricCharts } from '../metricCharts/MetricCharts.tsx'
 import { MethodLink } from '../MethodLink.tsx'
@@ -13,14 +13,36 @@ import { BlockFactorReadings } from './BlockFactorReadings.tsx'
 import { GrowthFormula } from './GrowthFormula.tsx'
 import { growthNotes, keyMetricChart, keyMetricsFor } from './keyMetricDefinitions.tsx'
 
-function KeyMetricsLegend({ growthTitles }: { growthTitles: readonly string[] }) {
+const sampleRows = 2
+const medianSample = [{ filled: 2 }, { filled: 2 }] as const
+const highestRunSample = [
+  { filled: 0, rings: 2 },
+  { filled: 0, rings: 2 },
+] as const
+
+type KeyMetricsLegendProps = {
+  scaleCount: number
+  libraryColor: string | undefined
+  growthTitles: readonly string[]
+}
+
+function KeyMetricsLegend({ scaleCount, libraryColor, growthTitles }: KeyMetricsLegendProps) {
+  const groupSample = Array.from({ length: scaleCount }, () => ({ filled: sampleRows }))
   return (
     <Legend>
-      <LegendItem mark={<LegendSample>├─●─┤</LegendSample>}>
-        <ReadAs text="points: medians of the counted runs, each with a bar from the lowest to the highest run">
-          min · median · max of the counted runs
-        </ReadAs>
+      <LegendItem mark={<DotSample rows={sampleRows} columns={medianSample} />}>
+        up to the median
       </LegendItem>
+      <LegendItem mark={<DotSample rows={sampleRows} columns={highestRunSample} />}>
+        on to the highest run
+      </LegendItem>
+      {scaleCount < 2 ? null : (
+        <LegendItem
+          mark={<DotSample rows={sampleRows} columns={groupSample} lastColor={libraryColor} />}
+        >
+          color: picked scale, gray: others
+        </LegendItem>
+      )}
       {growthTitles.length === 0 ? null : (
         <LegendItem mark={<LegendSample>×n</LegendSample>}>
           <span className="sr-only">growth in {listText(growthTitles)}: </span>
@@ -56,7 +78,11 @@ export function KeyMetrics({ data, visibleTechnologies, palette }: SectionProps)
         <p className="text-sm text-ink-muted">This scenario has no key metrics to show.</p>
       ) : (
         <div className="space-y-3">
-          <KeyMetricsLegend growthTitles={growthTitles} />
+          <KeyMetricsLegend
+            scaleCount={grid.scales.length}
+            libraryColor={charts[0]?.series[0]?.style.color}
+            growthTitles={growthTitles}
+          />
           <MetricCharts
             idPrefix="key-metrics"
             switchLabel="Metric"

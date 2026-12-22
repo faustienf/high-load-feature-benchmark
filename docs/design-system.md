@@ -5,8 +5,8 @@ are the console, a quiet terminal session in three colors: a near-black that is 
 (the page in dark, the text in light), gray, and one blue. Monospace, few lines and almost no
 rounding, a section drawn by one hairline with its title set into the border and the boxes inside
 it drawn by no line at all, a block cursor after each page title, a status line at the bottom,
-square outlined controls, a blue select fill for the chosen item, dense readouts, block meters, a
-dot-matrix heatmap and a dot-matrix ramp chart. The normal, expected state stays quiet and muted;
+square outlined controls, a blue select fill for the chosen item, dense readouts, block meters, and
+a dot matrix for the heatmap, the ramp chart and the Key metrics charts. The normal, expected state stays quiet and muted;
 only a deviation is bold or takes a status color.
 The board in `src/kit/views` is the app under test: a light product UI with its own fixed palette
 and font. A reader tells at a glance which pixels are the benchmark and which are the app being
@@ -25,12 +25,12 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     in light, near-black `#111215` in dark), so a title set into a border sits on one color. Boxes
     have no fill; `surface` names what a box shows behind its content (a sticky table column, a
     ring gap, the sticky toolbar) and stays equal to `canvas`.
-  - `plate` is an inner fill inside a box body, never under a title: readouts, `Formula`, chart
-    plot areas (white in light, `#17191d`, one step up from the page, in dark). `chart-surface` is
-    the same color as `plate` in both themes: it is what the slot colors are checked against (3:1,
-    which in light holds only on white) and the ring around chart points; a plot area and a chart
-    readout take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`: `bg-chart-surface` with a
-    `line` hairline and `rounded-xs` corners).
+  - `plate` is an inner fill inside a box body, never under a title: readouts, `Formula`, the
+    factor radar (white in light, `#17191d`, one step up from the page, in dark). `chart-surface`
+    is the same color as `plate` in both themes: it is one of the two grounds the slot colors are
+    checked against (the other is the page) and the ring around the radar's points; a `Readout`
+    and the radar take it (`plotPlateLook` in `src/site/charts/plotPlate.ts`: `bg-chart-surface`
+    with a `line` hairline and `rounded-xs` corners). The dot charts stand on the page.
   - `surface-raised` is a step off the page (`#e8e9ec` in light, `#1e2025` in dark): hover (a
     table row under the pointer included), inline `Code`, the `Note` fill (`Code` inside a note
     takes `surface`), the Run window title bar and, at 60%, the top of the header wash.
@@ -42,7 +42,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     against the page, which is also the contrast of `canvas` text on it. Blue means chosen,
     current or clickable: links, the brand square inside its link, the current tab's underline, a
     current row's bar, what a picked option lights in a diagram, the picked second of the ramp
-    chart, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
+    chart, the picked scale's name and mark in Key metrics, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
     queue and the runner page). The icon and title of an `info` note take it too, and `focus`
     outlines are the same blue. Titles, formula terms, checked boxes, static diagram boxes and
     decoration are `ink` or `ink-muted`.
@@ -52,10 +52,10 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     idle control text are `ink-muted`),
     `line` (hairlines, plate borders, meter tracks, heat track rows, the header, toolbar and
     status line rules), `line-strong` (every box frame, control outlines, the column rules of
-    tables, the chart grid), `ok`, `warn`, `bad` (the text and icons of a real status, at least
+    tables, the field dots, ticks and axis of the dot charts), `ok`, `warn`, `bad` (the text and icons of a real status, at least
     5.2:1 on the page and 4.7:1 on `surface-raised`), `part-1` to `part-3` (the gray parts of a
-    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also the foot of the ramp
-    chart's gradient), `hatch` (no data), `scrim` (the `Sheet` backdrop).
+    recompute breakdown bar, 3.1:1 or more on the page; `part-3` is also the foot of the dot
+    gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no data), `scrim` (the `Sheet` backdrop).
 - **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
   (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
   and a `line` rule below; there is no dark band. It holds the brand link (a 10 px `accent` square
@@ -81,18 +81,18 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   grid scrollbar on a dark runner page) and the redeclarations the token check requires.
 - **Library identity**: a palette slot is a color, taken from `label` and `paletteSlot` of
   `meta.ts` through `technologyStyle`. Every library is drawn with the same mark, an 8 px filled
-  square in its slot color (a block cell): `Marker` alone, `SeriesKey` (a 2 px line with the
-  square on it, in legends and chips) and `LibraryName` (the square before the label), all in
-  `src/site/palette/Marker.tsx` and `src/site/palette/LibraryName.tsx`. Every chart series uses one
-  point style, chart.js `rect`, with a 1 px `chart-surface` ring, and every line is solid: series
-  differ by color only, never by shape or dash. The slots are a categorical set, apart from the
+  square in its slot color (a block cell): `Marker` alone (`src/site/palette/Marker.tsx`: filter
+  chips, readouts, chart groups) and `LibraryName` (`src/site/palette/LibraryName.tsx`: the square
+  before the label). In a chart
+  the slot color is the fill of the dots or the shape, and libraries differ by color, place and
+  name, never by the shape of a dot. The slots are a categorical set, apart from the
   three colors of the chrome: a library known by a hue of its own site keeps it (slot 0 is
   Reatom's violet, slot 6 TanStack Query's orange), Redux Toolkit is cyan (slot 1) and the
   reference a brown (slot 7), which stands off TanStack Query and Zustand in the Run page list.
   Every slot stays at least 10 OKLab ΔE from `accent` in both themes (`palette.test.ts`), so a
-  series never reads as a selection. In light every slot reaches 3:1 only on white (`plate`,
-  `chart-surface`), not on the page or `surface-raised`; a key on the page is always next to its
-  name, which carries the identity (axe checks the name, not the square).
+  series never reads as a selection. Every slot reaches 3:1 on the page and on `chart-surface` in
+  both themes (`palette.test.ts`); on a light `surface-raised` hover some fall to 2.7:1, and the
+  name beside the square carries the identity there.
 - **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark
   set a touch lighter): 0 fine is a mint green, then lime, amber, orange, and 4 worst is a coral
   red (light `#7cd899` `#caeb87` `#f7b746` `#ed9040` `#e66a61`, dark `#83e1a3` `#d0f18e`
@@ -163,12 +163,12 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   is the heat stop itself in dark and a darker shade of it in light, each at 5.3:1 or more on
   `canvas`; a missing Score prints a muted "[–]".
 - **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one
-  hexagon per library in inline SVG, not Chart.js. Each axis is a Score factor, clockwise from the top
+  hexagon per library in inline SVG. Each axis is a Score factor, clockwise from the top
   in the shown factor order, and its value the library's Score counted with that factor
   alone. The geometry is inverted: Score 0 reaches the outer ring and 4 sits at the center, so the
   fuller the hexagon, the better. Rings for 3, 2 and 1 and the spokes are `line`, the outer ring
   (0) is `line-strong`, all on a `plotPlateLook` plate; the shape is the slot color, a fill at 0.18
-  opacity under a 1.5 px non-scaling stroke, with the chart point at each vertex (a 6 px slot cell
+  opacity under a 1.5 px non-scaling stroke, with a point at each vertex (a 6 px slot cell
   in a 1 px `chart-surface` ring). Each tip prints the factor symbol in `ink` over its Score as a
   `ScoreText`, in a gutter sized from the longest side symbol, so no label meets another or the
   plate edge from 360 px up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
@@ -199,6 +199,43 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   - The two measured windows are thin `ink-muted` outlines with an `ink` label above, never a fill.
     Ticks are dashed `line-strong` lines behind the dots; ticks and outlines sit on the gap between
     dots, so no line cuts one. Below `sm` the last axis label drops its unit.
+- **Dot columns** (`DotChart.tsx`, `DotColumns.tsx`, `PointColumn.tsx`, `DotFrame.tsx`,
+  `dotLayout.ts` in `src/site/charts`): the Key metrics charts, inline SVG in the look of the ramp
+  chart, on the page with no plate. A library is a group of columns, one per app scale from left to
+  right, each 1 to 8 dots wide at a pitch of about 6.4 px, with 2 dots or more between groups
+  (`groupLayoutOf`). One library alone fills the plot (up to 28 dots per scale). The plot is 208 px
+  high, 264 px from a card of 27 rem. `chartRoomOf` (`chartRoom.ts`) takes this from the card, never
+  from the plot, and the rows are spread over that height, so the two charts of a row share their
+  base line.
+  - Filled dots reach the median of the counted runs and rings go on to the highest run; the lowest
+    run is only in the readout and the Table. A value above zero has at least one dot, zero is one
+    row of small dots, and a scale with no reading leaves its column empty.
+  - A dot is a step of the axis, not an exact number, and on a log axis the height of a column is
+    not proportional to its value. So the exact value always stands near the chart, and every How to
+    read ends with this limit (`DotStepLimit`).
+  - The picked scale is in the slot color in every group. The other scales are gray: dots on a
+    vertical gradient from `part-3` to `ink-muted`, so a low, good value stays at 3:1 or more, a
+    zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a round `ink-muted` mark;
+    the picked one is larger and `accent`. Both shrink with a narrow column and never touch.
+  - The axis covers every value the dots show, the medians and the highest runs (`axisRangeOf`):
+    nothing is cut or left out, and a lowest run, which no dot shows, takes no room. Times take a log
+    axis; shares and growth a linear one from 0.
+  - The y labels stand at the right, in a gutter as wide as the longest one (`axisLabelChars`).
+    Ticks are dashed `line-strong` lines behind the dots; headroom and reference lines are dotted
+    `ink-muted` lines over them (`MarkLine`). A tick under 14 px from such a line is left out, and the
+    lowest tick draws no line of its own: its label stands at the axis line.
+  - In a card of 27 rem or wider, when every name and value fits its group with a gap to the next
+    (`hasGroupLabels` of `chartRoomOf`: seven libraries from about 32 rem), the picked value and the
+    library name stand under each group (`GroupLabels`), the picked scale at the right of the axis
+    note, and the readout is for screen readers only. In a group of 120 px or wider the value stands
+    under the picked mark. When a value is over 8 characters, every value of the
+    row from 1 s up prints in seconds (`shownValueText`).
+  - Otherwise the readout list is visible and names the groups, under a compact "Scale 1 2 3 4"
+    switch: there a column can be 6 px wide, too narrow for a finger.
+  - A legend or a How to read shows the dots it speaks of: `DotSample` and `MarkLineSample`
+    (`DotSample.tsx`) paint them as the chart does, and `ColumnsReading`
+    (`src/site/sections/metricCharts`) sets a small group before its meaning (flat, climbing, no
+    column, zero).
 - **Result blocks** (`src/site/sections/blocks`): the grammar Memory, Recomputes, Internals and
   User scaling share: exact numbers, with the picture carrying the comparison, read like the
   methodology recompute figure. Every block shows every measured app scale (in User scaling, every
@@ -570,18 +607,19 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   `uppercase`. `tabular-nums` everywhere.
 - A framed `Panel` pads its body `p-3 sm:p-4` (section) or `p-3` (box, caption); an open one adds
   no padding. Corners are `rounded-xs` (2 px) on frames (`Panel`, `RunPanel`) and plates
-  (readouts, chart panes, `Formula`, notes, disclosures, empty states). Everything else is
+  (readouts, the factor radar, `Formula`, notes, disclosures, empty states). Everything else is
   square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
-  checkboxes and inline code. The round shapes are the radio mark (`radioLook`) and the ramp
-  chart's dots, swatches, checkpoint marks and handle. `src/site` and `src/runner` use no
+  checkboxes and inline code. The round shapes are the radio mark (`radioLook`), the
+  dots, rings and scale marks of Key metrics, and the ramp chart's dots, swatches, checkpoint marks
+  and handle. `src/site` and `src/runner` use no
   `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
 - No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
   rule, the current tab's underline, a current row's `accent` bar and the rule after a sticky
   table column while rows scroll under it. No gradient on heat cells, Score chips, heat bars or
   meters. The one decorative gradient is the header wash; every other gradient is a drawing tool
   (meter cells, heat rows, the `dot-columns` mask, table column rules, hatching, scroll fades),
-  a continuous severity ramp (Heat scale above) or the gray one of the ramp chart's score dots. No
-  blur, no transitions, no animation (the block cursor does not blink).
+  a continuous severity ramp (Heat scale above) or the gray one of the ramp chart's score dots and of
+  the Key metrics columns not picked. No blur, no transitions, no animation (the block cursor does not blink).
 - Pages keep a 16 px side gutter (`page-gutter`) and work from 360 px wide; anything wider scrolls
   inside a `ScrollLane` or `DataTable` (`data-scroll-lane`). Never add horizontal chrome around the
   heatmap strips or the Run page frame.
@@ -687,7 +725,9 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   `ink-muted` underlined per column by a `line-strong` rule inset to the cell padding (a
   background gradient, so it survives the sticky first column), and a `surface-raised` row hover
   that covers the sticky first cell too (`highlightsHoveredRow`); the result-block scale tables
-  turn it off, since the gray hover blends with their gray meter cells. The runner page's Count
+  turn it off, since the gray hover blends with their gray meter cells. In the Table view of a chart
+  (`ChartTable`) library names wrap, and a run range over 12 characters breaks after its dash, so
+  four scales fit a desktop card or show a cut column. The runner page's Count
   check tables and Run complete summary follow the same rules.
 - **Prose headings**: methodology subsections (`SubSection` in `src/site/methodology/prose.tsx`)
   start with a muted `###`, which is also the permalink (`aria-label` "Link to …"); section titles
@@ -722,7 +762,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
 
 - **Boxes** (`Panel`): one hairline or none. A box has no fill: the page, the box and the title
   share one background in both themes. Anything that needs its own fill is a `plate` inside the
-  body (readouts, formulas, chart plot areas), never under a title. `RunPanel` follows the same
+  body (readouts, formulas, the factor radar), never under a title. `RunPanel` follows the same
   rule. The mark (the section digit) is an `aria-hidden` sibling of the title in `ink-muted`, on
   the title's baseline in a frame; no text comes from CSS `content`.
   - `look`: `frame` draws a neutral `line-strong` hairline with `rounded-xs` corners and sets the
@@ -774,9 +814,10 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   focus ring of a label around a hidden input. Hover is `bg-surface-raised`.
 - **Forced colors**: a fill that carries a choice or data keeps its color through
   `forced-color-adjust-none`, together with the text or the ground it is read on: the select and
-  strong fills with their text, the ramp chart's plot with its own `bg-canvas`, since the picked
-  theme may differ from the system's. A plain `ink` mark alone on the page is drawn by its border
-  (the ramp swatches, checkpoint marks and handle), which the system repaints.
+  strong fills with their text, the plots of the dot charts with their own `bg-canvas`, since the
+  picked theme may differ from the system's. A plain `ink` mark alone on the page is drawn by its border
+  (the ramp swatches, checkpoint marks and handle, the scale marks of Key metrics), which the system
+  repaints.
 - **Notes**: `Note` (`src/site/ui/Note.tsx`) is the one look of a persistent note
   (`role="note"`): no border, a gray `surface-raised` fill with `rounded-xs` corners in both tones.
   Only the icon and the bold title carry the tone: the caveat icon in `warn` for `caveat`, the info
@@ -836,7 +877,7 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
 
 Hooks: `useScrubGesture`, `useMediaQuery` (`desktopPointer` gates the Run page runs),
 `useIsNearViewport`; `rovingGrid` is a helper module (`stepInGrid`, `isGridKey`), and `clampIndex`
-keeps a picked index inside a list. Charts go through `LineChartFigure` (it draws its own box) or
+keeps a picked index inside a list. Charts go through `ChartFigure` (it draws its own box) or
 `MetricCharts`, which sets its charts two to a row from 48 rem, none full width, and below that
 shows one at a time behind tabs. Key metrics holds one chart per Score factor: four plot the value
 the Score judges, while load and UI latency, which the Score judges per block, show each run's end
@@ -859,9 +900,15 @@ muted `text-xs`.
 
 ## Interaction
 
-- No floating tooltips. Values show in a fixed-height readout under or beside the visualization.
+- No floating tooltips. Values show in a fixed-height readout under or beside the visualization,
+  or under each group of a dot column chart.
 - A point is picked by tap or horizontal drag (`touch-action: pan-y`, so the page still scrolls)
-  and by the arrow keys; `useScrubGesture` and `rovingGrid` implement both.
+  and by the arrow keys; `useScrubGesture` and `rovingGrid` implement both. A Key metrics chart
+  picks its app scale by a click, a drag, a tap or the arrow keys (`indexAfterKey`), never on hover:
+  its columns are narrow, and the colors would flicker under the pointer. A tap picks when the
+  finger lifts, so a swipe that scrolls the page changes nothing. The gap between two groups belongs
+  half to each (`pointAt`), and axis labels, values and names pick nothing. Where the list shows, the
+  scale switch over it picks too.
 - Long explanations live in `<details>` (`Disclosure`, `HowToRead`, `More`); a hint is never only
   a `title` attribute.
 - Tap targets are at least 24 × 24 px, toolbar controls 44 px tall; focus shows the `focus` ring.
@@ -869,14 +916,13 @@ muted `text-xs`.
   pointer, arrow keys step), so its blocks may be narrower than 24 px on desktop.
 - One library filter for the whole site: `/methodology/` hides hidden libraries in the diagrams,
   legends and pickers it builds from the pass (`useShownPass`); explanatory diagrams and prose stay.
-- Charts take the token colors (`useChartTheme`: `ink-muted` ticks, a dotted `line-strong` grid)
-  on a `plotPlateLook` plate and repaint on a theme change without a rebuild; fonts follow the
-  body. Each chart sits in a `ChartPane` (`src/site/charts/ChartPane.tsx`): the plot plate, whose
-  first line is the axis note ("ms · log scale · lower is better ↓"). Chart readouts print
-  `Label: value range` rows like `column -t`; from a 24 rem readout the range has its own column,
-  below that it sits under the value. A readout is a polite live region for picks made on its own
-  chart; when the selected point moves for any other reason (a default point that changes) it
-  updates with `aria-live="off"` (`LineChartFigure`).
+- A Key metrics chart opens with its axis note ("ms · log scale · lower is better ↓"; Main-thread
+  load adds `room ×n ≈ 100% ÷ line`). Chart readouts print `Label: value range` rows like
+  `column -t`; from a 24 rem readout the range has its own column, below that it sits under the
+  value. The readout is what `aria-describedby` of the plot reads out, so it takes no `aria-label`,
+  which would replace its text. A readout is a polite live region for picks made on its own chart; when the picked scale
+  moves for any other reason (a default scale that changes) it updates with `aria-live="off"`
+  (`ChartFigure`).
 - Growth is a view of the Key metrics Mount time and Event time charts, not a section of its own
   (old `/#scaling` links land on `#key-metrics`, `movedSectionIds` in `sectionNavigation.ts`). A
   `MetricChart` with a `growth` view gets a compact `Segmented` named "<title> values" with
@@ -884,35 +930,31 @@ muted `text-xs`.
   from 64 rem, where it fits, and as the first row of the box body below that, in the two-column
   grid and the phone tabs alike. In the grid the chart beside it keeps an empty row of the same
   height (`reservesSwitchRow`), so the plots of a row line up. Each
-  chart keeps its own choice (the tabs remember it per chart), and the pick of a point carries
+  chart keeps its own choice (the tabs remember it per chart), and the picked scale carries
   over. The growth view divides each library's medians by its own first measured scale
   (`relativeToFirst`, `growthPoints` in `keyMetricDefinitions.tsx`): a linear × axis with the ×1
-  reference line, no whiskers, "median ratio" in the readout, a gap where a scale has no reading,
-  and it is offered only when a library has readings at two scales. Without it the Key metrics
-  lead drops its growth sentence and a line under the charts says why: the scenario has one
-  scale, or no library has two readings (`growthNotes`). The axis note reads
-  "× first scale · flatter is better"; the box title stays the factor's, while the chart id
-  (`key-metrics-mountTime-growth` or `key-metrics-eventTime-growth`), its registry title, the screen reader description, the readout
+  reference line, no rings, no column where a scale has no reading, and it is offered only when a
+  library has readings at two scales. Without it the Key metrics legend drops its ×n item and a
+  line under the charts says why: the scenario has one scale, or no library has two readings
+  (`growthNotes`). The axis note and the readout print `m ÷ m_first` (`GrowthFormula`), and the
+  legend adds "flatter is better"; the box title stays the factor's, while the chart id
+  (`key-metrics-mountTime-growth` or `key-metrics-eventTime-growth`), the screen reader description, the scale switch
   label and the Table caption switch to "Mount time growth" or "Event time growth"; the
   description gives the unit as "times the first measured scale". Its
-  how-to-read says that a flat line can still belong to a slow library, since it compares a
-  library only with itself.
+  how-to-read says that flat is not fast, since it compares a library only with itself.
 - Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
   strips, in the User scaling "Main-thread load" block, not in a section of their own. A
-  chart look's `limitLines` (`src/site/charts/chartTypes.ts`) adds a right-hand Chart.js scale: its
-  grid draws each limit as a dashed (4 on, 3 off) `line-strong` line across the plot, under the
-  whiskers, points and cursor, and its ticks print short `ink-muted` labels in a gutter of their
-  own right of the plot, so no label meets a point, a whisker, the off-scale cues or the y ticks.
-  The limits are `headroomLoadLimits` (33, 50, 80, 95%), and each label names the room of the
-  band under its line: "room ×3", "×2", "×1.25" and "~0" (`headroomLimitLines` in
-  `src/site/sections/metricCharts/headroomLines.ts`, from `roomMultiple` and `bandRooms` in
-  `src/site/data/headroomBands.ts`, which the methodology band list shares). A limit outside a
-  fitted range is left out. The lines are references, not judgments, so they take no heat
-  color. They read load alone: when a shown library lost events below 95% load, a note under
-  the chart names it, since such a point has no room whatever headroom line it sits under
-  (`lostEventsRoomNote`). The chart description and the Table view add the limits' summary
-  sentence, and the how-to-read explains the bands, no room from 95% or with lost events,
-  and that room for 3× is not a slower-device prediction (`headroomHowToRead`).
+  chart look's `limitLines` (`src/site/charts/chartTypes.ts`) draws each limit as a dotted line
+  across the plot (Dot columns above). The limits are `headroomLoadLimits` (33, 50, 80, 95%), and
+  each label prints the load and the room left under its line: "33% ×3", "50% ×2", "80% ×1.25" and
+  "95% ×1" (`headroomLimitLines` in `src/site/sections/metricCharts/headroomLines.ts`, from
+  `roomRatioText` in `src/site/data/headroomBands.ts`, which the methodology band list shares);
+  the axis note gives the rule behind ×n (`RoomRule`). The lines are references, not judgments, so
+  they take no heat color. They read load alone: when a shown library lost events below 95% load, a
+  note under the chart names it, since it has no room there whatever headroom line its column stays
+  under (`lostEventsRoomNote`). The chart description and the Table view add the limits' summary
+  sentence, and the how-to-read works out the ×3 line, no room from 95% or with lost events, and
+  that room ×3 is not a slower-device prediction (`headroomLineReading`, `headroomLinesLimit`).
 
 ## The board (`src/kit/views`)
 

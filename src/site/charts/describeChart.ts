@@ -1,6 +1,6 @@
 import { listText } from '../format/listText.ts'
 import type { ChartColumns } from './chartColumns.ts'
-import type { ChartCategory, ChartSeries, LineChartLook, ValueAxis } from './chartTypes.ts'
+import type { ChartCategory, ChartSeries, ChartLook, ValueAxis } from './chartTypes.ts'
 
 type Reading = { label: string; value: number }
 
@@ -40,20 +40,21 @@ function extremesText(readings: readonly Reading[], format: (value: number) => s
   return `lowest ${labelsPrinting(lowText)} ${lowText}, highest ${labelsPrinting(highText)} ${highText}`
 }
 
-export function describeLineChart(
+export function describeChart(
   title: string,
   axis: ValueAxis,
   categories: readonly ChartCategory[],
   series: readonly ChartSeries[],
   columns: ChartColumns,
-  look: LineChartLook = {},
+  look: ChartLook = {},
 ) {
   const scaleNote = axis.kind === 'log' ? ', logarithmic axis' : ''
-  const heading = `${title}, in ${unitNames[axis.unit]}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}`
+  const heading = `${title}, in ${unitNames[axis.unit]}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}, one dot column per app scale`
   const index = lastIndexWithData(series, categories.length)
   const category = index === null ? undefined : categories[index]
   if (index === null || category === undefined) return `${heading}. No readings.`
   const format = columns(index).value
   const limits = look.limitLines === undefined ? '' : ` ${look.limitLines.summary}`
-  return `${heading}. ${category.title}: ${extremesText(readingsAt(series, index), format)}.${limits} Use the arrow keys to move between points.`
+  const picking = categories.length > 1 ? ' Use the arrow keys to pick the app scale.' : ''
+  return `${heading}. ${category.title}: ${extremesText(readingsAt(series, index), format)}.${limits}${picking}`
 }
