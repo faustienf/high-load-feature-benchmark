@@ -101,22 +101,22 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   both themes (`palette.test.ts`); on a light `surface-raised` hover some fall to 2.7:1, and the
   name beside the square carries the identity there.
 - **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark set
-  a touch lighter): 0 fine is a mint green, then lime, amber, orange, and 4 worst is a coral red
-  (light `#6fd69e` `#bce561` `#f5ae34` `#ec8835` `#e5625a`, dark `#83e1a3` `#d0f18e` `#f6c159`
-  `#f59850` `#ec736a`). Every stop carries the one near-black `on-heat-*` text (`#0d0e0f`, a plain
-  value in both themes; a heat color never takes light text) at 5.7:1 or more (the red is the
+  a touch lighter): 0 fine is a mint green, then lime, amber, coral orange, and 4 worst is a rose pink
+  (light `#6dd9aa` `#c1e565` `#f4b039` `#f7854f` `#ec5b7d`, dark `#7ce2b0` `#d3f08b` `#f6c35a`
+  `#ff935e` `#f56a89`). Every stop carries the one near-black `on-heat-*` text (`#0d0e0f`, a plain
+  value in both themes; a heat color never takes light text) at 5.8:1 or more (the pink is the
   lowest), and the worst stop reaches 3:1 on `chart-surface`. The order reads from the hue walk, the
   printed number and the bar height together; lightness is not monotone: lime is the lightest stop
-  and each stop after it is darker. Green and red differ by at least 0.13 OKLab L, lime and amber by
+  and each stop after it is darker. Green and pink differ by at least 0.13 OKLab L, lime and amber by
   at least 0.05 (amber is `heat-2`, kept off yellow for this), so the two stay apart for deutan and
   protan readers. A value is drawn in whole stops (`heatVar`, `heatStopOf`): a severity takes the
   stop of its printed value, so a bar and the chip under it agree. A number on a heat color uses its
   `on-heat-*` text (`heatChipFor`, `heatChipAt`): a severity prints in `SeverityChip`, a Score in
   `ScoreChip`. These are fills under a number. A heat color drawn as a bare mark, with no text on it
   (the dots of a bar, a factor dash, a severity track), is `heat-mark-0` to `heat-mark-4`
-  (`heatMarkVar`, `heatMarkFor`): the same colors in dark, deeper ones in light (`#1f9d68` `#6ea300`
-  `#e6a200` `#cc5500` `#cc2b3d`), because 3 px of a soft fill disappear on the page. Every mark
-  reaches 2:1 on `canvas` (amber is the lowest, the others 2.7:1 or more), and any two marks stay
+  (`heatMarkVar`, `heatMarkFor`): the same colors in dark, deeper ones in light (`#02ad89` `#70a100`
+  `#e6a100` `#f16c32` `#e0295e`), because 3 px of a soft fill disappear on the page. Every mark
+  reaches 2:1 on `canvas` (amber is the lowest, the others 2.6:1 or more), and any two marks stay
   apart for deutan and protan readers, not only neighbors, which a dash needs: it has no height and
   no number. A swatch that keys a band of fills keeps the fill color. Heat cells, chips and bars are
   flat stop colors, never a gradient. A continuous ramp runs only along a severity axis and never
@@ -139,7 +139,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   `HeatScaleKey` ("fine 0 1 2 3 4 worst", the At a glance key) prints each stop as a numbered chip
   in its color; `ScoreWalkthrough` puts the same dot bar (`h-6`) over each block
   (`dot-width dot-grid`). A cell with no reading is hatched; a timed-out cell is a solid
-  `heat-mark-4` block with the clock icon, the red of a measured 4; both take the same face width as
+  `heat-mark-4` block with the clock icon, the pink of a measured 4; both take the same face width as
   the dots. The heatmap legend lists "No reading" and "Timed out" only when a cell on screen shows
   them (`legendNeedsOf`).
 - **Factor dashes**: every measured heatmap cell shows `FactorPips`, six 8 × 3 px dashes 2 px
@@ -174,7 +174,9 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   factor radar, while the Score of a row or a library keeps its `ScoreChip`. The brackets say
   nothing about scope, so the text beside them does ("this scale", "over every scale"). `heat-ink-*`
   is the heat stop itself in dark and a darker shade of it in light, each at 5.3:1 or more on
-  `canvas`; a missing Score prints a muted "[–]".
+  `canvas`; a missing Score prints a muted "[–]". The "18% lost" and "timed out" notes under a
+  heatmap strip (`CellIssueBadge.tsx`) take `heat-ink-4`, not `bad`: a red would clash with the pink
+  bars and numbers beside them.
 - **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one hexagon
   per library in inline SVG. Each axis is a Score factor, clockwise from the top in the shown factor
   order, and its value the library's Score counted with that factor alone. The geometry is inverted:

@@ -14,13 +14,13 @@ const markContrastMin = 2
 const markGapMin = 4.5
 const accentGapMin = 10
 const violetGapMin = 14
-const greenRedLightnessGapMin = 0.13
+const greenPinkLightnessGapMin = 0.13
 const limeAmberLightnessGapMin = 0.05
 
 const greenStop = 0
 const limeStop = 1
 const amberStop = 2
-const redStop = 4
+const pinkStop = 4
 
 const page = themedColor('canvas')
 const chartSurface = themedColor('chart-surface')
@@ -143,10 +143,10 @@ describe('heat scale', () => {
     }
   })
 
-  test.each(themes)('green and red, lime and amber stay apart in %s lightness', (theme) => {
+  test.each(themes)('green and pink, lime and amber stay apart in %s lightness', (theme) => {
     expect(
-      Math.abs(heatLightness(greenStop, theme) - heatLightness(redStop, theme)),
-    ).toBeGreaterThanOrEqual(greenRedLightnessGapMin)
+      Math.abs(heatLightness(greenStop, theme) - heatLightness(pinkStop, theme)),
+    ).toBeGreaterThanOrEqual(greenPinkLightnessGapMin)
     expect(
       Math.abs(heatLightness(limeStop, theme) - heatLightness(amberStop, theme)),
     ).toBeGreaterThanOrEqual(limeAmberLightnessGapMin)
