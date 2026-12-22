@@ -77,7 +77,7 @@ function Gauge({
           <SeverityChip size="small" printed={exactSeverity(judgement.severity)} />
         </span>
       </p>
-      <div aria-hidden="true" className="relative h-2.5">
+      <div aria-hidden="true" className="relative h-2.5 bg-canvas forced-color-adjust-none">
         <span className="absolute inset-0 bg-line" style={{ maskImage: blockCellsMask }} />
         <span
           className="absolute inset-0"

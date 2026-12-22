@@ -3,13 +3,15 @@ import { technologyMetas } from '../../technologies/metas.ts'
 import { buildPalette, styleSource, technologyStyle } from './palette.ts'
 import type { TechnologyStyle } from './palette.ts'
 import { paletteSlots } from './slots.ts'
-import { contrastRatio, deltaE, oklabLightness } from './testing/colorMath.ts'
+import { contrastRatio, deficientDeltaE, deltaE, oklabLightness } from './testing/colorMath.ts'
 import { heatStops } from './testing/heatStops.ts'
 import { themedColor, themes } from './testing/themeTokens.ts'
 import type { Theme } from './testing/themeTokens.ts'
 
 const seriesContrastMin = 3
 const textContrastMin = 4.5
+const markContrastMin = 2
+const markGapMin = 4.5
 const accentGapMin = 10
 const greenRedLightnessGapMin = 0.13
 const limeAmberLightnessGapMin = 0.05
@@ -157,6 +159,30 @@ describe('heat scale', () => {
       expect(contrastRatio(text?.[theme] ?? '', color[theme])).toBeGreaterThanOrEqual(
         textContrastMin,
       )
+    })
+  })
+})
+
+describe('heat marks', () => {
+  const marks = heatStops.map((stop) => themedColor(`heat-mark-${stop}`))
+  const page = themedColor('canvas')
+
+  test.each(themes)('every mark stands off the %s page', (theme) => {
+    marks.forEach((color, stop) => {
+      expect(contrastRatio(color[theme], page[theme]), `mark ${stop}`).toBeGreaterThanOrEqual(
+        markContrastMin,
+      )
+    })
+  })
+
+  test.each(themes)('any two marks stay apart for deutan and protan readers in %s', (theme) => {
+    marks.forEach((color, stop) => {
+      marks.slice(stop + 1).forEach((other, offset) => {
+        expect(
+          deficientDeltaE(color[theme], other[theme]),
+          `marks ${stop} and ${stop + 1 + offset}`,
+        ).toBeGreaterThanOrEqual(markGapMin)
+      })
     })
   })
 })

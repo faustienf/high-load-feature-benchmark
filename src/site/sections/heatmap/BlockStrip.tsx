@@ -1,7 +1,7 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { maxSeverity } from '../../../analysis/severity.ts'
 import type { ScoreCell } from '../../../analysis/scoreboard.ts'
-import { heatBarStyle, heatChipAt, heatTrackStyle } from '../../palette/heat.ts'
+import { heatBarStyle, heatChipAt, heatFieldStyle, heatMarkVar } from '../../palette/heat.ts'
 import { clampIndex } from '../../ui/clampIndex.ts'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { useScrubGesture } from '../../ui/useScrubGesture.ts'
@@ -25,7 +25,10 @@ type BlockFaceProps = BlockFaceLook & {
 function BlockFill({ look, severity, rowCount }: BlockFaceProps) {
   if (look === 'timedOut') {
     return (
-      <span className="absolute inset-0 grid place-items-center" style={heatChipAt(maxSeverity)}>
+      <span
+        className="absolute inset-0 grid place-items-center"
+        style={{ ...heatChipAt(maxSeverity), backgroundColor: heatMarkVar(maxSeverity) }}
+      >
         <TimedOutIcon />
       </span>
     )
@@ -34,7 +37,7 @@ function BlockFill({ look, severity, rowCount }: BlockFaceProps) {
     return <span className="absolute inset-0 hatched ring-1 ring-line ring-inset" />
   }
   return (
-    <span className="absolute inset-0 dot-columns" style={heatTrackStyle}>
+    <span className="absolute inset-0 dot-grid" style={heatFieldStyle}>
       <span className="absolute inset-x-0 bottom-0" style={heatBarStyle(severity ?? 0, rowCount)} />
     </span>
   )
@@ -44,7 +47,7 @@ export function BlockFace({ ring = 'none', ...fill }: BlockFaceProps) {
   return (
     <span className="absolute inset-0 flex justify-center">
       <span
-        className={`relative h-full dot-width group-focus-visible/block:outline-2 group-focus-visible/block:outline-offset-4 group-focus-visible/block:outline-focus ${faceRings[ring]}`}
+        className={`relative h-full dot-width bg-canvas forced-color-adjust-none group-focus-visible/block:outline-2 group-focus-visible/block:outline-offset-4 group-focus-visible/block:outline-focus ${faceRings[ring]}`}
       >
         <BlockFill {...fill} />
       </span>

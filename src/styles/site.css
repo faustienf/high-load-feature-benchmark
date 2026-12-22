@@ -56,10 +56,14 @@
   width: calc(round(down, 100% + 0.0625rem, 0.25rem) - 0.0625rem);
 }
 
-@utility dot-columns {
-  mask-image: linear-gradient(to right, black 0.1875rem, transparent 0.1875rem);
-  mask-size: 0.25rem 100%;
-  mask-repeat: repeat-x;
+@utility dot-grid {
+  mask-image: radial-gradient(
+    circle at 0.09375rem 0.15625rem,
+    black 0.078125rem,
+    transparent 0.10625rem
+  );
+  mask-size: 0.25rem 0.25rem;
+  mask-position: left bottom;
 }
 
 @utility meter-flush {

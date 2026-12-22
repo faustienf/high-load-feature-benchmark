@@ -10,7 +10,7 @@ import { millisecondsPerSecond } from '../../../core/scenario.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import { passNameOf } from '../../data/legacyPass.ts'
 import { severityText } from '../../format/severityText.ts'
-import { heatBarStyle, heatChipAt, heatChipFor, heatTrackStyle } from '../../palette/heat.ts'
+import { heatBarStyle, heatChipAt, heatChipFor, heatFieldStyle } from '../../palette/heat.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
 import { Legend, LegendItem } from '../../sections/blocks/Legend.tsx'
 import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
@@ -152,15 +152,16 @@ function BlockBar({ severity }: { severity: number | null }) {
   return (
     <span
       aria-hidden="true"
-      className="relative mx-auto mb-0.5 block h-6 dot-width dot-columns"
-      style={heatTrackStyle}
+      className="mx-auto mb-0.5 block dot-width bg-canvas forced-color-adjust-none"
     >
-      {severity === null ? null : (
-        <span
-          className="absolute inset-x-0 bottom-0"
-          style={heatBarStyle(severity, blockBarRowCount)}
-        />
-      )}
+      <span className="relative block h-6 dot-grid" style={heatFieldStyle}>
+        {severity === null ? null : (
+          <span
+            className="absolute inset-x-0 bottom-0"
+            style={heatBarStyle(severity, blockBarRowCount)}
+          />
+        )}
+      </span>
     </span>
   )
 }

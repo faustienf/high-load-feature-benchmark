@@ -246,7 +246,7 @@ export function SeverityExplorer() {
         )}
         <div
           aria-hidden="true"
-          className="h-3"
+          className="h-3 forced-color-adjust-none"
           style={{ backgroundImage: severityBands(use), maskImage: blockCellsMask }}
         />
         <AnchorTicks use={use} />

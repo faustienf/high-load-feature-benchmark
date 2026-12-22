@@ -33,7 +33,7 @@ it('leaves other keys to the browser', () => {
 
 it('paints each heat stop flat, changing where the severity rounds up', () => {
   const bands = severityBands({ role: 'limit', scale: linearScale([2, 10, 25, 50, 75]), unit: '%' })
-  const stops = [...bands.matchAll(/--color-heat-(\d)/g)].map((match) => Number(match[1]))
+  const stops = [...bands.matchAll(/--color-heat-mark-(\d)/g)].map((match) => Number(match[1]))
   const edges = [
     ...new Set([...bands.matchAll(/round\(nearest, ([\d.]+)%/g)].map((match) => match[1])),
   ]
@@ -44,6 +44,6 @@ it('paints each heat stop flat, changing where the severity rounds up', () => {
     '37.500',
     '62.500',
   ])
-  expect(bands).toMatch(/^linear-gradient\(to right, var\(--color-heat-0\) 0% /)
+  expect(bands).toMatch(/^linear-gradient\(to right, var\(--color-heat-mark-0\) 0% /)
   expect(bands).toMatch(/ 100%\)$/)
 })

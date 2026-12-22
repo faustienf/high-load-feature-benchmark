@@ -42,6 +42,12 @@
     --color-heat-2: --theme(--color-heat-2 inline);
     --color-heat-3: --theme(--color-heat-3 inline);
     --color-heat-4: --theme(--color-heat-4 inline);
+    --color-heat-mark-0: --theme(--color-heat-mark-0 inline);
+    --color-heat-mark-1: --theme(--color-heat-mark-1 inline);
+    --color-heat-mark-2: --theme(--color-heat-mark-2 inline);
+    --color-heat-mark-3: --theme(--color-heat-mark-3 inline);
+    --color-heat-mark-4: --theme(--color-heat-mark-4 inline);
+    --color-heat-field: --theme(--color-heat-field inline);
     --color-heat-ink-0: --theme(--color-heat-ink-0 inline);
     --color-heat-ink-1: --theme(--color-heat-ink-1 inline);
     --color-heat-ink-2: --theme(--color-heat-ink-2 inline);

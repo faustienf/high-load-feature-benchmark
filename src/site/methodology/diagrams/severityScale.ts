@@ -1,6 +1,6 @@
 import { maxSeverity } from '../../../analysis/severity.ts'
 import { itemAt } from '../../../core/itemAt.ts'
-import { heatVar } from '../../palette/heat.ts'
+import { heatMarkVar } from '../../palette/heat.ts'
 import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 
 export const sliderSteps = 1000
@@ -65,7 +65,7 @@ export function severityBands(use: ScaleUse) {
   const bands = Array.from({ length: maxSeverity + 1 }, (_, stop) => {
     const start = stop === 0 ? '0%' : itemAt(edges, stop - 1)
     const end = stop === maxSeverity ? '100%' : itemAt(edges, stop)
-    return `${heatVar(stop)} ${start} ${end}`
+    return `${heatMarkVar(stop)} ${start} ${end}`
   })
   return `linear-gradient(to right, ${bands.join(', ')})`
 }

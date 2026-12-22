@@ -9,9 +9,7 @@ export type HeatChipStyle = {
 
 const heatRowRem = 0.25
 
-const heatRowCell = '0.1875rem'
-
-const heatRowPitch = `${heatRowRem}rem`
+const heatGapRem = 0.0625
 
 function clampSeverity(severity: number) {
   return Math.min(maxSeverity, Math.max(0, severity))
@@ -19,6 +17,10 @@ function clampSeverity(severity: number) {
 
 export function heatVar(stop: number) {
   return `var(--color-heat-${stop})`
+}
+
+export function heatMarkVar(stop: number) {
+  return `var(--color-heat-mark-${stop})`
 }
 
 function heatInkVar(stop: number) {
@@ -49,22 +51,24 @@ export function heatInkFor(printedSeverity: string): CSSProperties {
   return { color: heatInkVar(heatStopOf(Number(printedSeverity))) }
 }
 
-function heatRows(color: string) {
-  return `repeating-linear-gradient(to top, ${color} 0 ${heatRowCell}, transparent ${heatRowCell} ${heatRowPitch})`
+export function heatMarkFor(severity: number) {
+  return heatMarkVar(printedStopOf(severity))
 }
 
-export const heatTrackStyle: CSSProperties = {
-  backgroundImage: heatRows('var(--color-line)'),
+export const heatFieldStyle: CSSProperties = {
+  backgroundImage:
+    'radial-gradient(circle at 0.09375rem 0.15625rem, var(--color-heat-field) 0.046875rem, transparent 0.0625rem)',
+  backgroundSize: `${heatRowRem}rem ${heatRowRem}rem`,
+  backgroundPosition: 'left bottom',
 }
 
 function heatRowCountFor(severity: number, rowCount: number) {
   return 1 + Math.round((clampSeverity(severity) / maxSeverity) * (rowCount - 1))
 }
 
-function rowsBarStyle(color: string, rows: number): CSSProperties {
-  return { height: `${rows * heatRowRem}rem`, backgroundImage: heatRows(color) }
-}
-
 export function heatBarStyle(severity: number, rowCount: number): CSSProperties {
-  return rowsBarStyle(heatVar(printedStopOf(severity)), heatRowCountFor(severity, rowCount))
+  return {
+    height: `${heatRowCountFor(severity, rowCount) * heatRowRem - heatGapRem / 2}rem`,
+    backgroundColor: heatMarkFor(severity),
+  }
 }

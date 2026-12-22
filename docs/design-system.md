@@ -49,7 +49,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     (`#494c54`, `#a6a9b0`: 7.8:1 and 8:1 on the page, at least 6.9:1 on `surface-raised`, so
     leads and prose set in it stay easy to read in monospace) (text, labels; marks, digits and
     idle control text are `ink-muted`),
-    `line` (hairlines, plate borders, meter tracks, heat track rows, the header, toolbar and
+    `line` (hairlines, plate borders, meter tracks, the header, toolbar and
     status line rules), `line-strong` (every box frame, control outlines, the column rules of
     tables, the field dots, ticks and axis of the dot charts), `ok`, `warn`, `bad` (the text and icons of a real status, at least
     5.2:1 on the page and 4.7:1 on `surface-raised`), `part-1` to `part-3` (the gray parts of a
@@ -96,46 +96,52 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   series never reads as a selection. Every slot reaches 3:1 on the page and on `chart-surface` in
   both themes (`palette.test.ts`); on a light `surface-raised` hover some fall to 2.7:1, and the
   name beside the square carries the identity there.
-- **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark
-  set a touch lighter): 0 fine is a mint green, then lime, amber, orange, and 4 worst is a coral
-  red (light `#7cd899` `#caeb87` `#f7b746` `#ed9040` `#e66a61`, dark `#83e1a3` `#d0f18e`
-  `#f6c159` `#f59850` `#ec736a`). Every stop carries the one near-black `on-heat-*` text
-  (`#0d0e0f`, a plain value in both themes; a heat color never takes light text) at 6:1 or more
-  (the red is the lowest), and the worst stop reaches 3:1 on `chart-surface`. The order reads
-  from the hue walk, the printed number and the bar height together; lightness is not monotone:
-  lime is the lightest stop and each stop after it is darker. Green and red differ by at least
-  0.13 OKLab L, lime and amber by at least 0.05 (amber is `heat-2`, kept off yellow for this), so
-  the two stay apart for deutan and protan readers. A value is drawn in whole stops (`heatVar`,
-  `heatStopOf`): a severity takes the stop of its printed value, so a bar and the chip under it
-  agree. A number on a heat color uses its `on-heat-*` text (`heatChipFor`, `heatChipAt`): a
-  severity prints in `SeverityChip`, a Score in `ScoreChip`. Heat cells, chips and bars are flat
-  stop colors, never a gradient. A continuous ramp runs only along a severity axis and never
+- **Heat scale**: `heat-0` to `heat-4` are soft terminal hues, the same in both themes (the dark set
+  a touch lighter): 0 fine is a mint green, then lime, amber, orange, and 4 worst is a coral red
+  (light `#6fd69e` `#bce561` `#f5ae34` `#ec8835` `#e5625a`, dark `#83e1a3` `#d0f18e` `#f6c159`
+  `#f59850` `#ec736a`). Every stop carries the one near-black `on-heat-*` text (`#0d0e0f`, a plain
+  value in both themes; a heat color never takes light text) at 5.7:1 or more (the red is the
+  lowest), and the worst stop reaches 3:1 on `chart-surface`. The order reads from the hue walk, the
+  printed number and the bar height together; lightness is not monotone: lime is the lightest stop
+  and each stop after it is darker. Green and red differ by at least 0.13 OKLab L, lime and amber by
+  at least 0.05 (amber is `heat-2`, kept off yellow for this), so the two stay apart for deutan and
+  protan readers. A value is drawn in whole stops (`heatVar`, `heatStopOf`): a severity takes the
+  stop of its printed value, so a bar and the chip under it agree. A number on a heat color uses its
+  `on-heat-*` text (`heatChipFor`, `heatChipAt`): a severity prints in `SeverityChip`, a Score in
+  `ScoreChip`. These are fills under a number. A heat color drawn as a bare mark, with no text on it
+  (the dots of a bar, a factor dash, a severity track), is `heat-mark-0` to `heat-mark-4`
+  (`heatMarkVar`, `heatMarkFor`): the same colors in dark, deeper ones in light (`#1f9d68` `#6ea300`
+  `#e6a200` `#cc5500` `#cc2b3d`), because 3 px of a soft fill disappear on the page. Every mark
+  reaches 2:1 on `canvas` (amber is the lowest, the others 2.7:1 or more), and any two marks stay
+  apart for deutan and protan readers, not only neighbors, which a dash needs: it has no height and
+  no number. A swatch that keys a band of fills keeps the fill color. Heat cells, chips and bars are
+  flat stop colors, never a gradient. A continuous ramp runs only along a severity axis and never
   carries text: `trackGradient` in `src/site/methodology/diagrams/severityScale.ts` (the severity
-  explorer and gauge tracks).
-  `palette.test.ts` checks contrast and color-blind distance.
-- **Heat bars**: a severity as a dot-matrix bar, from `src/site/palette/heat.ts`. Rows 3 px tall
-  on a 4 px pitch, drawn by a `repeating-linear-gradient` (no glyphs), sit over a track of `line`
-  rows (`heatTrackStyle`) with no baseline. Columns come from two utilities in
+  explorer and gauge tracks). `palette.test.ts` checks contrast and color-blind distance.
+- **Heat bars**: a severity as a dot-matrix bar, from `src/site/palette/heat.ts`. Round 3 px dots on
+  a 4 px pitch, like the ramp chart and Key metrics, stand on a field of small `heat-field` dots at
+  the same pitch (`heatFieldStyle`), with no baseline. The grid comes from two utilities in
   `src/styles/site.css`: `dot-width` sizes the face to whole columns (its width rounded down to a
   multiple of 0.25 rem plus one gap, minus that trailing gap, so the face ends on a dot), centered
-  in the block, and `dot-columns` masks 3 px of every 4 px, so every block of a strip shows the
-  same whole number of dot columns and no column is cut or followed by a stray gap. `heatBarStyle(severity, rowCount)` lights
-  1 + round(severity / 4 × (rowCount − 1)) rows in the flat stop color, so 0 still shows a floor
-  row and 4 fills the track. Heatmap blocks (`src/site/sections/heatmap/BlockStrip.tsx`) are
-  `h-10` buttons, 10 rows, 2 px apart (`gap-0.5`). The rings sit on the dotted face, not the
-  button, so they stand the same distance from the dots on both sides: the selected block takes
-  `ring-2 ring-ink` with a 1 px `canvas` offset, hover a 1 px `ink-muted` ring with the same
-  offset, keyboard focus an outline 4 px out; never a lit track. The bar fills the
-  block's dot columns; main-thread load is read in the block readout, not drawn. `HeatScaleKey`
-  ("fine 0 1 2 3 4 worst", the At a glance key) prints each stop as a
-  numbered chip in its color; `ScoreWalkthrough` puts the same dot bar (`h-6`, `dot-columns`)
-  over each block (`dot-width dot-columns`). A cell with no reading is hatched; a timed-out cell
-  is a solid `heat-4` block with the clock icon; both take the same face width as the dots. The heatmap legend lists "No
-  reading" and "Timed out" only when a cell on screen shows them (`legendNeedsOf`).
+  in the block, and `dot-grid` masks everything to the round dots, so every block of a strip shows
+  the same whole number of dot columns and no column is cut or followed by a stray gap.
+  `heatBarStyle(severity, rowCount)` lights 1 + round(severity / 4 × (rowCount − 1)) rows in the
+  flat mark color, so 0 still shows a floor row and 4 fills the track. Heatmap blocks
+  (`src/site/sections/heatmap/BlockStrip.tsx`) are `h-10` buttons, 10 rows, 2 px apart (`gap-0.5`).
+  The rings sit on the dotted face, not the button, so they stand the same distance from the dots on
+  both sides: the selected block takes `ring-2 ring-ink` with a 1 px `canvas` offset, hover a 1 px
+  `ink-muted` ring with the same offset, keyboard focus an outline 4 px out; never a lit track. The
+  bar fills the block's dot columns; main-thread load is read in the block readout, not drawn.
+  `HeatScaleKey` ("fine 0 1 2 3 4 worst", the At a glance key) prints each stop as a numbered chip
+  in its color; `ScoreWalkthrough` puts the same dot bar (`h-6`) over each block
+  (`dot-width dot-grid`). A cell with no reading is hatched; a timed-out cell is a solid
+  `heat-mark-4` block with the clock icon, the red of a measured 4; both take the same face width as
+  the dots. The heatmap legend lists "No reading" and "Timed out" only when a cell on screen shows
+  them (`legendNeedsOf`).
 - **Factor dashes**: every measured heatmap cell shows `FactorPips`, six 8 × 3 px dashes 2 px
   apart in the shown factor order (`src/site/sections/heatmap/factorPipLooks.ts`), after its
   Score on wide screens and on their own line under the strip on phones. Dashes are small so the
-  bars lead, but every one keeps its color, good ones included: a dash takes the heat color of
+  bars lead, but every one keeps its color, good ones included: a dash takes the mark color of
   that factor's Score alone at that scale (the radar axis, per scale: `factorPipsOf`). A factor
   with no reading in any block (event time when not every event of the first seconds was
   delivered, filter & sort when no change was) is a dash hatched in `ink-muted` at a 3 px pitch
@@ -613,14 +619,14 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   (readouts, `Formula`, notes, disclosures, empty states). Everything else is
   square: chips, heat cells, controls and their outlines, tabs, menu rows, select fills,
   checkboxes and inline code. The round shapes are the radio mark (`radioLook`), the
-  dots, rings and scale marks of Key metrics, the points of the factor radar, and the ramp chart's dots, swatches, checkpoint marks
-  and handle. `src/site` and `src/runner` use no
+  dots of the heat bars, the dots, rings and scale marks of Key metrics, the points of the factor
+  radar, and the ramp chart's dots, swatches, checkpoint marks and handle. `src/site` and `src/runner` use no
   `rounded-sm`, `rounded-md` or `rounded-lg` (the board keeps its own).
 - No shadows (the `Sheet` backdrop aside) other than 1 to 2 px rules drawn as lines: the toolbar
   rule, the current tab's underline, a current row's `accent` bar and the rule after a sticky
   table column while rows scroll under it. No gradient on heat cells, Score chips, heat bars or
   meters. The one decorative gradient is the header wash; every other gradient is a drawing tool
-  (meter cells, heat rows, the `dot-columns` mask, table column rules, hatching, scroll fades),
+  (meter cells, the heat dot field, the `dot-grid` mask, table column rules, hatching, scroll fades),
   a continuous severity ramp (Heat scale above) or the gray one of the ramp chart's score dots and of
   the Key metrics columns not picked. No blur, no transitions, no animation (the block cursor does not blink).
 - Pages keep a 16 px side gutter (`page-gutter`) and work from 360 px wide; anything wider scrolls
@@ -646,7 +652,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
 One idea, applied everywhere the chrome is drawn: the site is a quiet terminal session. The pieces
 live in `src/styles/console.css` (the `control-frame`, `fill-inset` and `block-cursor` utilities,
 imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and utilities such as
-`dot-columns`, `hatched` and `meter-flush`), `src/site/shell` and `src/site/ui`.
+`dot-grid`, `hatched` and `meter-flush`), `src/site/shell` and `src/site/ui`.
 
 - **Block cursor**: every page title is a `PageTitle` (`src/site/ui/PageTitle.tsx`): the `h1`
   ends in an empty `aria-hidden` span with the `block-cursor` utility (one cell, 0.6 em by

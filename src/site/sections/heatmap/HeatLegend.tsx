@@ -1,6 +1,6 @@
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { maxSeverity } from '../../../analysis/severity.ts'
-import { heatVar } from '../../palette/heat.ts'
+import { heatMarkVar } from '../../palette/heat.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
 import { ScoreText } from '../../palette/ScoreText.tsx'
 import { ReadAs } from '../../ui/FormulaText.tsx'
@@ -76,7 +76,7 @@ function DashFormula() {
           <span
             key={severity}
             className={scoredPipLook}
-            style={{ backgroundColor: heatVar(severity) }}
+            style={{ backgroundColor: heatMarkVar(severity) }}
           />
         ))}
       </span>

@@ -1,6 +1,6 @@
 import { listText } from '../../format/listText.ts'
 import { severityText } from '../../format/severityText.ts'
-import { heatChipFor } from '../../palette/heat.ts'
+import { heatMarkFor } from '../../palette/heat.ts'
 import { lowerCaseFactor } from './factorText.ts'
 import { emptyPipLook, scoredPipLook, untimedPipLook } from './factorPipLooks.ts'
 import type { FactorPip } from './heatmapLook.ts'
@@ -41,9 +41,7 @@ export function FactorPips({ pips }: { pips: readonly FactorPip[] }) {
             key={pip.factor}
             className={pipLookOf(pip)}
             style={
-              pip.state === 'scored'
-                ? { backgroundColor: heatChipFor(severityText(pip.severity)).backgroundColor }
-                : undefined
+              pip.state === 'scored' ? { backgroundColor: heatMarkFor(pip.severity) } : undefined
             }
           />
         ))}
