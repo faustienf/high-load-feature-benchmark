@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { Meter } from '../../ui/Meter.tsx'
+import { ReferenceMeter } from '../../ui/ReferenceMeter.tsx'
 import { keyLineLook } from './blockLooks.ts'
 
 type LegendProps = {
@@ -29,6 +31,29 @@ export function LegendItem({ mark, className = '', children }: LegendItemProps) 
       )}
       <span>{children}</span>
     </li>
+  )
+}
+
+export function LegendSample({ children }: { children: ReactNode }) {
+  return <span className="font-bold text-ink">{children}</span>
+}
+
+const legendMarkFill = 'var(--color-ink-muted)'
+
+const legendMeterLook = 'h-2 w-8 forced-color-adjust-none'
+
+export function LegendMeter({ share }: { share: number }) {
+  return <Meter share={share} fill={legendMarkFill} className={legendMeterLook} />
+}
+
+export function LegendReferenceMeter() {
+  return (
+    <ReferenceMeter
+      share={0.75}
+      referenceShare={0.5}
+      fill={legendMarkFill}
+      className={legendMeterLook}
+    />
   )
 }
 

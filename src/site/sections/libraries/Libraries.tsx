@@ -47,7 +47,7 @@ function PassPackages({ style, versions }: { style: TechnologyStyle; versions: P
 
 function CurrentPort({ style, meta }: { style: TechnologyStyle; meta: TechnologyMeta }) {
   return (
-    <div className="space-y-0.5 border-t border-line pt-3">
+    <div className="space-y-0.5">
       <h4 className={partHeadingLook}>Equality tools of the current port</h4>
       {meta.equalityTools.length === 0 ? (
         <p className="text-sm text-ink-muted">None: plain React, no state library.</p>
@@ -100,9 +100,7 @@ function LibraryCard({ style, versions }: LibraryCardProps) {
           <PassPackages style={style} versions={versions} />
         </div>
         {meta === undefined ? (
-          <p className="border-t border-line pt-3 text-xs text-ink-muted">
-            No port of this library in the repository.
-          </p>
+          <p className="text-xs text-ink-muted">No port of this library in the repository.</p>
         ) : (
           <CurrentPort style={style} meta={meta} />
         )}
@@ -136,7 +134,7 @@ export function Libraries({ data, visibleTechnologies, palette }: SectionProps) 
               earlier ports this pass ran; the next pass measures these ports.
             </p>
           ) : null}
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((technology) => (
               <LibraryCard
                 key={technology}

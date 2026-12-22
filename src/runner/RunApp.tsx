@@ -154,12 +154,11 @@ function ManualRun({ session }: SessionProps) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="border-b border-line-strong bg-canvas text-ink scheme-dark">
-        <div className="mx-auto max-w-[1046px] p-4">
+      <div className="text-ink">
+        <div className="mx-auto max-w-[1046px] px-4 pt-4">
           <RunPanel
             as="header"
             headingLevel={1}
-            tint={1}
             mark="1"
             title={session.meta.label}
             actions="Manual run"
@@ -191,14 +190,14 @@ function ManualRun({ session }: SessionProps) {
           </RunPanel>
         </div>
       </div>
-      <main className="mx-auto flex w-full max-w-[1046px] flex-1 flex-col gap-3 px-4 py-4">
+      <main className="mx-auto flex w-full max-w-[1046px] flex-1 flex-col gap-3 px-4 pt-3 pb-4">
         <LiveReadings progress={session.progress} seconds={seconds} />
         <FailureWhenSetupFails session={session} />
-        <RunPanel title="App under test" tint="neutral" mark="3">
+        <RunPanel title="App under test" mark="3">
           {isStarted ? (
             <RunScene session={session} />
           ) : (
-            <p className="rounded-sm border border-dashed border-line-strong p-4 text-sm leading-6 text-ink-muted sm:p-6">
+            <p className="rounded-xs border border-dashed border-line-strong p-4 text-sm leading-6 text-ink-muted sm:p-6">
               Start mounts the app, warms up for a second and plays the scenario. Green flashes mark
               renders that changed what a component shows, red flashes mark wasted renders.
             </p>

@@ -7,6 +7,8 @@ import { Marker } from '../../palette/Marker.tsx'
 import { formatFixed } from '../../format/alignedFormat.ts'
 import type { RatioFormat } from '../../format/numberText.ts'
 import { fixedRatioText } from '../../format/numberText.ts'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { scenarioAtCpu } from '../data/passData.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
@@ -15,11 +17,14 @@ import {
   noiseOf,
   ratioAxisOf,
   shareOnRatioAxis,
+  spreadBarText,
   spreadFormatOf,
   spreadRowsAt,
   withLanes,
 } from '../data/runSpread.ts'
+import { Op } from '../prose.tsx'
 import { percentOf } from './cssShare.ts'
+import { runBoxColors } from './diagramLooks.ts'
 
 const dotGapShare = 0.06
 
@@ -78,7 +83,7 @@ function Strip({ row, toShare }: { row: SpreadRow; toShare: (ratio: number) => n
       {row.runs.map((run) => (
         <span
           key={run.order}
-          className={`absolute [top:var(--lane-top)] grid size-4 -translate-x-1/2 place-items-center border text-[0.625rem] leading-none font-bold ${run.isDetails ? 'z-10 border-ink bg-select text-select-ink' : 'border-ink-muted bg-surface text-ink-muted'}`}
+          className={`absolute [top:var(--lane-top)] grid size-4 -translate-x-1/2 place-items-center border text-[0.625rem] leading-none font-bold ${run.isDetails ? 'z-10' : ''} ${runBoxColors(run.isDetails)}`}
           style={
             {
               left: percentOf(toShare(run.ratio)),
@@ -96,14 +101,20 @@ function Strip({ row, toShare }: { row: SpreadRow; toShare: (ratio: number) => n
 function NoiseLine({ noise, cpu }: { noise: NoiseFacts; cpu: number }) {
   const cellsText =
     noise.cells === noise.allCells
-      ? `Across all ${noise.cells} cells`
-      : `Across the ${noise.cells} cells where every run has an event time`
+      ? `all ${noise.cells} cells`
+      : `the ${noise.cells} cells where every run has an event time`
+  const lowest = fixedRatioText(noise.lowestRatio)
+  const worst = fixedRatioText(noise.worstRatio)
   return (
     <p className="max-w-[68ch] text-sm leading-6">
-      {cellsText} at CPU ×{cpu}, the slowest run took{' '}
-      <strong>{fixedRatioText(noise.medianRatio)}</strong> the fastest in the median cell and{' '}
-      <strong>{fixedRatioText(noise.worstRatio)}</strong> at worst. The first run was the fastest in{' '}
-      {noise.firstFastest} of {noise.cells}.
+      Slowest run <Op>÷</Op> fastest at CPU ×{cpu}:{' '}
+      <strong>{fixedRatioText(noise.medianRatio)}</strong> in the median cell,{' '}
+      <ReadAs text={`from ${lowest} to ${worst}`}>
+        <Unbroken>
+          {lowest} <strong>{spreadBarText(noise)}</strong> {worst}
+        </Unbroken>
+      </ReadAs>{' '}
+      across {cellsText}. The first run was the fastest in {noise.firstFastest} of {noise.cells}.
     </p>
   )
 }

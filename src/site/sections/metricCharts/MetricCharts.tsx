@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { ValueUnit } from '../../../analysis/formatValue.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { ChartPoints } from '../../charts/chartColumns.ts'
@@ -20,13 +21,13 @@ import { unitName } from './directionNote.ts'
 
 export type ChartView = {
   title: string
-  note: string
+  note: ReactNode
   axis: ValueAxis
   series: readonly ChartSeries[]
   passSeries: readonly ChartPoints[]
   howToRead: string
   look?: LineChartLook
-  readoutNote?: string
+  readoutNote?: ReactNode
   footnote?: string | null
 }
 

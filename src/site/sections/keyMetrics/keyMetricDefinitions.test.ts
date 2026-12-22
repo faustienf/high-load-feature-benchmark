@@ -4,7 +4,7 @@ import { goldenCases, technologies } from '../../../analysis/testing/goldenCases
 import type { ResultsByScale, RunResult } from '../../../results/passTypes.ts'
 import { buildPalette } from '../../palette/palette.ts'
 import { directionNote } from '../metricCharts/directionNote.ts'
-import { keyMetricChart, keyMetrics, keyMetricsFor } from './keyMetricDefinitions.ts'
+import { keyMetricChart, keyMetrics, keyMetricsFor } from './keyMetricDefinitions.tsx'
 import { scaleCategory } from '../../charts/categories.ts'
 
 const [firstCase] = goldenCases

@@ -55,10 +55,6 @@ function themedToken(name: string): ThemeColors {
   return { light, dark }
 }
 
-function topBarColors(page: ThemeColors): ThemeColors {
-  return { light: page.dark, dark: page.dark }
-}
-
 function colorSchemeMeta(content: string): HtmlTagDescriptor {
   return { tag: 'meta', attrs: { name: 'color-scheme', content }, injectTo: 'head-prepend' }
 }
@@ -78,24 +74,20 @@ function themeColorMeta(scheme: Scheme, themed: ThemeColors, content: string): H
   }
 }
 
-function sitePageTags(topBar: ThemeColors): HtmlTagDescriptor[] {
+function sitePageTags(page: ThemeColors): HtmlTagDescriptor[] {
   return [
     colorSchemeMeta('light dark'),
-    themeColorMeta('light', topBar, topBar.light),
-    themeColorMeta('dark', topBar, topBar.dark),
+    themeColorMeta('light', page, page.light),
+    themeColorMeta('dark', page, page.dark),
     { tag: 'script', children: storedThemeBoot, injectTo: 'head' },
   ]
 }
 
-function lightPageTags(
-  page: ThemeColors,
-  topBar: ThemeColors,
-  lightModes: readonly string[],
-): HtmlTagDescriptor[] {
+function lightPageTags(page: ThemeColors, lightModes: readonly string[]): HtmlTagDescriptor[] {
   return [
     colorSchemeMeta('light'),
-    themeColorMeta('light', topBar, page.light),
-    themeColorMeta('dark', topBar, page.light),
+    themeColorMeta('light', page, page.light),
+    themeColorMeta('dark', page, page.light),
     { tag: 'script', children: lightPageBoot(lightModes), injectTo: 'head' },
   ]
 }
@@ -105,10 +97,9 @@ export function themeBootScript(lightPage: LightPage): Plugin {
     name: 'theme-boot-script',
     transformIndexHtml: (_html, context) => {
       const page = themedToken(pageColorToken)
-      const topBar = topBarColors(page)
       return context.path === lightPage.path
-        ? lightPageTags(page, topBar, lightPage.lightModes)
-        : sitePageTags(topBar)
+        ? lightPageTags(page, lightPage.lightModes)
+        : sitePageTags(page)
     },
   }
 }

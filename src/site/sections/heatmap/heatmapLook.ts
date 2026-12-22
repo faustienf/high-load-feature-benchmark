@@ -1,4 +1,5 @@
-import type { ScoreBlock, ScoreCell } from '../../../analysis/scoreboard.ts'
+import { scaleScoresOf } from '../../../analysis/scaleScore.ts'
+import type { Score, ScoreBlock, ScoreCell, ScoreRow } from '../../../analysis/scoreboard.ts'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
@@ -83,6 +84,17 @@ export function legendNeedsOf(
     ),
     hasOff: factors.length < scoringRules.factors.length,
   }
+}
+
+export type ScoreSample = { ofScale: Score; ofEveryScale: Score }
+
+export function scoreSampleOf(rows: readonly ScoreRow[]): ScoreSample | null {
+  for (const row of rows) {
+    if (row.cells.length < 2) return null
+    const ofScale = scaleScoresOf(row).find((score) => score !== null)
+    if (row.score !== null && ofScale !== undefined) return { ofScale, ofEveryScale: row.score }
+  }
+  return null
 }
 
 export function blockDomId(idPrefix: string, address: BlockAddress) {

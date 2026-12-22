@@ -80,10 +80,7 @@ export function LimitationsSection() {
     >
       <dl className="space-y-4 text-sm leading-6 md:columns-2 md:space-y-0 md:gap-x-8">
         {limitations.map((limitation) => (
-          <div
-            key={limitation.name}
-            className="break-inside-avoid border-l-2 border-warn/50 pl-3 md:mb-4"
-          >
+          <div key={limitation.name} className="break-inside-avoid md:mb-4">
             <dt className="font-bold">{limitation.name}</dt>
             <dd className="text-pretty">{limitation.body}</dd>
           </div>

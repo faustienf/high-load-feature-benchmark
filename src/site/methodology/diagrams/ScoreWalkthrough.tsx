@@ -1,16 +1,20 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import { scaleScoreOf } from '../../../analysis/scaleScore.ts'
+import type { ScaleScore } from '../../../analysis/scaleScore.ts'
 import type { ScoreBlock, ScoreCell, ScoreRow } from '../../../analysis/scoreboard.ts'
 import { formatScore } from '../../../analysis/scoreboard.ts'
 import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
+import { millisecondsPerSecond } from '../../../core/scenario.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import { passNameOf } from '../../data/legacyPass.ts'
 import { severityText } from '../../format/severityText.ts'
-import { heatBarStyle, heatChipFor, heatTrackStyle } from '../../palette/heat.ts'
+import { heatBarStyle, heatChipAt, heatChipFor, heatTrackStyle } from '../../palette/heat.ts'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
-import { FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
+import { Legend, LegendItem } from '../../sections/blocks/Legend.tsx'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { FactorSymbol, FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { TitleRule } from '../../ui/TitleRule.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
@@ -19,13 +23,109 @@ import { resultsSections } from '../../results/resultsSections.ts'
 import type { ShownScenarios } from '../data/passData.ts'
 import { scenarioAtCpu } from '../data/passData.ts'
 import { blockLength, tellingCellOf } from '../data/walkthrough.ts'
-import { methodologySections } from '../methodologySections.ts'
+import { secondsText } from '../facts/describe.ts'
 import { Op, Var } from '../prose.tsx'
-import { sectionLookOf } from '../sectionLook.ts'
 
 const walkedFactors = shownFactors.filter((factor) => scoringRules.defaultFactors.includes(factor))
 
-const stepLook = sectionLookOf(methodologySections.severity)
+const sampleDecidingStop = 2
+
+function BlockFormula() {
+  const [onlyFactor] = walkedFactors
+  const symbols =
+    walkedFactors.length === 1 && onlyFactor !== undefined ? (
+      <FactorSymbol factor={onlyFactor} />
+    ) : (
+      <>
+        max(
+        {walkedFactors.map((factor, index) => (
+          <Fragment key={factor}>
+            {index === 0 ? null : ', '}
+            <FactorSymbol factor={factor} />
+          </Fragment>
+        ))}
+        )
+      </>
+    )
+  return (
+    <>
+      <span aria-hidden="true">
+        <Var>block</Var> <Op>=</Op> {symbols}
+      </span>
+      <span className="sr-only">
+        Every factor is judged per block; the worst one sets the block
+      </span>
+    </>
+  )
+}
+
+function ScoreFormula() {
+  return (
+    <>
+      <span aria-hidden="true">
+        <Var>Score</Var> <Op>=</Op> Σ(block <Op>×</Op> seconds) <Op>÷</Op>&nbsp;Σ&nbsp;seconds
+      </span>
+      <span className="sr-only">All blocks of every scale give the Score, weighted by seconds</span>
+    </>
+  )
+}
+
+function DecidingKey() {
+  return (
+    <Legend>
+      <LegendItem
+        mark={
+          <span
+            className="block h-4 w-5 ring-2 inset-ring-1 ring-ink inset-ring-canvas forced-color-adjust-none"
+            style={heatChipAt(sampleDecidingStop)}
+          />
+        }
+      >
+        <span aria-hidden="true">sets the block</span>
+        <span className="sr-only">Outlined: the factor that sets the block</span>
+      </LegendItem>
+    </Legend>
+  )
+}
+
+function hasDecidingFactor(cell: ScoreCell) {
+  return cell.blocks.some((block) =>
+    walkedFactors.some((factor) => factor === block.decidingFactor),
+  )
+}
+
+type WeightedTerm = { printed: string; seconds: number }
+
+function secondsCountText(seconds: number) {
+  return secondsText(seconds * millisecondsPerSecond)
+}
+
+type WeightedMeanLineProps = { name: string; terms: readonly WeightedTerm[]; result: ReactNode }
+
+function WeightedMeanLine({ name, terms, result }: WeightedMeanLineProps) {
+  const lengths = new Set(terms.map((term) => term.seconds))
+  const [onlyLength] = lengths
+  const totalSeconds = terms.reduce((sum, term) => sum + term.seconds, 0)
+  return (
+    <p className="text-[0.8125rem] leading-6 break-words sm:text-sm">
+      <Var>{name}</Var> <Op>=</Op> ({terms.map((term) => term.printed).join(' + ')})
+      {lengths.size === 1 && onlyLength !== undefined ? (
+        <>
+          {' '}
+          <Op>×</Op> {secondsCountText(onlyLength)}{' '}
+          <Unbroken>
+            <Op>÷</Op> {secondsCountText(totalSeconds)}
+          </Unbroken>
+        </>
+      ) : (
+        <Op> weighted by seconds</Op>
+      )}{' '}
+      <Unbroken>
+        <Op>=</Op> {result}
+      </Unbroken>
+    </p>
+  )
+}
 
 function HeatValue({ severity, isStrong }: { severity: number | null; isStrong: boolean }) {
   if (severity === null) {
@@ -50,7 +150,11 @@ const blockBarRowCount = 6
 
 function BlockBar({ severity }: { severity: number | null }) {
   return (
-    <span aria-hidden="true" className="relative mb-0.5 block h-6" style={heatTrackStyle}>
+    <span
+      aria-hidden="true"
+      className="relative mx-auto mb-0.5 block h-6 dot-width dot-columns"
+      style={heatTrackStyle}
+    >
       {severity === null ? null : (
         <span
           className="absolute inset-x-0 bottom-0"
@@ -133,26 +237,41 @@ function FactorRow({ factor, blocks }: { factor: CurrentFactor; blocks: readonly
   )
 }
 
+function blockTermsOf(cell: ScoreCell): WeightedTerm[] {
+  return cell.blocks.flatMap((block) =>
+    block.severity === null
+      ? []
+      : [{ printed: severityText(block.severity), seconds: blockLength(block) }],
+  )
+}
+
 function ScaleScoreLine({ cell, scale }: { cell: ScoreCell; scale: number }) {
   const score = scaleScoreOf(cell)
   if (score === null) return null
-  const blocks = cell.blocks.filter((block) => block.severity !== null)
-  const lengths = new Set(blocks.map(blockLength))
-  const [onlyLength] = lengths
-  const terms = blocks.map((block) => severityText(block.severity ?? 0)).join(' + ')
   return (
-    <p className="text-[0.8125rem] leading-6 break-words sm:text-sm">
-      <Var>scale {scale}</Var> <Op>=</Op> ({terms})
-      {lengths.size === 1 && onlyLength !== undefined ? (
-        <>
-          {' '}
-          <Op>×</Op> {onlyLength} s <Op>÷</Op> {score.scoredSeconds} s
-        </>
-      ) : (
-        <Op> weighted by seconds</Op>
-      )}{' '}
-      <Op>=</Op> <span className="font-bold">{formatScore(score)}</span>
-    </p>
+    <WeightedMeanLine
+      name={`scale ${scale}`}
+      terms={blockTermsOf(cell)}
+      result={<span className="font-bold">{formatScore(score)}</span>}
+    />
+  )
+}
+
+function scaleTermsOf(row: ScoreRow): WeightedTerm[] {
+  return row.cells
+    .map((cell) => (cell === null ? null : scaleScoreOf(cell)))
+    .filter((score): score is ScaleScore => score !== null)
+    .map((score) => ({ printed: formatScore(score), seconds: score.scoredSeconds }))
+}
+
+function OverallScoreLine({ row }: { row: ScoreRow }) {
+  if (row.score === null) return null
+  return (
+    <WeightedMeanLine
+      name="Score"
+      terms={scaleTermsOf(row)}
+      result={<ScoreChip size="item" score={row.score} />}
+    />
   )
 }
 
@@ -185,35 +304,32 @@ function OverallLine({
   scale: number
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <ol aria-label="Score of each scale" className="flex flex-wrap gap-1.5">
-        {scales.map((value, index) => (
-          <ScaleScoreItem
-            key={value}
-            label={`Scale ${value}`}
-            cell={row.cells[index] ?? null}
-            isPicked={value === scale}
-          />
-        ))}
-      </ol>
-      <span aria-hidden="true" className="text-ink-muted">
-        →
-      </span>
-      <p className="flex items-center gap-1.5 text-sm">
-        <span aria-hidden="true" className="font-bold">
-          Score
-        </span>
-        <ScoreChip size="large" score={row.score} />
-      </p>
-    </div>
+    <ol aria-label="Score of each scale" className="flex flex-wrap gap-1.5">
+      {scales.map((value, index) => (
+        <ScaleScoreItem
+          key={value}
+          label={`Scale ${value}`}
+          cell={row.cells[index] ?? null}
+          isPicked={value === scale}
+        />
+      ))}
+    </ol>
   )
 }
 
-function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
+function Step({
+  number,
+  title,
+  children,
+}: {
+  number: number
+  title: ReactNode
+  children: ReactNode
+}) {
   return (
     <li className="space-y-2">
       <div className="flex items-start gap-2 text-sm leading-6">
-        <span aria-hidden="true" className={`shrink-0 font-bold ${stepLook.text}`}>
+        <span aria-hidden="true" className={`shrink-0 font-bold text-ink-muted`}>
           {number}
         </span>
         <p className="min-w-0 font-bold">{title}</p>
@@ -269,11 +385,9 @@ export function ScoreWalkthrough({ shown }: { shown: ShownScenarios }) {
         <p className="text-sm text-ink-muted">No cell for this library and scale.</p>
       ) : (
         <ol className="space-y-5">
-          <Step
-            number={1}
-            title="Every factor is judged per block; the worst one (outlined) sets the block"
-          >
+          <Step number={1} title={<BlockFormula />}>
             <BlockGrid cell={cell} />
+            {hasDecidingFactor(cell) ? <DecidingKey /> : null}
             {cell.state === 'timedOut' ? (
               <p className="text-sm">Every run timed out, so each block counts as the worst.</p>
             ) : null}
@@ -281,8 +395,9 @@ export function ScoreWalkthrough({ shown }: { shown: ShownScenarios }) {
           <Step number={2} title="Blocks average into the scale, weighted by seconds">
             <ScaleScoreLine cell={cell} scale={scale} />
           </Step>
-          <Step number={3} title="All blocks of every scale give the Score">
+          <Step number={3} title={<ScoreFormula />}>
             <OverallLine row={row} scales={scales} scale={scale} />
+            <OverallScoreLine row={row} />
           </Step>
         </ol>
       )}

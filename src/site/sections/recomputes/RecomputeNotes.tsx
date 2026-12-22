@@ -29,7 +29,7 @@ const causeFills: Readonly<Record<ExtraCause, string>> = {
   reactRechecks: 'var(--color-part-3)',
 }
 
-const referenceFill = 'var(--color-ink)'
+const referenceFill = 'var(--color-line-strong)'
 
 const widestRatio = Math.max(...Object.values(extraBreakdowns).map(breakdownRatioOf))
 

@@ -5,21 +5,9 @@ import { getAppSize } from '../../../core/appLoad.ts'
 import { fixedNumber } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
+import { scaleStepAdds } from '../blocks/scaleStep.ts'
 
 export const kibibytesPerMebibyte = 1024
-
-const firstScale = 1
-
-const firstSize = getAppSize(firstScale)
-
-const secondSize = getAppSize(firstScale + 1)
-
-export const scaleStepAdds = {
-  components: secondSize.components - firstSize.components,
-  subscriptions: secondSize.subscriptions - firstSize.subscriptions,
-  features: secondSize.features - firstSize.features,
-  sideEffects: secondSize.sideEffects - firstSize.sideEffects,
-} as const
 
 export const componentsPerScaleStepText = countText(scaleStepAdds.components)
 

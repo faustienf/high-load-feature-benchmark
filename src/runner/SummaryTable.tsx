@@ -11,10 +11,20 @@ import { RunPanel } from './RunPanel.tsx'
 
 type SummaryRow = { label: string; value: string }
 
+function unbreakable(text: string) {
+  return text.replaceAll(' ', '\u00a0')
+}
+
 function latencyText(summary: HarnessSummary) {
   const latency = summary.uiLatencyMs
   if (latency === null) return noReading
-  return `median ${formatMs(latency.p50)} · p95 ${formatMs(latency.p95)} · max ${formatMs(latency.max)}`
+  return [
+    `median ${formatMs(latency.p50)}`,
+    `p95 ${formatMs(latency.p95)}`,
+    `max ${formatMs(latency.max)}`,
+  ]
+    .map(unbreakable)
+    .join(' · ')
 }
 
 function summaryRows(summary: HarnessSummary): SummaryRow[] {
@@ -56,7 +66,7 @@ const statusText: Readonly<Record<RunStatus, string>> = {
 }
 
 const statusTones: Readonly<Record<RunStatus, string>> = {
-  done: 'text-ok',
+  done: '',
   failed: 'text-bad',
 }
 
@@ -64,7 +74,7 @@ export function SummaryTable({ summary, status }: { summary: HarnessSummary; sta
   return (
     <RunPanel
       title={<span className={statusTones[status]}>{statusText[status]}</span>}
-      tint={status === 'done' ? 'neutral' : 'bad'}
+      tone={status === 'done' ? 'neutral' : 'bad'}
       mark="4"
     >
       <p className="text-xs leading-5 text-ink-muted">

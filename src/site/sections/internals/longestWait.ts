@@ -28,6 +28,11 @@ export function axisMsText(ms: number) {
     : `${countText(ms / millisecondsPerSecond)} s`
 }
 
+function rulerText(ms: number) {
+  const isUnitKnown = ms > waitAxis.lowestMs && ms < millisecondsPerSecond
+  return isUnitKnown ? countText(ms) : axisMsText(ms)
+}
+
 export const waitAxisEndsText = {
   lowest: axisMsText(waitAxis.lowestMs),
   highest: axisMsText(waitAxis.highestMs),
@@ -41,6 +46,11 @@ export function waitPosition(ms: number) {
   const position = Math.log10(Math.max(ms, waitAxis.lowestMs) / waitAxis.lowestMs) / axisDecades
   return Math.min(1, Math.max(0, position))
 }
+
+export const waitRulerLabels = [waitAxis.lowestMs, ...waitGridlinesMs].map((ms) => ({
+  ms,
+  text: rulerText(ms),
+}))
 
 export function isBeyondWaitAxis(ms: number) {
   return ms < waitAxis.lowestMs || ms >= waitAxis.highestMs

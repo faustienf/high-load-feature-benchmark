@@ -2,6 +2,7 @@ import {
   featureBucketSize,
   getAppComponentReads,
   getAppSize,
+  getFeatureBucket,
   readsPerComponent,
   requestDurationMs,
 } from '../../../core/appLoad.ts'
@@ -14,8 +15,11 @@ import { ScaleGrowth } from '../diagrams/ScaleGrowth.tsx'
 import { perSecondText } from '../facts/describe.ts'
 import { paceOf } from '../facts/scheduleFacts.ts'
 import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
-import { MethodSection, Prose, SubSection, measure } from '../prose.tsx'
+import { FormulaLine } from '../FormulaLine.tsx'
+import { Formula, MethodSection, Op, Prose, SubSection, Var, measure } from '../prose.tsx'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
 import { Code } from '../../ui/Code.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 
 const anchors = methodologyAnchors
 
@@ -38,6 +42,26 @@ const oneEffectPerFeature = scales.every(hasOneEffectPerFeature)
 const readNames = Object.keys(getAppComponentReads(0, getAppSize(1).features)).map((read) =>
   read.replace(/[A-Z]$/, ''),
 )
+
+type CounterStep = { from: number; to: number }
+
+const counterSteps: readonly CounterStep[] = [
+  { from: 47, to: 49 },
+  { from: 49, to: 51 },
+]
+
+function BucketStep({ from, to }: CounterStep) {
+  const before = getFeatureBucket(from)
+  const after = getFeatureBucket(to)
+  const outcome = before === after ? 'same view' : 'new view'
+  return (
+    <ReadAs text={`Counter ${from} to ${to}, bucket ${before} to ${after}: ${outcome}.`}>
+      <Unbroken>
+        {from} → {to}: {before} → {after}, {outcome}
+      </Unbroken>
+    </ReadAs>
+  )
+}
 
 export function AppLoadSection() {
   return (
@@ -70,12 +94,26 @@ export function AppLoadSection() {
             {readsPerComponent} subscriptions per hidden component, to neighboring features
           </p>
         </div>
+        <Formula>
+          <ReadAs text={`A bucket is the counter divided by ${featureBucketSize}, rounded down.`}>
+            <Var>bucket</Var> <Op>=</Op>{' '}
+            <Unbroken>
+              ⌊<Var>counter</Var> <Op>÷</Op> {featureBucketSize}⌋
+            </Unbroken>
+          </ReadAs>
+          <FormulaLine>
+            <span className="flex flex-wrap gap-x-4">
+              {counterSteps.map((step) => (
+                <BucketStep key={step.from} {...step} />
+              ))}
+            </span>
+          </FormulaLine>
+        </Formula>
         <Prose>
           <p>
-            A bucket is the counter ÷ {featureBucketSize}, rounded down, so most counter changes
-            alter no view, yet the store must confirm that for every subscriber: the work this layer
-            adds. They render hidden in the board’s React root, never virtualized, every view
-            checked.
+            Most counter changes alter no view, yet the store must confirm that for every
+            subscriber: the work this layer adds. The components render hidden in the board’s React
+            root, never virtualized, every view checked.
           </p>
         </Prose>
       </SubSection>

@@ -1,1 +1,1 @@
-export const plotPlateLook = 'rounded-sm border border-line bg-chart-surface'
+export const plotPlateLook = 'rounded-xs border border-line bg-chart-surface'

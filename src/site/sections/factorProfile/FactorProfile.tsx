@@ -1,3 +1,4 @@
+import { maxSeverity } from '../../../analysis/severity.ts'
 import { scoreboardFor } from '../../data/scenarioData.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
@@ -8,6 +9,7 @@ import { EmptyState } from '../../ui/EmptyState.tsx'
 import { Panel } from '../../ui/Panel.tsx'
 import { FactorSymbol } from '../heatmap/FactorSymbol.tsx'
 import { lowerCaseFactor } from '../heatmap/factorText.ts'
+import { WorstFactorFormula } from '../heatmap/WorstFactorFormula.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import type { ProfileScore } from './factorProfile.ts'
@@ -15,6 +17,8 @@ import { factorProfilesOf, factorScoresOf, profileFactors } from './factorProfil
 import { ProfileRadar } from './ProfileRadar.tsx'
 
 const { id, title } = resultsSections.factorProfile
+
+const severityStops = Array.from({ length: maxSeverity + 1 }, (_, stop) => stop)
 
 function OverallScore({ overall }: { overall: ProfileScore }) {
   return (
@@ -30,36 +34,62 @@ function OverallScore({ overall }: { overall: ProfileScore }) {
   )
 }
 
-function AxisKey() {
+const radiusRuler = `edge ${severityStops.join(' ─ ')} center`
+
+function RadiusRuler() {
   return (
-    <dl className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5">
-      {profileFactors.map((factor) => (
-        <div key={factor} className="flex items-baseline gap-1.5">
-          <dt className="text-sm text-ink">
-            <FactorSymbol factor={factor} />
-          </dt>
-          <dd className="text-ink-muted">{lowerCaseFactor(factor)}</dd>
-        </div>
-      ))}
-    </dl>
+    <p className="text-xs leading-5 whitespace-nowrap text-ink-muted">
+      <span aria-hidden="true">{radiusRuler}</span>
+      <span className="sr-only">
+        An axis reads 0 at the edge and {maxSeverity} at the center: the fuller the hexagon, the
+        better.
+      </span>
+    </p>
   )
 }
 
-export function FactorProfile({ data, visibleTechnologies, palette, cpuControl }: SectionProps) {
+function AxisKey() {
+  return (
+    <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <RadiusRuler />
+      <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5">
+        {profileFactors.map((factor) => (
+          <div key={factor} className="flex items-baseline gap-1.5">
+            <dt className="text-sm text-ink">
+              <FactorSymbol factor={factor} />
+            </dt>
+            <dd className="text-ink-muted">{lowerCaseFactor(factor)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+export function FactorProfile({ data, visibleTechnologies, palette }: SectionProps) {
   const [factors] = useScoreFactors()
   const board = scoreboardFor(data, factors)
   const scores = factorScoresOf(data)
   const profiles = factorProfilesOf(scores, board.rows, visibleTechnologies)
   const lead = (
     <>
-      Each axis is the <MethodLink to="score">Score</MethodLink> counted with that factor alone: t
-      is a time, Δt a delay and % a share. 0 is best and reaches the edge, 4 is worst and sits at
-      the center: the fuller the hexagon, the better. The Score by each name counts the factors
-      picked in Color by and takes the worst one in each block, so it can be higher than every axis.
+      <span aria-hidden="true">axis = </span>
+      <span className="sr-only">Each axis is the </span>
+      <MethodLink to="score">Score</MethodLink> of one factor over every scale.{' '}
+      <span aria-hidden="true">The Score by each name uses </span>
+      <span className="sr-only">In the Score by each name, </span>
+      <WorstFactorFormula factors={factors} fit="ends" />
+      {factors.length > 1 ? (
+        <>
+          <span aria-hidden="true"> and can top every axis</span>
+          <span className="sr-only">, so it can top every axis</span>
+        </>
+      ) : null}
+      .
     </>
   )
   return (
-    <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+    <ResultsSection id={id} title={title} lead={lead}>
       {profiles.length === 0 ? (
         <EmptyState title="No Score for the libraries shown">
           None of the libraries shown has runs in this scenario.

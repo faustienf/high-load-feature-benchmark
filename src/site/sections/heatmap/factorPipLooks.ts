@@ -1,9 +1,9 @@
-const pipLook = 'size-2.5 shrink-0'
+const pipLook = 'h-[3px] w-2 shrink-0'
 
 export const scoredPipLook = `${pipLook} forced-color-adjust-none`
 
-export const emptyPipLook = `${pipLook} ring-1 ring-line-strong ring-inset`
+export const emptyPipLook = `${pipLook} bg-line-strong`
 
-export const untimedPipLook = `${emptyPipLook} hatched [--hatch-color:var(--color-ink-muted)] [--hatch-pitch:4px]`
+export const untimedPipLook = `${pipLook} hatched [--hatch-color:var(--color-ink-muted)] [--hatch-pitch:3px]`
 
 export const samplePipLook = `${pipLook} bg-ink-muted`

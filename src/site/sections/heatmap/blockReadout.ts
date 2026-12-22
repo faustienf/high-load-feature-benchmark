@@ -284,8 +284,9 @@ function versusBestSteps(
 function countedStep(reading: Reading) {
   if (reading.counted === null || reading.judgements.length < 2) return []
   const severities = reading.judgements.map((judgement) => exactSeverity(judgement.severity))
-  const name = isLimit(reading.counted) ? 'the limit counts' : 'vs best counts'
-  return [`Milder of ${severities.join(' and ')}: ${name}`]
+  const counted = exactSeverity(reading.counted.severity)
+  const name = isLimit(reading.counted) ? 'limit' : 'vs best'
+  return [`min(${severities.join(', ')}) = ${counted}: ${name}`]
 }
 
 function twoWaySteps(factor: CurrentFactor, reading: Reading, context: ReadoutContext) {
@@ -408,7 +409,7 @@ function verdictOf(
 function blockFormulaOf(lines: readonly FactorLine[], block: ScoreBlock) {
   const severities = lines.flatMap((line) => (line.severity === null ? [] : [line.severity]))
   if (severities.length === 0 || block.severity === null) return null
-  return `Block = max(${severities.map(exactSeverity).join(', ')}) = ${exactSeverity(block.severity)}`
+  return `block = max(${severities.map(exactSeverity).join(', ')}) = ${exactSeverity(block.severity)}`
 }
 
 function partAriaText({ label, severity, isCounted }: JudgementPart) {

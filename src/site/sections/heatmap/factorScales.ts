@@ -3,6 +3,7 @@ import type { Judgement } from '../../../analysis/scoreboard.ts'
 import type { CurrentFactor, CurrentFactorRule } from '../../../analysis/scoringRules.ts'
 import { limitScaleAt, scoringRules } from '../../../analysis/scoringRules.ts'
 import type { FactorScale } from '../../../analysis/severity.ts'
+import { maxSeverity } from '../../../analysis/severity.ts'
 import { amountFormatter } from './factorAmounts.ts'
 
 export const factorValueUnits: Readonly<Record<CurrentFactor, ValueUnit>> = {
@@ -53,8 +54,12 @@ export function judgedUnitOf(factor: CurrentFactor, judgement: Judgement): Value
   return isLimit(judgement) ? factorValueUnits[factor] : '×'
 }
 
-export function anchorsText({ scale, unit }: ScaleUse) {
-  return scale.anchors.map(amountFormatter(unit, scale.anchors)).join(' · ')
+export function anchorAmounts({ scale, unit }: ScaleUse) {
+  return scale.anchors.map(amountFormatter(unit, scale.anchors))
+}
+
+export function anchorsSentence(use: ScaleUse) {
+  return `anchors for 0 to ${maxSeverity}: ${anchorAmounts(use).join(', ')}.`
 }
 
 export function limitsGrowWithCpu(factor: CurrentFactor) {

@@ -152,19 +152,21 @@ function RemoveControl({ isDisabled, onRemove }: RemoveControlProps) {
   return (
     <span className="flex flex-wrap items-center gap-2 text-sm">
       Remove the saved results?
-      <Button
-        variant="solid"
-        disabled={isDisabled}
-        onClick={() => {
-          setIsConfirming(false)
-          onRemove()
-        }}
-      >
-        Remove
-      </Button>
-      <Button variant="quiet" onClick={() => setIsConfirming(false)}>
-        Keep
-      </Button>
+      <span className="flex gap-2">
+        <Button
+          variant="outline"
+          disabled={isDisabled}
+          onClick={() => {
+            setIsConfirming(false)
+            onRemove()
+          }}
+        >
+          Remove
+        </Button>
+        <Button variant="quiet" onClick={() => setIsConfirming(false)}>
+          Keep
+        </Button>
+      </span>
     </span>
   )
 }
@@ -207,7 +209,6 @@ export function DeviceSection({ isBusy, canRun }: DeviceSectionProps) {
     <Section
       id="device"
       title="This device"
-      tint={3}
       mark="2"
       lead="Your results, kept in this browser only. The results page shows them instead of the published pass when you pick This device."
     >

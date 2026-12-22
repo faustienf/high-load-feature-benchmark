@@ -28,6 +28,7 @@ export function Sheet({ dialogRef, title, subtitle, footer, children }: SheetPro
       <Panel
         title={title}
         titleId={titleId}
+        look="frame"
         actions={
           <Button
             variant="quiet"

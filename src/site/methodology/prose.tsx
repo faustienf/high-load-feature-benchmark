@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import type { CurrentFactor } from '../../analysis/scoringRules.ts'
-import { heatGradient } from '../palette/heat.ts'
 import { FactorTerm } from '../sections/heatmap/FactorSymbol.tsx'
+import { checkPointLook } from '../ui/choiceLooks.ts'
 import { Note } from '../ui/Note.tsx'
 import { Panel } from '../ui/Panel.tsx'
 import { ChevronRightIcon } from '../ui/sectionIcons.tsx'
@@ -26,8 +26,8 @@ export function MethodSection({ section, takeaway, children }: MethodSectionProp
       id={section.id}
       titleId={titleId}
       title={section.title}
-      tint={look.tint}
       mark={look.mark}
+      anchor={{ id: section.id, label: section.title }}
       actions={<span className="text-xs text-ink-muted">{section.kicker}</span>}
       actionHeight="text"
     >
@@ -50,9 +50,10 @@ export function Prose({ children }: Children) {
 type SubSectionProps = Children & {
   id: string
   title: string
+  factor?: CurrentFactor
 }
 
-export function SubSection({ id, title, children }: SubSectionProps) {
+export function SubSection({ id, title, factor, children }: SubSectionProps) {
   const titleId = `${id}-title`
   return (
     <section id={id} aria-labelledby={titleId} className="space-y-3">
@@ -67,7 +68,9 @@ export function SubSection({ id, title, children }: SubSectionProps) {
         >
           ###
         </a>
-        <span className="min-w-0 text-balance">{title}</span>
+        <span className="min-w-0 text-balance">
+          {factor === undefined ? title : <FactorTerm factor={factor} name={title} />}
+        </span>
       </h3>
       {children}
     </section>
@@ -86,7 +89,7 @@ type FormulaProps = Children & { label?: ReactNode }
 
 export function Formula({ label, children }: FormulaProps) {
   return (
-    <div className="max-w-xl rounded-sm border border-line bg-plate px-3 py-2 sm:px-4">
+    <div className="max-w-xl rounded-xs border border-line bg-plate px-3 py-2 sm:px-4">
       {label === undefined ? null : <p className="text-xs leading-5 text-ink-muted">{label}</p>}
       <p className="text-sm leading-6 break-words">{children}</p>
     </div>
@@ -133,13 +136,23 @@ export function FactorChip({ factor, isOn }: FactorChipProps) {
     <span
       className={`inline-flex min-h-7 items-center gap-1.5 border border-line-strong px-2 text-[0.8125rem] whitespace-nowrap ${isOn ? 'text-ink' : 'border-dashed text-ink-muted'}`}
     >
-      <span
-        aria-hidden="true"
-        className={`h-2 w-3.5 shrink-0 ${isOn ? '' : 'hatched ring-1 ring-line-strong ring-inset'}`}
-        style={isOn ? { backgroundImage: heatGradient } : undefined}
-      />
+      <span aria-hidden="true" className={checkPointLook(isOn)} />
       <FactorTerm factor={factor} />
       {isOn ? null : <span className="sr-only">, off by default</span>}
+    </span>
+  )
+}
+
+type FactorListProps = { factors: readonly CurrentFactor[]; isStacked?: boolean }
+
+export function FactorList({ factors, isStacked = false }: FactorListProps) {
+  return (
+    <span
+      className={`flex flex-wrap gap-x-4 gap-y-0.5 text-[0.8125rem] leading-6 whitespace-nowrap ${isStacked ? 'sm:flex-col' : ''}`}
+    >
+      {factors.map((factor) => (
+        <FactorTerm key={factor} factor={factor} />
+      ))}
     </span>
   )
 }

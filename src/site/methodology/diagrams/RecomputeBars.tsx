@@ -16,7 +16,14 @@ import {
 } from '../../data/recomputeNotes.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
 import type { Palette } from '../../palette/palette.ts'
+import {
+  Legend,
+  LegendItem,
+  LegendReferenceMeter,
+  LegendSample,
+} from '../../sections/blocks/Legend.tsx'
 import { Code } from '../../ui/Code.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { ReferenceMeterList, ReferenceMeterRow } from '../../ui/ReferenceMeterRow.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
@@ -24,6 +31,7 @@ import {
   countChangeText,
   highestRatioTechnologyOf,
   largestCountOf,
+  printsDifference,
   recomputeRatioFormatOf,
   summaryOf,
 } from '../data/recomputeCounts.ts'
@@ -161,6 +169,52 @@ function CurrentPortExplanation({ technology }: { technology: string }) {
   )
 }
 
+function isEqualCount({ actual, reference }: ActualVsReference) {
+  return actual === reference
+}
+
+function countsOf(summary: RunSummary) {
+  return derivedNames.map((name) => summary.recomputes[name])
+}
+
+type ChangeMarkProps = { counts: ActualVsReference; ratioText: RatioFormat }
+
+function ChangeMark({ counts, ratioText }: ChangeMarkProps) {
+  const text = countChangeText(counts, ratioText)
+  if (!isEqualCount(counts)) return <span className="font-bold">{text}</span>
+  return <ReadAs text="equal to the reference">{text}</ReadAs>
+}
+
+type RecomputeLegendProps = { showsEqualMark: boolean; showsDifference: boolean }
+
+function RecomputeLegend({ showsEqualMark, showsDifference }: RecomputeLegendProps) {
+  return (
+    <Legend>
+      <LegendItem mark="a / b">
+        <ReadAs text="Counts: recomputes, then the reference count">recomputes / reference</ReadAs>
+      </LegendItem>
+      <LegendItem mark={<LegendSample>×n</LegendSample>}>
+        <ReadAs text="Change: recomputes divided by the reference count">a ÷ b</ReadAs>
+      </LegendItem>
+      {showsDifference ? (
+        <LegendItem mark={<LegendSample>+k</LegendSample>}>
+          <ReadAs text="Small change: recomputes minus the reference count">a − b</ReadAs>
+        </LegendItem>
+      ) : null}
+      <LegendItem mark={<LegendReferenceMeter />}>
+        <ReadAs text="Bar: recomputes, with a tick at the reference count">
+          recomputes, tick at reference
+        </ReadAs>
+      </LegendItem>
+      {showsEqualMark ? (
+        <LegendItem mark="=">
+          <ReadAs text="Equal sign: no extra recompute">no extra recompute</ReadAs>
+        </LegendItem>
+      ) : null}
+    </Legend>
+  )
+}
+
 type RowProps = {
   name: DerivedName
   counts: ActualVsReference
@@ -177,7 +231,7 @@ function RecomputeRow({ name, counts, largest, color, ratioText }: RowProps) {
       reference={counts.reference}
       largest={largest}
       fill={color}
-      changeText={<span className="font-bold">{countChangeText(counts, ratioText)}</span>}
+      changeText={<ChangeMark counts={counts} ratioText={ratioText} />}
     />
   )
 }
@@ -206,6 +260,10 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
         <p className="text-sm text-ink-muted">This library has no counts here.</p>
       ) : (
         <>
+          <RecomputeLegend
+            showsEqualMark={countsOf(summary).some(isEqualCount)}
+            showsDifference={[...countsOf(summary), totals].some(printsDifference)}
+          />
           <ReferenceMeterList label="Recomputes per derived value next to the reference count">
             {derivedNames.map((name) => (
               <RecomputeRow
@@ -222,9 +280,7 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
             <span className="font-bold">All derived values</span>
             <span>
               <span className="text-ink-muted">{countsOverReferenceText(totals)}</span>{' '}
-              <span className="font-bold">
-                {totals.ratio === null ? '' : countChangeText(totals, ratioText)}
-              </span>
+              {totals.ratio === null ? null : <ChangeMark counts={totals} ratioText={ratioText} />}
             </span>
           </p>
           {ranEarlierPorts(data.pass.id) ? (
@@ -235,9 +291,8 @@ export function RecomputeBars({ data, palette, technologies }: RecomputeBarsProp
         </>
       )}
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
-        Scale {scale}, CPU ×{data.scenario.cpuSlowdown}, {passNameOf(data.pass)}’s details run. Bar:
-        recomputes; tick: reference count. The counts repeat exactly in every run that delivered
-        every event.
+        Scale {scale}, CPU ×{data.scenario.cpuSlowdown}, {passNameOf(data.pass)}’s details run. The
+        counts repeat exactly in every run that delivered every event.
       </figcaption>
     </figure>
   )

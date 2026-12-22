@@ -1,18 +1,27 @@
 import { headroomLoadLimits } from '../../../analysis/headroom.ts'
-import { bandRooms, roomMultiple } from '../../data/headroomBands.ts'
+import { bandRooms, roomRatioText } from '../../data/headroomBands.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
+import { percentText } from '../../format/numberText.ts'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
 import { HeadroomBands } from '../diagrams/HeadroomBands.tsx'
 import { emulatedCpuSlowdown, endLoadWindowSeconds } from '../facts/harnessFacts.ts'
 import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
 import { Callout, MethodSection, Prose } from '../prose.tsx'
 import { FactorSymbol } from '../../sections/heatmap/FactorSymbol.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
 
 const anchors = methodologyAnchors
 
 const uncertainExample = { lowestLoad: 29, highestLoad: 36 } as const
 
-const { medium } = headroomLoadLimits
+const { large, medium } = headroomLoadLimits
+
+const lowestText = percentText(uncertainExample.lowestLoad)
+
+const highestText = percentText(uncertainExample.highestLoad)
+
+const lineText = percentText(large)
 
 export function HeadroomSection() {
   return (
@@ -26,8 +35,17 @@ export function HeadroomSection() {
           A headroom band comes from the end load: the{' '}
           <TextLink href={`#${anchors.mainThreadLoad}`}>main-thread load</TextLink> over those
           seconds, median of the counted runs. Lost events, or every run timing out, put a library
-          in the Saturated band ({bandRooms.saturated}) whatever the load. When the best and worst
-          runs fall in different bands, the band is uncertain.
+          in the Saturated band ({bandRooms.saturated}) whatever the load. Best and worst runs in
+          different bands make the band uncertain:{' '}
+          <ReadAs
+            text={`runs from ${lowestText} to ${highestText} fall on both sides of the ${lineText} line`}
+          >
+            <Unbroken>
+              {lowestText} <strong>├──┼──┤</strong> {highestText}
+            </Unbroken>{' '}
+            <Unbroken>crosses {lineText}</Unbroken>
+          </ReadAs>
+          .
         </p>
         <p>
           On the results page the headroom lines appear in two places: as dashed lines on the
@@ -41,10 +59,10 @@ export function HeadroomSection() {
             {resultsSections.userScaling.title}
           </TextLink>
           . On the {resultsSections.keyMetrics.title} chart each line is labeled with the room left
-          under it: a point under the ×{roomMultiple(medium)} line has room for at least{' '}
-          {roomMultiple(medium)}× the work, and a run range that crosses a line is uncertain. That
-          chart draws load alone: a library that lost events has {bandRooms.saturated} whatever line
-          its point sits under, and the Lost events chart of that section shows how many it lost.
+          under it: a point under the {roomRatioText(medium)} line has room {roomRatioText(medium)}{' '}
+          or more, and a run range that crosses a line is uncertain. That chart draws load alone: a
+          library that lost events has {bandRooms.saturated} whatever line its point sits under, and
+          the Lost events chart of that section shows how many it lost.
         </p>
       </Prose>
       <Callout tone="caveat" title="Room for the measured work only">

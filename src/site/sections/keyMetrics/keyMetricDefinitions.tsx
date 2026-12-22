@@ -23,6 +23,7 @@ import {
 import type { Direction } from '../metricCharts/directionNote.ts'
 import type { ChartView, MetricChart } from '../metricCharts/MetricCharts.tsx'
 import { isMeasuredAtAnyScale, pointsByScale } from '../metricCharts/scalePoints.ts'
+import { GrowthFormula } from './GrowthFormula.tsx'
 import type { SpreadReader } from '../metricCharts/scalePoints.ts'
 
 export type KeyMetric<Factor extends CurrentFactor = CurrentFactor> = {
@@ -41,10 +42,10 @@ type GrowthText = Pick<ChartView, 'title' | 'howToRead'>
 const leastScalesForGrowth = 2
 
 const growthParts = {
-  note: '× first scale · flatter is better',
+  note: <GrowthFormula />,
   axis: { kind: 'linear', unit: '×', minRange: 2 },
   look: { hasWhiskers: false, referenceLine: { value: 1, label: '×1' } },
-  readoutNote: 'median ratio',
+  readoutNote: <GrowthFormula />,
 } as const satisfies Pick<ChartView, 'note' | 'axis' | 'look' | 'readoutNote'>
 
 const eventTimeWindow = secondsText(eventTimeWindowMs)

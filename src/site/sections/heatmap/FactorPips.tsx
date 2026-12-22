@@ -35,7 +35,7 @@ export function FactorPips({ pips }: { pips: readonly FactorPip[] }) {
   if (pips.length === 0) return null
   return (
     <span className="inline-flex shrink-0">
-      <span aria-hidden="true" className="flex gap-0.5">
+      <span aria-hidden="true" className="flex items-center gap-0.5">
         {pips.map((pip) => (
           <span
             key={pip.factor}

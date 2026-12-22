@@ -50,15 +50,25 @@ export function stepOf(domain: Domain, value: number) {
   return Math.round(shareOf(domain, value) * sliderSteps)
 }
 
-export function trackGradient(use: ScaleUse) {
-  const domain = domainOf(use)
-  const stops = use.scale.anchors.map(
-    (anchor, stop) => `${heatVar(stop)} ${shareOf(domain, anchor) * 100}%`,
-  )
-  return `linear-gradient(to right in oklab, ${heatVar(0)} 0%, ${stops.join(', ')}, ${heatVar(maxSeverity)} 100%)`
+const meterPitch = 'var(--meter-pitch, 0.5rem)'
+
+function onCellEdge(share: number) {
+  return `round(nearest, ${share * 100}%, ${meterPitch})`
 }
 
-const meterPitch = 'var(--meter-pitch, 0.5rem)'
+export function severityBands(use: ScaleUse) {
+  const domain = domainOf(use)
+  const anchorShares = use.scale.anchors.map((anchor) => shareOf(domain, anchor))
+  const edges = anchorShares
+    .slice(1)
+    .map((share, index) => onCellEdge((itemAt(anchorShares, index) + share) / 2))
+  const bands = Array.from({ length: maxSeverity + 1 }, (_, stop) => {
+    const start = stop === 0 ? '0%' : itemAt(edges, stop - 1)
+    const end = stop === maxSeverity ? '100%' : itemAt(edges, stop)
+    return `${heatVar(stop)} ${start} ${end}`
+  })
+  return `linear-gradient(to right, ${bands.join(', ')})`
+}
 
 export function litCellsClip(share: number) {
   return `inset(0 calc(100% - round(nearest, ${share * 100}%, ${meterPitch})) 0 0)`

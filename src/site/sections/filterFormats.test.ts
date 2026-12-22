@@ -24,7 +24,7 @@ import {
   readingText,
 } from './internals/featureEvents.ts'
 import { longestWaitColumn, waitRowsOf } from './internals/longestWait.ts'
-import { keyMetricChart, keyMetricsFor } from './keyMetrics/keyMetricDefinitions.ts'
+import { keyMetricChart, keyMetricsFor } from './keyMetrics/keyMetricDefinitions.tsx'
 import { componentCostRowsOf, memoryFormatOf, signedNumberText } from './memory/memoryCosts.ts'
 import { cellDeviationTexts, figureValue } from './memory/memoryText.ts'
 import type { ChartView, MetricChart } from './metricCharts/MetricCharts.tsx'

@@ -17,7 +17,7 @@ import { useMediaQuery } from '../../ui/useMediaQuery.ts'
 import type { SectionProps } from '../sectionProps.ts'
 import { BlockReadoutView } from './BlockReadoutView.tsx'
 import { BlockStrip } from './BlockStrip.tsx'
-import { blockDomId, factorPipsOf, legendNeedsOf } from './heatmapLook.ts'
+import { blockDomId, factorPipsOf, legendNeedsOf, scoreSampleOf } from './heatmapLook.ts'
 import type { BlockReadout, ReadoutContext } from './blockReadout.ts'
 import { readBlock, readoutLineCount } from './blockReadout.ts'
 import { ColorBy } from './ColorBy.tsx'
@@ -202,7 +202,7 @@ function isBlockTarget(target: EventTarget | null) {
   return target instanceof HTMLButtonElement && target.hasAttribute('aria-pressed')
 }
 
-export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }: SectionProps) {
+export function ScoreHeatmap({ data, visibleTechnologies, palette }: SectionProps) {
   const idPrefix = useId()
   const [factors, factorSelection] = useScoreFactors()
   const [isDragging, setIsDragging] = useState(false)
@@ -220,18 +220,13 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
   const lead = (
     <>
       <MethodLink to="blocks">{blockSeconds}-second blocks</MethodLink> of the details run of each
-      library and scale. Each block is a bar whose height and color follow its worst factor.
+      library and scale.
     </>
   )
 
   if (selected === null) {
     return (
-      <ResultsSection
-        id={heatmapSectionId}
-        title={resultsSections.heatmap.title}
-        lead={lead}
-        actions={cpuControl}
-      >
+      <ResultsSection id={heatmapSectionId} title={resultsSections.heatmap.title} lead={lead}>
         <EmptyState title="No blocks for the libraries shown">
           None of the libraries shown has runs in this scenario.
         </EmptyState>
@@ -287,12 +282,7 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
   }
 
   return (
-    <ResultsSection
-      id={heatmapSectionId}
-      title={resultsSections.heatmap.title}
-      lead={lead}
-      actions={cpuControl}
-    >
+    <ResultsSection id={heatmapSectionId} title={resultsSections.heatmap.title} lead={lead}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
           {isWide ? null : (
@@ -311,6 +301,8 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette, cpuControl }:
           <ColorBy factors={factors} onToggle={factorSelection.toggle} />
         </div>
         <HeatLegend
+          factors={factors}
+          scoreSample={isWide ? scoreSampleOf(rows) : null}
           {...legendNeedsOf(
             rows.flatMap((row) => shownScales.map((scale) => cellAtScale(board, row, scale))),
             board.blockCount,

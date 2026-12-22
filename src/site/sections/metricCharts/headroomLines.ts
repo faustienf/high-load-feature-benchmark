@@ -2,25 +2,25 @@ import type { CellStats } from '../../../analysis/cellStats.ts'
 import { headroomLoadLimits } from '../../../analysis/headroom.ts'
 import { fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
 import type { LimitLines } from '../../charts/chartTypes.ts'
-import { bandRooms, roomMultiple } from '../../data/headroomBands.ts'
+import { bandRooms, roomRatioText, roomRuleText } from '../../data/headroomBands.ts'
 import { listText } from '../../format/listText.ts'
 import type { Palette } from '../../palette/palette.ts'
 
 const { large, medium, small, minimal } = headroomLoadLimits
 
-const largestRoom = roomMultiple(large)
+const largestRoom = roomRatioText(large)
 
 export const headroomLimitLines: LimitLines = {
   lines: [
-    { value: large, label: `room ×${largestRoom}` },
-    { value: medium, label: `×${roomMultiple(medium)}` },
-    { value: small, label: `×${roomMultiple(small)}` },
-    { value: minimal, label: '~0' },
+    { value: large, label: bandRooms.large },
+    { value: medium, label: roomRatioText(medium) },
+    { value: small, label: roomRatioText(small) },
+    { value: minimal, label: roomRatioText(minimal) },
   ],
-  summary: `Headroom lines: up to ${large}% ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, under ${minimal}% ${bandRooms.minimal}, from ${minimal}% ${bandRooms.saturated}; a point that lost events has ${bandRooms.saturated} at any load.`,
+  summary: `Headroom lines: ${bandRooms.large} up to ${large}% load, ${bandRooms.medium} up to ${medium}%, ${bandRooms.small} up to ${small}%, ${bandRooms.minimal} under ${minimal}%, ${bandRooms.saturated} from ${minimal}%; a point that lost events has ${bandRooms.saturated} at any load.`,
 }
 
-export const headroomHowToRead = `Each dashed headroom line is labeled with the room left under it: up to ${large}% load the main thread has ${bandRooms.large} the work, up to ${medium}% ${bandRooms.medium}, up to ${small}% ${bandRooms.small}, and under ${minimal}% ${bandRooms.minimal}. From ${minimal}% a point has ${bandRooms.saturated}: events wait in a queue and UI latency grows. The headroom lines read load alone: a point that lost events has ${bandRooms.saturated}, whatever headroom line it sits under. Room for ${largestRoom}× does not prove the library would cope with a device ${largestRoom}× slower; that was not measured.`
+export const headroomHowToRead = `Each dashed headroom line is labeled with the room left under it, ${roomRuleText}: ${bandRooms.large} up to ${large}% load, ${bandRooms.medium} up to ${medium}%, ${bandRooms.small} up to ${small}% and ${bandRooms.minimal} under ${minimal}%. From ${minimal}% a point has ${bandRooms.saturated}: events wait in a queue and UI latency grows. The headroom lines read load alone: a point that lost events has ${bandRooms.saturated}, whatever headroom line it sits under. Room ${largestRoom} does not prove the library would cope with a ${largestRoom} slower device; that was not measured.`
 
 export type TechnologyCells = {
   technology: string

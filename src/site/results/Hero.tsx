@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { wholeSecondsOf } from '../../core/scenario.ts'
 import { labHarness } from '../../results/versions.ts'
 import { browserShortText, machineShortText } from '../data/environmentText.ts'
@@ -5,13 +6,22 @@ import { ranEarlierPorts } from '../data/legacyPass.ts'
 import type { PassHeader, ScenarioEntry } from '../data/publishedData.ts'
 import { compactCount, subscriptionCount } from '../data/scaleText.ts'
 import { savedDateText } from '../format/dateText.ts'
+import { Unbroken } from '../sections/blocks/Unbroken.tsx'
 import { MethodLink } from '../sections/MethodLink.tsx'
 import type { MethodTarget } from '../sections/MethodLink.tsx'
 import { Note } from '../ui/Note.tsx'
 import { PageTitle } from '../ui/PageTitle.tsx'
 import { Panel } from '../ui/Panel.tsx'
+import { RateRamp } from '../ui/RateRamp.tsx'
 
-type Fact = { key: string; value: string; detail?: string; method?: MethodTarget }
+type Fact = {
+  key: string
+  value: string
+  detail?: ReactNode
+  method?: MethodTarget
+  isDeviation?: boolean
+  tabletOrder?: string
+}
 
 function rangeText(first: number, last: number, format: (value: number) => string) {
   return first === last ? format(first) : `${format(first)}–${format(last)}`
@@ -31,15 +41,28 @@ function scaleFact(scales: readonly number[]): Fact | null {
 
 function buildFact({ build }: PassHeader): Fact {
   const compiler = build.reactCompiler ? ', React Compiler on' : ''
-  return { key: 'React', value: build.react, detail: `${build.mode}${compiler}` }
+  return {
+    key: 'React',
+    value: build.react,
+    detail: `${build.mode}${compiler}`,
+    tabletOrder: 'md:max-lg:order-2',
+  }
 }
 
 function machineFact({ environment }: PassHeader): Fact {
-  return { key: 'Machine', value: machineShortText(environment), detail: environment.os }
+  return {
+    key: 'Machine',
+    value: machineShortText(environment),
+    detail: <Unbroken>{environment.os}</Unbroken>,
+  }
 }
 
 function browserFact({ environment }: PassHeader): Fact {
-  return { key: 'Browser', value: browserShortText(environment) }
+  return {
+    key: 'Browser',
+    value: browserShortText(environment),
+    tabletOrder: 'md:max-lg:order-1',
+  }
 }
 
 function cpuFact({ scenario }: ScenarioEntry): Fact | null {
@@ -49,6 +72,7 @@ function cpuFact({ scenario }: ScenarioEntry): Fact | null {
     value: `×${scenario.cpuSlowdown}`,
     detail: 'slowdown, emulated',
     method: 'cpu-slowdown',
+    isDeviation: true,
   }
 }
 
@@ -60,7 +84,13 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
     {
       key: 'Ramp',
       value: `${wholeSecondsOf(scenario.durationMs)} s`,
-      detail: `${scenario.startScoreRate}→${scenario.endScoreRate} score events/s`,
+      detail: (
+        <RateRamp
+          startRate={scenario.startScoreRate}
+          endRate={scenario.endScoreRate}
+          unit="score events/s"
+        />
+      ),
       method: 'ramp',
     },
     { key: 'Users', value: compactCount(scenario.userCount) },
@@ -71,9 +101,9 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
       detail: `× ${entry.runsPerCell} ${entry.runsPerCell === 1 ? 'run' : 'runs'} per cell`,
       method: 'repeats',
     },
-    buildFact(pass),
-    machineFact(pass),
     browserFact(pass),
+    machineFact(pass),
+    buildFact(pass),
   ]
   return facts.filter((fact) => fact !== null)
 }
@@ -81,7 +111,9 @@ function factsOf(pass: PassHeader, entry: ScenarioEntry): Fact[] {
 function FactText({ fact }: { fact: Fact }) {
   return (
     <>
-      <span className="font-bold text-ink">{fact.value}</span>
+      <span className={`font-bold ${fact.isDeviation === true ? 'text-warn' : 'text-ink'}`}>
+        {fact.value}
+      </span>
       {fact.detail === undefined ? null : <span className="text-ink-muted"> {fact.detail}</span>}
     </>
   )
@@ -105,10 +137,13 @@ function Facts({ pass, entry }: { pass: PassHeader; entry: ScenarioEntry }) {
     >
       <dl
         aria-label="Conditions"
-        className="flex flex-wrap gap-x-5 text-xs sm:grid sm:grid-cols-2 sm:gap-x-6 sm:text-[0.8125rem] lg:grid-cols-[repeat(3,auto)] lg:justify-between"
+        className="flex flex-wrap gap-x-5 text-xs sm:grid sm:grid-cols-2 sm:gap-x-6 sm:text-[0.8125rem] md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[repeat(3,auto)] lg:justify-between"
       >
         {factsOf(pass, entry).map((fact) => (
-          <div key={fact.key} className="flex min-w-0 items-start gap-2">
+          <div
+            key={fact.key}
+            className={`flex min-w-0 items-start gap-2 ${fact.tabletOrder ?? ''}`}
+          >
             <dt className="shrink-0 leading-6 text-ink-muted sm:w-[10ch]">{fact.key}</dt>
             <dd className="min-w-0 leading-5">
               {fact.method === undefined ? (

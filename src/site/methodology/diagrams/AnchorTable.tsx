@@ -1,4 +1,3 @@
-import { scoringRules } from '../../../analysis/scoringRules.ts'
 import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import type { FactorScale } from '../../../analysis/severity.ts'
 import { maxSeverity } from '../../../analysis/severity.ts'
@@ -10,9 +9,15 @@ import { factorScaleUses, limitsGrowWithCpu } from '../../sections/heatmap/facto
 import { factorLabels } from '../../sections/heatmap/factorText.ts'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
 import { TitleRule } from '../../ui/TitleRule.tsx'
-import { FactorChip } from '../prose.tsx'
+import { FactorList } from '../prose.tsx'
 
 const severityStops = Array.from({ length: maxSeverity + 1 }, (_, stop) => stop)
+
+const anchorSubscripts = ['₀', '₁', '₂', '₃', '₄'] as const
+
+function AnchorName({ stop }: { stop: number }) {
+  return <span className="whitespace-nowrap">a{anchorSubscripts[stop]}</span>
+}
 
 const baseCpuSlowdown = 1
 
@@ -145,14 +150,8 @@ function GroupRows({ group }: { group: AnchorGroup }) {
             <TitleRule />
           </span>
           {group.factors.length === 0 ? null : (
-            <span className="mt-1.5 flex flex-wrap gap-1">
-              {group.factors.map((factor) => (
-                <FactorChip
-                  key={factor}
-                  factor={factor}
-                  isOn={scoringRules.defaultFactors.includes(factor)}
-                />
-              ))}
+            <span className="mt-1 block">
+              <FactorList factors={group.factors} />
             </span>
           )}
         </th>
@@ -169,8 +168,20 @@ export function AnchorTable() {
   return (
     <table className="w-full max-w-xl table-fixed border-separate border-spacing-x-1 border-spacing-y-0 text-sm">
       <caption className="pb-1 text-left text-xs text-ink-muted">
-        The value at which a factor reaches each severity.
-        {ratioAnchorGroups.length === 1 ? ' Every ratio shares one set of anchors.' : null}
+        <span aria-hidden="true">
+          <span className="whitespace-nowrap">
+            value v ≤ <AnchorName stop={0} /> → 0
+          </span>{' '}
+          ·{' '}
+          <span className="whitespace-nowrap">
+            v ≥ <AnchorName stop={maxSeverity} /> → {maxSeverity}
+          </span>
+        </span>
+        <span className="sr-only">
+          The value at which a factor reaches each severity: at or below the first anchor 0, at or
+          above the last {maxSeverity}
+        </span>
+        {ratioAnchorGroups.length === 1 ? '; every ratio shares one set of anchors.' : null}
       </caption>
       <thead>
         <tr>
@@ -178,10 +189,12 @@ export function AnchorTable() {
             <th
               key={stop}
               scope="col"
-              className="pb-0.5 text-center text-xs font-normal text-ink-muted"
+              className="pb-0.5 text-center text-xs font-normal whitespace-nowrap text-ink-muted"
             >
-              <span className="sr-only">Severity </span>
-              {stop}
+              <span aria-hidden="true">
+                <AnchorName stop={stop} /> → {stop}
+              </span>
+              <span className="sr-only">Severity {stop}</span>
             </th>
           ))}
         </tr>

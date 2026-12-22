@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { defaultScenario, millisecondsPerSecond, scales } from '../../../core/scenario.ts'
 import { linearAxisRange } from '../../charts/axisRange.ts'
+import { FactorSymbol } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Readout } from '../../ui/Readout.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { filterText, secondsText, spanText } from '../facts/describe.ts'
@@ -51,7 +52,13 @@ const durationMs = defaultScenario.durationMs
 
 const eventWindowShare = eventTimeWindowMs / durationMs
 
-const loadWindowShare = (endLoadWindowSeconds * millisecondsPerSecond) / durationMs
+const loadWindowMs = endLoadWindowSeconds * millisecondsPerSecond
+
+const loadWindowShare = loadWindowMs / durationMs
+
+const eventWindowText = spanText(0, eventTimeWindowMs)
+
+const loadWindowText = spanText(durationMs - loadWindowMs, durationMs)
 
 let rampAxis: ReturnType<typeof linearAxisRange> | null = null
 
@@ -72,7 +79,7 @@ function windowsOf(second: SecondCounts) {
   const { startMs, endMs } = secondSpan(second)
   const names: string[] = []
   if (startMs < eventTimeWindowMs) names.push('Event-time window')
-  if (endMs > durationMs - endLoadWindowSeconds * millisecondsPerSecond) {
+  if (endMs > durationMs - loadWindowMs) {
     names.push('End-load window')
   }
   return names
@@ -107,6 +114,15 @@ function Legend() {
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className="inline-block size-2 rotate-45 bg-ink" />
         Checkpoint
+      </li>
+      <li className="inline-flex items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className="inline-grid h-4 place-items-center border border-line-strong px-1 text-[0.6875rem] leading-none"
+        >
+          1
+        </span>
+        Filter phase
       </li>
     </ul>
   )
@@ -230,8 +246,10 @@ function WindowBands() {
 function WindowLabels() {
   return (
     <div aria-hidden="true" className="relative mb-1 h-4 text-[0.6875rem] leading-4 text-ink-muted">
-      <span className="absolute left-0">Event time</span>
-      <span className="absolute right-0">End load</span>
+      <span className="absolute left-0 whitespace-nowrap">
+        {eventWindowText} <FactorSymbol factor="eventTime" />
+      </span>
+      <span className="absolute right-0 whitespace-nowrap">{loadWindowText} end load</span>
     </div>
   )
 }
@@ -354,9 +372,11 @@ export function RampChart() {
       <figcaption className="max-w-[68ch] space-y-2 text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         <p>
           Events per second, straight from the schedule. Drag across the bars or use the arrow keys.
-          Shaded: the first {eventTimeWindowMs / millisecondsPerSecond} s (event time) and the last{' '}
-          {endLoadWindowSeconds} s (end load, the main-thread load the results charts show).
-          Numbered strip: the filter phases.
+          <span className="sr-only">
+            {' '}
+            Shaded: {eventWindowText}, the event-time window, and {loadWindowText}, the end-load
+            window. The filter phases:
+          </span>
         </p>
         <PhaseList />
       </figcaption>

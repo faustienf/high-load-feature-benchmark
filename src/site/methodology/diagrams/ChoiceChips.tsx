@@ -21,7 +21,7 @@ export function ChoiceChips<Value extends string | number>({
       {options.map((option) => (
         <label
           key={option.value}
-          className={`bracket-frame inline-flex min-h-9 cursor-pointer items-center fill-inset px-2.5 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink hover:[--bracket-color:var(--color-ink)] sm:text-sm ${checkedLook} ${labelFocusLook}`}
+          className={`control-frame inline-flex min-h-9 cursor-pointer items-center fill-inset px-2.5 text-[0.8125rem] whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink hover:[--frame-color:var(--color-ink-muted)] sm:text-sm ${checkedLook} ${labelFocusLook}`}
         >
           <input
             type="radio"

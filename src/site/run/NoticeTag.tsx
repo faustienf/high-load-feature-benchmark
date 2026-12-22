@@ -6,7 +6,7 @@ export function NoticeTag({ tone }: { tone: NoticeTone }) {
   return (
     <span
       aria-hidden="true"
-      className={`w-[6ch] text-center text-xs leading-5 font-bold text-canvas uppercase ${look.fill}`}
+      className={`w-[6ch] text-center text-xs leading-5 font-bold uppercase ${look.fill}`}
     >
       {look.tag}
     </span>

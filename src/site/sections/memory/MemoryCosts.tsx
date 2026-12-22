@@ -1,10 +1,19 @@
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
+import { countText } from '../../format/numberText.ts'
 import type { Palette } from '../../palette/palette.ts'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
 import { captionScalesText, scaleRangeText, scaleSpanText } from '../blocks/blockText.ts'
-import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from '../blocks/Legend.tsx'
+import {
+  cardsOnlyLook,
+  Legend,
+  LegendItem,
+  LegendMeter,
+  LegendSample,
+  tableOnlyLook,
+} from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
@@ -18,6 +27,8 @@ import type {
 } from './memoryCosts.ts'
 import {
   componentCostRowsOf,
+  componentsPerScaleStepText,
+  kibibytesPerMebibyte,
   largestFigureOf,
   largestMedianOf,
   memoryFormatOf,
@@ -56,7 +67,7 @@ function BlockLead({ scales }: { scales: readonly number[] }) {
   return (
     <>
       What each mounted app component adds to the{' '}
-      <MethodLink to="retained-heap">retained heap</MethodLink>, fitted through{' '}
+      <MethodLink to="retained-heap">retained heap</MethodLink>;{' '}
       <MethodLink to="repeats">medians of the counted runs</MethodLink>.
     </>
   )
@@ -99,20 +110,45 @@ type MemoryLegendProps = {
   largestFigure: number
 }
 
+const kibibytesPerMebibyteText = countText(kibibytesPerMebibyte)
+
 function MemoryLegend({ grid, rows, format, largestMedian, largestFigure }: MemoryLegendProps) {
   const isMultiScale = grid.scales.length > 1
+  const largestFigureText = format.kilobytes.text(largestFigure)
+  const largestMedianText = format.megabytes.text(largestMedian)
   return (
     <Legend>
-      {isMultiScale && largestFigure > 0 ? (
-        <LegendItem>KB bars: 0 to {format.kilobytes.text(largestFigure)}</LegendItem>
+      {isMultiScale ? (
+        <LegendItem mark={<LegendSample>KB</LegendSample>}>
+          <ReadAs
+            text={`KB per component: the MB per scale of a line fitted through the medians, times ${kibibytesPerMebibyteText}, divided by the ${componentsPerScaleStepText} components a scale adds`}
+          >
+            fit MB per scale × {kibibytesPerMebibyteText} ÷ {componentsPerScaleStepText}
+          </ReadAs>
+        </LegendItem>
       ) : null}
-      <LegendItem className={isMultiScale ? tableOnlyLook : ''}>
-        MB bars: 0 to {format.megabytes.text(largestMedian)}
+      {isMultiScale && largestFigure > 0 ? (
+        <LegendItem mark={<LegendMeter share={0.5} />}>
+          <ReadAs text={`KB bar: KB per component divided by the largest, ${largestFigureText}`}>
+            KB ÷ {largestFigureText}
+          </ReadAs>
+        </LegendItem>
+      ) : null}
+      <LegendItem className={isMultiScale ? tableOnlyLook : ''} mark={<LegendMeter share={0.5} />}>
+        <ReadAs text={`MB bar: heap divided by the largest, ${largestMedianText}`}>
+          MB ÷ {largestMedianText}
+        </ReadAs>
       </LegendItem>
       {isMultiScale ? (
         <LegendItem className={cardsOnlyLook}>MB at {scaleSpanText(grid.scales)}</LegendItem>
       ) : null}
-      {grid.scales.length > 2 ? <LegendItem>steps: each step’s KB per component</LegendItem> : null}
+      {grid.scales.length > 2 ? (
+        <LegendItem mark={<LegendSample>steps</LegendSample>}>
+          <ReadAs text="steps: the MB added from one scale to the next, divided by the scales between, in KB per component like the fit">
+            ΔMB ÷ Δscale → KB
+          </ReadAs>
+        </LegendItem>
+      ) : null}
       {rows.some(({ isUneven }) => isUneven) ? (
         <LegendItem mark={<span className={deviationLook}>n</span>}>off the line</LegendItem>
       ) : null}

@@ -35,3 +35,37 @@ export function selectionText(factors: readonly CurrentFactor[]) {
 const { glance, heatmap, factorProfile } = resultsSections
 
 export const factorSelectionScope = `One factor selection drives the Scores of ${glance.title}, the ${heatmap.title} and ${factorProfile.title}.`
+
+export type FactorListFit = 'every' | 'ends'
+
+const everyFactorFitsUpTo = 3
+
+export type ListedFactor = {
+  factor: CurrentFactor
+  separator: string
+}
+
+export function listedFactors(
+  factors: readonly CurrentFactor[],
+  fit: FactorListFit,
+): ListedFactor[] {
+  const ordered = inShownOrder(factors)
+  const first = ordered[0]
+  const last = ordered.at(-1)
+  const fitsEvery = fit === 'every' || ordered.length <= everyFactorFitsUpTo
+  if (!fitsEvery && first !== undefined && last !== undefined) {
+    return [
+      { factor: first, separator: '\u00a0…\u00a0' },
+      { factor: last, separator: '' },
+    ]
+  }
+  return ordered.map((factor, index) => ({
+    factor,
+    separator: index < ordered.length - 1 ? ', ' : '',
+  }))
+}
+
+export function worstFactorText(factors: readonly CurrentFactor[]) {
+  const names = factorList(factors)
+  return factors.length === 1 ? `a block is its ${names}` : `a block takes the worst of ${names}`
+}

@@ -5,12 +5,13 @@ import { headroomLoadLimits } from '../../../analysis/headroom.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { userCountSweepScale } from '../../../analysis/userCountSweep.ts'
 import { defaultScenario } from '../../../core/scenario.ts'
-import { bandRooms, roomMultiple } from '../../data/headroomBands.ts'
+import { bandRooms, roomRatioText, roomRuleText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { countText, lostText } from '../../format/numberText.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import type { ArrowPart } from '../blocks/ArrowLine.tsx'
@@ -30,7 +31,7 @@ import { noticeableDelayText } from '../internals/longestWait.ts'
 import { LostKeyMark } from '../blocks/LostMark.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
-import { DottedLineMark, StripTrack } from '../blocks/StripTrack.tsx'
+import { StripTrack } from '../blocks/StripTrack.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { LoadCell, LoadRow, RoomStatus } from './loadByUsers.ts'
@@ -51,9 +52,9 @@ import {
   loadValueText,
   noLoadReadingNotes,
   headroomLineShares,
-  headroomLinesText,
+  headroomRulerSpeech,
+  headroomRulerText,
   roomStatusText,
-  roomUnderHeadroomLinesText,
   uncertainCellsNote,
 } from './loadByUsers.ts'
 import { atUserCountsText, captionUsersText, userSpanText, usersText } from './userCountText.ts'
@@ -66,9 +67,9 @@ const statusLooks: Readonly<Record<RoomStatus, string>> = {
   timedOut: 'font-bold text-bad',
 }
 
-const { large, medium, small, minimal } = headroomLoadLimits
+const { large, small, minimal } = headroomLoadLimits
 
-const largestRoom = roomMultiple(large)
+const largestRoom = roomRatioText(large)
 
 function statusLookOf(cell: LoadCell) {
   if (isMissingLoad(cell)) return missingLook
@@ -273,8 +274,14 @@ type LoadLegendProps = {
 function LoadLegend({ rows, userCounts }: LoadLegendProps) {
   return (
     <Legend>
-      <LegendItem mark={<DottedLineMark />}>{headroomLinesText}</LegendItem>
-      <LegendItem>{roomUnderHeadroomLinesText}</LegendItem>
+      <LegendItem>
+        <ReadAs text={headroomRulerSpeech}>{headroomRulerText}</ReadAs>
+      </LegendItem>
+      <LegendItem>
+        <ReadAs text="the room under a line is about 100% divided by its load">
+          {roomRuleText}
+        </ReadAs>
+      </LegendItem>
       {hasLostCell(rows) ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
       {hasNoticeableLatency(rows) ? (
         <LegendItem>p95: UI latency p95 from {noticeableDelayText}</LegendItem>
@@ -283,7 +290,9 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
         <LegendItem>no verdict: up to {small}% load</LegendItem>
       ) : null}
       <LegendItem className={cardsOnlyLook}>load at {userSpanText(userCounts)}</LegendItem>
-      <LegendItem>0 to 100% · lower is better ↓</LegendItem>
+      <LegendItem>
+        <ReadAs text="strips from 0 to 100%, lower is better">0–100% · lower is better ↓</ReadAs>
+      </LegendItem>
     </Legend>
   )
 }
@@ -303,13 +312,12 @@ function LoadHowToRead({ showsScoreSentence }: { showsScoreSentence: boolean }) 
       </p>
       <p>
         Every strip, in a table cell or on a card, is the same linear axis from 0% at its left end
-        to 100% at its right. The dotted lines are the headroom lines of the methodology: up to{' '}
-        {large}% load the main thread has {bandRooms.large} the work, up to {medium}%{' '}
-        {bandRooms.medium}, up to {small}% {bandRooms.small}, under {minimal}% {bandRooms.minimal},
-        and from {minimal}% {bandRooms.saturated}: events wait in a queue and UI latency grows. A
-        cell where the median of the counted runs lost events has no room at any load, and its mark
-        is hollow. Room for {largestRoom}× is room left by the measured work; it does not prove the
-        library would cope with a device {largestRoom}× slower.
+        to 100% at its right. The dotted lines are the headroom lines of the methodology, with the
+        room under each in the key; from {minimal}% a point has {bandRooms.saturated}: events wait
+        in a queue and UI latency grows. A cell where the median of the counted runs lost events has{' '}
+        {bandRooms.saturated} at any load, and its mark is hollow. Room {largestRoom} is room left
+        by the measured work; it does not prove the library would cope with a {largestRoom} slower
+        device.
       </p>
       <p>
         A verdict under the library’s name names only the problems, in bold and color, with the user

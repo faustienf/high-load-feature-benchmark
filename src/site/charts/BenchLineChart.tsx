@@ -118,7 +118,7 @@ export default function BenchLineChart({
         onKeyDown={handleKeyDown}
         {...scrubHandlers}
         data-chart-id={chartId}
-        className="relative min-h-0 flex-1 cursor-crosshair touch-pan-y rounded-sm select-none"
+        className="relative min-h-0 flex-1 cursor-crosshair touch-pan-y rounded-xs select-none"
       >
         <Chart
           type="line"

@@ -25,6 +25,7 @@ export type SpreadRow = {
 }
 
 export type NoiseFacts = {
+  lowestRatio: number
   medianRatio: number
   worstRatio: number
   firstFastest: number
@@ -129,6 +130,15 @@ export function withLanes(rows: readonly SpreadRow[], axis: AxisRange, minGap: n
   })
 }
 
+const spreadBarCells = 8
+
+export function spreadBarText({ lowestRatio, medianRatio, worstRatio }: NoiseFacts) {
+  const span = worstRatio - lowestRatio
+  const share = span === 0 ? 0.5 : (medianRatio - lowestRatio) / span
+  const before = Math.round(share * spreadBarCells)
+  return `├${'─'.repeat(before)}●${'─'.repeat(spreadBarCells - before)}┤`
+}
+
 export function noiseOf(
   data: ScenarioData,
   technologies: readonly string[] = data.technologies,
@@ -153,6 +163,7 @@ export function noiseOf(
   const spread = spreadOf(ratios)
   if (spread === null) return null
   return {
+    lowestRatio: spread.min,
     medianRatio: spread.median,
     worstRatio: spread.max,
     firstFastest,

@@ -16,14 +16,14 @@ function sectionLead(isMultiScale: boolean, onlyScale: number | undefined) {
     : `How often each library recomputed its derived values at app scale ${onlyScale ?? 1}, the only one measured.`
 }
 
-export function Recomputes({ data, visibleTechnologies, palette, cpuControl }: SectionProps) {
+export function Recomputes({ data, visibleTechnologies, palette }: SectionProps) {
   const shown = detailsByScale(data.results, data.scales, visibleTechnologies)
   const measured = detailsByScale(data.results, data.scales, data.technologies)
   const lead = sectionLead(data.scales.length > 1, data.scales[0])
 
   if (shown.length === 0) {
     return (
-      <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+      <ResultsSection id={id} title={title} lead={lead}>
         <EmptyState title="No details runs for the libraries shown">
           This scenario saved no details run for the libraries shown.
         </EmptyState>
@@ -32,7 +32,7 @@ export function Recomputes({ data, visibleTechnologies, palette, cpuControl }: S
   }
 
   return (
-    <ResultsSection id={id} title={title} lead={lead} actions={cpuControl}>
+    <ResultsSection id={id} title={title} lead={lead}>
       <div className="space-y-3">
         <RunConditions shown={shown} scales={data.scales} palette={palette} />
         <ResultsBlock

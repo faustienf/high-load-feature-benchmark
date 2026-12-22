@@ -17,6 +17,7 @@ import {
   growthOf,
   growthShare,
   largestEventMsOf,
+  largestEventTimeText,
   usersRatioOf,
 } from './eventTimeByUsers.ts'
 
@@ -116,6 +117,14 @@ describe('event time by user count', () => {
       '2.1 ms',
     ])
     expect(largestEventMsOf(sweep)).toBe(rowOf('tanstack-query').times[2]?.median)
+  })
+
+  it('prints the largest time of the pass with the digits of its column', () => {
+    const largest = rowOf('tanstack-query').times[2]?.median ?? 0
+    expect(largestEventTimeText(sweep, columns)).toBe(columns(2).value(largest))
+    expect(largestEventTimeText(sweep, columns)).toBe(
+      eventTimeText(rowOf('tanstack-query'), 2, columns),
+    )
   })
 
   it('speaks the growth and every time on a card', () => {

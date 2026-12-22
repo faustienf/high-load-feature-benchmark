@@ -1,13 +1,23 @@
 import type { HeadroomBand } from '../../../analysis/headroom.ts'
 import { bandForLoad, headroomLoadLimits } from '../../../analysis/headroom.ts'
-import { bandRooms } from '../../data/headroomBands.ts'
+import { loadLimits } from '../../../analysis/scoringRules.ts'
+import { listText } from '../../format/listText.ts'
+import { percentText } from '../../format/numberText.ts'
+import { FactorSymbol } from '../../sections/heatmap/FactorSymbol.tsx'
+import { bandRooms, fullLoadPercent, roomFormulaText } from '../../data/headroomBands.ts'
 import { heatChipAt, heatVar } from '../../palette/heat.ts'
-
-const fullLoad = 100
+import { ReadAs } from '../../ui/FormulaText.tsx'
 
 const labeledBandWidth = 15
 
 type BandRow = { band: HeadroomBand; name: string; from: number; to: number; rule: string }
+
+const bandsWithRoomMultiple: ReadonlySet<HeadroomBand> = new Set(['large', 'medium', 'small'])
+
+function BandRoom({ row }: { row: BandRow }) {
+  if (!bandsWithRoomMultiple.has(row.band)) return bandRooms[row.band]
+  return <ReadAs text={bandRooms[row.band]}>{roomFormulaText(row.to)}</ReadAs>
+}
 
 const limits = headroomLoadLimits
 
@@ -38,17 +48,35 @@ const bandRows: readonly BandRow[] = [
     band: 'saturated',
     name: 'Saturated',
     from: limits.minimal,
-    to: fullLoad,
+    to: fullLoadPercent,
     rule: `≥ ${limits.minimal}%, or lost events, or every run timed out`,
   },
 ]
 
 function share(value: number) {
-  return `${(value / fullLoad) * 100}%`
+  return `${(value / fullLoadPercent) * 100}%`
 }
 
 function nameOf(band: HeadroomBand) {
   return bandRows.find((row) => row.band === band)?.name ?? band
+}
+
+const [, ...lineAnchors] = loadLimits.anchors
+
+function AnchorChips() {
+  return (
+    <span className="inline-flex gap-1">
+      {lineAnchors.map((anchor, index) => (
+        <span
+          key={anchor}
+          className="inline-grid h-5 place-items-center px-1 text-[0.6875rem] leading-none font-bold"
+          style={heatChipAt(index + 1)}
+        >
+          {percentText(anchor)}
+        </span>
+      ))}
+    </span>
+  )
 }
 
 type HeadroomBandsProps = { uncertain: { lowestLoad: number; highestLoad: number } }
@@ -113,15 +141,27 @@ export function HeadroomBands({ uncertain }: HeadroomBandsProps) {
               {row.name}
             </dt>
             <dd className="text-ink-muted">
-              load {row.rule} · <span className="whitespace-nowrap">{bandRooms[row.band]}</span>
+              load {row.rule}
+              <span className="max-sm:hidden"> · </span>
+              <span className="max-sm:block">
+                <BandRoom row={row} />
+              </span>
             </dd>
           </div>
         ))}
       </dl>
       <figcaption className="text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
-        End load, the main-thread load over the last seconds of the ramp; the headroom lines are the
-        heatmap’s upper load anchors. Runs from {uncertain.lowestLoad}% to {uncertain.highestLoad}%
-        span {nameOf(low)} and {nameOf(high)}: uncertain.
+        <span aria-hidden="true" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>
+            Headroom lines = <FactorSymbol factor="load" /> limit a₁…a₄
+          </span>
+          <AnchorChips />
+        </span>
+        <span className="sr-only">
+          The headroom lines are the last four anchors of the main-thread load limit:{' '}
+          {listText(lineAnchors.map(percentText))}. Runs from {uncertain.lowestLoad}% to{' '}
+          {uncertain.highestLoad}% span {nameOf(low)} and {nameOf(high)}: uncertain.
+        </span>
       </figcaption>
     </figure>
   )

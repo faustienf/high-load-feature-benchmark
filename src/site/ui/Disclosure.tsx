@@ -9,7 +9,7 @@ const looks = {
     body: 'mt-1',
   },
   boxed: {
-    details: 'rounded-sm border border-line',
+    details: 'rounded-xs border border-line',
     summary:
       'flex min-h-11 items-center gap-2 px-3 text-sm font-bold select-none hover:bg-surface-raised',
     body: 'border-t border-line px-3 py-3',

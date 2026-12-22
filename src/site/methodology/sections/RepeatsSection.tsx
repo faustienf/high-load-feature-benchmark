@@ -1,6 +1,8 @@
 import { defaultRepeats, maxRepeats } from '../../../core/scenario.ts'
 import { PassFigure } from '../data/PassFigure.tsx'
+import { evenRuns, oddRuns } from '../data/exampleRuns.ts'
 import { everyCpu } from '../data/passData.ts'
+import { DetailsRunExample, MedianExample } from '../diagrams/ExampleRuns.tsx'
 import { RunSpread } from '../diagrams/RunSpread.tsx'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
 import { methodologyAnchors, methodologySections } from '../methodologySections.ts'
@@ -22,7 +24,8 @@ export function RepeatsSection() {
           first.
         </KeyFact>
         <KeyFact term="Median">
-          Of the counted runs; with an even count, the mean of the middle two. The spread runs from
+          Of the counted runs: <MedianExample runs={oddRuns} />; with an even count,{' '}
+          <MedianExample runs={evenRuns} />, the mean of the middle two. The spread runs from
           fastest to slowest.
         </KeyFact>
         <KeyFact term="Not counted">
@@ -34,7 +37,8 @@ export function RepeatsSection() {
         <Prose>
           <p>
             One run per cell keeps per-second samples and the full summary: the one with the median
-            event time (even count: the slower middle one). The load and UI latency of each heatmap
+            event time, <DetailsRunExample runs={oddRuns} />, or the slower middle one of an even
+            count, <DetailsRunExample runs={evenRuns} />. The load and UI latency of each heatmap
             block, renders and recomputes come from it, so block load and latency have no spread;
             counts are the same in any run that delivered every event.
           </p>

@@ -4,9 +4,11 @@ import type { HeadroomCell } from '../../../analysis/scaleVerdicts.ts'
 import { fullDeliveryPercent } from '../../../analysis/scoreboard.ts'
 import type { Spread } from '../../../analysis/spread.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
-import { bandRooms, fullLoadPercent, roomMultiple } from '../../data/headroomBands.ts'
+import { bandRooms, fullLoadPercent, roomRatioText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { alignedColumn } from '../../format/alignedFormat.ts'
+import { listText } from '../../format/listText.ts'
+import { countText } from '../../format/numberText.ts'
 import type { NameOf } from '../blocks/blockText.ts'
 import { missingRunText, noReadingText } from '../blocks/blockText.ts'
 import { noticeableDelayMs, waitStatusText } from '../internals/longestWait.ts'
@@ -43,11 +45,15 @@ const headroomLinePercents = [large, medium, small, minimal] as const
 
 export const headroomLineShares = headroomLinePercents.map((percent) => percent / fullLoadPercent)
 
-export const headroomLinesText = `${headroomLinePercents.join(', ')}% load`
+function roomSpeechOf(percent: number) {
+  return percent === minimal ? bandRooms.minimal : roomRatioText(percent)
+}
 
-export const roomUnderHeadroomLinesText = `room under each: ${[large, medium, small]
-  .map((percent) => `×${roomMultiple(percent)}`)
-  .join(', ')}, ~0`
+export const headroomRulerText = headroomLinePercents
+  .map((percent) => `┊ ${countText(percent)} ${roomRatioText(percent)}`)
+  .join(' ')
+
+export const headroomRulerSpeech = `headroom lines at ${listText(headroomLinePercents.map(countText))}% load, with ${listText(headroomLinePercents.map(roomSpeechOf))} under them`
 
 export const roomStatusText: Readonly<Record<ProblemStatus, string>> = {
   tight: bandRooms.minimal,

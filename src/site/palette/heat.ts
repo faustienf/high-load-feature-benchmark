@@ -7,9 +7,6 @@ export type HeatChipStyle = {
   color: string
 }
 
-export const heatGradient =
-  'linear-gradient(to right in oklab, var(--color-heat-0), var(--color-heat-1), var(--color-heat-2), var(--color-heat-3), var(--color-heat-4))'
-
 const heatRowRem = 0.25
 
 const heatRowCell = '0.1875rem'

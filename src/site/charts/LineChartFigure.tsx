@@ -30,7 +30,7 @@ type LineChartFigureProps = {
   look?: LineChartLook
   selectedIndex: number
   onSelectIndex: (index: number) => void
-  readoutNote?: string
+  readoutNote?: ReactNode
   viewSwitch?: ReactNode
   reservesSwitchRow?: boolean
   children?: ReactNode

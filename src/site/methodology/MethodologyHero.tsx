@@ -3,6 +3,7 @@ import { compactCount, subscriptionCount } from '../data/scaleText.ts'
 import { ArrowRightIcon } from '../ui/icons.tsx'
 import { PageTitle } from '../ui/PageTitle.tsx'
 import { Panel } from '../ui/Panel.tsx'
+import { RateRamp } from '../ui/RateRamp.tsx'
 import { TextLink } from '../ui/TextLink.tsx'
 import { LibraryName } from '../palette/LibraryName.tsx'
 import { useShownPass } from './data/passData.ts'
@@ -72,9 +73,9 @@ export function MethodologyHero() {
             detail={`${compactCount(eventCountsAt(1).total)}–${compactCount(eventCountsAt(maxScale).total)} events`}
           />
           <Stat
-            value={`${startScoreRate}→${endScoreRate}`}
-            label="score events/s"
-            detail="speeding up in a line"
+            value={<RateRamp startRate={startScoreRate} endRate={endScoreRate} />}
+            label="score events"
+            detail="per second"
           />
           <Stat
             value={compactCount(userCount)}

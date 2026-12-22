@@ -67,6 +67,14 @@ export function largestEventMsOf(sweep: UserCountSweep) {
   return Math.max(0, ...sweep.rows.flatMap((row) => timesOf(row).map((time) => time?.median ?? 0)))
 }
 
+export function largestEventTimeText(sweep: UserCountSweep, columns: EventColumns) {
+  const largest = largestEventMsOf(sweep)
+  const index = sweep.userCounts.findIndex((_, userIndex) =>
+    sweep.rows.some((row) => row.byUserCount[userIndex]?.boardEventTimeMs?.median === largest),
+  )
+  return largest > 0 && index >= 0 ? columns(index).value(largest) : null
+}
+
 export function usersRatioOf(userCounts: readonly number[]) {
   const first = userCounts[0]
   const last = userCounts.at(-1)

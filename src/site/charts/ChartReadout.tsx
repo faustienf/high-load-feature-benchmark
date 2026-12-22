@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { AlignedColumn } from '../format/alignedFormat.ts'
 import { Marker } from '../palette/Marker.tsx'
 import { Readout } from '../ui/Readout.tsx'
@@ -13,7 +13,7 @@ type ChartReadoutProps = {
   columns: ChartColumns
   index: number
   isLive: boolean
-  valueNote?: string
+  valueNote?: ReactNode
 }
 
 type ReadoutRowProps = {

@@ -86,16 +86,24 @@ export function featureEventColumnsOf(grid: StatsByScale): ColumnAt {
   return (scale) => columns.get(scale) ?? featureEventsColumn(grid, scale)
 }
 
-export function largestEventMs(grid: StatsByScale) {
+function largestEventMsAt(grid: StatsByScale, scale: number) {
   return Math.max(
     0,
-    ...grid.rows.flatMap(({ byScale }) =>
-      byScale.flatMap((stats) => [
-        stats?.appEventTimeMs?.median ?? 0,
-        stats?.boardEventTimeMs?.median ?? 0,
-      ]),
-    ),
+    ...statsAt(grid, scale).flatMap((stats) => [
+      stats.appEventTimeMs?.median ?? 0,
+      stats.boardEventTimeMs?.median ?? 0,
+    ]),
   )
+}
+
+export function largestEventMs(grid: StatsByScale) {
+  return Math.max(0, ...grid.scales.map((scale) => largestEventMsAt(grid, scale)))
+}
+
+export function largestEventText(grid: StatsByScale, columnAt: ColumnAt) {
+  const largest = largestEventMs(grid)
+  const scale = grid.scales.find((entry) => largestEventMsAt(grid, entry) === largest)
+  return scale === undefined ? null : columnAt(scale).value(largest)
 }
 
 export function readingText(reading: Spread | null, column: AlignedColumn) {

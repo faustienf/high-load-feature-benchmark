@@ -80,7 +80,7 @@ export default function PassRecord() {
     return (
       <p
         role="status"
-        className="grid min-h-48 place-items-center rounded-sm border border-dashed border-line-strong text-sm text-ink-muted"
+        className="grid min-h-48 place-items-center rounded-xs border border-dashed border-line-strong text-sm text-ink-muted"
       >
         Loading the published passes…
       </p>

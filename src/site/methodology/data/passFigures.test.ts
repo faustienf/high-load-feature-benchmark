@@ -17,6 +17,7 @@ import {
   lanesOf,
   noiseOf,
   ratioAxisOf,
+  spreadBarText,
   spreadFormatOf,
   spreadRowsAt,
   withLanes,
@@ -43,6 +44,16 @@ describe('run spread', () => {
     expect(atFullSpeed === null ? null : fixedRatioText(atFullSpeed.worstRatio)).toBe('×1.39')
     expect(atSlowed === null ? null : fixedRatioText(atSlowed.medianRatio)).toBe('×1.39')
     expect(atSlowed === null ? null : fixedRatioText(atSlowed.worstRatio)).toBe('×2.94')
+    expect(atFullSpeed === null ? null : fixedRatioText(atFullSpeed.lowestRatio)).toBe('×1.04')
+  })
+
+  it('draws the median cell where it sits between the calmest and the noisiest one', () => {
+    const facts = { firstFastest: 0, cells: 3, allCells: 3 }
+    const barOf = (lowestRatio: number, medianRatio: number, worstRatio: number) =>
+      spreadBarText({ ...facts, lowestRatio, medianRatio, worstRatio })
+    expect(barOf(1, 1.25, 2)).toBe('├──●──────┤')
+    expect(barOf(1, 2, 2)).toBe('├────────●┤')
+    expect(barOf(1.2, 1.2, 1.2)).toBe('├────●────┤')
   })
 
   it('plots every run against its library’s fastest run and marks the details run', () => {
@@ -98,6 +109,19 @@ describe('lost events', () => {
     const backlog = backlogOf(fullSpeed, 'reatom', 1)
     expect(backlog?.deliveredShare).toBe(1)
     expect(backlog?.medianLostPercent).toBe(0)
+  })
+
+  it('ends on the count of the run and never delivers more than was scheduled', () => {
+    for (const data of [fullSpeed, slowed]) {
+      for (const technology of data.technologies) {
+        const backlog = backlogOf(data, technology, 1)
+        expect(backlog?.delivered.at(-1)).toBe(backlog?.run.delivered)
+        const waiting = backlog?.scheduled.map(
+          (scheduled, second) => scheduled - (backlog.delivered[second] ?? 0),
+        )
+        expect(Math.min(...(waiting ?? [-1]))).toBeGreaterThanOrEqual(0)
+      }
+    }
   })
 })
 
@@ -188,7 +212,7 @@ describe('recompute bars', () => {
     expect(countChangeText({ actual: 999, reference: 1000 }, fixedRatioText)).toBe('−1')
     expect(countChangeText({ actual: 199, reference: 200 }, fixedRatioText)).toBe('−1')
     expect(countChangeText({ actual: 201, reference: 200 }, fixedRatioText)).toBe('×1.01')
-    expect(countChangeText({ actual: 57, reference: 57 }, fixedRatioText)).toBe('= reference')
+    expect(countChangeText({ actual: 57, reference: 57 }, fixedRatioText)).toBe('=')
     expect(countChangeText({ actual: 3, reference: 0 }, fixedRatioText)).toBe('no reference')
   })
 

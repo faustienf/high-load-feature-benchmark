@@ -1,22 +1,37 @@
-import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
 import { blockSeconds } from '../../../analysis/scoreboard.ts'
 import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { scaleCategories } from '../../charts/categories.ts'
 import { listText } from '../../format/listText.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
+import { Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
 import { MetricCharts } from '../metricCharts/MetricCharts.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
-import { growthNotes, keyMetricChart, keyMetricsFor } from './keyMetricDefinitions.ts'
+import { BlockFactorReadings } from './BlockFactorReadings.tsx'
+import { GrowthFormula } from './GrowthFormula.tsx'
+import { growthNotes, keyMetricChart, keyMetricsFor } from './keyMetricDefinitions.tsx'
 
-function growthSentence(titles: readonly string[]) {
-  if (titles.length === 0) return null
-  const verb = titles.length === 1 ? 'shows' : 'show'
-  return ` ${listText(titles)} also ${verb} growth: each library’s medians divided by its own first measured scale.`
+function KeyMetricsLegend({ growthTitles }: { growthTitles: readonly string[] }) {
+  return (
+    <Legend>
+      <LegendItem mark={<LegendSample>├─●─┤</LegendSample>}>
+        <ReadAs text="points: medians of the counted runs, each with a bar from the lowest to the highest run">
+          min · median · max of the counted runs
+        </ReadAs>
+      </LegendItem>
+      {growthTitles.length === 0 ? null : (
+        <LegendItem mark={<LegendSample>×n</LegendSample>}>
+          <span className="sr-only">growth in {listText(growthTitles)}: </span>
+          <GrowthFormula />, flatter is better
+        </LegendItem>
+      )}
+    </Legend>
+  )
 }
 
-export function KeyMetrics({ data, visibleTechnologies, palette, cpuControl }: SectionProps) {
+export function KeyMetrics({ data, visibleTechnologies, palette }: SectionProps) {
   const grid = buildStatsByScale(data.results, data.technologies)
   const metrics = keyMetricsFor(grid)
   const charts = metrics.map((metric) => keyMetricChart(metric, grid, visibleTechnologies, palette))
@@ -31,19 +46,17 @@ export function KeyMetrics({ data, visibleTechnologies, palette, cpuControl }: S
       lead={
         <>
           One chart for each <MethodLink to="factors">Score factor</MethodLink> as{' '}
-          <MethodLink to="app-scales">the app around the board grows</MethodLink>. The Score judges
-          load and UI latency per {`${blockSeconds}-second`} block ({resultsSections.heatmap.title}
-          ); here they are each run's load over its last {endLoadWindowSeconds}&nbsp;s and its p95.
-          Every point is the median of the counted runs; the thin bar beside it spans the lowest and
-          highest run.{growthSentence(growthTitles)}
+          <MethodLink to="app-scales">the app around the board grows</MethodLink>. Here{' '}
+          <BlockFactorReadings durationMs={data.scenario.durationMs} />; the Score judges both per{' '}
+          {`${blockSeconds}-second`} block ({resultsSections.heatmap.title}).
         </>
       }
-      actions={cpuControl}
     >
       {charts.length === 0 ? (
         <p className="text-sm text-ink-muted">This scenario has no key metrics to show.</p>
       ) : (
         <div className="space-y-3">
+          <KeyMetricsLegend growthTitles={growthTitles} />
           <MetricCharts
             idPrefix="key-metrics"
             switchLabel="Metric"

@@ -33,6 +33,7 @@ import { factorLabels, lowerCaseFactor } from '../../sections/heatmap/factorText
 import { Readout } from '../../ui/Readout.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
+import { unbrokenTerms } from '../unbrokenTerms.ts'
 import { ChoiceChips } from './ChoiceChips.tsx'
 import { JudgementGauges } from './JudgementGauges.tsx'
 import { blockCellsMask } from './diagramLooks.ts'
@@ -40,12 +41,12 @@ import {
   bestDomainOf,
   domainOf,
   fromAxis,
+  severityBands,
   shareOf,
   sliderSteps,
   steppedByKey,
   stepOf,
   toAxis,
-  trackGradient,
   valueAtStep,
 } from './severityScale.ts'
 
@@ -113,13 +114,6 @@ function judgementLine(
   return `${capitalized(limitLabelOf(factor, cpuSlowdown))}: ${step}`
 }
 
-function countedLine(reading: Reading) {
-  if (reading.counted === null || reading.judgements.length < 2) return null
-  const severities = reading.judgements.map((judgement) => exactSeverity(judgement.severity))
-  const counted = isLimit(reading.counted) ? 'the limit counts' : 'vs best counts'
-  return `Milder of ${severities.join(' and ')}: ${counted}`
-}
-
 function exploreTwoWay(
   factor: CurrentFactor,
   use: ScaleUse,
@@ -141,13 +135,11 @@ function exploreTwoWay(
     return { severity: 0, lines: [], reading: null, format: amountFormatter(use.unit, [value]) }
   }
   const format = workingFormatOf(factor, value, reading.judgements)
-  const lines = reading.judgements.map((judgement) =>
-    judgementLine(factor, judgement, cpuSlowdown, format),
-  )
-  const counted = countedLine(reading)
   return {
     severity: reading.severity ?? 0,
-    lines: counted === null ? lines : [...lines, counted],
+    lines: reading.judgements.map((judgement) =>
+      judgementLine(factor, judgement, cpuSlowdown, format),
+    ),
     reading,
     format,
   }
@@ -219,7 +211,7 @@ export function SeverityExplorer() {
     ? exploreTwoWay(factor, use, value, best, cpuSlowdown)
     : exploreOneWay(use, value)
   const { format } = exploration
-  const valueText = format(value)
+  const valueText = use.unit === '×' ? `×${format(value)}` : format(value)
   const scaleLabel = scaleLabelOf(factor, use, cpuSlowdown)
 
   function chooseFactor(next: CurrentFactor) {
@@ -255,7 +247,7 @@ export function SeverityExplorer() {
         <div
           aria-hidden="true"
           className="h-3"
-          style={{ backgroundImage: trackGradient(use), maskImage: blockCellsMask }}
+          style={{ backgroundImage: severityBands(use), maskImage: blockCellsMask }}
         />
         <AnchorTicks use={use} />
         <Slider
@@ -284,7 +276,7 @@ export function SeverityExplorer() {
           </label>
         ) : null}
       </div>
-      <Readout id={readoutId} lines={isTwoWay ? 6 : 3} label="Severity of the chosen value">
+      <Readout id={readoutId} lines={isTwoWay ? 7 : 3} label="Severity of the chosen value">
         <p className="flex items-center gap-2">
           <SeverityChip size="main" printed={exactSeverity(exploration.severity)} />
           <span className="truncate">
@@ -294,7 +286,7 @@ export function SeverityExplorer() {
         {exploration.reading === null ? (
           exploration.lines.map((line) => (
             <p key={line} className="text-[0.8125rem] leading-6 break-words">
-              {line}
+              {unbrokenTerms(line)}
             </p>
           ))
         ) : (
@@ -303,7 +295,7 @@ export function SeverityExplorer() {
               factor={factor}
               reading={exploration.reading}
               cpuSlowdown={cpuSlowdown}
-              formatLimit={format}
+              formatValue={format}
             />
             <p className="sr-only">{exploration.lines.join('. ')}</p>
           </div>
@@ -312,9 +304,7 @@ export function SeverityExplorer() {
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         Drag the slider: the ticks are the five anchors, from 0 to {maxSeverity}; Shift with an
         arrow key jumps to the next one.{' '}
-        {isTwoWay
-          ? 'The second slider sets the block’s best value; the milder of the two judgments counts.'
-          : null}
+        {isTwoWay ? 'The second slider sets the block’s best value.' : null}
       </figcaption>
     </figure>
   )

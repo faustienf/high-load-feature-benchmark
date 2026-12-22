@@ -10,6 +10,19 @@ export type SegmentedOption<Value extends string | number> = {
 
 export type SegmentedSize = 'main' | 'compact'
 
+export type SegmentedTone = 'default' | 'warn'
+
+const toneLooks = {
+  default: { frame: '', prefix: 'text-ink-muted', checked: checkedLook },
+  warn: {
+    frame: '[--frame-color:var(--color-warn-fill)]',
+    prefix: 'font-bold text-warn',
+    checked: 'has-checked:bg-warn-fill has-checked:font-bold has-checked:text-on-warn-fill',
+  },
+} as const satisfies Readonly<
+  Record<SegmentedTone, { frame: string; prefix: string; checked: string }>
+>
+
 const segmentHeights = {
   main: 'min-h-11',
   compact: 'min-h-7.5',
@@ -23,6 +36,7 @@ type SegmentedProps<Value extends string | number> = {
   prefix?: ReactNode
   isFullWidth?: boolean
   size?: SegmentedSize
+  tone?: SegmentedTone
   segmentClassName?: string
 }
 
@@ -34,9 +48,11 @@ export function Segmented<Value extends string | number>({
   prefix,
   isFullWidth = false,
   size = 'main',
+  tone = 'default',
   segmentClassName = 'min-w-11 px-2.5',
 }: SegmentedProps<Value>) {
   const name = useId()
+  const look = toneLooks[tone]
   const segmentSize = isFullWidth
     ? 'min-w-11 flex-auto px-1 text-[0.8125rem] min-[25rem]:text-sm sm:flex-none sm:px-2.5'
     : `text-sm ${segmentClassName}`
@@ -44,17 +60,17 @@ export function Segmented<Value extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`${isFullWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex'} bracket-frame shrink-0 items-stretch gap-px px-1 py-px`}
+      className={`${isFullWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex'} control-frame shrink-0 items-stretch gap-px px-1 [--frame-inset:3px_0] ${look.frame}`}
     >
       {prefix === undefined ? null : (
-        <span aria-hidden="true" className="self-center px-2 text-xs text-ink-muted">
+        <span aria-hidden="true" className={`self-center px-1.5 text-xs sm:px-2 ${look.prefix}`}>
           {prefix}
         </span>
       )}
       {options.map((option) => (
         <label
           key={option.value}
-          className={`grid ${segmentHeights[size]} cursor-pointer place-items-center fill-inset whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-40 ${checkedLook} ${segmentSize}`}
+          className={`grid ${segmentHeights[size]} cursor-pointer place-items-center fill-inset whitespace-nowrap text-ink-muted select-none hover:bg-surface-raised hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-40 ${look.checked} ${segmentSize}`}
         >
           <input
             type="radio"

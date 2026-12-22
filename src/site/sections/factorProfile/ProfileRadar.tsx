@@ -1,7 +1,7 @@
 import { maxSeverity } from '../../../analysis/severity.ts'
 import { plotPlateLook } from '../../charts/plotPlate.ts'
 import type { TechnologyStyle } from '../../palette/palette.ts'
-import { ScoreChip } from '../../palette/ScoreChip.tsx'
+import { ScoreText } from '../../palette/ScoreText.tsx'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { FactorSymbol } from '../heatmap/FactorSymbol.tsx'
 import type { AxisLabel, FactorProfile } from './factorProfile.ts'
@@ -56,7 +56,7 @@ function AxisTip({ frame, label, index, count, profile }: AxisTipProps) {
       <span className="text-sm leading-5 text-ink">
         <FactorSymbol factor={label.factor} />
       </span>
-      <ScoreChip size="item" score={score} />
+      <ScoreText score={score} className="text-sm leading-5" />
     </span>
   )
 }
@@ -105,7 +105,7 @@ export function ProfileRadar({ profile, style }: ProfileRadarProps) {
           role="img"
           aria-label={profileSummary(style.label, profile)}
           className="mx-auto max-w-[22rem] py-13 text-xs"
-          style={{ paddingInline: `calc(max(${sideChars}ch, 2.25rem) + 0.875rem)` }}
+          style={{ paddingInline: `calc(max(${sideChars}ch, 2.75rem) + 0.875rem)` }}
         >
           <div className="relative">
             <svg

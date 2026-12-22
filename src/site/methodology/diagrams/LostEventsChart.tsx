@@ -4,8 +4,9 @@ import { fittedLinearRange } from '../../charts/axisRange.ts'
 import { passNameOf } from '../../data/legacyPass.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
 import type { Palette } from '../../palette/palette.ts'
+import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { ReadAs } from '../../ui/FormulaText.tsx'
 import { Readout } from '../../ui/Readout.tsx'
-import { LibraryName } from '../../palette/LibraryName.tsx'
 import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
 import type { Backlog } from '../data/lostEvents.ts'
 import { backlogOf } from '../data/lostEvents.ts'
@@ -165,6 +166,33 @@ function Legend({ color }: { color: string }) {
   )
 }
 
+type EquationTermProps = { operator: string; name: string; count: number }
+
+function EquationTerm({ operator, name, count }: EquationTermProps) {
+  return (
+    <Unbroken>
+      <span className="text-ink-muted">
+        <span aria-hidden="true">{operator} </span>
+        <span className="max-[30rem]:sr-only">{name} </span>
+      </span>
+      {countText(count)}
+    </Unbroken>
+  )
+}
+
+function DeliveredShare({ backlog: { run, deliveredShare } }: { backlog: Backlog }) {
+  const delivered = countText(run.delivered)
+  const scheduled = countText(run.scheduled)
+  const share = percentText(deliveredShare * percent)
+  return (
+    <ReadAs text={`${share}, ${delivered} of ${scheduled} events`}>
+      <Unbroken>
+        {share} = {delivered} ÷ {scheduled}
+      </Unbroken>
+    </ReadAs>
+  )
+}
+
 type LostEventsChartProps = {
   data: ScenarioData
   palette: Palette
@@ -222,30 +250,25 @@ export function LostEventsChart({ data, palette, technologies }: LostEventsChart
             <TimeAxis seconds={seconds} />
           </div>
           <Readout id={readoutId} lines={2} label="Selected second">
-            <p className="flex flex-wrap gap-x-3">
-              <span>
+            <p>
+              <span className="mr-1">
                 <span className="font-bold">Second {selected + 1}</span>
                 {selected >= scheduleSeconds ? (
                   <span className="text-ink-muted"> (catching up)</span>
                 ) : null}
-              </span>
-              <span>
-                <span className="text-ink-muted">scheduled</span> {countText(scheduledNow)}
-              </span>
-              <span>
-                <span className="text-ink-muted">delivered</span> {countText(deliveredNow)}
-              </span>
-              <span>
-                <span className="text-ink-muted">waiting</span>{' '}
-                <span className="font-bold">
-                  {countText(Math.max(scheduledNow - deliveredNow, 0))}
-                </span>
+              </span>{' '}
+              <span className="max-[30rem]:inline-block">
+                <Unbroken>
+                  <span className="text-ink-muted">waiting</span>{' '}
+                  <span className="font-bold">{countText(scheduledNow - deliveredNow)}</span>
+                </Unbroken>{' '}
+                <EquationTerm operator="=" name="scheduled" count={scheduledNow} />{' '}
+                <EquationTerm operator="−" name="delivered" count={deliveredNow} />
               </span>
             </p>
             <p className="text-ink-muted">
-              At the deadline <LibraryName technology={technology} /> had delivered{' '}
-              {percentText(backlog.deliveredShare * percent)} in this run; median of the counted
-              runs:{' '}
+              By the deadline this run delivered <DeliveredShare backlog={backlog} />; median of the
+              counted runs:{' '}
               {backlog.medianLostPercent === null
                 ? '–'
                 : `${lostText(backlog.medianLostPercent)} lost`}
@@ -256,8 +279,8 @@ export function LostEventsChart({ data, palette, technologies }: LostEventsChart
       )}
       <figcaption className="max-w-[68ch] text-xs leading-5 text-ink-muted sm:text-sm sm:leading-6">
         Scale {scale} at CPU ×{data.scenario.cpuSlowdown}, {passNameOf(data.pass)}’s details run:
-        scheduled from the schedule, delivered from the run’s per-second samples. What still waits{' '}
-        {secondsText(deadlineAfterScheduleMs)} after the schedule is lost.
+        scheduled from the schedule, delivered from its per-second samples and final count. What
+        still waits {secondsText(deadlineAfterScheduleMs)} after the schedule is lost.
       </figcaption>
     </figure>
   )
