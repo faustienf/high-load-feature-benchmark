@@ -15,6 +15,8 @@ type Point = { x: number; y: number }
 
 const dragSteps = 16
 
+const restBeforeLiftMs = 100
+
 const edgeInset = 3
 
 const verticalSwipePx = 180
@@ -27,6 +29,7 @@ async function touchDrag(page: Page, from: Point, to: Point) {
     const point = { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
   }
+  await page.waitForTimeout(restBeforeLiftMs)
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await session.detach()
 }
