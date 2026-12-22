@@ -39,7 +39,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     included, so the chosen item reads as one.
   - `accent` is the only accent: blue, `#0a4dff` in light and `#6aa8ff` in dark, 5.4:1 and 7.7:1
     against the page, which is also the contrast of `canvas` text on it. Blue means chosen,
-    current or clickable: links, the brand square inside its link, the current tab's underline, a
+    current or clickable: links, the last column of the brand mark inside its link, the current tab's underline, a
     current row's bar, what a picked option lights in a diagram, the picked second of the ramp
     chart, the picked scale's name and mark in Key metrics, the solid button, a CPU slowdown other than ×1 and progress (the meters of the Run page
     queue and the runner page). The icon and title of an `info` note take it too, and `focus`
@@ -57,14 +57,17 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no data), `scrim` (the `Sheet` backdrop).
 - **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
   (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
-  and a `line` rule below; there is no dark band. It holds the brand link (a 10 px `accent` square
-  before the name), the page tabs and the theme switch, and no shell prompt. Tabs are `ink-muted`
+  and a `line` rule below; there is no dark band. It holds the brand link (`BrandMark`,
+  the favicon's nine dots without its tile, 14 px, before the name), the page tabs and the theme switch, and no shell prompt. Tabs are `ink-muted`
   with a small muted digit; the current tab (`aria-current="page"`) is bold `ink` over a 2 px
   `accent` underline (an inset shadow), its digit still muted, and takes no fill. The manual
   runner page's header is the same: `canvas` with a `line` rule below its header `RunPanel`. The
   `theme-color` metas (`scripts/vite-theme-boot.ts`) take the `canvas` of each scheme, so mobile
   browser chrome matches the page; the runner page's measured modes (`top`, `embed`, `count`) keep
   the light `canvas` in both themes.
+- **Favicon** (`public/favicon.svg`, every page): the ramp in nine dots on a `canvas` tile of the
+  dark theme, in both themes: columns of one, two and three dots, gray, `ink` and `accent`, over the
+  small dots of the field. Three columns, because at 16 px each dot is 4 px wide with a 1 px gap.
 - **No tints**: there is no section color cycle and no `tint-*` or `frame-*` token. Every box
   frame is neutral `line-strong`; the one box a diagram focuses on takes `ink-muted` (`Panel`
   `look="focus"`), a diagram box lit by a picked option `accent` (`EventLife`), and only the runner

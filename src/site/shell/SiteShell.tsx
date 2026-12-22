@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { BrandMark } from './BrandMark.tsx'
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx'
 import { PlayIcon } from '../ui/icons.tsx'
 import { StatusLine } from './StatusLine.tsx'
@@ -46,7 +47,7 @@ export function SiteShell({ page, toolbar, children }: SiteShellProps) {
             href={base}
             className="flex min-h-11 min-w-0 grow basis-0 items-center gap-2 text-[0.9375rem] font-bold text-balance sm:text-base md:grow-0 md:basis-auto"
           >
-            <span aria-hidden="true" className="size-2.5 shrink-0 bg-accent" />
+            <BrandMark />
             <span className="min-w-0">High-Load Feature Benchmark</span>
           </a>
           <div className="ml-auto md:hidden">
