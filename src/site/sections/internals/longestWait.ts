@@ -56,6 +56,10 @@ export function isBeyondWaitAxis(ms: number) {
   return ms < waitAxis.lowestMs || ms >= waitAxis.highestMs
 }
 
+export function isNoticeableWait(ms: number) {
+  return ms >= noticeableDelayMs
+}
+
 export type WaitStatus = 'under' | 'stalled' | 'behind'
 
 export type ProblemRun = {
@@ -65,7 +69,7 @@ export type ProblemRun = {
 
 export function waitStatusOf(summary: RunSummary): WaitStatus {
   if (isLostRun(summary)) return 'behind'
-  return summary.maxLagMs >= noticeableDelayMs ? 'stalled' : 'under'
+  return isNoticeableWait(summary.maxLagMs) ? 'stalled' : 'under'
 }
 
 export const waitStatusText: Readonly<Record<WaitStatus, string>> = {

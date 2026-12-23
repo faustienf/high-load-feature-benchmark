@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { countsOverReferenceText } from '../format/referenceChange.ts'
-import { ReferenceMeter } from './ReferenceMeter.tsx'
-import { shareOfLargest } from './meterStyle.ts'
+import { DotReferenceBar } from './DotReferenceBar.tsx'
+import { keyColor } from './dotLooks.ts'
+import { shareOfLargest } from './shares.ts'
 
-type ReferenceMeterListProps = {
+type ReferenceBarListProps = {
   label: string
   children: ReactNode
 }
 
-export function ReferenceMeterList({ label, children }: ReferenceMeterListProps) {
+export function ReferenceBarList({ label, children }: ReferenceBarListProps) {
   return (
     <ul
       aria-label={label}
@@ -19,7 +20,7 @@ export function ReferenceMeterList({ label, children }: ReferenceMeterListProps)
   )
 }
 
-type ReferenceMeterRowProps = {
+type ReferenceBarRowProps = {
   label: ReactNode
   actual: number
   reference: number
@@ -27,13 +28,13 @@ type ReferenceMeterRowProps = {
   changeText: ReactNode
 }
 
-export function ReferenceMeterRow({
+export function ReferenceBarRow({
   label,
   actual,
   reference,
   largest,
   changeText,
-}: ReferenceMeterRowProps) {
+}: ReferenceBarRowProps) {
   const countsText = countsOverReferenceText({ actual, reference })
   return (
     <li className="col-span-2 grid grid-cols-subgrid items-center gap-y-1 sm:col-span-3">
@@ -41,11 +42,13 @@ export function ReferenceMeterRow({
       <span className="text-right text-xs sm:order-3 sm:text-sm">
         <span className="text-ink-muted">{countsText}</span> {changeText}
       </span>
-      <ReferenceMeter
-        share={shareOfLargest(actual, largest)}
-        referenceShare={shareOfLargest(reference, largest)}
-        className="col-span-2 h-2.5 sm:order-2 sm:col-span-1"
-      />
+      <span className="col-span-2 min-w-0 py-1.25 sm:order-2 sm:col-span-1">
+        <DotReferenceBar
+          share={shareOfLargest(actual, largest)}
+          referenceShare={shareOfLargest(reference, largest)}
+          color={keyColor}
+        />
+      </span>
     </li>
   )
 }

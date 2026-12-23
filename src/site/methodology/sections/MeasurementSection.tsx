@@ -43,7 +43,7 @@ import type { CurrentFactor } from '../../../analysis/scoringRules.ts'
 import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
 import { FactorSymbol, FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Measured, ReadAs } from '../../ui/FormulaText.tsx'
-import { Meter } from '../../ui/Meter.tsx'
+import { DotBar } from '../../ui/DotBar.tsx'
 import { Code } from '../../ui/Code.tsx'
 
 const anchors = methodologyAnchors
@@ -96,12 +96,9 @@ function DeliveredShareExample() {
   const lostPercent = fullDeliveryPercent - exampleDeliveredPercent
   return (
     <FormulaLine>
-      <Meter
-        share={exampleDeliveredPercent / fullDeliveryPercent}
-        fill="var(--color-ink)"
-        track="var(--color-line)"
-        className="h-2 w-20 forced-color-adjust-none"
-      />
+      <span className="w-20 shrink-0">
+        <DotBar share={exampleDeliveredPercent / fullDeliveryPercent} color="var(--color-ink)" />
+      </span>
       <span>
         <span className="sr-only">For example, </span>
         {percentText(exampleDeliveredPercent)} delivered, {percentText(lostPercent)} lost
@@ -125,7 +122,7 @@ function WindowFromStart({ endMs }: { endMs: number }) {
 function BlockWindows({ aggregate }: { aggregate: string }) {
   return (
     <FormulaLine>
-      <RunWindow cellMs={blockMs} />
+      <RunWindow blockMs={blockMs} />
       <span>
         Score: {blockSeconds}-s <TextLink href={`#${anchors.blocks}`}>block</TextLink> {aggregate}
       </span>

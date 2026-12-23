@@ -9,8 +9,8 @@ import type { ScaleUse } from '../../sections/heatmap/factorScales.ts'
 import { isLimit, judgedUnitOf, limitLabelOf } from '../../sections/heatmap/factorScales.ts'
 import { capitalized } from '../../format/caseText.ts'
 import { Op } from '../prose.tsx'
-import { blockCellsMask } from './diagramLooks.ts'
-import { domainOf, litCellsClip, severityBands, shareOf } from './severityScale.ts'
+import { SeverityBar } from './SeverityBar.tsx'
+import { domainOf, shareOf } from './severityScale.ts'
 
 function useOf(factor: CurrentFactor, judgement: Judgement): ScaleUse {
   return {
@@ -77,20 +77,8 @@ function Gauge({
           <SeverityChip size="small" printed={exactSeverity(judgement.severity)} />
         </span>
       </p>
-      <div aria-hidden="true" className="relative h-2.5 bg-canvas forced-color-adjust-none">
-        <span className="absolute inset-0 bg-line" style={{ maskImage: blockCellsMask }} />
-        <span
-          className="absolute inset-0"
-          style={{
-            backgroundImage: severityBands(use),
-            maskImage: blockCellsMask,
-            clipPath: litCellsClip(share),
-          }}
-        />
-        <span
-          className="absolute -inset-y-1 w-1 -translate-x-1/2 bg-ink ring-2 ring-canvas"
-          style={{ left: `${share * 100}%` }}
-        />
+      <div className="py-1.25">
+        <SeverityBar use={use} markedShare={share} />
       </div>
     </li>
   )

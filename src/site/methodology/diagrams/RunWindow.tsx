@@ -1,54 +1,46 @@
 import type { CSSProperties } from 'react'
 import { defaultScenario, millisecondsPerSecond } from '../../../core/scenario.ts'
-import { Meter } from '../../ui/Meter.tsx'
-import { meterStyle, sharePercentText } from '../../ui/meterStyle.ts'
+import { drawnLook } from '../../ui/dotLooks.ts'
+import { sharePercentText } from '../../ui/shares.ts'
 
 const { durationMs } = defaultScenario
 
 const secondRem = 0.1875
 
-const cellGapRem = 0.0625
+const windowColor = 'var(--color-ink-muted)'
 
-function remOf(milliseconds: number) {
-  return (milliseconds / millisecondsPerSecond) * secondRem
+const everyOtherBlockColor = 'var(--color-ink)'
+
+function widthOf(milliseconds: number) {
+  return `${(milliseconds / millisecondsPerSecond) * secondRem}rem`
 }
 
-function stripStyle(cellMs: number): CSSProperties {
-  const variables: Record<string, string> = {
-    '--meter-pitch': `${remOf(cellMs)}rem`,
-    '--meter-cell': `${remOf(cellMs) - cellGapRem}rem`,
-    width: `${remOf(durationMs) - cellGapRem}rem`,
+function windowFill(blockMs: number | undefined) {
+  if (blockMs === undefined) {
+    return windowColor
   }
-  return variables
+  const blockEnd = widthOf(blockMs)
+  return `repeating-linear-gradient(to right, ${windowColor} 0 ${blockEnd}, ${everyOtherBlockColor} ${blockEnd} ${widthOf(2 * blockMs)})`
 }
 
-function windowStyle(startMs: number, endMs: number): CSSProperties {
-  const variables: Record<string, string> = {
+function windowStyle(startMs: number, endMs: number, blockMs: number | undefined): CSSProperties {
+  return {
     left: sharePercentText(startMs / durationMs),
     width: sharePercentText((endMs - startMs) / durationMs),
-  }
-  return {
-    ...meterStyle({ share: 1, fill: 'var(--color-ink-muted)', track: 'transparent' }),
-    ...variables,
+    background: windowFill(blockMs),
   }
 }
 
-type RunWindowProps = { startMs?: number; endMs?: number; cellMs?: number }
+type RunWindowProps = { startMs?: number; endMs?: number; blockMs?: number }
 
-export function RunWindow({
-  startMs = 0,
-  endMs = durationMs,
-  cellMs = millisecondsPerSecond,
-}: RunWindowProps) {
+export function RunWindow({ startMs = 0, endMs = durationMs, blockMs }: RunWindowProps) {
   return (
-    <span aria-hidden="true" className="inline-block shrink-0" style={stripStyle(cellMs)}>
-      <Meter
-        share={0}
-        track="var(--color-line-strong)"
-        className="h-2 w-full forced-color-adjust-none"
-      >
-        <span className="absolute inset-y-0 meter-blocks" style={windowStyle(startMs, endMs)} />
-      </Meter>
+    <span
+      aria-hidden="true"
+      className={`relative inline-block h-[calc(3*var(--dot-pitch))] shrink-0 bg-line-strong dot-grid [--dot-pitch:0.1875rem] [--dot-size:0.125rem] ${drawnLook}`}
+      style={{ width: widthOf(durationMs) }}
+    >
+      <span className="absolute inset-y-0" style={windowStyle(startMs, endMs, blockMs)} />
     </span>
   )
 }

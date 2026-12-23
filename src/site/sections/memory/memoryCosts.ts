@@ -4,7 +4,7 @@ import type { StatsByScale, TechnologyStatsRow } from '../../../analysis/statsBy
 import { getAppSize } from '../../../core/appLoad.ts'
 import { fixedNumber } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
-import { shareOfLargest } from '../../ui/meterStyle.ts'
+import { shareOfLargest } from '../../ui/shares.ts'
 import type { StripCell } from '../blocks/dotStrip.ts'
 import { scaleStepAdds } from '../blocks/scaleStep.ts'
 import type { StripAxis } from '../blocks/stripAxis.ts'

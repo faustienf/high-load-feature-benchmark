@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './tokens.css';
-@import './meters.css';
 @import './console.css';
 
 @layer base {
@@ -49,23 +48,6 @@
     var(--hatch-color, var(--color-hatch)) 0 1.5px,
     transparent 1.5px var(--hatch-pitch, 6px)
   );
-}
-
-@utility meter-flush {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 100%;
-
-  @supports (width: round(1px, 1px)) {
-    left: auto;
-    right: calc(var(--meter-cell, 0.375rem) - var(--meter-pitch, 0.5rem));
-    width: round(
-      down,
-      100% + var(--meter-pitch, 0.5rem) - var(--meter-cell, 0.375rem),
-      var(--meter-pitch, 0.5rem)
-    );
-  }
 }
 
 @utility dot-width {
