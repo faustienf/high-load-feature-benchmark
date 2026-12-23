@@ -5,10 +5,10 @@ import { countText } from '../../format/numberText.ts'
 import { countsOverReferenceText } from '../../format/referenceChange.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
-import { Meter } from '../../ui/Meter.tsx'
 import { ReadAs } from '../../ui/FormulaText.tsx'
-import { ReferenceMeter } from '../../ui/ReferenceMeter.tsx'
-import { shareOfLargest } from '../../ui/meterStyle.ts'
+import { DotBar } from '../../ui/DotBar.tsx'
+import { DotReferenceBar } from '../../ui/DotReferenceBar.tsx'
+import { shareOfLargest } from '../../ui/shares.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { ArrowLine } from '../blocks/ArrowLine.tsx'
 import type { ScaleColumns } from '../blocks/scaleDetails.ts'
@@ -18,7 +18,7 @@ import {
   runsOf,
   technologiesWithDetails,
 } from '../blocks/scaleDetails.ts'
-import { barLook, noteLook } from '../blocks/blockLooks.ts'
+import { noteLook } from '../blocks/blockLooks.ts'
 import {
   captionScalesText,
   derivedLabels,
@@ -26,14 +26,9 @@ import {
   missingRunText,
   scaleRunText,
 } from '../blocks/blockText.ts'
-import {
-  Legend,
-  LegendItem,
-  LegendMeter,
-  LegendReferenceMeter,
-  LegendSample,
-} from '../blocks/Legend.tsx'
-import { LostKey, LostKeyMark } from '../blocks/LostMark.tsx'
+import { DotBarKeyMark, DotReferenceBarKeyMark, HollowSquareKeyMark } from '../blocks/DotStrip.tsx'
+import { Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
+import { LostKey } from '../blocks/LostMark.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import type { RecomputeNote } from './recomputeNote.ts'
 import { hasGuardNote, hasWorkedOutNote, recomputeNoteOf, workedOutText } from './recomputeNote.ts'
@@ -100,8 +95,7 @@ const valueChangeLook =
 
 const valueExtraLook = 'col-start-3 row-start-1 justify-self-end text-right'
 
-const valueBarLook =
-  'row-start-2 h-2.5 self-center forced-color-adjust-none @min-[35rem]:row-start-1'
+const valueBarLook = 'row-start-2 min-w-0 self-center py-1.25 @min-[35rem]:row-start-1'
 
 const valueCellLooks = {
   withCounts: {
@@ -293,12 +287,13 @@ function ValueLine({ value, isMultiScale, largestBar, color, columns }: ValueLin
       ) : null}
       <ExtraText extra={row.extra} className={cells.extra} widthCh={columns.extraCh} />
       {bar === null ? null : (
-        <ReferenceMeter
-          share={shareOfLargest(bar.actual, largestBar)}
-          referenceShare={shareOfLargest(bar.reference, largestBar)}
-          fill={color}
-          className={cells.bar}
-        />
+        <span className={cells.bar}>
+          <DotReferenceBar
+            share={shareOfLargest(bar.actual, largestBar)}
+            referenceShare={shareOfLargest(bar.reference, largestBar)}
+            color={color}
+          />
+        </span>
       )}
     </li>
   )
@@ -406,11 +401,9 @@ function RecomputeCard({
           <ExtraText extra={extra} className="text-right" />
         </div>
         {hasValueLines || largestExtra > 0 ? (
-          <Meter
+          <DotBar
             share={shareOfLargest(Math.max(0, extra ?? 0), largestExtra)}
-            fill={style.color}
-            showsAnyValue
-            className={barLook}
+            color={style.color}
           />
         ) : null}
         {hasValueLines ? (
@@ -469,7 +462,7 @@ function RecomputesLegend({
         </ReadAs>
       </LegendItem>
       {largestExtra > 0 ? (
-        <LegendItem mark={<LegendMeter share={0.5} />}>
+        <LegendItem mark={<DotBarKeyMark />}>
           <ReadAs
             text={`card bar: extra recomputes per board event divided by the largest, ${largestText}`}
           >
@@ -483,12 +476,12 @@ function RecomputesLegend({
         </ReadAs>
       </LegendItem>
       {hasValueBars ? (
-        <LegendItem mark={<LegendReferenceMeter />}>
+        <LegendItem mark={<DotReferenceBarKeyMark />}>
           recomputes{barScale === null ? '' : ` at scale ${barScale}`}, tick at reference
         </LegendItem>
       ) : null}
       <LegendItem mark="=">no extra recompute</LegendItem>
-      {hasLostRun ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
+      {hasLostRun ? <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem> : null}
     </Legend>
   )
 }
@@ -573,7 +566,7 @@ function RecomputesHowToRead({ isMultiScale, noChangeText, notes }: RecomputesHo
         per board event: gray up to the tick and in the library’s color past it, where the extra
         work is, and a run that lost events draws as long as one that delivered every event. Every
         value bar shares one scale, the largest figure of any library in this scenario; a value
-        above its reference always reaches at least one block past the tick. The last figure is the
+        above its reference always reaches at least one dot past the tick. The last figure is the
         value’s own extra recomputes per board event; these add up to the card’s figure, give or
         take rounding. The values that match the reference share one muted line after =.
       </p>

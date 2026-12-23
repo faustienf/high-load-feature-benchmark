@@ -51,6 +51,23 @@
   );
 }
 
+@utility meter-flush {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 100%;
+
+  @supports (width: round(1px, 1px)) {
+    left: auto;
+    right: calc(var(--meter-cell, 0.375rem) - var(--meter-pitch, 0.5rem));
+    width: round(
+      down,
+      100% + var(--meter-pitch, 0.5rem) - var(--meter-cell, 0.375rem),
+      var(--meter-pitch, 0.5rem)
+    );
+  }
+}
+
 @utility dot-width {
   --dot-gap: calc(var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem));
   width: 100%;
@@ -84,7 +101,7 @@
 
 @utility dot-column {
   --dot-start: var(--dot-share);
-  left: min(var(--dot-start), 100% - var(--dot-size, 0.1875rem));
+  left: max(0rem, min(var(--dot-start), 100% - var(--dot-size, 0.1875rem) - var(--dot-kept, 0rem)));
 
   @supports (width: round(1px, 1px)) {
     --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
@@ -94,13 +111,31 @@
 @utility dot-square {
   --dot-middle: var(--dot-share);
   left: clamp(
-    0rem,
+    var(--square-start, 0rem),
     var(--dot-middle) - var(--dot-pitch, 0.25rem),
-    100% - 2 * var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem)
+    var(--square-stop, 100% - 2 * var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem))
   );
 
   @supports (width: round(1px, 1px)) {
     --dot-middle: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-square-before {
+  --dot-bound: var(--dot-limit);
+  --square-stop: calc(var(--dot-bound) - 3 * var(--dot-pitch, 0.25rem));
+
+  @supports (width: round(1px, 1px)) {
+    --dot-bound: round(down, var(--dot-limit), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-square-from {
+  --dot-bound: var(--dot-limit);
+  --square-start: var(--dot-bound);
+
+  @supports (width: round(1px, 1px)) {
+    --dot-bound: round(down, var(--dot-limit), var(--dot-pitch, 0.25rem));
   }
 }
 
@@ -109,6 +144,44 @@
   --dot-stop: var(--dot-end);
   left: min(var(--dot-start), 100% - var(--dot-size, 0.1875rem));
   right: max(0rem, 100% - var(--dot-stop) - var(--dot-size, 0.1875rem));
+
+  @supports (width: round(1px, 1px)) {
+    --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+    --dot-stop: round(down, var(--dot-end), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-below {
+  --dot-start: var(--dot-share);
+  --dot-stop: var(--dot-end);
+  left: 0;
+  width: calc(
+    min(
+        var(--dot-start) - var(--dot-short, 0rem),
+        100% - var(--dot-size, 0.1875rem) - var(--dot-kept, 0rem),
+        var(--dot-stop) + var(--dot-pitch, 0.25rem)
+      ) -
+      (var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem))
+  );
+
+  @supports (width: round(1px, 1px)) {
+    --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+    --dot-stop: round(down, var(--dot-end), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-above {
+  --dot-start: var(--dot-share);
+  --dot-stop: var(--dot-end);
+  left: calc(
+    max(0rem, min(var(--dot-start), 100% - var(--dot-size, 0.1875rem) - var(--dot-kept, 0rem))) +
+      var(--dot-pitch, 0.25rem)
+  );
+  right: max(
+    0rem,
+    100% - max(var(--dot-stop), var(--dot-start) + var(--dot-pitch, 0.25rem)) -
+      var(--dot-size, 0.1875rem)
+  );
 
   @supports (width: round(1px, 1px)) {
     --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
@@ -144,40 +217,25 @@
   }
 }
 
-@utility meter-flush {
+@utility dot-part {
   position: absolute;
   inset-block: 0;
-  left: 0;
-  width: 100%;
-
-  @supports (width: round(1px, 1px)) {
-    left: auto;
-    right: calc(var(--meter-cell, 0.375rem) - var(--meter-pitch, 0.5rem));
-    width: round(
-      down,
-      100% + var(--meter-pitch, 0.5rem) - var(--meter-cell, 0.375rem),
-      var(--meter-pitch, 0.5rem)
-    );
-  }
-}
-
-@utility meter-part {
-  position: absolute;
-  inset-block: 0;
-  --part-room: calc(100% - var(--part-gaps, 0) * var(--meter-pitch, 0.5rem));
+  --part-room: calc(100% - var(--part-gaps, 0) * var(--dot-pitch, 0.25rem));
   left: calc(
-    var(--part-room) * var(--part-start, 0) + var(--part-index, 0) * var(--meter-pitch, 0.5rem)
+    var(--part-room) * var(--part-start, 0) + var(--part-index, 0) * var(--dot-pitch, 0.25rem)
   );
+  --part-gap: calc(var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem));
   width: calc(var(--part-room) * (var(--part-end, 1) - var(--part-start, 0)));
 
   @supports (width: round(1px, 1px)) {
     left: calc(
-      round(nearest, var(--part-room) * var(--part-start, 0), var(--meter-pitch, 0.5rem)) +
-        var(--part-index, 0) * var(--meter-pitch, 0.5rem)
+      round(nearest, var(--part-room) * var(--part-start, 0), var(--dot-pitch, 0.25rem)) +
+        var(--part-index, 0) * var(--dot-pitch, 0.25rem)
     );
     width: calc(
-      round(nearest, var(--part-room) * var(--part-end, 1), var(--meter-pitch, 0.5rem)) -
-        round(nearest, var(--part-room) * var(--part-start, 0), var(--meter-pitch, 0.5rem))
+      round(nearest, var(--part-room) * var(--part-end, 1), var(--dot-pitch, 0.25rem)) -
+        round(nearest, var(--part-room) * var(--part-start, 0), var(--dot-pitch, 0.25rem)) -
+        var(--part-gap)
     );
   }
 }

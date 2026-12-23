@@ -39,6 +39,7 @@
   --color-part-1: light-dark(#4d5058, #b9bbc1);
   --color-part-2: light-dark(#6c6f77, #95989f);
   --color-part-3: light-dark(#888b93, #74777e);
+  --color-part-reference: color-mix(in oklab, var(--color-line-strong) 70%, var(--color-part-3));
 
   --color-ok: light-dark(#1b7543, #7fd49e);
   --color-warn: light-dark(#8a5a00, #e6b85c);

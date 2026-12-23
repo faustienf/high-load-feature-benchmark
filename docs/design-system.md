@@ -425,72 +425,72 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   It reads the CPU slowdown picked in the toolbar. Under a one-sentence section lead and the run
   conditions line sits one `ResultsBlock`, Recomputes per board event. `Recomputes` builds the
   details runs of every scale (`detailsByScale`, shown and measured).
-- Recomputes per board event (`RecomputesPerBoardEvent.tsx`, `recomputesText.ts`): no table and
-  no disclosure; one library card per row at every width, each derived value shown at once, cards
-  split by a `line` rule (`divide-y`, 20 px above and below) so a short card never merges with its
+- Recomputes per board event (`RecomputesPerBoardEvent.tsx`, `recomputesText.ts`): no table and no
+  disclosure; one library card per row at every width, each derived value shown at once, cards split
+  by a `line` rule (`divide-y`, 20 px above and below) so a short card never merges with its
   neighbor. A card is an `li` with `data-tech`. Its summary: the `LibraryName` and the extra
-  recomputes per board event pooled over the row's runs at every scale
-  (`pooledExtraPerBoardEvent`, bold, a muted `0` when there is none, bold `warn` when negative; a
-  value that would print as ±0.00 gains digits), a slot-colored `Meter` of that figure on the
-  largest one of the pass, then the change, recomputes ÷ reference. `changeSummaryOf` prints the
-  change of a row (a card's total or one value) by one rule, with one ratio format for the pass: a
-  muted `=` (spoken "equal to the reference") when the recomputes equal the reference, a bold
-  ratio when more, bold `warn` when fewer. A row whose every change is under `smallChangeBelow`
-  (1%) of its reference prints in recomputes instead ("+25 recomputes", spoken "25 recomputes more
-  than the reference"); in a row with a bigger change at some scale, a change whose ratio would
-  print as ×1.00 prints in recomputes and the rest as ratios, so no ratio gains digits ("×1.13 →
-  ×1.06 → +3 recomputes → +2 recomputes"). Rows collapse by verdict, not by identical counts, over
-  the scales that have a run: when every run prints the same change the card says it once, "×2.82
-  at every scale" ("in every run" when a scale has no run, which a note under the cards names),
-  followed by the counts `actual / reference` in `ink-muted` only when those repeat too; when the
-  runs differ but stay on one side of the reference within `steadySpreadBelow` (×1.1 from the
-  lowest to the highest, in recomputes as in ratios), one range ("×2.70–×2.87 across scales", "+20
-  to +21 recomputes"); otherwise an `ArrowLine` reads the changes from the first scale to the last
-  ("×2.28 → ×1.41 → = → =", `–` for no run, "+25 → +22 → +17 → +11 recomputes" with the unit once
-  when every change is in recomputes, an `sr-only` sentence per scale). A run that lost events
-  shrinks its recomputes and reference count together, so a lost row whose ratio holds still
-  collapses; its lost scales are said once, on a `LostKey` line in the slot color. A library whose
-  seven values all match the reference wherever it ran keeps its place in the list with an empty bar: its name and
-  a muted `0`, the `Meter` with no cell filled (left out when no library of the pass has an extra recompute), then one muted line, "= in every value at every scale". Otherwise the values that differ from
-  the reference follow, the most extra recomputes per board event first, each read like the
-  methodology recompute figure: the label, a `ReferenceMeter` (`h-2.5`, gray up to the `ink` tick at the reference, the slot color past it) of the recomputes per delivered board event in the run at the first scale
-  with a run (`valueBarOf`), with the tick at the reference per board event, so a run that lost
-  events draws as long as one that did not and the bars compare across cards; then
-  `actual / reference` in `ink-muted` when the counts repeat at every scale, the change when it
-  prints once or as a range (with an `sr-only` "at every scale" or "across scales"), and the
-  value's own extra recomputes per board event, which add up to the card's figure. A change that
-  differs more by scale prints as an arrow line under the bar instead. Every value bar of the pass
-  shares one scale, the largest recomputes or reference count per board event of the runs drawn
-  (`largestBarOf`), so a bar keeps its length under the library filter. The columns have fixed
-  widths in `ch` (the longest label, and `valueColumnsOf`: the longest repeated counts, change or
-  range and extra texts of the pass), so every bar of every card starts and ends at the same x and
-  the counts, the change and the extra each line up; a scenario where no value repeats its counts
-  drops the counts column. The value list is a `@container`: from 35 rem one row, label · bar ·
-  counts · change · extra; below it the label, the change or range (`text-xs`) and the extra on
-  one row (the label of an arrow row runs over the empty change cell, a long one wraps beside a
-  range), then the bar, with the counts (`text-xs`) beside it when the pass has a counts column
-  and alone at full width when it has none, so every value bar of the pass keeps one track at
-  every width; an arrow line comes last. The values that match the reference share one muted line,
-  "= Visible stats, Presence counts and Total score", with an `sr-only` "Equal to the reference at
-  every scale". Under the summary sit the library's recompute notes (after the values below `lg`;
-  `recomputeNoteOf` in `recomputeNote.ts`, drawn by `RecomputeNotes`, each one short line: the
-  breakdown "Worked out at 400 users, CPU ×1: ×2.82 = 1 + 0.27 + 0.87 + 0.68" with its stacked bar
-  and a legend of short cause names, the upper bound "with `select` per query, about ×1.37", and
-  the closed-leaderboard guards, "4,145 of the 4,170 extra recomputes are O(1) guards at every
-  scale", or their share when it differs by scale, both ends with the same digits, "98.1–99.4% …
-  at every scale"); what those notes rest on (the legacy pass counting each guard as a recompute,
-  breakdowns worked out from the port source) is in the how-to-read, only when a shown card has
-  such a note. The missing-run notes (`missingRunNotes`: "has no runs at scale 3" apart from
-  "saved no details run at scale 3"), the value-bar scale of a library without a run at the first
-  scale and "How each port memoizes" (`MemoizationLink`) sit once under the cards. From `lg` a
-  card is two columns, the summary and its notes (20 rem, 24 rem from `xl`) beside the values, so
-  the cards stack in one column and their bars line up; below `lg` the values follow the summary,
-  the card capped at 42 rem. The legend: `+n` "extra recomputes per board event", `×n` "recomputes
-  ÷ reference" (when counts show, `a / b` "recomputes / reference count" first and `×n` "a ÷ b",
-  so the legend keeps one line at `xl`), a small reference meter "recomputes at scale 1, tick at
-  reference count" (the first scale of the scenario, "recomputes, tick at reference count" with
-  one scale; when a card has values off the reference), `=` "no extra recompute", and the hollow
-  mark when a run lost events.
+  recomputes per board event pooled over the row's runs at every scale (`pooledExtraPerBoardEvent`,
+  bold, a muted `0` when there is none, bold `warn` when negative; a value that would print as ±0.00
+  gains digits), a `DotBar` of that figure in the slot color on the largest one of the pass, then
+  the change, recomputes ÷ reference. `changeSummaryOf` prints the change of a row (a card's total
+  or one value) by one rule, with one ratio format for the pass: a muted `=` (spoken "equal to the
+  reference") when the recomputes equal the reference, a bold ratio when more, bold `warn` when
+  fewer. A row whose every change is under `smallChangeBelow` (1%) of its reference prints in
+  recomputes instead ("+25 recomputes", spoken "25 recomputes more than the reference"); in a row
+  with a bigger change at some scale, a change whose ratio would print as ×1.00 prints in recomputes
+  and the rest as ratios, so no ratio gains digits ("×1.13 → ×1.06 → +3 recomputes → +2
+  recomputes"). Rows collapse by verdict, not by identical counts, over the scales that have a run:
+  when every run prints the same change the card says it once, "×2.82 at every scale" ("in every
+  run" when a scale has no run, which a note under the cards names), followed by the counts `actual
+/ reference` in `ink-muted` only when those repeat too; when the runs differ but stay on one side
+  of the reference within `steadySpreadBelow` (×1.1 from the lowest to the highest, in recomputes as
+  in ratios), one range ("×2.70–×2.87 across scales", "+20 to +21 recomputes"); otherwise an
+  `ArrowLine` reads the changes from the first scale to the last ("×2.28 → ×1.41 → = → =", `–` for
+  no run, "+25 → +22 → +17 → +11 recomputes" with the unit once when every change is in recomputes,
+  an `sr-only` sentence per scale). A run that lost events shrinks its recomputes and reference
+  count together, so a lost row whose ratio holds still collapses; its lost scales are said once, on
+  a `LostKey` line in the slot color. A library whose seven values all match the reference wherever
+  it ran keeps its place in the list with an empty bar: its name and a muted `0`, the `DotBar` with
+  no dot filled (left out when no library of the pass has an extra recompute), then one muted line,
+  "= in every value at every scale". Otherwise the values that differ from the reference follow, the
+  most extra recomputes per board event first, each read like the methodology recompute figure: the
+  label, a `DotReferenceBar` of the recomputes per delivered board event in the run at the first
+  scale with a run (`valueBarOf`), with the tick at the reference per board event, so a run that
+  lost events draws as long as one that did not and the bars compare across cards; then `actual /
+reference` in `ink-muted` when the counts repeat at every scale, the change when it prints once or
+  as a range (with an `sr-only` "at every scale" or "across scales"), and the value's own extra
+  recomputes per board event, which add up to the card's figure. A change that differs more by scale
+  prints as an arrow line under the bar instead. Every value bar of the pass shares one scale, the
+  largest recomputes or reference count per board event of the runs drawn (`largestBarOf`), so a bar
+  keeps its length under the library filter. The columns have fixed widths in `ch` (the longest
+  label, and `valueColumnsOf`: the longest repeated counts, change or range and extra texts of the
+  pass), so every bar of every card starts and ends at the same x and the counts, the change and the
+  extra each line up; a scenario where no value repeats its counts drops the counts column. The
+  value list is a `@container`: from 35 rem one row, label · bar · counts · change · extra; below it
+  the label, the change or range (`text-xs`) and the extra on one row (the label of an arrow row
+  runs over the empty change cell, a long one wraps beside a range), then the bar, with the counts
+  (`text-xs`) beside it when the pass has a counts column and alone at full width when it has none,
+  so every value bar of the pass keeps one track at every width; an arrow line comes last. The
+  values that match the reference share one muted line, "= Visible stats, Presence counts and Total
+  score", with an `sr-only` "Equal to the reference at every scale". Under the summary sit the
+  library's recompute notes (after the values below `lg`; `recomputeNoteOf` in `recomputeNote.ts`,
+  drawn by `RecomputeNotes`, each one short line: the breakdown "Worked out at 400 users, CPU ×1:
+  ×2.82 = 1 + 0.27 + 0.87 + 0.68" with its stacked bar and a legend of short cause names, the upper
+  bound "with `select` per query, about ×1.37", and the closed-leaderboard guards, "4,145 of the
+  4,170 extra recomputes are O(1) guards at every scale", or their share when it differs by scale,
+  both ends with the same digits, "98.1–99.4% … at every scale"); what those notes rest on (the
+  legacy pass counting each guard as a recompute, breakdowns worked out from the port source) is in
+  the how-to-read, only when a shown card has such a note. The missing-run notes (`missingRunNotes`:
+  "has no runs at scale 3" apart from "saved no details run at scale 3"), the value-bar scale of a
+  library without a run at the first scale and "How each port memoizes" (`MemoizationLink`) sit once
+  under the cards. From `lg` a card is two columns, the summary and its notes (20 rem, 24 rem from
+  `xl`) beside the values, so the cards stack in one column and their bars line up; below `lg` the
+  values follow the summary, the card capped at 42 rem. The legend: `+n` "extra recomputes per board
+  event", `×n` "recomputes ÷ reference" (when counts show, `a / b` "recomputes / reference count"
+  first and `×n` "a ÷ b", so the legend keeps one line at `xl`), `DotBarKeyMark` "+n ÷ the largest",
+  `DotReferenceBarKeyMark` "recomputes at scale 1, tick at reference" (the first scale of the
+  scenario, "recomputes, tick at reference count" with one scale; when a card has values off the
+  reference), `=` "no extra recompute", and the hollow mark when a run lost events.
 - **Internals** (`src/site/sections/internals`): three blocks (Feature events, Longest wait,
   Checks) under a one-sentence section lead and the run conditions line. It reads the CPU
   slowdown picked in the toolbar. `Internals` builds the per-scale statistics

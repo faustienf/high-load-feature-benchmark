@@ -11,7 +11,8 @@ import {
   workedOutRun,
 } from '../../data/recomputeNotes.ts'
 import { Code } from '../../ui/Code.tsx'
-import { meterStyle, sharePercentText } from '../../ui/meterStyle.ts'
+import { barHeightLook, dotScaleLook, drawnLook } from '../../ui/dotLooks.ts'
+import { sharePercentText } from '../../ui/shares.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import { countText } from '../../format/numberText.ts'
 import { derivedLabels } from '../blocks/blockText.ts'
@@ -29,7 +30,7 @@ const causeFills: Readonly<Record<ExtraCause, string>> = {
   reactRechecks: 'var(--color-part-3)',
 }
 
-const referenceFill = 'var(--color-line-strong)'
+const referenceFill = 'var(--color-part-reference)'
 
 const widestRatio = Math.max(...Object.values(extraBreakdowns).map(breakdownRatioOf))
 
@@ -44,7 +45,13 @@ function causesOf(breakdown: ExtraBreakdown) {
 }
 
 function Swatch({ fill }: { fill: string }) {
-  return <span aria-hidden="true" className="size-2.5 shrink-0" style={{ backgroundColor: fill }} />
+  return (
+    <span
+      aria-hidden="true"
+      className={`size-[calc(2*var(--dot-pitch))] shrink-0 dot-grid ${dotScaleLook} ${drawnLook}`}
+      style={{ backgroundColor: fill }}
+    />
+  )
 }
 
 type BarPart = {
@@ -59,7 +66,7 @@ function partStyle(fill: string, start: number, end: number, index: number, gaps
     '--part-index': String(index),
     '--part-gaps': String(gaps),
   }
-  return { ...meterStyle({ share: 1, fill, track: 'transparent' }), ...variables }
+  return { ...variables, backgroundColor: fill }
 }
 
 function partStylesOf(parts: readonly BarPart[]) {
@@ -77,10 +84,10 @@ function partStylesOf(parts: readonly BarPart[]) {
 function BreakdownBar({ parts, share }: { parts: readonly BarPart[]; share: number }) {
   return (
     <div aria-hidden="true" className="max-w-md">
-      <div className="relative h-2.5" style={{ width: sharePercentText(share) }}>
-        <span className="meter-flush">
+      <div className={dotScaleLook} style={{ width: sharePercentText(share) }}>
+        <span className={`relative block dot-width dot-grid ${barHeightLook} ${drawnLook}`}>
           {partStylesOf(parts).map(({ fill, style }) => (
-            <span key={fill} className="meter-part meter-blocks" style={style} />
+            <span key={fill} className="dot-part" style={style} />
           ))}
         </span>
       </div>
