@@ -5,15 +5,15 @@ export default defineTechnology({
   label: 'XState',
   packages: ['xstate', '@xstate/react'],
   homepage:
-    'https://github.com/statelyai/docs/tree/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs',
+    'https://github.com/statelyai/docs/tree/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs',
   equalityTools: [
     {
       api: 'useSelector compare',
-      docs: 'https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot',
+      docs: 'https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot',
     },
     {
       api: 'shallowEqual',
-      docs: 'https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison',
+      docs: 'https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison',
     },
   ],
   notes:
