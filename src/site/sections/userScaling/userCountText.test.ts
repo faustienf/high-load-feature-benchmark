@@ -3,6 +3,7 @@ import {
   atUserCountsText,
   namedUserCountsText,
   userCountsText,
+  userPathText,
   userSpanText,
   usersText,
 } from './userCountText.ts'
@@ -25,6 +26,10 @@ describe('user count texts', () => {
     expect(atUserCountsText([1600], sweepCounts)).toBe(`at 1,600${nbsp}users`)
     expect(atUserCountsText([400, 1600], sweepCounts)).toBe(`at 400 and 1,600${nbsp}users`)
     expect(atUserCountsText(sweepCounts, sweepCounts)).toBe('at every user count')
+  })
+
+  it('walks through every user count', () => {
+    expect(userPathText(sweepCounts)).toBe(`100${nbsp}→${nbsp}400${nbsp}→${nbsp}1,600${nbsp}users`)
   })
 
   it('spans the first to the last user count', () => {

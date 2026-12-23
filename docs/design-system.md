@@ -347,9 +347,8 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     missing reading. Legends and lost-event lines are muted.
   - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature events, Longest wait and Memory are
     each a fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row header 10 rem
-    unless the block sets `nameWidthRem` to `wideNameColumnRem`, 15 rem (Memory, where the column
-    also holds the figure, and both User scaling blocks, so their user-count columns line up and the
-    load verdict keeps one line), and the "Scale N" columns sharing the rest, at least 8 rem each,
+    unless the block sets `nameWidthRem` to `wideNameColumnRem`, 15 rem (Memory and Event time by
+    users, where the column also holds the figure), and the "Scale N" columns sharing the rest, at least 8 rem each,
     so bars and strips take the room there is; more scales than fit scroll in the table lane. There
     is no column after the scales: a figure across scales sits in the row header, so Feature events
     and Longest wait, both at 10 rem, line up. With one app scale the Scale column takes the free
@@ -367,7 +366,8 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
     sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
     Both layouts are in the DOM, one `display: none`.
-  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark, in `accent`; `LostKey` prints
+  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark, in `accent`
+    (on the load strips of User scaling, a square of dots with an empty middle, `HollowSquareKeyMark`); `LostKey` prints
     it before a muted line in the slot color on a Recomputes per board event card, where it names
     the scales once ("lost events at scales 2–4") instead of marking every value. When every
     library of the pass lost events at every scale (`isLostEverywhere`, over the measured runs, so
@@ -529,25 +529,51 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   and one per visible library whose every run timed out (it leaves the time block), then two
   `ResultsBlock`s titled with their factor term (`FactorTerm`: %<sub>load</sub> Main-thread load,
   t<sub>event</sub> Event time, the names of the Key metrics charts they extend), whose
-  `ScaleTable` columns are user counts ("1,600 users", `columnHeader`) and whose `ArrowLine`s speak
-  "at 1,600 users" (`pointText`). Every format, axis, `ch` width and shared verdict comes from the
-  whole sweep, so the library filter changes neither a digit nor a bar.
-  - Main-thread load (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: each cell is the
-    median end load of the counted runs on a linear 0–100% strip (`StripTrack`, shared with Longest
-    wait) with dotted headroom lines at `headroomLoadLimits` (33, 50, 80, 95%), the slot mark hollow
-    when the median of the counted runs lost events, then the value in a fixed `ch` width
-    (`loadValueCh`, the longest text of the pass; `loadBlockOf` takes it, the columns and the shared
-    verdict from every library). The status is `roomStatusOf` on the headroom cell: plain with room
-    left (up to 80%), bold `warn` "almost no room" under 95%, bold `bad` "no room" from 95%, "fell
-    behind" when the median of the counted runs lost events and "timed out" when no run finished.
-    Only under a deviating cell a second `text-xs` line names the share lost in bold `bad` ("5%
-    lost") and a UI latency p95 of `noticeableDelayMs` or more in bold `warn` ("p95 4,486 ms"). The
-    verdict sits under the name as in Longest wait ("fell behind at 1,600 users", the bare word when
-    it holds at every user count with a cell) and is said once above the table when every library of
-    the pass shares it. A note names each cell whose runs fall on both sides of a headroom line
-    (`isBandUncertain`). Cards: the verdict as the headline, the strip at the row's highest load,
-    the loads as an arrow line (a user count with no run reads "no run" as in the table, through the
-    part's own `missingText`), then one line per deviating user count.
+  values are spoken "at 1,600 users"; the `ScaleTable` columns of Event time are user counts
+  ("1,600 users", `columnHeader`). Every format, axis and shared verdict comes from the whole sweep,
+  so the library filter changes neither a digit nor a bar.
+  - Main-thread load (`LoadByUsers.tsx`, `LoadPath.tsx`, `loadByUsers.ts`), the main signal: one
+    linear 0–100% strip per library holds the median end load of the counted runs at every user
+    count, so the length of the line is how much the load moved (`loadPathOf`). It is drawn on the
+    dot grid of the heat bars (`dot-width` and `dot-grid`) one step larger, 4 px dots at a 5 px
+    pitch, between the heat bars and Key metrics (`--dot-pitch` and `--dot-size`; without them the
+    utilities keep the 3 px and 4 px of the heat bars): a field of tiny `line-strong` dots five rows
+    high, on it in the slot color a tick three dots high at each user count but the last, a square
+    of 3 × 3 dots at the last, and a line one dot thick from the lowest load to the highest. The key
+    draws the same strip in `accent` before the user counts in the order of its marks
+    (`PathKeyMark`, "100 → 400 → 1,600 users"). `dot-column`, `dot-square` and `dot-span` in
+    `src/styles/site.css` round a load to the columns, so no dot is cut, and the headroom lines are
+    columns of small `ink-muted` dots on the same grid (`dot-field`). A user count where the median
+    of the counted runs lost events takes a square with an empty middle, the last or not; one with
+    no load has no mark, so a filled square is always the last user count. The axis is load, never
+    users: every library is measured at the same user counts. It ends at 100%, so the how-to-read
+    warns that a short line at the right end is not slow growth.
+    - **Values on the strip**: each load prints at 11 px, the smallest text of the site, centered
+      under its mark, the unit on the last one only (`loadPathLabelsOf`), on a `surface` patch of
+      whole dots (`dot-cover`), so no headroom line crosses a digit and no dot is cut. Close labels
+      part evenly from the middle between their marks, stay 1 ch apart and never leave the strip
+      (`stripLabelLefts` in `stripLabels.ts`, plain CSS `min()` and `max()` over `%` and `ch`, no
+      measuring), so 360 px needs no other form. When a load falls as the users grow or a user count
+      has no load, the ticks no longer tell the user counts, and every label names its own ("400:
+      10"). The strip is `aria-hidden` and one `sr-only` sentence reads the loads by user count
+      (`loadRowSpeech`).
+    - **One list on every width**, not a table and cards: from `lg` a row is a grid of the name
+      (13.5 rem, so the strip starts where the first column of Event time does) and the strip, under
+      a header with the headroom ruler (`HeadroomRuler`: the room over the load of each line at
+      `headroomLoadLimits`, 33, 50, 80, 95%), and the headroom lines run through all rows, whose
+      heights are multiples of the pitch; below `lg` the same item is a card with the strip under
+      the name, and the key prints the ruler.
+    - **Status**: `roomStatusOf` on the headroom cell, in the looks of `roomStatusLooks`: plain with
+      room left (up to 80%), bold `warn` "almost no room" under 95%, bold `bad` "no room" from 95%,
+      "fell behind" when the median of the counted runs lost events and "timed out" when no run
+      finished. The verdict sits under the name as in Longest wait ("fell behind at 1,600 users",
+      the bare word when it holds at every user count with a cell), on a card as the headline, and
+      is said once above the list when every library of the pass shares it (`loadBlockOf` reads the
+      whole pass). Only where a user count deviates, a `text-xs` line under the verdict names the
+      share lost in bold `bad` ("5% lost") and a UI latency p95 of `noticeableDelayMs` or more in
+      bold `warn` ("p95 4,486 ms"), after its user count unless the verdict just named that one
+      alone (`loadDeviationsOf`). A note names each cell whose runs fall on both sides of a headroom
+      line (`isBandUncertain`).
   - Event time (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time
     at each user count, every column through `alignedColumn` over the pass like the Event time
     column of Key metrics (so 400 users prints its scale 1 digits), bars on the largest median of
@@ -960,8 +986,8 @@ muted `text-xs`.
   `#key-metrics` (`movedSectionIds` in `sectionNavigation.ts`). The Table button (`TableToggle`) is
   rarely needed, so it is a `quiet` 12 px `ink-muted` word at the right of the box title, without a
   frame; it keeps the 32 px target, and the select fill while the table is open.
-- Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines on the load
-  strips, in the User scaling "Main-thread load" block, not in a section of their own. A
+- Headroom bands live on the Key metrics "Main-thread load" chart and, as dotted lines through the
+  load strips, in the User scaling "Main-thread load" block, not in a section of their own. A
   chart look's `limitLines` (`src/site/charts/chartTypes.ts`) draws each limit as a dotted line
   across the plot (Dot columns above). The limits are `headroomLoadLimits` (33, 50, 80, 95%), and
   each label prints the load and the room left under its line: "33% ×3", "50% ×2", "80% ×1.25" and

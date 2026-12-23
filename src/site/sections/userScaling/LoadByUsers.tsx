@@ -1,11 +1,10 @@
 import { Fragment } from 'react'
-import type { ReactNode } from 'react'
 import { endLoadWindowSeconds } from '../../../analysis/runRecord.ts'
 import { headroomLoadLimits } from '../../../analysis/headroom.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { userCountSweepScale } from '../../../analysis/userCountSweep.ts'
 import { defaultScenario } from '../../../core/scenario.ts'
-import { bandRooms, roomRatioText } from '../../data/headroomBands.ts'
+import { bandRooms, fullLoadPercent, roomRatioText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { countText, lostText } from '../../format/numberText.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
@@ -14,89 +13,51 @@ import { resultsSections } from '../../results/resultsSections.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
-import type { ArrowPart } from '../blocks/ArrowLine.tsx'
-import { ArrowLine } from '../blocks/ArrowLine.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
-import {
-  filledMarkLook,
-  hollowMarkLook,
-  markPositionStyle,
-  missingLook,
-  noteLook,
-  stripMarkLook,
-} from '../blocks/blockLooks.ts'
-import { missingRunText, noReadingText } from '../blocks/blockText.ts'
+import { noteLook } from '../blocks/blockLooks.ts'
 import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
 import { noticeableDelayText } from '../internals/longestWait.ts'
-import { LostKeyMark } from '../blocks/LostMark.tsx'
-import { ScaleCards } from '../blocks/ScaleCards.tsx'
-import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
-import { StripTrack } from '../blocks/StripTrack.tsx'
 import { RoomRule } from '../blocks/RoomRule.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
-import type { LoadCell, LoadRow, RoomStatus } from './loadByUsers.ts'
+import type { LoadDeviation, LoadRow } from './loadByUsers.ts'
 import {
-  hasDeviation,
   hasLostCell,
   hasNoticeableLatency,
-  highestLoadCellOf,
   isLoadMeasured,
   isLoadProblemEverywhere,
-  isMissingLoad,
-  isProblemStatus,
   loadBlockOf,
-  loadCellSpeech,
+  loadDeviationsOf,
+  loadPathLabelsOf,
+  loadPathOf,
   loadProblemsOf,
   loadProblemText,
-  loadShare,
-  loadValueText,
+  loadRowSpeech,
   noLoadReadingNotes,
-  headroomLineShares,
   headroomRulerSpeech,
   headroomRulerText,
   roomStatusText,
   uncertainCellsNote,
 } from './loadByUsers.ts'
-import { atUserCountsText, captionUsersText, userSpanText, usersText } from './userCountText.ts'
-
-const statusLooks: Readonly<Record<RoomStatus, string>> = {
-  room: '',
-  tight: 'font-bold text-warn',
-  full: 'font-bold text-bad',
-  behind: 'font-bold text-bad',
-  timedOut: 'font-bold text-bad',
-}
+import { HeadroomRuler, HollowSquareKeyMark, LoadPathStrip, PathKeyMark } from './LoadPath.tsx'
+import { roomStatusLooks } from './roomStatusLooks.ts'
+import {
+  atUserCountsText,
+  captionUsersText,
+  namedUserCountsText,
+  userPathText,
+  usersText,
+} from './userCountText.ts'
 
 const { large, small, minimal } = headroomLoadLimits
 
 const largestRoom = roomRatioText(large)
 
-function statusLookOf(cell: LoadCell) {
-  if (isMissingLoad(cell)) return missingLook
-  return cell.status === null ? '' : statusLooks[cell.status]
-}
-
-function LoadStrip({ cell, color }: { cell: LoadCell | null; color: string }) {
-  const load = cell?.load ?? null
-  const isHollow = cell?.status === 'behind'
-  return (
-    <StripTrack tickShares={headroomLineShares} className="relative block h-4 min-w-0 flex-1">
-      {load === null ? null : (
-        <span
-          className={`${stripMarkLook} ${isHollow ? hollowMarkLook : filledMarkLook}`}
-          style={markPositionStyle(loadShare(load.median), { isHollow, color })}
-        />
-      )}
-    </StripTrack>
-  )
-}
-
 function DeviationSeparator() {
   return (
     <>
-      <span aria-hidden="true" className="text-ink-muted">
-        {' · '}
+      <span aria-hidden="true" className="font-normal text-ink-muted">
+        ·{' '}
       </span>
       <span className="sr-only">, </span>
     </>
@@ -104,65 +65,35 @@ function DeviationSeparator() {
 }
 
 type DeviationLineProps = {
-  cell: LoadCell
+  deviation: LoadDeviation
   latencyColumn: AlignedColumn
-  className: string
-  lead?: ReactNode
 }
 
-function DeviationLine({ cell, latencyColumn, className, lead }: DeviationLineProps) {
-  if (!hasDeviation(cell)) return null
+function DeviationLine({ deviation, latencyColumn }: DeviationLineProps) {
+  const { cell, isNamedByVerdict } = deviation
   const lost =
     cell.lostPercent === null ? null : (
-      <span className="font-bold text-bad">{lostText(cell.lostPercent)} lost</span>
+      <span className="font-bold whitespace-nowrap text-bad">
+        {lostText(cell.lostPercent)} lost
+      </span>
     )
   const latency =
     cell.latencyMs === null ? null : (
-      <span className="font-bold text-warn">
+      <span className="font-bold whitespace-nowrap text-warn">
+        {lost === null ? null : <DeviationSeparator />}
         <span className="sr-only">UI latency </span>p95 {latencyColumn.value(cell.latencyMs)}
       </span>
     )
   return (
-    <p className={className}>
-      {lead}
+    <p className="text-xs leading-5">
+      <span className={isNamedByVerdict ? 'sr-only' : 'text-ink-muted'}>
+        {usersText(cell.userCount)}:{' '}
+      </span>
       {lost}
-      {lost !== null && latency !== null ? <DeviationSeparator /> : null}
+      {lost !== null && latency !== null ? ' ' : null}
       {latency}
     </p>
   )
-}
-
-type LoadCellViewProps = {
-  cell: LoadCell
-  column: AlignedColumn
-  latencyColumn: AlignedColumn
-  color: string
-  valueCh: number
-}
-
-function LoadCellView({ cell, column, latencyColumn, color, valueCh }: LoadCellViewProps) {
-  return (
-    <>
-      <p className="flex items-center gap-2">
-        <LoadStrip cell={cell} color={color} />
-        <span className={`shrink-0 ${statusLookOf(cell)}`} style={{ width: `${valueCh}ch` }}>
-          {loadValueText(cell, column)}
-          {isProblemStatus(cell.status) && cell.status !== 'timedOut' ? (
-            <span className="sr-only">, {roomStatusText[cell.status]}</span>
-          ) : null}
-        </span>
-      </p>
-      <DeviationLine
-        cell={cell}
-        latencyColumn={latencyColumn}
-        className="text-end text-xs leading-5"
-      />
-    </>
-  )
-}
-
-function cellAt(row: LoadRow, userCount: number) {
-  return row.cells.find((cell) => cell.userCount === userCount) ?? null
 }
 
 function VerdictText({ row, userCounts }: { row: LoadRow; userCounts: readonly number[] }) {
@@ -171,7 +102,9 @@ function VerdictText({ row, userCounts }: { row: LoadRow; userCounts: readonly n
   if (onlyProblem === undefined) return null
   if (isLoadProblemEverywhere(row, problems)) {
     return (
-      <span className={statusLooks[onlyProblem.status]}>{roomStatusText[onlyProblem.status]}</span>
+      <span className={roomStatusLooks[onlyProblem.status]}>
+        {roomStatusText[onlyProblem.status]}
+      </span>
     )
   }
   return (
@@ -179,7 +112,7 @@ function VerdictText({ row, userCounts }: { row: LoadRow; userCounts: readonly n
       {problems.map((problem, index) => (
         <Fragment key={problem.status}>
           {index > 0 ? ', ' : null}
-          <span className={statusLooks[problem.status]}>
+          <span className={roomStatusLooks[problem.status]}>
             {loadProblemText(problem, userCounts)}
           </span>
         </Fragment>
@@ -188,82 +121,62 @@ function VerdictText({ row, userCounts }: { row: LoadRow; userCounts: readonly n
   )
 }
 
-type NameWithVerdictProps = {
-  row: LoadRow
-  userCounts: readonly number[]
-  hasVerdict: boolean
-}
+const rowColumnsLook = 'lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-x-6 lg:px-3'
 
-function NameWithVerdict({ row, userCounts, hasVerdict }: NameWithVerdictProps) {
+const headerCellLook = 'border-b border-line-strong text-xs text-ink-muted'
+
+function LoadHeader() {
   return (
-    <>
-      <LibraryName technology={row.technology} />
-      {!hasVerdict || loadProblemsOf(row).length === 0 ? null : (
-        <p className="text-xs leading-5">
-          <VerdictText row={row} userCounts={userCounts} />
-        </p>
-      )}
-    </>
+    <div className={`hidden items-end ${rowColumnsLook}`}>
+      <span aria-hidden="true" className={`py-2 ${headerCellLook}`}>
+        Library
+      </span>
+      <HeadroomRuler className={headerCellLook} />
+    </div>
   )
 }
 
-function arrowPartOf(cell: LoadCell, column: AlignedColumn): ArrowPart {
-  if (cell.status === 'timedOut') {
-    return {
-      scale: cell.userCount,
-      value: { number: roomStatusText.timedOut, unit: '', look: statusLooks.timedOut },
-    }
-  }
-  if (cell.headroom === null) {
-    return { scale: cell.userCount, value: null, missingText: missingRunText }
-  }
-  if (cell.load === null) return { scale: cell.userCount, value: null }
-  return {
-    scale: cell.userCount,
-    value: {
-      number: column.number(cell.load.median),
-      unit: column.unit,
-      look: cell.status === null ? '' : statusLooks[cell.status],
-      spoken: loadCellSpeech(cell, column),
-    },
-  }
-}
-
-type LoadCardBodyProps = {
+type LoadItemProps = {
   row: LoadRow
+  userCounts: readonly number[]
+  hasVerdict: boolean
   column: AlignedColumn
   latencyColumn: AlignedColumn
   color: string
 }
 
-function LoadCardBody({ row, column, latencyColumn, color }: LoadCardBodyProps) {
+function LoadItem({ row, userCounts, hasVerdict, column, latencyColumn, color }: LoadItemProps) {
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="flex min-w-24 flex-1">
-          <LoadStrip cell={highestLoadCellOf(row)} color={color} />
-        </span>
-        <ArrowLine
-          parts={row.cells.map((cell) => arrowPartOf(cell, column))}
-          missingText={noReadingText}
-          pointText={usersText}
-          className="max-w-full shrink-0"
-        />
+    <li
+      data-tech={row.technology}
+      className={`min-w-0 space-y-1.5 text-sm lg:space-y-0 ${rowColumnsLook}`}
+    >
+      <div className="lg:space-y-1.25 lg:pt-2 lg:pb-1.75">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block lg:space-y-1.25">
+          <LibraryName technology={row.technology} />
+          {!hasVerdict || loadProblemsOf(row).length === 0 ? null : (
+            <p className="lg:text-xs lg:leading-5">
+              <VerdictText row={row} userCounts={userCounts} />
+            </p>
+          )}
+        </div>
+        {loadDeviationsOf(row, hasVerdict).map((deviation) => (
+          <DeviationLine
+            key={deviation.cell.userCount}
+            deviation={deviation}
+            latencyColumn={latencyColumn}
+          />
+        ))}
       </div>
-      {row.cells.map((cell) => (
-        <DeviationLine
-          key={cell.userCount}
-          cell={cell}
-          latencyColumn={latencyColumn}
-          className="text-xs leading-5"
-          lead={
-            <>
-              <span className="text-ink-muted">{usersText(cell.userCount)}:</span>{' '}
-            </>
-          }
+      <div className="grid min-w-0">
+        <LoadPathStrip
+          path={loadPathOf(row)}
+          labels={loadPathLabelsOf(row, column)}
+          color={color}
         />
-      ))}
-    </>
+        <p className="sr-only">{loadRowSpeech(row, column)}</p>
+      </div>
+    </li>
   )
 }
 
@@ -275,20 +188,28 @@ type LoadLegendProps = {
 function LoadLegend({ rows, userCounts }: LoadLegendProps) {
   return (
     <Legend>
-      <LegendItem>
+      <LegendItem mark={<PathKeyMark userCounts={userCounts} />}>
+        <ReadAs
+          text={`each strip: ticks at ${namedUserCountsText(userCounts.slice(0, -1), userCounts)}, then a square at ${namedUserCountsText(userCounts.slice(-1), userCounts)}`}
+        >
+          {userPathText(userCounts)}
+        </ReadAs>
+      </LegendItem>
+      {hasLostCell(rows) ? (
+        <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem>
+      ) : null}
+      <LegendItem className={cardsOnlyLook}>
         <ReadAs text={headroomRulerSpeech}>{headroomRulerText}</ReadAs>
       </LegendItem>
       <LegendItem>
         <RoomRule />
       </LegendItem>
-      {hasLostCell(rows) ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
       {hasNoticeableLatency(rows) ? (
         <LegendItem>p95: UI latency p95 from {noticeableDelayText}</LegendItem>
       ) : null}
       {rows.some((row) => loadProblemsOf(row).length === 0) ? (
         <LegendItem>no verdict: up to {small}% load</LegendItem>
       ) : null}
-      <LegendItem className={cardsOnlyLook}>load at {userSpanText(userCounts)}</LegendItem>
       <LegendItem>
         <ReadAs text="strips from 0 to 100%, lower is better">0–100% · lower is better ↓</ReadAs>
       </LegendItem>
@@ -296,7 +217,13 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
   )
 }
 
-function LoadHowToRead({ showsScoreSentence }: { showsScoreSentence: boolean }) {
+type LoadHowToReadProps = {
+  userCounts: readonly number[]
+  showsScoreSentence: boolean
+}
+
+function LoadHowToRead({ userCounts, showsScoreSentence }: LoadHowToReadProps) {
+  const lastUserCount = userCounts.slice(-1)
   return (
     <HowToRead method="main-thread-load">
       <p>
@@ -310,30 +237,39 @@ function LoadHowToRead({ showsScoreSentence }: { showsScoreSentence: boolean }) 
         filter hides part of the board, so it can order libraries differently from Event time.
       </p>
       <p>
-        Every strip, in a table cell or on a card, is the same linear axis from 0% at its left end
-        to 100% at its right. The dotted lines are the headroom lines of the methodology, with the
-        room under each in the key; from {minimal}% a point has {bandRooms.saturated}: events wait
-        in a queue and UI latency grows. A cell where the median of the counted runs lost events has{' '}
-        {bandRooms.saturated} at any load, and its mark is hollow. Room {largestRoom} is room left
-        by the measured work; it does not prove the library would cope with a {largestRoom} slower
-        device.
+        Every library has one strip, the same linear axis from 0% at its left end to 100% at its
+        right. The ticks mark its load at {namedUserCountsText(userCounts.slice(0, -1), userCounts)}
+        , the square at {namedUserCountsText(lastUserCount, userCounts)}, and the line runs from the
+        lowest of these loads to the highest. One dot is one step of the axis, not an exact number:
+        the exact value stands under its mark, moved aside where two would touch; if a load falls as
+        the users grow or a user count has no load, every value names its user count. The dotted
+        lines are the headroom lines of the methodology, each with its room; from {minimal}% a point
+        has {bandRooms.saturated}: events wait in a queue and UI latency grows. Where the median of
+        the counted runs lost events there is {bandRooms.saturated} at any load, and the mark is a
+        hollow square. Room {largestRoom} is room left by the measured work; it does not prove the
+        library would cope with a {largestRoom} slower device.
+      </p>
+      <p>
+        The axis ends at {fullLoadPercent}%, so the line of a library that starts close to it cannot
+        get much longer: a short line at the right end is not slow growth. How the cost of one event
+        grows shows in Event time below.
       </p>
       <p>
         A verdict under the library’s name names only the problems, in bold and color, with the user
         counts where each holds: {roomStatusText.tight} over {small}% load, {roomStatusText.full}{' '}
         from {minimal}%, {roomStatusText.behind} when the median of the counted runs lost events,{' '}
-        {roomStatusText.timedOut} when no run finished. That value prints in the same look, and
-        under it the share of events lost and a UI latency p95 of{' '}
+        {roomStatusText.timedOut} when no run finished. The value of such a user count prints in the
+        same look; one that timed out or has no reading has no mark and no value on the strip. Under
+        the verdict stand the share of events lost and a UI latency p95 of{' '}
         <Unbroken>{noticeableDelayText}</Unbroken> or more, from the planned time of an event to the
-        commit that shows it. A library with no verdict stayed at {small}% load or under and
-        delivered every event at every user count; a verdict every library shares is said once above
-        the table. A verdict follows the medians of the counted runs; a note names a cell whose runs
-        fall on both sides of a headroom line.
+        commit that shows it; that line names its user count unless the verdict just did. A library
+        with no verdict stayed at {small}% load or under and delivered every event at every user
+        count; a verdict every library shares is said once above the list. A verdict follows the
+        medians of the counted runs; a note names a cell whose runs fall on both sides of a headroom
+        line.
       </p>
       <p>
-        On a narrow screen a card’s strip shows the library’s highest load, the loads at each user
-        count follow it, and a line under them names lost events and UI latency where they stand
-        out. Lower is better: more of the main thread stays free.
+        Lower is better: more of the main thread stays free.
         {showsScoreSentence
           ? ` The Score reads only the ${countText(defaultScenario.userCount)}-user runs, so how the room shrinks as the users grow shows here alone.`
           : null}
@@ -358,7 +294,7 @@ export function LoadByUsers({
   const nameOf = (technology: string) => palette.of(technology).label
   const colorOf = (technology: string) => palette.of(technology).color
   const { userCounts } = sweep
-  const { rows, passRows, column, latencyColumn, valueCh, sharedProblem } = loadBlockOf(
+  const { rows, passRows, column, latencyColumn, sharedProblem } = loadBlockOf(
     sweep,
     visibleTechnologies,
   )
@@ -381,7 +317,7 @@ export function LoadByUsers({
     return (
       <ResultsBlock title={<FactorTerm factor="load" />} lead={lead}>
         <p className={noteLook}>Not measured in this pass.</p>
-        <LoadHowToRead showsScoreSentence={showsScoreSentence} />
+        <LoadHowToRead userCounts={userCounts} showsScoreSentence={showsScoreSentence} />
       </ResultsBlock>
     )
   }
@@ -390,7 +326,7 @@ export function LoadByUsers({
       <LoadLegend rows={rows} userCounts={userCounts} />
       {sharedProblem === null ? null : (
         <p className="text-sm">
-          <span className={statusLooks[sharedProblem.status]}>
+          <span className={roomStatusLooks[sharedProblem.status]}>
             {roomStatusText[sharedProblem.status]}
           </span>{' '}
           <span className="text-ink-muted">
@@ -398,49 +334,25 @@ export function LoadByUsers({
           </span>
         </p>
       )}
-      <ScaleTable
-        caption={caption}
-        scales={userCounts}
-        rows={rows}
-        rowKey={({ technology }) => technology}
-        rowTechnology={({ technology }) => technology}
-        nameHeader="Library"
-        nameWidthRem={wideNameColumnRem}
-        columnHeader={usersText}
-        nameCell={(row) => (
-          <NameWithVerdict row={row} userCounts={userCounts} hasVerdict={hasRowVerdicts} />
-        )}
-        scaleCell={(row, userCount) => {
-          const cell = cellAt(row, userCount)
-          return cell === null ? null : (
-            <LoadCellView
-              cell={cell}
+      <div>
+        <LoadHeader />
+        <ul
+          aria-label={caption}
+          className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)] lg:gap-0"
+        >
+          {rows.map((row) => (
+            <LoadItem
+              key={row.technology}
+              row={row}
+              userCounts={userCounts}
+              hasVerdict={hasRowVerdicts}
               column={column}
               latencyColumn={latencyColumn}
               color={colorOf(row.technology)}
-              valueCh={valueCh}
             />
-          )
-        }}
-      />
-      <ScaleCards
-        caption={caption}
-        rows={rows}
-        rowKey={({ technology }) => technology}
-        rowTechnology={({ technology }) => technology}
-        name={({ technology }) => <LibraryName technology={technology} />}
-        headline={
-          hasRowVerdicts ? (row) => <VerdictText row={row} userCounts={userCounts} /> : undefined
-        }
-        body={(row) => (
-          <LoadCardBody
-            row={row}
-            column={column}
-            latencyColumn={latencyColumn}
-            color={colorOf(row.technology)}
-          />
-        )}
-      />
+          ))}
+        </ul>
+      </div>
       {notes.length === 0 ? null : (
         <div className={noteLook}>
           {notes.map((note) => (
@@ -448,7 +360,7 @@ export function LoadByUsers({
           ))}
         </div>
       )}
-      <LoadHowToRead showsScoreSentence={showsScoreSentence} />
+      <LoadHowToRead userCounts={userCounts} showsScoreSentence={showsScoreSentence} />
     </ResultsBlock>
   )
 }
