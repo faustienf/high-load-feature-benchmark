@@ -1,44 +1,44 @@
 # Derived values: XState
 
-Packages: `xstate@5.33.4`, `@xstate/react@6.1.0`. Docs: <https://github.com/statelyai/docs/tree/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs>
+Packages: `xstate@5.33.5`, `@xstate/react@6.1.0`. Docs: <https://github.com/statelyai/docs/tree/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs>
 
 The docs site shows only the latest release, and its source repository has no version tags, so the
-links point at the docs repository commit of 2026-12-03, when `xstate@5.33.4` and
+links point at the docs repository commit of 2026-12-21, when `xstate@5.33.5` and
 `@xstate/react@6.1.0` were the latest releases.
 
 `machines.ts` builds a board machine and a feature machine with
-[setup().createMachine](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/setup.mdx).
+[setup().createMachine](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/setup.mdx).
 Each run creates one board actor and one actor per feature with `createActor`, their context taken
 from the store input through
-[input](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/input.mdx),
+[input](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/input.mdx),
 and `dispatch` sends every scenario event to the actor it belongs to, where a named
-[assign](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/context.mdx)
+[assign](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/context.mdx)
 action with params from the event replaces only the user, list or field the event touches.
 Components read the actors with
-[useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot).
+[useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot).
 Each derived value is computed by `derive.*` in the selector of the component that shows it; the
 docs advise defining selectors outside the component, so `selectors.ts` creates the derived
 selectors once per run from the store input. Every selector whose result is a list or an object
 passes
-[shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison)
+[shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison)
 from `@xstate/react` as its compare function, so an equal result keeps the previous reference.
 XState exports no memoization of selector inputs.
 
 | Derived value     | Computed with                                                                             | Kept stable by         | Docs for the pinned version                                                                                                                                                                                                                                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visibleIds`      | `derive.visibleIds` in the grid selector and again in the visible stats selector          | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison) |
-| `visibleStats`    | `derive.visibleStats` over the users picked by those ids, in the stats selector           | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison) |
-| `presenceCounts`  | `derive.presenceCounts` over the users                                                    | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison) |
-| `totalScore`      | `derive.totalScore` over the users                                                        | a number               | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot)                                                                                                                                                   |
-| `topIds`          | `derive.topIds` over the leaderboard flag and the users                                   | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison) |
-| `followedOnline`  | `derive.followedOnline` over the followed users                                           | a number               | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot)                                                                                                                                                   |
-| `selectedDetails` | `derive.selectedDetails` over the selected user and whether its id is in the followed ids | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/xstate-react.mdx#shallow-comparison) |
+| `visibleIds`      | `derive.visibleIds` in the grid selector and again in the visible stats selector          | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison) |
+| `visibleStats`    | `derive.visibleStats` over the users picked by those ids, in the stats selector           | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison) |
+| `presenceCounts`  | `derive.presenceCounts` over the users                                                    | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison) |
+| `totalScore`      | `derive.totalScore` over the users                                                        | a number               | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot)                                                                                                                                                   |
+| `topIds`          | `derive.topIds` over the leaderboard flag and the users                                   | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison) |
+| `followedOnline`  | `derive.followedOnline` over the followed users                                           | a number               | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot)                                                                                                                                                   |
+| `selectedDetails` | `derive.selectedDetails` over the selected user and whether its id is in the followed ids | compare `shallowEqual` | [useSelector](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#useselectoractorref-selector-compare-getsnapshot), [shallowEqual](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/xstate-react.mdx#shallow-comparison) |
 
 Cards, leaderboard rows and the filter bar are not derived values: they pick their fields with
 `useSelector` and `shallowEqual`, and the badge, the clock and the feature hooks select a single
 value with the default `===` compare. Each side effect listens to its feature actor with
 `actor.on`, and the `requestDone` transition of the feature machine emits the event it listens for
-([event emitter](https://github.com/statelyai/docs/blob/7adff9bdb8ea880e4cce91e91ddc5dad6a8a6f1e/content/docs/event-emitter.mdx));
+([event emitter](https://github.com/statelyai/docs/blob/3990b7dac9155ef9804e1d3a6dc6eba6d0bea7b1/content/docs/event-emitter.mdx));
 `dispose` removes the listeners and stops every actor.
 
 ## Exceptions
