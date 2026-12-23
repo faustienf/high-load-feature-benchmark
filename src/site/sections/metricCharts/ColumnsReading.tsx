@@ -28,8 +28,8 @@ export function ColumnsReading({ shape, children }: ColumnsReadingProps) {
 export function DotStepLimit({ axisKind }: { axisKind: AxisKind }) {
   return (
     <p>
-      1 dot = 1 step of the axis, not an exact number: point at a column for its numbers, or open
-      the Table.
+      1 row of dots = 1 step of the axis, not an exact number: point at a column for its numbers, or
+      open the Table.
       {axisKind === 'log'
         ? ' On the log scale each step multiplies, so twice as high is not twice as much.'
         : null}

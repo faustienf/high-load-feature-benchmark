@@ -226,9 +226,9 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
   - Filled dots reach the median of the counted runs and rings go on to the highest run; the lowest
     run is only in the readout and the Table. A value above zero has at least one dot, zero is one
     row of small dots, and a scale with no reading leaves its column empty.
-  - A dot is a step of the axis, not an exact number, and on a log axis the height of a column is
-    not proportional to its value. So the exact value always stands near the chart, and every How to
-    read ends with this limit (`DotStepLimit`).
+  - A row of dots is a step of the axis, not an exact number, and on a log axis the height of a
+    column is not proportional to its value. So the exact value always stands near the chart, and
+    every How to read ends with this limit (`DotStepLimit`).
   - The picked scale is in the slot color in every group. The other scales are gray: dots on a
     vertical gradient from `part-3` to `ink-muted`, so a low, good value stays at 3:1 or more, a
     zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a 2 px dash of one length,
