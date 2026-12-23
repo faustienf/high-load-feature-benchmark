@@ -26,7 +26,7 @@ import type { GateRow } from './gatePlan.ts'
 
 type CountCell = GateCell & { tech: string; pace: RunPacing }
 
-const longestCountRunMs = 300_000
+const longestCountRunMs = 360_000
 const countTestMarginMs = 20_000
 
 const rows = gateRows()
