@@ -1,6 +1,6 @@
 # Derived values: Deferred notify fixture
 
-Packages: `@tanstack/react-query@5.108.4`. Docs: <https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/reference/variables/notifyManager.md>
+Packages: `@tanstack/react-query@5.108.7`. Docs: <https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.7/docs/framework/react/reference/variables/notifyManager.md>
 
 The fixture recomputes all seven derived values in `dispatch` after every event and keeps a
 result when its items equal the last one, so components read stable values through

@@ -1,13 +1,13 @@
 import { defineTechnology } from '../../kit/tech.ts'
 
-const docs = 'https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs'
+const docs = 'https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.7/docs'
 
 export default defineTechnology({
   id: 'tanstack-query',
   label: 'TanStack Query',
   packages: ['@tanstack/react-query'],
   homepage:
-    'https://github.com/TanStack/query/tree/@tanstack/react-query@5.108.4/docs/framework/react',
+    'https://github.com/TanStack/query/tree/@tanstack/react-query@5.108.7/docs/framework/react',
   equalityTools: [
     { api: 'select', docs: `${docs}/framework/react/guides/render-optimizations.md#select` },
     {
