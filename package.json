@@ -2,7 +2,7 @@
   "name": "high-load-feature-benchmark",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24"
   },
