@@ -9,6 +9,9 @@ import { shareOnAxis } from './dotLayout.ts'
 const fieldDotShare = 0.24
 const labelHeightPx = 14
 
+const labelLook =
+  'pointer-events-none absolute left-full ml-2 -translate-y-1/2 text-xs leading-none whitespace-nowrap'
+
 export const axisGapPx = 4
 
 type AxisLine = ReferenceLine & { isMark: boolean }
@@ -44,15 +47,18 @@ export function MarkLine({ width, top }: { width: number; top: number }) {
   )
 }
 
+export type PointedLevel = { top: number; text: string }
+
 type DotFrameProps = {
   grid: DotGrid
   axis: ValueAxis
   range: AxisRange
   look: ChartLook
+  pointedLevel: PointedLevel | null
   children: ReactNode
 }
 
-export function DotFrame({ grid, axis, range, look, children }: DotFrameProps) {
+export function DotFrame({ grid, axis, range, look, pointedLevel, children }: DotFrameProps) {
   const { width, height } = grid
   const topOf = (value: number) => height * (1 - shareOnAxis(value, axis.kind, range))
   const marks = marksOf(look).filter(({ value }) => value >= range.min && value <= range.max)
@@ -64,6 +70,13 @@ export function DotFrame({ grid, axis, range, look, children }: DotFrameProps) {
       .map((tick) => ({ value: tick, label: formatValue(tick, axis.unit), isMark: false })),
     ...marks.map((mark) => ({ ...mark, isMark: true })),
   ]
+  const labels = lines
+    .map(({ value, label }) => ({
+      value,
+      label,
+      top: value === range.min ? height + axisGapPx : topOf(value),
+    }))
+    .filter(({ top }) => pointedLevel === null || Math.abs(top - pointedLevel.top) >= labelHeightPx)
   return (
     <div className="relative">
       <svg
@@ -90,16 +103,25 @@ export function DotFrame({ grid, axis, range, look, children }: DotFrameProps) {
           <MarkLine key={value} width={width} top={topOf(value)} />
         ))}
       </svg>
-      {lines.map(({ value, label }) => (
+      {labels.map(({ value, label, top }) => (
         <span
           key={value}
           aria-hidden="true"
-          className="pointer-events-none absolute left-full ml-2 -translate-y-1/2 text-xs leading-none whitespace-nowrap text-ink-muted"
-          style={{ top: value === range.min ? height + axisGapPx : topOf(value) }}
+          className={`${labelLook} text-ink-muted`}
+          style={{ top }}
         >
           {label}
         </span>
       ))}
+      {pointedLevel === null ? null : (
+        <span
+          aria-hidden="true"
+          className={`${labelLook} font-bold text-accent`}
+          style={{ top: pointedLevel.top }}
+        >
+          {pointedLevel.text}
+        </span>
+      )}
     </div>
   )
 }

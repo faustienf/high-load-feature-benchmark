@@ -17,6 +17,11 @@ describe('shownValueText', () => {
     expect(printed([541, 26_314], [541])).toEqual(['541 ms'])
   })
 
+  it('prints a longer value of a row that fits in seconds, and only that value', () => {
+    const text = shownValueText(alignedFormatter([541, 2716, 26_314], 'ms'), [541, 2716], 'ms')
+    expect([541, 2716, 26_314].map(text)).toEqual(['541 ms', '2,716 ms', '26.3 s'])
+  })
+
   it('leaves other units alone', () => {
     const text = shownValueText(() => '1,234.5 MB', [1234.5], 'MB')
     expect(text(1234.5)).toBe('1,234.5 MB')

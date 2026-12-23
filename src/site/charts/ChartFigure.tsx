@@ -86,11 +86,14 @@ export function ChartFigure({
     bodyRem,
     series.map(({ style }) => style.label),
   )
-  const valueText = shownValueText(
-    columns(selectedIndex).value,
-    series.flatMap(({ points }) => points[selectedIndex]?.median ?? []),
-    axis.unit,
-  )
+
+  function valueTextAt(index: number) {
+    return shownValueText(
+      columns(index).value,
+      series.flatMap(({ points }) => points[index]?.median ?? []),
+      axis.unit,
+    )
+  }
 
   function startPick() {
     readout.setIsLive(true)
@@ -142,7 +145,7 @@ export function ChartFigure({
               selectedIndex={selectedIndex}
               onSelectIndex={pickScale}
               onPickStart={startPick}
-              valueText={valueText}
+              valueTextAt={valueTextAt}
             />
           </div>
           {room.hasGroupLabels ? null : (

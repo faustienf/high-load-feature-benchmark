@@ -92,6 +92,15 @@ test('a phone shows one key metric at a time, whole and without a sideways scrol
     const [chart] = await page.evaluate(readDrawnCharts)
     expect(chart?.technologies.length, chart?.id).toBeGreaterThan(0)
     expect(await page.locator(plots).evaluate(readPlotFit), chart?.id).toEqual(wholePlot)
+    for (const technology of chart?.technologies ?? []) {
+      const point = await pointOnScale(page.locator(plots), technology, chartScaleCount)
+      await page.mouse.move(point.x, point.y)
+      const scale = page.locator('[data-pointed-caption]').getByText(`· Scale ${chartScaleCount}`, {
+        exact: true,
+      })
+      const cutPx = await scale.evaluate((text) => text.scrollWidth - text.clientWidth)
+      expect(cutPx, `${chart?.id} ${technology}`).toBe(0)
+    }
     shown.add(chart?.id ?? '')
   }
   expect(shown.size).toBe(metricCount)
@@ -164,6 +173,11 @@ test('a click and a drag pick the app scale of one chart, hovering does not', as
   const scaleTwo = await pointOnScale(plot, second, 2)
   await page.mouse.click(scaleTwo.x, scaleTwo.y)
   await expect(readout).toContainText('Scale 2 ·')
+  await plot.evaluate((element, { x, y }) => {
+    const init = { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse' }
+    element.dispatchEvent(new PointerEvent('click', init))
+  }, scaleOne)
+  await expect(readout, 'the release picks nothing the press did not').toContainText('Scale 2 ·')
   expect(await figure.innerText()).not.toBe(values)
   await expect(otherReadout).toContainText(lastScale)
 
@@ -176,6 +190,43 @@ test('a click and a drag pick the app scale of one chart, hovering does not', as
   await page.mouse.up()
   await page.mouse.move(scaleOne.x, scaleOne.y, { steps: 4 })
   await expect(readout).toContainText('Scale 3 ·')
+  expect(problems.errors).toEqual([])
+})
+
+test('hovering a dot reads its level on the axis and the numbers of its column', async ({
+  page,
+}) => {
+  const problems = collectPageProblems(page)
+  await openKeyMetrics(page, 1280)
+  const plot = page.locator(plots).first()
+  await plot.scrollIntoViewIfNeeded()
+  const caption = plot.locator('[data-pointed-caption]')
+  const level = plot.locator('svg ~ span.text-accent')
+  const [first, second] = (await page.evaluate(readDrawnCharts))[0]?.technologies ?? []
+  if (first === undefined || second === undefined) throw new Error('the chart draws one library')
+  await expect(caption).toHaveCount(0)
+
+  const high = await pointOnScale(plot, first, 1)
+  await page.mouse.move(high.x, high.y)
+  await expect(caption).toContainText('Scale 1')
+  await expect(level).toHaveText(/^≈/)
+  const captionOfFirst = await caption.innerText()
+  const highLevel = await level.innerText()
+
+  await page.mouse.move(high.x, high.y + 60)
+  await expect(level).not.toHaveText(highLevel)
+  expect(await caption.innerText()).toBe(captionOfFirst)
+
+  const other = await pointOnScale(plot, second, 3)
+  await page.mouse.move(other.x, other.y)
+  await expect(caption).toContainText('Scale 3')
+  expect(await plot.evaluate(readPlotFit)).toEqual(wholePlot)
+
+  await page.mouse.down()
+  await page.mouse.move(other.x, other.y - 300, { steps: 4 })
+  await page.mouse.up()
+  await expect(caption).toHaveCount(0)
+  await expect(level).toHaveCount(0)
   expect(problems.errors).toEqual([])
 })
 
