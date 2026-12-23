@@ -12,10 +12,12 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
-import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
+import { FactorSymbol, FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
-import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import { HollowSquareKeyMark, StripKeyMark } from '../blocks/DotStrip.tsx'
+import { cardsOnlyLook, Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
+import { StripList } from '../blocks/StripList.tsx'
 import { noticeableDelayText } from '../internals/longestWait.ts'
 import { RoomRule } from '../blocks/RoomRule.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
@@ -28,18 +30,17 @@ import {
   isLoadProblemEverywhere,
   loadBlockOf,
   loadDeviationsOf,
-  loadPathLabelsOf,
-  loadPathOf,
   loadProblemsOf,
   loadProblemText,
   loadRowSpeech,
+  loadStripCellsOf,
   noLoadReadingNotes,
+  headroomGuides,
   headroomRulerSpeech,
   headroomRulerText,
   roomStatusText,
   uncertainCellsNote,
 } from './loadByUsers.ts'
-import { HeadroomRuler, HollowSquareKeyMark, LoadPathStrip, PathKeyMark } from './LoadPath.tsx'
 import { roomStatusLooks } from './roomStatusLooks.ts'
 import {
   atUserCountsText,
@@ -121,63 +122,40 @@ function VerdictText({ row, userCounts }: { row: LoadRow; userCounts: readonly n
   )
 }
 
-const rowColumnsLook = 'lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-x-6 lg:px-3'
-
-const headerCellLook = 'border-b border-line-strong text-xs text-ink-muted'
-
-function LoadHeader() {
-  return (
-    <div className={`hidden items-end ${rowColumnsLook}`}>
-      <span aria-hidden="true" className={`py-2 ${headerCellLook}`}>
-        Library
-      </span>
-      <HeadroomRuler className={headerCellLook} />
-    </div>
-  )
-}
-
-type LoadItemProps = {
+type LoadNameProps = {
   row: LoadRow
   userCounts: readonly number[]
   hasVerdict: boolean
-  column: AlignedColumn
   latencyColumn: AlignedColumn
-  color: string
 }
 
-function LoadItem({ row, userCounts, hasVerdict, column, latencyColumn, color }: LoadItemProps) {
+function LoadName({ row, userCounts, hasVerdict, latencyColumn }: LoadNameProps) {
   return (
-    <li
-      data-tech={row.technology}
-      className={`min-w-0 space-y-1.5 text-sm lg:space-y-0 ${rowColumnsLook}`}
-    >
-      <div className="lg:space-y-1.25 lg:pt-2 lg:pb-1.75">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block lg:space-y-1.25">
-          <LibraryName technology={row.technology} />
-          {!hasVerdict || loadProblemsOf(row).length === 0 ? null : (
-            <p className="lg:text-xs lg:leading-5">
-              <VerdictText row={row} userCounts={userCounts} />
-            </p>
-          )}
-        </div>
-        {loadDeviationsOf(row, hasVerdict).map((deviation) => (
-          <DeviationLine
-            key={deviation.cell.userCount}
-            deviation={deviation}
-            latencyColumn={latencyColumn}
-          />
-        ))}
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block lg:space-y-1.25">
+        <LibraryName technology={row.technology} />
+        {!hasVerdict || loadProblemsOf(row).length === 0 ? null : (
+          <p className="lg:text-xs lg:leading-5">
+            <VerdictText row={row} userCounts={userCounts} />
+          </p>
+        )}
       </div>
-      <div className="grid min-w-0">
-        <LoadPathStrip
-          path={loadPathOf(row)}
-          labels={loadPathLabelsOf(row, column)}
-          color={color}
+      {loadDeviationsOf(row, hasVerdict).map((deviation) => (
+        <DeviationLine
+          key={deviation.cell.userCount}
+          deviation={deviation}
+          latencyColumn={latencyColumn}
         />
-        <p className="sr-only">{loadRowSpeech(row, column)}</p>
-      </div>
-    </li>
+      ))}
+    </>
   )
+}
+
+const headroomRuler = {
+  name: <FactorSymbol factor="load" />,
+  startText: '0%',
+  guides: headroomGuides,
+  speech: headroomRulerSpeech,
 }
 
 type LoadLegendProps = {
@@ -188,7 +166,7 @@ type LoadLegendProps = {
 function LoadLegend({ rows, userCounts }: LoadLegendProps) {
   return (
     <Legend>
-      <LegendItem mark={<PathKeyMark userCounts={userCounts} />}>
+      <LegendItem mark={<StripKeyMark points={userCounts} />}>
         <ReadAs
           text={`each strip: ticks at ${namedUserCountsText(userCounts.slice(0, -1), userCounts)}, then a square at ${namedUserCountsText(userCounts.slice(-1), userCounts)}`}
         >
@@ -198,7 +176,14 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
       {hasLostCell(rows) ? (
         <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem>
       ) : null}
-      <LegendItem className={cardsOnlyLook}>
+      <LegendItem
+        className={cardsOnlyLook}
+        mark={
+          <LegendSample>
+            <FactorSymbol factor="load" />
+          </LegendSample>
+        }
+      >
         <ReadAs text={headroomRulerSpeech}>{headroomRulerText}</ReadAs>
       </LegendItem>
       <LegendItem>
@@ -334,25 +319,24 @@ export function LoadByUsers({
           </span>
         </p>
       )}
-      <div>
-        <LoadHeader />
-        <ul
-          aria-label={caption}
-          className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)] lg:gap-0"
-        >
-          {rows.map((row) => (
-            <LoadItem
-              key={row.technology}
-              row={row}
-              userCounts={userCounts}
-              hasVerdict={hasRowVerdicts}
-              column={column}
-              latencyColumn={latencyColumn}
-              color={colorOf(row.technology)}
-            />
-          ))}
-        </ul>
-      </div>
+      <StripList
+        caption={caption}
+        rows={rows}
+        rowTechnology={({ technology }) => technology}
+        nameHeader="Library"
+        ruler={headroomRuler}
+        nameCell={(row) => (
+          <LoadName
+            row={row}
+            userCounts={userCounts}
+            hasVerdict={hasRowVerdicts}
+            latencyColumn={latencyColumn}
+          />
+        )}
+        cells={(row) => loadStripCellsOf(row, column)}
+        speech={(row) => loadRowSpeech(row, column)}
+        colorOf={colorOf}
+      />
       {notes.length === 0 ? null : (
         <div className={noteLook}>
           {notes.map((note) => (

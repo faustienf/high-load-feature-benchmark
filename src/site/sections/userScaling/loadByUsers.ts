@@ -6,12 +6,14 @@ import type { Spread } from '../../../analysis/spread.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { bandRooms, fullLoadPercent, roomRatioText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
-import { alignedColumn, withColumnUnit } from '../../format/alignedFormat.ts'
+import { alignedColumn } from '../../format/alignedFormat.ts'
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
 import type { NameOf } from '../blocks/blockText.ts'
+import type { StripCell, StripGuide } from '../blocks/dotStrip.ts'
 import { missingRunText, noReadingText } from '../blocks/blockText.ts'
 import { noticeableDelayMs, waitStatusText } from '../internals/longestWait.ts'
+import { roomStatusLooks } from './roomStatusLooks.ts'
 import { hasAnyCell } from './userCountGrid.ts'
 import { namedUserCountsText, usersText } from './userCountText.ts'
 
@@ -43,12 +45,9 @@ const { large, medium, small, minimal } = headroomLoadLimits
 
 const headroomLinePercents = [large, medium, small, minimal] as const
 
-export const headroomLineShares = headroomLinePercents.map((percent) => percent / fullLoadPercent)
-
-export const headroomRulerLabels = headroomLinePercents.map((percent) => ({
+export const headroomGuides: readonly StripGuide[] = headroomLinePercents.map((percent) => ({
   share: percent / fullLoadPercent,
-  loadText: `${countText(percent)}%`,
-  roomText: roomRatioText(percent),
+  lines: [roomRatioText(percent), `${countText(percent)}%`],
 }))
 
 function roomSpeechOf(percent: number) {
@@ -196,79 +195,20 @@ function hasDeviation(cell: LoadCell) {
   return cell.lostPercent !== null || cell.latencyMs !== null
 }
 
-export type LoadPathMark = {
-  userCount: number
-  share: number
-  isLast: boolean
-  isLost: boolean
-}
-
-export type LoadPathLabel = {
-  userCount: number
-  share: number
-  text: string
-  status: RoomStatus | null
-}
-
-export type LoadPath = {
-  marks: readonly LoadPathMark[]
-  lowestShare: number
-  highestShare: number
-}
-
-export function loadPathOf(row: LoadRow): LoadPath | null {
-  const lastCell = row.cells.at(-1)
-  const marks = row.cells.flatMap((cell): LoadPathMark[] =>
-    cell.load === null
-      ? []
-      : [
-          {
-            userCount: cell.userCount,
-            share: loadShare(cell.load.median),
-            isLast: cell === lastCell,
-            isLost: cell.status === 'behind',
+export function loadStripCellsOf(row: LoadRow, column: AlignedColumn): StripCell[] {
+  return row.cells.map(({ userCount, load, status }) => ({
+    point: userCount,
+    reading:
+      load === null
+        ? null
+        : {
+            share: loadShare(load.median),
+            number: column.number(load.median),
+            unit: column.unit,
+            isLost: status === 'behind',
+            look: status === null ? '' : roomStatusLooks[status],
           },
-        ],
-  )
-  if (marks.length === 0) return null
-  const shares = marks.map(({ share }) => share)
-  return { marks, lowestShare: Math.min(...shares), highestShare: Math.max(...shares) }
-}
-
-export function sampleLoadPathOf(userCounts: readonly number[]): LoadPath {
-  const lastIndex = userCounts.length - 1
-  const marks = userCounts.map((userCount, index) => ({
-    userCount,
-    share: lastIndex === 0 ? 1 : (index / lastIndex) ** 2,
-    isLast: index === lastIndex,
-    isLost: false,
   }))
-  return { marks, lowestShare: marks[0]?.share ?? 0, highestShare: 1 }
-}
-
-function isRising(shares: readonly number[]) {
-  return shares.every((share, index) => share >= (shares[index - 1] ?? 0))
-}
-
-export function loadPathLabelsOf(row: LoadRow, column: AlignedColumn): LoadPathLabel[] {
-  const loads = row.cells.flatMap(({ userCount, load, status }) =>
-    load === null
-      ? []
-      : [{ userCount, status, share: loadShare(load.median), number: column.number(load.median) }],
-  )
-  const namesUserCounts =
-    loads.length < row.cells.length || !isRising(loads.map(({ share }) => share))
-  return loads
-    .toSorted((left, right) => left.share - right.share)
-    .map(({ userCount, share, status, number }, index) => {
-      const value = index === loads.length - 1 ? withColumnUnit(number, column.unit) : number
-      return {
-        userCount,
-        share,
-        status,
-        text: namesUserCounts ? `${countText(userCount)}: ${value}` : value,
-      }
-    })
 }
 
 export function hasLostCell(rows: readonly LoadRow[]) {

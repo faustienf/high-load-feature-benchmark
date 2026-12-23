@@ -7,6 +7,16 @@ export type StripLabelSize = {
 
 const gapCh = 1
 
+const labelFontRem = 0.6875
+
+const chPerFontSize = 0.62
+
+export function stripLabelFontSize(labels: readonly StripLabelSize[]) {
+  const totalCh = labels.reduce((sum, { ch }) => sum + ch + gapCh, -gapCh)
+  const widest = 100 / (Math.max(1, totalCh) * chPerFontSize)
+  return `min(${labelFontRem}rem, ${widest.toFixed(2)}cqi)`
+}
+
 function centerOf({ share }: StripLabelSize) {
   return sharePercentText(share)
 }

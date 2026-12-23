@@ -5,7 +5,10 @@ import { getAppSize } from '../../../core/appLoad.ts'
 import { fixedNumber } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
 import { shareOfLargest } from '../../ui/meterStyle.ts'
+import type { StripCell } from '../blocks/dotStrip.ts'
 import { scaleStepAdds } from '../blocks/scaleStep.ts'
+import type { StripAxis } from '../blocks/stripAxis.ts'
+import { linearAxisOf } from '../blocks/stripAxis.ts'
 
 export const kibibytesPerMebibyte = 1024
 
@@ -258,8 +261,26 @@ export function memoryFormatOf(grid: StatsByScale): MemoryFormat {
   }
 }
 
-export function largestMedianOf(grid: StatsByScale) {
-  return Math.max(0, ...mediansOf(passRowsOf(grid)))
+export function heapAxisOf(grid: StatsByScale): StripAxis {
+  return linearAxisOf(mediansOf(passRowsOf(grid)), 'MB')
+}
+
+export function heapStripCellsOf(
+  row: ComponentCostRow,
+  format: MemoryFormat,
+  axis: StripAxis,
+): StripCell[] {
+  return row.cells.map((cell) => ({
+    point: cell.scale,
+    reading:
+      cell.kind === 'reading'
+        ? {
+            share: axis.shareOf(cell.megabytes),
+            number: signedNumberText(cell.megabytes, format.megabytes.digits),
+            unit: 'MB',
+          }
+        : null,
+  }))
 }
 
 export function largestFigureOf(grid: StatsByScale) {
@@ -287,6 +308,12 @@ export function largestRunSpreadOf(grid: StatsByScale) {
     }),
   )
   return spreads.length === 0 ? null : Math.max(...spreads)
+}
+
+export function hasFallingMedianIn(grid: StatsByScale) {
+  return passRowsOf(grid).some(({ readings }) =>
+    readings.some(({ megabytes }, index) => megabytes < (readings[index - 1]?.megabytes ?? 0)),
+  )
 }
 
 export function hasAnyStepIn(grid: StatsByScale) {

@@ -2,7 +2,14 @@ import type { CellStats } from '../../../analysis/cellStats.ts'
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { listText } from '../../format/listText.ts'
 import type { NameOf, ShownValue } from '../blocks/blockText.ts'
-import { namedScalesText, noFigure, noReading, scaleRunText } from '../blocks/blockText.ts'
+import {
+  missingRunText,
+  namedScalesText,
+  noFigure,
+  noReading,
+  noReadingText,
+  scaleRunText,
+} from '../blocks/blockText.ts'
 import { usersText } from '../userScaling/userCountText.ts'
 import type {
   ComponentCostRow,
@@ -70,7 +77,15 @@ export function cellDeviationTexts(cell: HeapCell, format: MemoryFormat): string
   return texts
 }
 
-export function cardDeviationTexts(row: ComponentCostRow, format: MemoryFormat): string[] {
+export function heapRowSpeech(row: ComponentCostRow, format: MemoryFormat) {
+  const valueOf = (cell: HeapCell) => {
+    if (cell.kind === 'reading') return format.megabytes.text(cell.megabytes)
+    return cell.kind === 'no-run' ? missingRunText : noReadingText
+  }
+  return listText(row.cells.map((cell) => `${valueOf(cell)} at scale ${cell.scale}`))
+}
+
+export function rowDeviationTexts(row: ComponentCostRow, format: MemoryFormat): string[] {
   return row.cells.flatMap((cell) =>
     cellDeviationTexts(cell, format).map((text) => `scale ${cell.scale}: ${text}`),
   )

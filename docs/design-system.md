@@ -301,7 +301,7 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
       its result (`10 ms ÷ 7 ms (Nano Stores) = ×1.43`), so the next step starts from it. The room
       under a headroom line is `room ×n ≈ 100% ÷ line` (`roomRuleText`, `roomFormulaText` in
       `src/site/data/headroomBands.ts`). A bar is `x ÷ largest`, printed with the real largest
-      value (`ms ÷ 11.4 ms`, `+n ÷ 6.81`), never as a range.
+      value (`ms ÷ 6.27 ms`, `+n ÷ 6.81`), never as a range.
     - Letters: `a` recomputes and `b` reference count (Recomputes only), `v` a value, named once
       where it first appears ("value v"), `aₖ` anchor k, `k` a severity index, and the factor
       symbols, which inside `max()` or `min()` stand for that factor's severity. No other letters;
@@ -345,29 +345,75 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     icon. Bold and the `ok`, `warn`, `bad` colors are for deviations only: a ratio or a difference
     in recomputes, fewer recomputes than the reference, stalled, fell behind, a failed check, a
     missing reading. Legends and lost-event lines are muted.
-  - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature events, Longest wait and Memory are
-    each a fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row header 10 rem
-    unless the block sets `nameWidthRem` to `wideNameColumnRem`, 15 rem (Memory and Event time by
-    users, where the column also holds the figure), and the "Scale N" columns sharing the rest, at least 8 rem each,
-    so bars and strips take the room there is; more scales than fit scroll in the table lane. There
-    is no column after the scales: a figure across scales sits in the row header, so Feature events
-    and Longest wait, both at 10 rem, line up. With one app scale the Scale column takes the free
-    width up to 28 rem. The row header cell wraps, so it can hold a second line (the Longest wait
-    verdict) or, in Memory, the figure, its bar, the steps and the verdict, in Event time the growth
-    and its bar; its header may be a node (Memory: "Library" and "per component", Event time:
-    "Library" and "growth" over the user span). Bars and formats come from the whole pass, never
-    from the shown rows, so the library filter changes neither a digit nor a bar length. Each
-    how-to-read names what the table shows and what the cards show, and drops its cross-scale
-    sentences when the scenario has one scale.
-  - **Cards** (`ScaleCards`): below `lg`, where four scale columns do not fit, the same rows are
-    cards, one column below `sm` and two from `sm`, parted by spacing with no rule: the name, an
-    optional headline (a figure, a problem verdict; it wraps under the name when long),
-    an optional visual at full width, then the per-scale values as one `ArrowLine` ("17.6 → 31.0 →
-    44.6 → 57.9 MB", the unit once when shared, wrapping only after an arrow, an `sr-only`
-    sentence per scale). Every row and card names its library in `data-tech` (`rowTechnology`).
-    Both layouts are in the DOM, one `display: none`.
-  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that lost events. `LostKeyMark` is the legend mark, in `accent`
-    (on the load strips of User scaling, a square of dots with an empty middle, `HollowSquareKeyMark`); `LostKey` prints
+  - **One grid** (`ScaleTable`): from `lg` (64 rem) Feature events and Longest wait are each a
+    fixed-layout `DataTable` as wide as the block (`max(100%, …)`): the row header 10 rem, so the
+    two line up, and the "Scale N" columns sharing the rest, at least 8 rem each, so bars and strips
+    take the room there is; more scales than fit scroll in the table lane. There is no column after
+    the scales. With one app scale the Scale column takes the free width up to 28 rem. The row
+    header cell wraps, so it can hold a second line (the Longest wait verdict). Bars and formats
+    come from the whole pass, never from the shown rows, so the library filter changes neither a
+    digit nor a bar length. Each how-to-read names what the table shows and what the cards show, and
+    drops its cross-scale sentences when the scenario has one scale.
+  - **Cards** (`ScaleCards`): below `lg`, where four scale columns do not fit, the rows of a
+    `ScaleTable` are cards, one column below `sm` and two from `sm`, parted by spacing with no rule:
+    the name, an optional headline (a problem verdict; it wraps under the name when long), then the
+    per-scale values as one `ArrowLine` ("11 → 12 → 20 → 26 ms", the unit once when shared, wrapping
+    only after an arrow, an `sr-only` sentence per scale). Every row and card names its library in
+    `data-tech` (`rowTechnology`). Both layouts are in the DOM, one `display: none`.
+  - **Dot strip** (`DotStrip.tsx`, `dotStrip.ts`, `StripList.tsx`): one value that moves over a
+    sweep, drawn as one strip per library: Main-thread load and Event time over the user counts,
+    Heap per component over the app scales. Three strips in a row look alike, so each says what it
+    measures and takes the form of its question: a value that moves is a line whose length is the
+    move (`path`), an amount that piles up is a bar of blocks from 0 (`blocks`). A strip fits a
+    median that grows with the sweep; a value that jumps from point to point, such as the longest
+    wait of one run, keeps one column per point, because a line would show a trend that is not
+    there.
+    - **Marks**: the dot grid of the heat bars (`dot-width` and `dot-grid`) one step larger, 4 px
+      dots at a 5 px pitch, between the heat bars and Key metrics (`--dot-pitch` and `--dot-size`;
+      without them the utilities keep the 3 px and 4 px of the heat bars). A field of tiny
+      `line-strong` dots is five rows high; on it in the slot color stand a tick three dots high at
+      each point of the sweep but the last, a square of 3 × 3 dots at the last, and a line one dot
+      thick from the lowest reading to the highest (`stripPathOf`). A point that lost events takes a
+      square with an empty middle, the last or not; one with no reading has no mark, so a filled
+      square is always the last point. `dot-column`, `dot-square` and `dot-span` in
+      `src/styles/site.css` round a share to the columns, so no dot is cut. The axis is the value,
+      never the sweep: the points of the sweep are the same for every library.
+    - **Blocks** (`stripBlocksOf`): the bar runs from 0 to the last reading, three dots high, cut
+      into one block per point of the sweep with one empty column between them (`dot-block`), each
+      ending at the reading of its point. A step with no room for the gap keeps its end column and
+      loses the gap, so the bar always reaches the last reading. A block cannot shrink, so a library
+      whose value falls along the sweep gets the line with marks instead, and the key then shows
+      that line too.
+    - **Axis** (`stripAxis.ts`): one for the block, from the whole pass, never from the shown rows.
+      `linearAxisOf` runs from 0 to a round step at or over the largest value; `doublingAxisOf` is a
+      log scale between powers of two, each guide ×2 the one before it (more over a wide range,
+      `factorText`; at least one guide), so the length of a line is a ratio. The guides are columns
+      of small `ink-muted` dots (`dot-field`) through all rows, under one ruler (`StripRuler`),
+      which opens with the symbol of what it measures in bold `ink`: the factor symbol
+      (%<sub>load</sub>, t<sub>event</sub>), or the unit with a subscript where no factor has one
+      (MB<sub>heap</sub>).
+    - **Values**: each prints at 11 px, the smallest text of the site, centered under its mark, the
+      unit on the last one only (`stripLabelsOf`), on a `surface` patch of whole dots (`dot-cover`),
+      so no guide crosses a digit. Close labels part evenly from the middle between their marks,
+      stay 1 ch apart and never leave the strip (`stripLabelLefts` in `stripLabels.ts`, plain CSS
+      `min()` and `max()` over `%` and `ch`, no measuring), so 360 px needs no other form; when a
+      reader’s larger text makes the labels wider than the strip, they shrink to it
+      (`stripLabelFontSize`). When a value falls along the sweep or a point has none, the ticks no
+      longer tell the points, and every label names its own (`400: 10`).
+    - **List** (`StripList`): one `ul` on every width, not a table and cards. From `lg` a row is a
+      grid of the name cell (13.5 rem) and the strip under a header with the ruler; the heights in
+      the name cell add up to multiples of 5 px, so the guides of a row stay on the grid of its
+      strip. Below `lg` the same item is a card, one column below `sm` and two from `sm`, with the
+      strip under the name, and the key prints the ruler (`stripAxisText`). The strip is
+      `aria-hidden` and one `sr-only` sentence reads the values by point.
+    - **Key**: `StripKeyMark` draws the same strip in `accent` before the points in the order of its
+      marks ("100 → 400 → 1,600 users"), `StripBlocksKeyMark` equal blocks before the scales,
+      `HollowSquareKeyMark` a point that lost events, `GuideKeyMark` a guide.
+    - **Dot bar** (`DotBar`): a share from 0 on the same grid, two dots high, like a column of Key
+      metrics; hatched without a reading. `DotBarKeyMark` is its key.
+  - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that
+    lost events (on a dot strip, a square of dots with an empty middle). `LostKeyMark` is the legend
+    mark, in `accent`; `LostKey` prints
     it before a muted line in the slot color on a Recomputes per board event card, where it names
     the scales once ("lost events at scales 2–4") instead of marking every value. When every
     library of the pass lost events at every scale (`isLostEverywhere`, over the measured runs, so
@@ -529,40 +575,14 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   and one per visible library whose every run timed out (it leaves the time block), then two
   `ResultsBlock`s titled with their factor term (`FactorTerm`: %<sub>load</sub> Main-thread load,
   t<sub>event</sub> Event time, the names of the Key metrics charts they extend), whose
-  values are spoken "at 1,600 users"; the `ScaleTable` columns of Event time are user counts
-  ("1,600 users", `columnHeader`). Every format, axis and shared verdict comes from the whole sweep,
-  so the library filter changes neither a digit nor a bar.
-  - Main-thread load (`LoadByUsers.tsx`, `LoadPath.tsx`, `loadByUsers.ts`), the main signal: one
-    linear 0–100% strip per library holds the median end load of the counted runs at every user
-    count, so the length of the line is how much the load moved (`loadPathOf`). It is drawn on the
-    dot grid of the heat bars (`dot-width` and `dot-grid`) one step larger, 4 px dots at a 5 px
-    pitch, between the heat bars and Key metrics (`--dot-pitch` and `--dot-size`; without them the
-    utilities keep the 3 px and 4 px of the heat bars): a field of tiny `line-strong` dots five rows
-    high, on it in the slot color a tick three dots high at each user count but the last, a square
-    of 3 × 3 dots at the last, and a line one dot thick from the lowest load to the highest. The key
-    draws the same strip in `accent` before the user counts in the order of its marks
-    (`PathKeyMark`, "100 → 400 → 1,600 users"). `dot-column`, `dot-square` and `dot-span` in
-    `src/styles/site.css` round a load to the columns, so no dot is cut, and the headroom lines are
-    columns of small `ink-muted` dots on the same grid (`dot-field`). A user count where the median
-    of the counted runs lost events takes a square with an empty middle, the last or not; one with
-    no load has no mark, so a filled square is always the last user count. The axis is load, never
-    users: every library is measured at the same user counts. It ends at 100%, so the how-to-read
-    warns that a short line at the right end is not slow growth.
-    - **Values on the strip**: each load prints at 11 px, the smallest text of the site, centered
-      under its mark, the unit on the last one only (`loadPathLabelsOf`), on a `surface` patch of
-      whole dots (`dot-cover`), so no headroom line crosses a digit and no dot is cut. Close labels
-      part evenly from the middle between their marks, stay 1 ch apart and never leave the strip
-      (`stripLabelLefts` in `stripLabels.ts`, plain CSS `min()` and `max()` over `%` and `ch`, no
-      measuring), so 360 px needs no other form. When a load falls as the users grow or a user count
-      has no load, the ticks no longer tell the user counts, and every label names its own ("400:
-      10"). The strip is `aria-hidden` and one `sr-only` sentence reads the loads by user count
-      (`loadRowSpeech`).
-    - **One list on every width**, not a table and cards: from `lg` a row is a grid of the name
-      (13.5 rem, so the strip starts where the first column of Event time does) and the strip, under
-      a header with the headroom ruler (`HeadroomRuler`: the room over the load of each line at
-      `headroomLoadLimits`, 33, 50, 80, 95%), and the headroom lines run through all rows, whose
-      heights are multiples of the pitch; below `lg` the same item is a card with the strip under
-      the name, and the key prints the ruler.
+  values are spoken "at 1,600 users"; both are lists of dot strips. Every format, axis and shared
+  verdict comes from the whole sweep, so the library filter changes neither a digit nor a strip.
+  - Main-thread load (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: the median end load of
+    the counted runs at every user count on a linear 0–100% strip (`loadStripCellsOf`), a hollow
+    square where the median of the counted runs lost events. The guides are the headroom lines at
+    `headroomLoadLimits` (33, 50, 80, 95%), and the ruler prints the room of each over its load
+    (`headroomGuides`). The axis ends at 100%, so the how-to-read warns that a short line at the
+    right end is not slow growth.
     - **Status**: `roomStatusOf` on the headroom cell, in the looks of `roomStatusLooks`: plain with
       room left (up to 80%), bold `warn` "almost no room" under 95%, bold `bad` "no room" from 95%,
       "fell behind" when the median of the counted runs lost events and "timed out" when no run
@@ -574,16 +594,18 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       bold `warn` ("p95 4,486 ms"), after its user count unless the verdict just named that one
       alone (`loadDeviationsOf`). A note names each cell whose runs fall on both sides of a headroom
       line (`isBandUncertain`).
-  - Event time (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time
-    at each user count, every column through `alignedColumn` over the pass like the Event time
-    column of Key metrics (so 400 users prints its scale 1 digits), bars on the largest median of
-    the pass, with no number in the legend; a non-zero median draws at least one cell
-    (`showsAnyValue`). The growth, the time at the last user count ÷ the time at the first,
-    through one `ratioFormatter`, sits in the name column as in Heap per component: the header
-    reads "Library" and "growth" over the user span, the cell the name with the growth on its
-    right, then its bar from 0 to the ratio of the user counts (×16), bold `warn` only when a time
-    grows faster than the users. Cards: the growth as the headline and
-    bar, the times as an arrow line.
+  - Event time (`EventTimeByUsers.tsx`, `eventTimeByUsers.ts`): the board event time at each user
+    count on a doubling axis of the pass (`eventAxisOf`), so with a reading at both ends and times
+    that never fall a line is as long as its growth wherever it stands, and two libraries that grow
+    alike have lines of one length; ×16, the growth of the users, spans four gaps between guides.
+    Every column of digits goes through `alignedColumn` over the pass like the Event time column of
+    Key metrics (so 400 users prints its scale 1 digits). The growth, the time at the last user
+    count ÷ the time at the first, through one `ratioFormatter`, stands at the end of the name line
+    under a header that reads "Library" and "growth" over the user span, bold `warn` only when a
+    time grows faster than the users. Under it a dot bar runs from 0 to the ratio of the user counts
+    (×16), the one thing the line does not show: how close the growth comes to that of the users
+    (`growthShare`). The how-to-read says that a distance on a log scale is a ratio, not a number of
+    milliseconds.
 - **Memory** (`src/site/sections/memory`): the retained heap after mount in one `ResultsBlock`,
   "Heap per component", after User scaling and before Recomputes. It reads the CPU slowdown
   picked in the toolbar (its texts name it through `cpuText`, which keeps "CPU ×4" on one line)
@@ -591,34 +613,33 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   `useScenarioList` only for the How to read comparison and the uneven-growth note, silently while
   loading or on error. Under the section lead a muted conditions line gives the users on the board,
   the CPU, that no Score factor reads the heap and what each app scale adds (`ScaleStepFormula`).
-  The shared one grid: from `lg` a `ScaleTable` whose first column, 15 rem (`nameWidthRem`), shows
-  the difference between the libraries and reads like a card. Its header puts "Library" at the start
-  and "per component" over a muted "fit over scales 1–4" at the end. Each cell gives the name with
-  the figure at the end of its line (the least-squares slope of the medians over the scales × 1024 ÷
-  the components a scale adds, `getAppSize`; plain, bold `warn` with a true minus only when
-  negative), the figure's bar on the largest figure of the pass, on the same line as the Scale
-  columns' bars, then, with three or more medians, the steps, each scale step's KB per component,
-  normalized over a gap, and under them "uneven growth" in bold `warn` (warn marks a deviation from
-  the line, not a fault). A step is off the line when it misses slope × Δscale by more than
-  `heapTolerance.minMb`, `heapTolerance.percentOfLargest`% of that and the two cells' run spreads
-  together; a steady row prints one muted range ("steps 10.5–10.7 KB", "every step 10.2 KB"), an
-  uneven row an `ArrowLine` with the off steps in bold `warn`. The Scale columns after it are the
-  slices: the median plus a slot-colored `ShareBar` on the largest median of the pass, one axis for
-  every column, and only under a deviating cell bold `warn` lines "n runs left out" or "runs a–b MB"
-  when its kept readings are `heapTolerance.minMb` or more apart. With one app scale there is no
-  figure, so the first column is the name only. The legend names the KB bars before the MB bars.
-  Cards below `lg`: the name, the figure and its bar, the medians as an arrow line, the steps, the
-  verdict, the deviation lines; with one scale the median and the MB bar. The fitted intercept is
-  never printed per row: the How to read gives the range of the lines that grow evenly (a positive
-  slope, no off step) as fitted, not measured. All print through `withoutFloatNoise` (12 significant
-  digits), so .x5 fits round the same way and a median prints the same digits in the table and on a
-  card; "at most" bounds round up. Notes say what is missing (one scale, one median, a figure over
-  some scales, no reading, no runs), excluded (`heapExclusionNote`), a negative figure, and whether
-  an uneven library is uneven at the other slowdowns too; with no heap reading at all only
-  `heapUnmeasuredNote`. The How to read covers the reading and exclusion rule, the fit and what it
-  spreads, the bound on what all libraries share (the lowest figure), the steps rule, the intercept
-  range and the limit past the last scale, the CPU comparison (figures refitted over the app scales
-  both slowdowns share), and the bars.
+  A list of dot strips: the medians over the app scales on one linear axis of the pass
+  (`heapAxisOf`). They are drawn as blocks, because the heap piles up: each block is what one more
+  scale added, and as each scale adds the same components, equal blocks between neighboring scales,
+  from the second on, are even growth. The first block holds the board and the library too, so the
+  how-to-read says not to compare it with the others, nor a bar that ends early for want of a last
+  median. The header puts "Library" at the start and "per component" over a muted "fit over scales
+  1–4" at the end. The name cell gives the name with the figure at the end of its line (the
+  least-squares slope of the medians over the scales × 1024 ÷ the components a scale adds,
+  `getAppSize`; plain, bold `warn` with a true minus only when negative), the figure as a dot bar on
+  the largest figure of the pass, then, with three or more medians, the steps, each scale step's KB
+  per component, normalized over a gap, and under them "uneven growth" in bold `warn` (warn marks a
+  deviation from the line, not a fault). A step is off the line when it misses slope × Δscale by
+  more than `heapTolerance.minMb`, `heapTolerance.percentOfLargest`% of that and the two cells' run
+  spreads together; a steady row prints one muted range ("steps 10.5–10.7 KB", "every step 10.2
+  KB"), an uneven row an `ArrowLine` with the off steps in bold `warn`. Only for a deviating scale
+  bold `warn` lines follow: "scale 2: 1 run left out", or "scale 2: runs a–b MB" when its kept
+  readings are `heapTolerance.minMb` or more apart (`rowDeviationTexts`). With one app scale there
+  is no figure, so the name stands alone and the bar is one block. The fitted intercept is never
+  printed per row: the How to read gives the range of the lines that grow evenly (a positive slope,
+  no off step) as fitted, not measured. All print through `withoutFloatNoise` (12 significant
+  digits), so .x5 fits round the same way; "at most" bounds round up. Notes say what is missing (one
+  scale, one median, a figure over some scales, no reading, no runs), excluded
+  (`heapExclusionNote`), a negative figure, and whether an uneven library is uneven at the other
+  slowdowns too; with no heap reading at all only `heapUnmeasuredNote`. The How to read covers the
+  reading and exclusion rule, the fit and what it spreads, the bound on what all libraries share
+  (the lowest figure), the steps rule, the intercept range and the limit past the last scale, the
+  CPU comparison (figures refitted over the app scales both slowdowns share), and the strips.
 
 - **Library order**: the site lists libraries in one order everywhere, whatever the order in the pass:
   Reatom, Zustand, Jotai, Nano Stores, Redux Toolkit, XState, TanStack Query (`inLibraryOrder` in

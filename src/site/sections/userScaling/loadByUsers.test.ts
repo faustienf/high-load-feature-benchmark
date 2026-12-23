@@ -6,6 +6,7 @@ import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { buildUserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { lostText } from '../../format/numberText.ts'
 import { buildPalette } from '../../palette/palette.ts'
+import { stripLabelsOf, stripPathOf } from '../blocks/dotStrip.ts'
 import type { LoadCell, LoadRow, RoomStatus } from './loadByUsers.ts'
 import {
   latencyColumnOf,
@@ -14,16 +15,14 @@ import {
   loadProblemsOf,
   loadProblemText,
   loadRowSpeech,
+  loadStripCellsOf,
   loadDeviationsOf,
-  loadPathLabelsOf,
-  loadPathOf,
   loadValueText,
   passLoadRowsOf,
-  headroomRulerLabels,
+  headroomGuides,
   headroomRulerSpeech,
   headroomRulerText,
   roomStatusOf,
-  sampleLoadPathOf,
   sharedLoadProblemOf,
   uncertainCellsNote,
 } from './loadByUsers.ts'
@@ -199,38 +198,33 @@ describe('main-thread load by user count', () => {
     expect(reatomOnly.latencyColumn.value(144)).toBe('144 ms')
   })
 
-  it('labels the marks with their loads and the last one with the unit', () => {
-    const labels = loadPathLabelsOf(rowOf('redux'), column)
-    expect(labels.map(({ userCount, text, status }) => [userCount, text, status])).toEqual([
-      [100, '62.9', 'room'],
-      [400, '79.2', 'room'],
-      [1600, '97.0%', 'behind'],
+  it('puts every load on the strip, the median that lost events as a lost mark', () => {
+    const cells = loadStripCellsOf(rowOf('redux'), column)
+    const shares = rowOf('redux').cells.map(({ load }) => (load?.median ?? 0) / 100)
+    expect(stripPathOf(cells)).toEqual({
+      marks: [
+        { point: 100, share: shares[0], isLast: false, isLost: false },
+        { point: 400, share: shares[1], isLast: false, isLost: false },
+        { point: 1600, share: shares[2], isLast: true, isLost: true },
+      ],
+      lowestShare: shares[0],
+      highestShare: shares[2],
+    })
+    expect(stripLabelsOf(cells).map(({ text, look }) => [text, look])).toEqual([
+      ['62.9', ''],
+      ['79.2', ''],
+      ['97.0%', 'font-bold text-bad'],
     ])
   })
 
-  it('names the user counts when a load falls, in the order of the strip', () => {
-    const falling = withLoads(() => [20, 10, 50])
-    const { rows, column: fallingColumn } = loadBlockOf(falling, ['reatom'])
-    const [row] = rows
+  it('leaves a user count with no load off the strip and names the others', () => {
+    const noRun = withHeadroomAt(sweep, 'reatom', 1, () => null)
+    const [row] = loadBlockOf(noRun, ['reatom']).rows
     if (row === undefined) throw new Error('no row for reatom')
-    expect(loadPathLabelsOf(row, fallingColumn).map(({ text }) => text)).toEqual([
-      '400: 10',
-      '100: 20',
-      '1,600: 50%',
+    expect(stripLabelsOf(loadStripCellsOf(row, column)).map(({ text }) => text)).toEqual([
+      '100: 12.8',
+      '1,600: 51.6%',
     ])
-  })
-
-  it('tells apart two strips that miss a different user count', () => {
-    const textsWithout = (index: number) => {
-      const [row] = loadBlockOf(
-        withHeadroomAt(sweep, 'reatom', index, () => null),
-        ['reatom'],
-      ).rows
-      if (row === undefined) throw new Error('no row for reatom')
-      return loadPathLabelsOf(row, column).map(({ text }) => text)
-    }
-    expect(textsWithout(0)).toEqual(['400: 17.6', '1,600: 51.6%'])
-    expect(textsWithout(1)).toEqual(['100: 12.8', '1,600: 51.6%'])
   })
 
   it('says every load with its user count, the missing ones too', () => {
@@ -243,50 +237,6 @@ describe('main-thread load by user count', () => {
     expect(loadRowSpeech(row, column)).toBe(
       `no run at 100${nbsp}users, timed out at 400${nbsp}users and 97.0%, fell behind at 1,600${nbsp}users`,
     )
-    expect(loadPathLabelsOf(row, column).map(({ text }) => text)).toEqual(['1,600: 97.0%'])
-  })
-
-  it('draws one path per library from its lowest load to its highest', () => {
-    const path = loadPathOf(rowOf('redux'))
-    if (path === null) throw new Error('no path for redux')
-    const shares = rowOf('redux').cells.map(({ load }) => (load?.median ?? 0) / 100)
-    expect(path.marks).toEqual([
-      { userCount: 100, share: shares[0], isLast: false, isLost: false },
-      { userCount: 400, share: shares[1], isLast: false, isLost: false },
-      { userCount: 1600, share: shares[2], isLast: true, isLost: true },
-    ])
-    expect([path.lowestShare, path.highestShare]).toEqual([shares[0], shares[2]])
-  })
-
-  it('samples a path for the key with one mark per user count, the last at its end', () => {
-    const { marks, lowestShare, highestShare } = sampleLoadPathOf(userCounts)
-    expect(marks.map(({ userCount, share, isLast }) => [userCount, share, isLast])).toEqual([
-      [100, 0, false],
-      [400, 0.25, false],
-      [1600, 1, true],
-    ])
-    expect([lowestShare, highestShare]).toEqual([0, 1])
-  })
-
-  it('covers a load that falls as the users grow', () => {
-    const [row] = loadBlockOf(
-      withLoads(() => [20, 10, 50]),
-      ['reatom'],
-    ).rows
-    if (row === undefined) throw new Error('no row for reatom')
-    expect(loadPathOf(row)).toMatchObject({ lowestShare: 0.1, highestShare: 0.5 })
-  })
-
-  it('leaves the last mark out when the last user count has no load', () => {
-    const noRun = withHeadroomAt(sweep, 'reatom', 2, () => null)
-    const [row] = loadBlockOf(noRun, ['reatom']).rows
-    if (row === undefined) throw new Error('no row for reatom')
-    expect(loadPathOf(row)?.marks.map(({ userCount, isLast }) => [userCount, isLast])).toEqual([
-      [100, false],
-      [400, false],
-    ])
-    const unread = { ...row, cells: row.cells.map((cell) => ({ ...cell, load: null })) }
-    expect(loadPathOf(unread)).toBeNull()
   })
 
   it('names the user count of a deviation unless the verdict just did', () => {
@@ -349,11 +299,11 @@ describe('main-thread load by user count', () => {
     expect(headroomRulerSpeech).toBe(
       'headroom lines at 33, 50, 80 and 95% load, with ×3, ×2, ×1.25 and almost no room under them',
     )
-    expect(headroomRulerLabels).toEqual([
-      { share: 0.33, loadText: '33%', roomText: '×3' },
-      { share: 0.5, loadText: '50%', roomText: '×2' },
-      { share: 0.8, loadText: '80%', roomText: '×1.25' },
-      { share: 0.95, loadText: '95%', roomText: '×1' },
+    expect(headroomGuides).toEqual([
+      { share: 0.33, lines: ['×3', '33%'] },
+      { share: 0.5, lines: ['×2', '50%'] },
+      { share: 0.8, lines: ['×1.25', '80%'] },
+      { share: 0.95, lines: ['×1', '95%'] },
     ])
   })
 })
