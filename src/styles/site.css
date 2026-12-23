@@ -116,6 +116,18 @@
   }
 }
 
+@utility dot-block {
+  --dot-start: var(--dot-share);
+  --dot-stop: var(--dot-end);
+  left: min(var(--dot-start) + 2 * var(--dot-pitch, 0.25rem), var(--dot-stop));
+  right: max(0rem, 100% - var(--dot-stop) - var(--dot-size, 0.1875rem));
+
+  @supports (width: round(1px, 1px)) {
+    --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+    --dot-stop: round(down, var(--dot-end), var(--dot-pitch, 0.25rem));
+  }
+}
+
 @utility dot-cover {
   --cover-start: var(--label-left);
   --cover-end: calc(var(--label-left) + var(--label-width));

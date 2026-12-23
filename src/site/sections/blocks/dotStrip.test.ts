@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { StripCell, StripReading } from './dotStrip.ts'
-import { sampleStripPathOf, stripLabelsOf, stripPathOf } from './dotStrip.ts'
+import {
+  sampleStripBlocksOf,
+  sampleStripPathOf,
+  stripBlocksOf,
+  stripLabelsOf,
+  stripPathOf,
+} from './dotStrip.ts'
 
 function cell(point: number, percent: number | null, more: Partial<StripReading> = {}): StripCell {
   return {
@@ -58,15 +64,42 @@ describe('a dot strip', () => {
     expect(textsOf([cell(1, 10), cell(2, null), cell(3, 50)])).toEqual(['1: 10', '3: 50%'])
   })
 
-  it('samples a path for a key with one mark per point', () => {
-    const sharesOf = (points: readonly number[], growth: 'even' | 'faster') =>
-      sampleStripPathOf(points, growth).marks.map(({ share }) => Number(share.toFixed(3)))
-    expect(sharesOf([1, 2, 3, 4], 'even')).toEqual([0, 0.3, 0.6, 0.9])
-    expect(sharesOf([100, 400, 1600], 'faster')).toEqual([0, 0.225, 0.9])
-    expect(sharesOf([2], 'even')).toEqual([0.9])
-    expect(sampleStripPathOf([1, 2], 'even').marks.map(({ isLast }) => isLast)).toEqual([
-      false,
-      true,
+  it('stacks one block per reading from 0, the next where the last one ends', () => {
+    expect(stripBlocksOf([cell(1, 20), cell(2, 30), cell(3, 50)])).toEqual([
+      { point: 1, startShare: 0, endShare: 0.2 },
+      { point: 2, startShare: 0.2, endShare: 0.3 },
+      { point: 3, startShare: 0.3, endShare: 0.5 },
     ])
+    expect(stripBlocksOf([cell(1, 20), cell(2, null), cell(3, 50)])).toEqual([
+      { point: 1, startShare: 0, endShare: 0.2 },
+      { point: 3, startShare: 0.2, endShare: 0.5 },
+    ])
+  })
+
+  it('has no blocks for a value that falls, because a block cannot shrink', () => {
+    expect(stripBlocksOf([cell(1, 40), cell(2, 38), cell(3, 50)])).toBeNull()
+  })
+
+  it('samples a path for a key with one mark per point', () => {
+    const { marks } = sampleStripPathOf([100, 400, 1600])
+    expect(marks.map(({ share }) => Number(share.toFixed(3)))).toEqual([0, 0.225, 0.9])
+    expect(marks.map(({ isLast }) => isLast)).toEqual([false, false, true])
+  })
+
+  it('samples equal blocks for a key, with one empty column between them', () => {
+    const { dotCount, blocks } = sampleStripBlocksOf([1, 2, 3, 4])
+    expect(dotCount).toBe(15)
+    const columnOf = (share: number) => Math.floor(share * dotCount)
+    const spans = blocks.map(({ startShare, endShare }, index) => [
+      index === 0 ? 0 : columnOf(startShare) + 2,
+      columnOf(endShare),
+    ])
+    expect(spans).toEqual([
+      [0, 2],
+      [4, 6],
+      [8, 10],
+      [12, 14],
+    ])
+    expect(sampleStripBlocksOf([2]).dotCount).toBe(3)
   })
 })

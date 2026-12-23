@@ -28,6 +28,14 @@ export type StripPath = {
   highestShare: number
 }
 
+export type StripBlock = {
+  point: number
+  startShare: number
+  endShare: number
+}
+
+export type StripForm = 'path' | 'blocks'
+
 export type StripLabel = {
   point: number
   share: number
@@ -63,6 +71,16 @@ function isRising(shares: readonly number[]) {
   return shares.every((share, index) => share >= (shares[index - 1] ?? 0))
 }
 
+export function stripBlocksOf(cells: readonly StripCell[]): StripBlock[] | null {
+  const readCells = readCellsOf(cells)
+  if (!isRising(readCells.map(({ reading }) => reading.share))) return null
+  return readCells.map(({ point, reading }, index) => ({
+    point,
+    startShare: readCells[index - 1]?.reading.share ?? 0,
+    endShare: reading.share,
+  }))
+}
+
 export function stripLabelsOf(cells: readonly StripCell[]): StripLabel[] {
   const readCells = readCellsOf(cells)
   const namesPoints =
@@ -78,18 +96,36 @@ export function stripLabelsOf(cells: readonly StripCell[]): StripLabel[] {
     })
 }
 
-export type SampleGrowth = 'even' | 'faster'
-
 const sampleLastShare = 0.9
 
-export function sampleStripPathOf(points: readonly number[], growth: SampleGrowth): StripPath {
+export function sampleStripPathOf(points: readonly number[]): StripPath {
   const lastIndex = points.length - 1
-  const power = growth === 'even' ? 1 : 2
   const marks = points.map((point, index) => ({
     point,
-    share: lastIndex === 0 ? sampleLastShare : sampleLastShare * (index / lastIndex) ** power,
+    share: lastIndex === 0 ? sampleLastShare : sampleLastShare * (index / lastIndex) ** 2,
     isLast: index === lastIndex,
     isLost: false,
   }))
   return { marks, lowestShare: marks[0]?.share ?? 0, highestShare: sampleLastShare }
+}
+
+const sampleBlockDots = 3
+
+export type StripBlocksSample = {
+  dotCount: number
+  blocks: readonly StripBlock[]
+}
+
+export function sampleStripBlocksOf(points: readonly number[]): StripBlocksSample {
+  const blockPitch = sampleBlockDots + 1
+  const dotCount = points.length * blockPitch - 1
+  const endShareOf = (index: number) => (index * blockPitch + sampleBlockDots - 0.5) / dotCount
+  return {
+    dotCount,
+    blocks: points.map((point, index) => ({
+      point,
+      startShare: index === 0 ? 0 : endShareOf(index - 1),
+      endShare: endShareOf(index),
+    })),
+  }
 }

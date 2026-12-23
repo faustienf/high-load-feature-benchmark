@@ -5,7 +5,7 @@ import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
 import { buildPalette } from '../../palette/palette.ts'
-import { stripLabelsOf, stripPathOf } from '../blocks/dotStrip.ts'
+import { stripBlocksOf, stripLabelsOf } from '../blocks/dotStrip.ts'
 import type { ComponentCostRow, HeapCell } from './memoryCosts.ts'
 import {
   atMostText,
@@ -13,6 +13,7 @@ import {
   cpuDifferenceOf,
   figureShare,
   growthElsewhereOf,
+  hasFallingMedianIn,
   heapAxisOf,
   heapDifferenceDigits,
   heapStripCellsOf,
@@ -200,7 +201,7 @@ describe('heap per component', () => {
       '77.2 MB',
     ])
     const { readings } = rowOf('tanstack-query')
-    expect(stripPathOf(cells)?.marks.map(({ share }) => share * 80)).toEqual(
+    expect(stripBlocksOf(cells)?.map(({ endShare }) => endShare * 80)).toEqual(
       readings.map(({ megabytes }) => expect.closeTo(megabytes, 9)),
     )
   })
@@ -453,6 +454,8 @@ describe('heap per component with missing or odd data', () => {
       isNegative: true,
     })
     expect(figureShare(zustand.kilobytesPerComponent, largestFigureOf(falling))).toBe(0)
+    expect(stripBlocksOf(heapStripCellsOf(zustand, fallingFormat, heapAxisOf(falling)))).toBeNull()
+    expect([hasFallingMedianIn(base), hasFallingMedianIn(falling)]).toEqual([false, true])
     expect(stepsSentence(steadyStepsText(zustand.steps, fallingFormat.kilobytes))).toBe(
       'every step −1.6 KB',
     )

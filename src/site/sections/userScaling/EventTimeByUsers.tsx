@@ -10,7 +10,7 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { Measured, ReadAs, Subscript } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
-import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
+import { FactorSymbol, FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { missingLook, noteLook } from '../blocks/blockLooks.ts'
 import { noFigure } from '../blocks/blockText.ts'
@@ -110,7 +110,7 @@ function EventLegend({ rows, userCounts, usersRatio, axis }: EventLegendProps) {
   const last = userCounts.at(-1)
   return (
     <Legend>
-      <LegendItem mark={<StripKeyMark points={userCounts} growth="faster" />}>
+      <LegendItem mark={<StripKeyMark points={userCounts} />}>
         <ReadAs
           text={`each strip: ticks at ${namedUserCountsText(userCounts.slice(0, -1), userCounts)}, then a square at ${namedUserCountsText(userCounts.slice(-1), userCounts)}`}
         >
@@ -140,7 +140,14 @@ function EventLegend({ rows, userCounts, usersRatio, axis }: EventLegendProps) {
       <LegendItem mark={<GuideKeyMark />}>
         <ReadAs text={guideSpeechOf(axis)}>{axis.factorText} per line, log scale</ReadAs>
       </LegendItem>
-      <LegendItem className={cardsOnlyLook}>
+      <LegendItem
+        className={cardsOnlyLook}
+        mark={
+          <LegendSample>
+            <FactorSymbol factor="eventTime" />
+          </LegendSample>
+        }
+      >
         <ReadAs text={rangeSpeechOf(axis)}>{stripAxisText(axis)}</ReadAs>
       </LegendItem>
       {rows.some((row) => growsFasterThanUsers(row.growth, usersRatio)) ? (
@@ -277,7 +284,12 @@ export function EventTimeByUsers({
             rows={rows}
             rowTechnology={({ technology }) => technology}
             nameHeader={<GrowthColumnHeader userCounts={userCounts} />}
-            ruler={{ startText: axis.startText, guides: axis.guides, speech: rangeSpeechOf(axis) }}
+            ruler={{
+              name: <FactorSymbol factor="eventTime" />,
+              startText: axis.startText,
+              guides: axis.guides,
+              speech: rangeSpeechOf(axis),
+            }}
             nameCell={(row) => (
               <LibraryGrowth
                 row={row}

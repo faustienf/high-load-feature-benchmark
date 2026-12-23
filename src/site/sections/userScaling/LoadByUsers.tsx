@@ -12,11 +12,11 @@ import type { Palette } from '../../palette/palette.ts'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
-import { FactorTerm } from '../heatmap/FactorSymbol.tsx'
+import { FactorSymbol, FactorTerm } from '../heatmap/FactorSymbol.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
 import { HollowSquareKeyMark, StripKeyMark } from '../blocks/DotStrip.tsx'
-import { cardsOnlyLook, Legend, LegendItem } from '../blocks/Legend.tsx'
+import { cardsOnlyLook, Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
 import { StripList } from '../blocks/StripList.tsx'
 import { noticeableDelayText } from '../internals/longestWait.ts'
 import { RoomRule } from '../blocks/RoomRule.tsx'
@@ -151,7 +151,12 @@ function LoadName({ row, userCounts, hasVerdict, latencyColumn }: LoadNameProps)
   )
 }
 
-const headroomRuler = { startText: '0%', guides: headroomGuides, speech: headroomRulerSpeech }
+const headroomRuler = {
+  name: <FactorSymbol factor="load" />,
+  startText: '0%',
+  guides: headroomGuides,
+  speech: headroomRulerSpeech,
+}
 
 type LoadLegendProps = {
   rows: readonly LoadRow[]
@@ -161,7 +166,7 @@ type LoadLegendProps = {
 function LoadLegend({ rows, userCounts }: LoadLegendProps) {
   return (
     <Legend>
-      <LegendItem mark={<StripKeyMark points={userCounts} growth="faster" />}>
+      <LegendItem mark={<StripKeyMark points={userCounts} />}>
         <ReadAs
           text={`each strip: ticks at ${namedUserCountsText(userCounts.slice(0, -1), userCounts)}, then a square at ${namedUserCountsText(userCounts.slice(-1), userCounts)}`}
         >
@@ -171,7 +176,14 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
       {hasLostCell(rows) ? (
         <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem>
       ) : null}
-      <LegendItem className={cardsOnlyLook}>
+      <LegendItem
+        className={cardsOnlyLook}
+        mark={
+          <LegendSample>
+            <FactorSymbol factor="load" />
+          </LegendSample>
+        }
+      >
         <ReadAs text={headroomRulerSpeech}>{headroomRulerText}</ReadAs>
       </LegendItem>
       <LegendItem>

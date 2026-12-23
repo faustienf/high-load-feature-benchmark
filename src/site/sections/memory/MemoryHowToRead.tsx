@@ -4,7 +4,6 @@ import { countText } from '../../format/numberText.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
-import { namedScalesText } from '../blocks/blockText.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import { usersText } from '../userScaling/userCountText.ts'
 import type { GridAtCpu, HeapRange, MemoryConditions, MemoryFormat } from './memoryCosts.ts'
@@ -14,6 +13,7 @@ import {
   componentsPerScaleStepText,
   cpuDifferenceOf,
   hasAnyStepIn,
+  hasFallingMedianIn,
   heapAxisOf,
   heapDifferenceDigits,
   isWithinHeapTolerance,
@@ -215,19 +215,18 @@ function FigureColumnText({ largestFigure, hasSteps, format }: FigureColumnTextP
 
 function StripsParagraph({ grid, format }: { grid: StatsByScale; format: MemoryFormat }) {
   const { startText, endText } = heapAxisOf(grid)
-  const lastScale = grid.scales.slice(-1)
   const axis = (
     <>
-      Every library has one strip, the same linear axis from {startText} to{' '}
-      <Unbroken>{endText}</Unbroken>, so strips compare across libraries.
+      Every library has one bar on the same linear axis from {startText} to{' '}
+      <Unbroken>{endText}</Unbroken>, so bars compare across libraries.
     </>
   )
-  const limit =
-    'One dot is one step of the axis, not an exact number: the exact median stands under its mark.'
+  const limit = 'One dot is one step of the axis, not an exact number: the exact median stands'
   if (grid.scales.length < 2) {
     return (
       <p>
-        {axis} The square marks the median. {limit} Lower is better: less memory for the same app.
+        {axis} It ends at the median. {limit} under that end. Lower is better: less memory for the
+        same app.
       </p>
     )
   }
@@ -238,12 +237,19 @@ function StripsParagraph({ grid, format }: { grid: StatsByScale; format: MemoryF
         hasSteps={hasAnyStepIn(grid)}
         format={format}
       />{' '}
-      {axis} The ticks mark the medians at {namedScalesText(grid.scales.slice(0, -1), grid.scales)},
-      the square at {namedScalesText(lastScale, grid.scales)}. Each scale adds the same number of
-      components, so between neighboring scales even gaps mean even growth and a wide gap a step
-      that added more; a gap over a scale with no median holds more than one step. {limit} Where two
-      medians would touch they move aside, and if one falls as the app grows or is missing, every
-      median names its app scale. Lower is better: less memory for the same app.
+      {axis} It is cut into one block per app scale, and each block ends at the median of its scale.
+      The first block holds the board and the library too, so it does not compare with the others;
+      each later scale adds the same number of components, so between neighboring scales, from the
+      second block on, equal blocks mean even growth and a longer block a step that added more. A
+      scale with no median has no block: the next block holds more than one step, and a bar without
+      the last scale ends early, so it does not compare with whole bars. Steps too small for two
+      dots merge.
+      {hasFallingMedianIn(grid)
+        ? ' Blocks cannot shrink, so a library whose medians fall has a line with a mark at each median instead, a square at the last scale.'
+        : null}{' '}
+      {limit} under the end of its block, moved aside where two would touch; if one falls as the app
+      grows or is missing, every median names its app scale. Lower is better: less memory for the
+      same app.
     </p>
   )
 }

@@ -310,6 +310,12 @@ export function largestRunSpreadOf(grid: StatsByScale) {
   return spreads.length === 0 ? null : Math.max(...spreads)
 }
 
+export function hasFallingMedianIn(grid: StatsByScale) {
+  return passRowsOf(grid).some(({ readings }) =>
+    readings.some(({ megabytes }, index) => megabytes < (readings[index - 1]?.megabytes ?? 0)),
+  )
+}
+
 export function hasAnyStepIn(grid: StatsByScale) {
   return passRowsOf(grid).some(({ steps }) => steps.length > 0)
 }

@@ -362,10 +362,12 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     `data-tech` (`rowTechnology`). Both layouts are in the DOM, one `display: none`.
   - **Dot strip** (`DotStrip.tsx`, `dotStrip.ts`, `StripList.tsx`): one value that moves over a
     sweep, drawn as one strip per library: Main-thread load and Event time over the user counts,
-    Heap per component over the app scales. The length of the line is how much the value moved. It
-    fits a median that grows with the sweep; a value that jumps from point to point, such as the
-    longest wait of one run, keeps one column per point, because a line would show a trend that is
-    not there.
+    Heap per component over the app scales. Three strips in a row look alike, so each says what it
+    measures and takes the form of its question: a value that moves is a line whose length is the
+    move (`path`), an amount that piles up is a bar of blocks from 0 (`blocks`). A strip fits a
+    median that grows with the sweep; a value that jumps from point to point, such as the longest
+    wait of one run, keeps one column per point, because a line would show a trend that is not
+    there.
     - **Marks**: the dot grid of the heat bars (`dot-width` and `dot-grid`) one step larger, 4 px
       dots at a 5 px pitch, between the heat bars and Key metrics (`--dot-pitch` and `--dot-size`;
       without them the utilities keep the 3 px and 4 px of the heat bars). A field of tiny
@@ -376,11 +378,20 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       square is always the last point. `dot-column`, `dot-square` and `dot-span` in
       `src/styles/site.css` round a share to the columns, so no dot is cut. The axis is the value,
       never the sweep: the points of the sweep are the same for every library.
+    - **Blocks** (`stripBlocksOf`): the bar runs from 0 to the last reading, three dots high, cut
+      into one block per point of the sweep with one empty column between them (`dot-block`), each
+      ending at the reading of its point. A step with no room for the gap keeps its end column and
+      loses the gap, so the bar always reaches the last reading. A block cannot shrink, so a library
+      whose value falls along the sweep gets the line with marks instead, and the key then shows
+      that line too.
     - **Axis** (`stripAxis.ts`): one for the block, from the whole pass, never from the shown rows.
       `linearAxisOf` runs from 0 to a round step at or over the largest value; `doublingAxisOf` is a
       log scale between powers of two, each guide ×2 the one before it (more over a wide range,
       `factorText`; at least one guide), so the length of a line is a ratio. The guides are columns
-      of small `ink-muted` dots (`dot-field`) through all rows, under one ruler (`StripRuler`).
+      of small `ink-muted` dots (`dot-field`) through all rows, under one ruler (`StripRuler`),
+      which opens with the symbol of what it measures in bold `ink`: the factor symbol
+      (%<sub>load</sub>, t<sub>event</sub>), or the unit with a subscript where no factor has one
+      (MB<sub>heap</sub>).
     - **Values**: each prints at 11 px, the smallest text of the site, centered under its mark, the
       unit on the last one only (`stripLabelsOf`), on a `surface` patch of whole dots (`dot-cover`),
       so no guide crosses a digit. Close labels part evenly from the middle between their marks,
@@ -396,8 +407,8 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       strip under the name, and the key prints the ruler (`stripAxisText`). The strip is
       `aria-hidden` and one `sr-only` sentence reads the values by point.
     - **Key**: `StripKeyMark` draws the same strip in `accent` before the points in the order of its
-      marks ("100 → 400 → 1,600 users"), `HollowSquareKeyMark` a point that lost events,
-      `GuideKeyMark` a guide.
+      marks ("100 → 400 → 1,600 users"), `StripBlocksKeyMark` equal blocks before the scales,
+      `HollowSquareKeyMark` a point that lost events, `GuideKeyMark` a guide.
     - **Dot bar** (`DotBar`): a share from 0 on the same grid, two dots high, like a column of Key
       metrics; hatched without a reading. `DotBarKeyMark` is its key.
   - **Lost events**: a hollow 8 px square, a 2 px border with a transparent inside, marks a run that
@@ -603,9 +614,12 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   loading or on error. Under the section lead a muted conditions line gives the users on the board,
   the CPU, that no Score factor reads the heap and what each app scale adds (`ScaleStepFormula`).
   A list of dot strips: the medians over the app scales on one linear axis of the pass
-  (`heapAxisOf`). Each scale adds the same components, so between neighboring scales even gaps are
-  even growth. The header puts "Library" at the start and "per component" over a muted "fit over
-  scales 1–4" at the end. The name cell gives the name with the figure at the end of its line (the
+  (`heapAxisOf`). They are drawn as blocks, because the heap piles up: each block is what one more
+  scale added, and as each scale adds the same components, equal blocks between neighboring scales,
+  from the second on, are even growth. The first block holds the board and the library too, so the
+  how-to-read says not to compare it with the others, nor a bar that ends early for want of a last
+  median. The header puts "Library" at the start and "per component" over a muted "fit over scales
+  1–4" at the end. The name cell gives the name with the figure at the end of its line (the
   least-squares slope of the medians over the scales × 1024 ÷ the components a scale adds,
   `getAppSize`; plain, bold `warn` with a true minus only when negative), the figure as a dot bar on
   the largest figure of the pass, then, with three or more medians, the steps, each scale step's KB
@@ -616,7 +630,7 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
   KB"), an uneven row an `ArrowLine` with the off steps in bold `warn`. Only for a deviating scale
   bold `warn` lines follow: "scale 2: 1 run left out", or "scale 2: runs a–b MB" when its kept
   readings are `heapTolerance.minMb` or more apart (`rowDeviationTexts`). With one app scale there
-  is no figure, so the name stands alone and the strip has one square. The fitted intercept is never
+  is no figure, so the name stands alone and the bar is one block. The fitted intercept is never
   printed per row: the How to read gives the range of the lines that grow evenly (a positive slope,
   no off step) as fitted, not measured. All print through `withoutFloatNoise` (12 significant
   digits), so .x5 fits round the same way; "at most" bounds round up. Notes say what is missing (one

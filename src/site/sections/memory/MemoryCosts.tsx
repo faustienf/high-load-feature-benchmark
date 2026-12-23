@@ -1,16 +1,13 @@
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
+import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
 import type { Palette } from '../../palette/palette.ts'
-import { ReadAs } from '../../ui/FormulaText.tsx'
+import { ReadAs, Subscript } from '../../ui/FormulaText.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
-import {
-  captionScalesText,
-  namedScalesText,
-  scalePathText,
-  scaleRangeText,
-} from '../blocks/blockText.ts'
-import { DotBarKeyMark, StripKeyMark } from '../blocks/DotStrip.tsx'
+import { captionScalesText, scalePathText, scaleRangeText } from '../blocks/blockText.ts'
+import { DotBarKeyMark, StripBlocksKeyMark, StripKeyMark } from '../blocks/DotStrip.tsx'
+import { stripBlocksOf } from '../blocks/dotStrip.ts'
 import { cardsOnlyLook, Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
 import type { StripAxis } from '../blocks/stripAxis.ts'
 import { stripAxisText } from '../blocks/stripAxis.ts'
@@ -78,6 +75,21 @@ function FigureColumnHeader({ scales }: { scales: readonly number[] }) {
   )
 }
 
+function HeapSymbol() {
+  return (
+    <span className="whitespace-nowrap">
+      MB<Subscript>heap</Subscript>
+    </span>
+  )
+}
+
+function barSpeechOf(scales: readonly number[]) {
+  const scalesText = listText(scales.map(String))
+  return scales.length === 1
+    ? `each bar: from 0 to the median at scale ${scalesText}`
+    : `each bar: from 0, one block for each of the scales ${scalesText}, ending at its median`
+}
+
 function axisSpeechOf({ startText, endText }: StripAxis) {
   return `strips: a linear scale from ${startText} to ${endText}`
 }
@@ -95,23 +107,26 @@ const kibibytesPerMebibyteText = countText(kibibytesPerMebibyte)
 function MemoryLegend({ grid, rows, format, largestFigure, axis }: MemoryLegendProps) {
   const isMultiScale = grid.scales.length > 1
   const largestFigureText = format.kilobytes.text(largestFigure)
-  const lastScale = grid.scales.slice(-1)
-  const earlierScales = grid.scales.slice(0, -1)
-  const squareSpeech = `a square at ${namedScalesText(lastScale, grid.scales)}`
   return (
     <Legend>
-      <LegendItem mark={<StripKeyMark points={grid.scales} growth="even" />}>
-        <ReadAs
-          text={
-            isMultiScale
-              ? `each strip: ticks at ${namedScalesText(earlierScales, grid.scales)}, then ${squareSpeech}`
-              : `each strip: ${squareSpeech}`
-          }
-        >
-          {scalePathText(grid.scales)}
-        </ReadAs>
+      <LegendItem mark={<StripBlocksKeyMark points={grid.scales} />}>
+        <ReadAs text={barSpeechOf(grid.scales)}>{scalePathText(grid.scales)}</ReadAs>
       </LegendItem>
-      <LegendItem className={cardsOnlyLook}>
+      {rows.some((row) => stripBlocksOf(heapStripCellsOf(row, format, axis)) === null) ? (
+        <LegendItem mark={<StripKeyMark points={grid.scales} />}>
+          <ReadAs text="a library whose medians fall has a line instead: a mark at each median, a square at the last scale">
+            medians that fall
+          </ReadAs>
+        </LegendItem>
+      ) : null}
+      <LegendItem
+        className={cardsOnlyLook}
+        mark={
+          <LegendSample>
+            <HeapSymbol />
+          </LegendSample>
+        }
+      >
         <ReadAs text={axisSpeechOf(axis)}>{stripAxisText(axis)}</ReadAs>
       </LegendItem>
       {isMultiScale ? (
@@ -202,7 +217,12 @@ export function MemoryCosts({
         rows={rows}
         rowTechnology={({ technology }) => technology}
         nameHeader={isMultiScale ? <FigureColumnHeader scales={grid.scales} /> : 'Library'}
-        ruler={{ startText: axis.startText, guides: axis.guides, speech: axisSpeechOf(axis) }}
+        ruler={{
+          name: <HeapSymbol />,
+          startText: axis.startText,
+          guides: axis.guides,
+          speech: axisSpeechOf(axis),
+        }}
         nameCell={(row) => (
           <LibraryHeap
             row={row}
@@ -213,6 +233,7 @@ export function MemoryCosts({
           />
         )}
         cells={(row) => heapStripCellsOf(row, format, axis)}
+        form="blocks"
         speech={(row) => heapRowSpeech(row, format)}
         colorOf={colorOf}
       />

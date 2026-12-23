@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { StripCell } from './dotStrip.ts'
+import type { StripCell, StripForm } from './dotStrip.ts'
 import type { StripRulerProps } from './DotStrip.tsx'
 import { DotStrip, StripRuler } from './DotStrip.tsx'
 
@@ -15,6 +15,7 @@ type StripListProps<Row> = {
   ruler: StripRulerProps
   nameCell: (row: Row) => ReactNode
   cells: (row: Row) => readonly StripCell[]
+  form?: StripForm
   speech: (row: Row) => string
   colorOf: (technology: string) => string
 }
@@ -27,6 +28,7 @@ export function StripList<Row>({
   ruler,
   nameCell,
   cells,
+  form = 'path',
   speech,
   colorOf,
 }: StripListProps<Row>) {
@@ -54,7 +56,12 @@ export function StripList<Row>({
             >
               <div className="lg:space-y-1.25 lg:pt-2 lg:pb-1.75">{nameCell(row)}</div>
               <div className="grid min-w-0">
-                <DotStrip cells={cells(row)} guides={ruler.guides} color={colorOf(technology)} />
+                <DotStrip
+                  cells={cells(row)}
+                  form={form}
+                  guides={ruler.guides}
+                  color={colorOf(technology)}
+                />
                 <p className="sr-only">{speech(row)}</p>
               </div>
             </li>
