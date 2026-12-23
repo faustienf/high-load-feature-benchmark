@@ -7,7 +7,6 @@ type ScaleCardsProps<Row> = {
   rowTechnology: (row: Row) => string
   name: (row: Row) => ReactNode
   headline?: (row: Row) => ReactNode
-  visual?: (row: Row) => ReactNode
   body: (row: Row) => ReactNode
 }
 
@@ -18,7 +17,6 @@ export function ScaleCards<Row>({
   rowTechnology,
   name,
   headline,
-  visual,
   body,
 }: ScaleCardsProps<Row>) {
   return (
@@ -33,7 +31,6 @@ export function ScaleCards<Row>({
             <span className="min-w-0">{name(row)}</span>
             {headline === undefined ? null : <span>{headline(row)}</span>}
           </div>
-          {visual?.(row)}
           {body(row)}
         </li>
       ))}

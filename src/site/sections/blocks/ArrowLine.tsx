@@ -13,7 +13,6 @@ export type ArrowValue = {
 export type ArrowPart = {
   scale: number
   value: ArrowValue | null
-  missingText?: string
 }
 
 const missingMark = '–'
@@ -34,9 +33,9 @@ function speechOf(
   pointText: (scale: number) => string,
 ) {
   return listText(
-    parts.map(({ scale, value, missingText: partMissingText }) =>
+    parts.map(({ scale, value }) =>
       value === null
-        ? `${partMissingText ?? missingText} at ${pointText(scale)}`
+        ? `${missingText} at ${pointText(scale)}`
         : `${value.spoken ?? withColumnUnit(value.number, value.unit)} at ${pointText(scale)}`,
     ),
   )

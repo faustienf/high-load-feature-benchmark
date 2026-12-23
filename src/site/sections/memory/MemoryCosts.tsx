@@ -1,54 +1,38 @@
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
-import { LibraryName } from '../../palette/LibraryName.tsx'
 import { countText } from '../../format/numberText.ts'
 import type { Palette } from '../../palette/palette.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
-import { captionScalesText, scaleRangeText, scaleSpanText } from '../blocks/blockText.ts'
 import {
-  cardsOnlyLook,
-  Legend,
-  LegendItem,
-  LegendMeter,
-  LegendSample,
-  tableOnlyLook,
-} from '../blocks/Legend.tsx'
-import { ScaleCards } from '../blocks/ScaleCards.tsx'
-import { ScaleTable, wideNameColumnRem } from '../blocks/ScaleTable.tsx'
+  captionScalesText,
+  namedScalesText,
+  scalePathText,
+  scaleRangeText,
+} from '../blocks/blockText.ts'
+import { DotBarKeyMark, StripKeyMark } from '../blocks/DotStrip.tsx'
+import { cardsOnlyLook, Legend, LegendItem, LegendSample } from '../blocks/Legend.tsx'
+import type { StripAxis } from '../blocks/stripAxis.ts'
+import { stripAxisText } from '../blocks/stripAxis.ts'
+import { StripList } from '../blocks/StripList.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
-import type {
-  ComponentCostRow,
-  GridAtCpu,
-  HeapCell,
-  MemoryConditions,
-  MemoryFormat,
-} from './memoryCosts.ts'
+import type { ComponentCostRow, GridAtCpu, MemoryConditions, MemoryFormat } from './memoryCosts.ts'
 import {
   componentCostRowsOf,
   componentsPerScaleStepText,
+  heapAxisOf,
+  heapStripCellsOf,
   kibibytesPerMebibyte,
   largestFigureOf,
-  largestMedianOf,
   memoryFormatOf,
 } from './memoryCosts.ts'
 import { MemoryHowToRead } from './MemoryHowToRead.tsx'
+import { deviationLook, LibraryHeap } from './MemoryParts.tsx'
 import {
-  deviationLook,
-  FigureBar,
-  FigureHeadline,
-  HeapCardBody,
-  HeapScaleCell,
-  LibraryFigureCell,
-  MedianBar,
-  MedianText,
-} from './MemoryParts.tsx'
-import {
-  cardDeviationTexts,
-  cellDeviationTexts,
   componentCostNotes,
   growthElsewhereNotes,
+  heapRowSpeech,
   heapUnmeasuredNote,
 } from './memoryText.ts'
 
@@ -94,30 +78,42 @@ function FigureColumnHeader({ scales }: { scales: readonly number[] }) {
   )
 }
 
-function cellAt(row: ComponentCostRow, scale: number): HeapCell {
-  return row.cells.find((cell) => cell.scale === scale) ?? { scale, kind: 'no-run' }
-}
-
-function firstCellOf(row: ComponentCostRow): HeapCell {
-  return row.cells[0] ?? { scale: 1, kind: 'no-run' }
+function axisSpeechOf({ startText, endText }: StripAxis) {
+  return `strips: a linear scale from ${startText} to ${endText}`
 }
 
 type MemoryLegendProps = {
   grid: StatsByScale
   rows: readonly ComponentCostRow[]
   format: MemoryFormat
-  largestMedian: number
   largestFigure: number
+  axis: StripAxis
 }
 
 const kibibytesPerMebibyteText = countText(kibibytesPerMebibyte)
 
-function MemoryLegend({ grid, rows, format, largestMedian, largestFigure }: MemoryLegendProps) {
+function MemoryLegend({ grid, rows, format, largestFigure, axis }: MemoryLegendProps) {
   const isMultiScale = grid.scales.length > 1
   const largestFigureText = format.kilobytes.text(largestFigure)
-  const largestMedianText = format.megabytes.text(largestMedian)
+  const lastScale = grid.scales.slice(-1)
+  const earlierScales = grid.scales.slice(0, -1)
+  const squareSpeech = `a square at ${namedScalesText(lastScale, grid.scales)}`
   return (
     <Legend>
+      <LegendItem mark={<StripKeyMark points={grid.scales} growth="even" />}>
+        <ReadAs
+          text={
+            isMultiScale
+              ? `each strip: ticks at ${namedScalesText(earlierScales, grid.scales)}, then ${squareSpeech}`
+              : `each strip: ${squareSpeech}`
+          }
+        >
+          {scalePathText(grid.scales)}
+        </ReadAs>
+      </LegendItem>
+      <LegendItem className={cardsOnlyLook}>
+        <ReadAs text={axisSpeechOf(axis)}>{stripAxisText(axis)}</ReadAs>
+      </LegendItem>
       {isMultiScale ? (
         <LegendItem mark={<LegendSample>KB</LegendSample>}>
           <ReadAs
@@ -128,19 +124,11 @@ function MemoryLegend({ grid, rows, format, largestMedian, largestFigure }: Memo
         </LegendItem>
       ) : null}
       {isMultiScale && largestFigure > 0 ? (
-        <LegendItem mark={<LegendMeter share={0.5} />}>
+        <LegendItem mark={<DotBarKeyMark />}>
           <ReadAs text={`KB bar: KB per component divided by the largest, ${largestFigureText}`}>
             KB ÷ {largestFigureText}
           </ReadAs>
         </LegendItem>
-      ) : null}
-      <LegendItem className={isMultiScale ? tableOnlyLook : ''} mark={<LegendMeter share={0.5} />}>
-        <ReadAs text={`MB bar: heap divided by the largest, ${largestMedianText}`}>
-          MB ÷ {largestMedianText}
-        </ReadAs>
-      </LegendItem>
-      {isMultiScale ? (
-        <LegendItem className={cardsOnlyLook}>MB at {scaleSpanText(grid.scales)}</LegendItem>
       ) : null}
       {grid.scales.length > 2 ? (
         <LegendItem mark={<LegendSample>steps</LegendSample>}>
@@ -193,7 +181,7 @@ export function MemoryCosts({
   }
   const isMultiScale = grid.scales.length > 1
   const rows = componentCostRowsOf(grid, visibleTechnologies)
-  const largestMedian = largestMedianOf(grid)
+  const axis = heapAxisOf(grid)
   const largestFigure = largestFigureOf(grid)
   const notes = [
     ...componentCostNotes(grid, rows, visibleTechnologies, nameOf),
@@ -206,74 +194,27 @@ export function MemoryCosts({
         grid={grid}
         rows={rows}
         format={format}
-        largestMedian={largestMedian}
         largestFigure={largestFigure}
+        axis={axis}
       />
-      <ScaleTable
+      <StripList
         caption={caption}
-        scales={grid.scales}
         rows={rows}
-        rowKey={({ technology }) => technology}
         rowTechnology={({ technology }) => technology}
         nameHeader={isMultiScale ? <FigureColumnHeader scales={grid.scales} /> : 'Library'}
-        nameWidthRem={isMultiScale ? wideNameColumnRem : undefined}
-        nameCell={(row) =>
-          isMultiScale ? (
-            <LibraryFigureCell
-              row={row}
-              largestFigure={largestFigure}
-              color={colorOf(row.technology)}
-              format={format}
-            />
-          ) : (
-            <LibraryName technology={row.technology} />
-          )
-        }
-        scaleCell={(row, scale) => {
-          const cell = cellAt(row, scale)
-          return (
-            <HeapScaleCell
-              cell={cell}
-              largestMedian={largestMedian}
-              color={colorOf(row.technology)}
-              deviations={cellDeviationTexts(cell, format)}
-              format={format}
-            />
-          )
-        }}
-      />
-      <ScaleCards
-        caption={caption}
-        rows={rows}
-        rowKey={({ technology }) => technology}
-        rowTechnology={({ technology }) => technology}
-        name={(row) => <LibraryName technology={row.technology} />}
-        headline={(row) =>
-          isMultiScale ? (
-            <FigureHeadline row={row} format={format} />
-          ) : (
-            <MedianText cell={firstCellOf(row)} format={format} />
-          )
-        }
-        visual={(row) =>
-          isMultiScale ? (
-            <FigureBar row={row} largestFigure={largestFigure} color={colorOf(row.technology)} />
-          ) : (
-            <MedianBar
-              cell={firstCellOf(row)}
-              largestMedian={largestMedian}
-              color={colorOf(row.technology)}
-            />
-          )
-        }
-        body={(row) => (
-          <HeapCardBody
+        ruler={{ startText: axis.startText, guides: axis.guides, speech: axisSpeechOf(axis) }}
+        nameCell={(row) => (
+          <LibraryHeap
             row={row}
             format={format}
-            showsMedians={isMultiScale}
-            deviations={cardDeviationTexts(row, format)}
+            figure={
+              isMultiScale ? { largest: largestFigure, color: colorOf(row.technology) } : null
+            }
           />
         )}
+        cells={(row) => heapStripCellsOf(row, format, axis)}
+        speech={(row) => heapRowSpeech(row, format)}
+        colorOf={colorOf}
       />
       {notes.length === 0 ? null : (
         <div className={noteLook}>

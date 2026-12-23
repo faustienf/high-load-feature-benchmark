@@ -29,7 +29,7 @@ describe('user count texts', () => {
   })
 
   it('walks through every user count', () => {
-    expect(userPathText(sweepCounts)).toBe(`100${nbsp}→${nbsp}400${nbsp}→${nbsp}1,600${nbsp}users`)
+    expect(userPathText(sweepCounts)).toBe(`100 →${nbsp}400 →${nbsp}1,600${nbsp}users`)
   })
 
   it('spans the first to the last user count', () => {

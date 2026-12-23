@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StripLabelSize } from './stripLabels.ts'
-import { stripLabelLefts } from './stripLabels.ts'
+import { stripLabelFontSize, stripLabelLefts } from './stripLabels.ts'
 
 const chPx = 8.4
 
@@ -59,6 +59,17 @@ describe('labels on a strip', () => {
     const [first, second] = spansOf(labelsAt(12.8, 17.6, 51.6), 300)
     const middle = ((12.8 + 17.6) / 200) * 300
     expect(middle - (first?.right ?? 0)).toBeCloseTo((second?.left ?? 0) - middle, 6)
+  })
+
+  it('shrinks the labels only when they are wider than the strip', () => {
+    const labels = [4, 4, 4, 7].map((ch, index) => ({ share: index / 4, ch }))
+    const [, cqi] = /^min\(0\.6875rem, ([\d.]+)cqi\)$/.exec(stripLabelFontSize(labels)) ?? []
+    const fontPxOn = (stripPx: number, remPx: number) =>
+      Math.min(0.6875 * remPx, (Number(cqi) * stripPx) / 100)
+    expect(fontPxOn(328, 16)).toBe(11)
+    const shrunkPx = fontPxOn(246, 32)
+    expect(shrunkPx).toBeLessThan(22)
+    expect(shrunkPx * 0.602 * (4 + 4 + 4 + 7 + 3)).toBeLessThanOrEqual(246)
   })
 
   it('places no label on an empty strip', () => {

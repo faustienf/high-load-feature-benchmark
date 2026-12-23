@@ -5,19 +5,21 @@ import { passScenarioLike, technologies } from '../../../analysis/testing/golden
 import { buildUserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { chartColumns } from '../../charts/chartColumns.ts'
 import { buildPalette } from '../../palette/palette.ts'
+import { stripLabelsOf, stripPathOf } from '../blocks/dotStrip.ts'
 import type { EventRow } from './eventTimeByUsers.ts'
 import {
+  eventAxisOf,
   eventColumnsOf,
   eventNotes,
   eventRowSpeech,
   eventRowsOf,
+  eventStripCellsOf,
   eventTimeText,
   growsFasterThanUsers,
   growthFormatOf,
   growthOf,
   growthShare,
-  largestEventMsOf,
-  largestEventTimeText,
+  guidesPerUsersRatio,
   usersRatioOf,
 } from './eventTimeByUsers.ts'
 
@@ -76,6 +78,8 @@ describe('event time by user count', () => {
     expect(usersRatioOf([400])).toBeNull()
     expect(growthShare(8, 16)).toBe(0.5)
     expect(growthShare(20, 16)).toBe(1)
+    expect(growthShare(null, 16)).toBeNull()
+    expect(growthShare(8, null)).toBeNull()
     expect(growsFasterThanUsers(16, 16)).toBe(false)
     expect(growsFasterThanUsers(16.5, 16)).toBe(true)
     expect(growsFasterThanUsers(null, 16)).toBe(false)
@@ -108,7 +112,7 @@ describe('event time by user count', () => {
     ])
   })
 
-  it('takes columns and the bar scale from the whole pass', () => {
+  it('takes columns from the whole pass', () => {
     const [shown] = eventRowsOf(sweep, ['reatom'])
     if (shown === undefined) throw new Error('no reatom row')
     expect(userCounts.map((_, index) => eventTimeText(shown, index, columns))).toEqual([
@@ -116,18 +120,31 @@ describe('event time by user count', () => {
       '0.72 ms',
       '2.1 ms',
     ])
-    expect(largestEventMsOf(sweep)).toBe(rowOf('tanstack-query').times[2]?.median)
   })
 
-  it('prints the largest time of the pass with the digits of its column', () => {
-    const largest = rowOf('tanstack-query').times[2]?.median ?? 0
-    expect(largestEventTimeText(sweep, columns)).toBe(columns(2).value(largest))
-    expect(largestEventTimeText(sweep, columns)).toBe(
-      eventTimeText(rowOf('tanstack-query'), 2, columns),
-    )
+  it('spans the times of the whole pass with an axis that doubles', () => {
+    const axis = eventAxisOf(sweep)
+    expect([axis.startText, axis.endText, axis.factorText]).toEqual(['0.25', '16 ms', '×2'])
+    expect(axis.guides.map(({ lines }) => lines)).toEqual([['0.5'], ['1'], ['2'], ['4'], ['8 ms']])
+    expect(guidesPerUsersRatio(16, axis)).toBe(4)
   })
 
-  it('speaks the growth and every time on a card', () => {
+  it('draws a line as long as its growth, wherever it stands', () => {
+    const axis = eventAxisOf(sweep)
+    for (const row of rows) {
+      const path = stripPathOf(eventStripCellsOf(row, userCounts, columns, axis))
+      if (path === null || row.growth === null) throw new Error(`no path for ${row.technology}`)
+      const doublings = (path.highestShare - path.lowestShare) * 6
+      expect(2 ** doublings).toBeCloseTo(row.growth, 9)
+    }
+  })
+
+  it('labels the marks with the digits of their columns', () => {
+    const cells = eventStripCellsOf(rowOf('reatom'), userCounts, columns, eventAxisOf(sweep))
+    expect(stripLabelsOf(cells).map(({ text }) => text)).toEqual(['0.43', '0.72', '2.1 ms'])
+  })
+
+  it('speaks the growth and every time', () => {
     const format = growthFormatOf(sweep)
     expect(eventRowSpeech(rowOf('reatom'), userCounts, columns, format, 16)).toBe(
       `growth ×4.86 from 100 to 1,600${nbsp}users; 0.43 ms at 100${nbsp}users, 0.72 ms at 400${nbsp}users and 2.1 ms at 1,600${nbsp}users`,

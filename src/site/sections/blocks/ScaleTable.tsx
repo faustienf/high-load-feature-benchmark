@@ -4,8 +4,6 @@ import type { DataColumn } from '../../ui/DataTable.tsx'
 
 const nameColumnRem = 10
 
-export const wideNameColumnRem = 15
-
 const leastScaleColumnRem = 8
 
 const oneScaleColumnRem = 28
@@ -17,7 +15,6 @@ type ScaleTableProps<Row> = {
   rowKey: (row: Row) => string
   rowTechnology: (row: Row) => string
   nameHeader: ReactNode
-  nameWidthRem?: number
   nameCell: (row: Row) => ReactNode
   scaleCell: (row: Row, scale: number) => ReactNode
   columnHeader?: (scale: number) => ReactNode
@@ -31,9 +28,9 @@ function remText(rem: number) {
   return `${rem}rem`
 }
 
-function tableWidth(nameRem: number, scaleCount: number) {
-  if (scaleCount === 1) return `min(100%, ${remText(nameRem + oneScaleColumnRem)})`
-  return `max(100%, ${remText(nameRem + scaleCount * leastScaleColumnRem)})`
+function tableWidth(scaleCount: number) {
+  if (scaleCount === 1) return `min(100%, ${remText(nameColumnRem + oneScaleColumnRem)})`
+  return `max(100%, ${remText(nameColumnRem + scaleCount * leastScaleColumnRem)})`
 }
 
 export function ScaleTable<Row>({
@@ -43,7 +40,6 @@ export function ScaleTable<Row>({
   rowKey,
   rowTechnology,
   nameHeader,
-  nameWidthRem = nameColumnRem,
   nameCell,
   scaleCell,
   columnHeader = scaleHeader,
@@ -62,7 +58,7 @@ export function ScaleTable<Row>({
           {
             id: 'name',
             header: nameHeader,
-            width: remText(nameWidthRem),
+            width: remText(nameColumnRem),
             cell: (row) => <div className="space-y-0.5 whitespace-normal">{nameCell(row)}</div>,
           },
           ...scaleColumns,
@@ -70,7 +66,7 @@ export function ScaleTable<Row>({
         rows={rows}
         rowKey={rowKey}
         rowTechnology={rowTechnology}
-        width={tableWidth(nameWidthRem, scales.length)}
+        width={tableWidth(scales.length)}
         highlightsHoveredRow={false}
       />
     </div>

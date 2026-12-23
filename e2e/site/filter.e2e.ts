@@ -235,7 +235,7 @@ function readLibraryCells(technology: string): LibraryCells {
       .filter((text) => text !== null)
     if (texts.length > 0) cells[caption] = texts
   }
-  for (const list of document.querySelectorAll('#user-scaling ul[aria-label]')) {
+  for (const list of document.querySelectorAll('main ul[aria-label]:has(> li[data-tech])')) {
     if (!list.checkVisibility({ visibilityProperty: true })) continue
     const texts = [...list.querySelectorAll(`li[data-tech="${technology}"]`)].map(textOf)
     if (texts.length > 0) cells[list.getAttribute('aria-label') ?? ''] = texts
@@ -268,9 +268,9 @@ test('a library prints every number in its tables and strips the same with or wi
   if (technology === undefined) throw new Error('the bar has no libraries')
   const withEveryLibrary = await tableTextsOf(page, technology)
   expect(Object.keys(withEveryLibrary).length).toBeGreaterThan(4)
-  expect(Object.keys(withEveryLibrary)).toContainEqual(
-    expect.stringMatching(/^Main-thread load at the end of the ramp/),
-  )
+  for (const caption of [/^Main-thread load/, /^Event time growth/, /^KB per component/]) {
+    expect(Object.keys(withEveryLibrary)).toContainEqual(expect.stringMatching(caption))
+  }
 
   await page.goto(`/?tech=${technology}`)
   await waitUntilSettled(page)

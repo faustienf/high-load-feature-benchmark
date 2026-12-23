@@ -31,7 +31,7 @@ export function atUserCountsText(userCounts: readonly number[], allUserCounts: r
 }
 
 export function userPathText(userCounts: readonly number[]) {
-  return `${userCounts.map(countText).join(`${noBreakSpace}→${noBreakSpace}`)}${noBreakSpace}users`
+  return `${userCounts.map(countText).join(` →${noBreakSpace}`)}${noBreakSpace}users`
 }
 
 export function userSpanText(allUserCounts: readonly number[]) {

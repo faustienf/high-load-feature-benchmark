@@ -5,6 +5,7 @@ import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { passScenarioLike, technologies } from '../../../analysis/testing/goldenCases.ts'
 import { buildPalette } from '../../palette/palette.ts'
+import { stripLabelsOf, stripPathOf } from '../blocks/dotStrip.ts'
 import type { ComponentCostRow, HeapCell } from './memoryCosts.ts'
 import {
   atMostText,
@@ -12,11 +13,12 @@ import {
   cpuDifferenceOf,
   figureShare,
   growthElsewhereOf,
+  heapAxisOf,
   heapDifferenceDigits,
+  heapStripCellsOf,
   isStepOffLine,
   isWithinHeapTolerance,
   largestFigureOf,
-  largestMedianOf,
   largestRunSpreadOf,
   lowestFigureOf,
   memoryFormatOf,
@@ -25,14 +27,15 @@ import {
   withoutFloatNoise,
 } from './memoryCosts.ts'
 import {
-  cardDeviationTexts,
   cellDeviationTexts,
   componentCostNotes,
   figureValue,
   growthElsewhereNotes,
   heapExclusionNote,
+  heapRowSpeech,
   heapUnmeasuredNote,
   memoryConditionsText,
+  rowDeviationTexts,
   steadyStepsText,
   stepPointText,
   stepsSentence,
@@ -159,7 +162,7 @@ describe('heap per component', () => {
         cell.kind === 'reading' ? format.megabytes.text(cell.megabytes) : cell.kind,
       ),
     ).toEqual(['10.0 MB', '17.3 MB', '24.7 MB', '31.9 MB'])
-    expect(rows.flatMap((row) => cardDeviationTexts(row, format))).toEqual([])
+    expect(rows.flatMap((row) => rowDeviationTexts(row, format))).toEqual([])
   })
 
   it('gives the steps a figure is fitted through', () => {
@@ -186,8 +189,36 @@ describe('heap per component', () => {
     expect(stepPointText(tanstack.steps)(3)).toBe('the step from scale 2 to 3')
   })
 
-  it('draws bars on the largest median and the largest figure of the pass', () => {
-    expect(format.megabytes.text(largestMedianOf(base))).toBe('77.2 MB')
+  it('puts the medians of every library on one axis of the pass', () => {
+    const axis = heapAxisOf(base)
+    expect([axis.startText, axis.endText]).toEqual(['0', '80 MB'])
+    const cells = heapStripCellsOf(rowOf('tanstack-query'), format, axis)
+    expect(stripLabelsOf(cells).map(({ text }) => text)).toEqual([
+      '22.2',
+      '40.6',
+      '56.0',
+      '77.2 MB',
+    ])
+    const { readings } = rowOf('tanstack-query')
+    expect(stripPathOf(cells)?.marks.map(({ share }) => share * 80)).toEqual(
+      readings.map(({ megabytes }) => expect.closeTo(megabytes, 9)),
+    )
+  })
+
+  it('says every median with its app scale, the missing ones too', () => {
+    const [row] = componentCostRowsOf(
+      withCellOf(withoutHeapAt(base, 'xstate', [2]), 'xstate', [3], () => null),
+      ['xstate'],
+    )
+    if (row === undefined) throw new Error('no row for xstate')
+    expect(heapRowSpeech(row, format)).toBe(
+      '14.9 MB at scale 1, no reading at scale 2, no run at scale 3 and 53.8 MB at scale 4',
+    )
+    const cells = heapStripCellsOf(row, format, heapAxisOf(base))
+    expect(stripLabelsOf(cells).map(({ text }) => text)).toEqual(['1: 14.9', '4: 53.8 MB'])
+  })
+
+  it('draws the figure bars on the largest figure of the pass', () => {
     const largest = largestFigureOf(base)
     expect(format.kilobytes.text(largest)).toBe('14.2 KB')
     expect(format.kilobytes.text(lowestFigureOf(base) ?? 0)).toBe('5.8 KB')
@@ -364,7 +395,7 @@ describe('heap per component with missing or odd data', () => {
     expect(cellDeviationTexts(cellAt(rowOf('reatom', excludedRows), 1), format)).toEqual([
       '1 run left out',
     ])
-    expect(cardDeviationTexts(rowOf('reatom', excludedRows), format)).toEqual([
+    expect(rowDeviationTexts(rowOf('reatom', excludedRows), format)).toEqual([
       'scale 1: 1 run left out',
     ])
     expect(heapExclusionNote(excluded, technologies)).toBe(

@@ -7,6 +7,9 @@ import type { RatioFormat } from '../../format/numberText.ts'
 import { countText, fixedRatioText, ratioFormatter } from '../../format/numberText.ts'
 import type { NameOf } from '../blocks/blockText.ts'
 import { missingRunText, noReadingText } from '../blocks/blockText.ts'
+import type { StripCell } from '../blocks/dotStrip.ts'
+import type { DoublingAxis } from '../blocks/stripAxis.ts'
+import { doublingAxisOf } from '../blocks/stripAxis.ts'
 import { hasAnyStats, hasCellAt } from './userCountGrid.ts'
 import { atUserCountsText, usersText } from './userCountText.ts'
 
@@ -63,16 +66,38 @@ export function isEventTimeMeasured(sweep: UserCountSweep) {
   return sweep.rows.some((row) => timesOf(row).some((time) => time !== null))
 }
 
-export function largestEventMsOf(sweep: UserCountSweep) {
-  return Math.max(0, ...sweep.rows.flatMap((row) => timesOf(row).map((time) => time?.median ?? 0)))
+export function eventAxisOf(sweep: UserCountSweep): DoublingAxis {
+  return doublingAxisOf(
+    sweep.rows.flatMap((row) => timesOf(row).map((time) => time?.median ?? 0)),
+    'ms',
+  )
 }
 
-export function largestEventTimeText(sweep: UserCountSweep, columns: EventColumns) {
-  const largest = largestEventMsOf(sweep)
-  const index = sweep.userCounts.findIndex((_, userIndex) =>
-    sweep.rows.some((row) => row.byUserCount[userIndex]?.boardEventTimeMs?.median === largest),
-  )
-  return largest > 0 && index >= 0 ? columns(index).value(largest) : null
+export function eventStripCellsOf(
+  row: EventRow,
+  userCounts: readonly number[],
+  columns: EventColumns,
+  axis: DoublingAxis,
+): StripCell[] {
+  return userCounts.map((userCount, index) => {
+    const time = row.times[index] ?? null
+    const column = columns(index)
+    return {
+      point: userCount,
+      reading:
+        time === null
+          ? null
+          : {
+              share: axis.shareOf(time.median),
+              number: column.number(time.median),
+              unit: column.unit,
+            },
+    }
+  })
+}
+
+export function guidesPerUsersRatio(usersRatio: number, { factorPerGuide }: DoublingAxis) {
+  return Math.log2(usersRatio) / Math.log2(factorPerGuide)
 }
 
 export function usersRatioOf(userCounts: readonly number[]) {
@@ -90,7 +115,8 @@ export function growthFormatOf(sweep: UserCountSweep): RatioFormat {
   return ratioFormatter(sweep.rows.map((row) => growthOf(timesOf(row))))
 }
 
-export function growthShare(growth: number, usersRatio: number) {
+export function growthShare(growth: number | null, usersRatio: number | null) {
+  if (growth === null || usersRatio === null) return null
   return Math.min(1, Math.max(0, growth / usersRatio))
 }
 

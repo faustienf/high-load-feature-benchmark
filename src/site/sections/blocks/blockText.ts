@@ -110,6 +110,12 @@ export function scaleSpanText(allScales: readonly number[]) {
     : `scales${noBreakSpace}${first}${noBreakSpace}→${noBreakSpace}${last}`
 }
 
+export function scalePathText(allScales: readonly number[]) {
+  const [only] = allScales
+  if (allScales.length === 1 && only !== undefined) return `scale${noBreakSpace}${only}`
+  return `scales${noBreakSpace}${allScales.join(` →${noBreakSpace}`)}`
+}
+
 export function scaleRangeText(allScales: readonly number[]) {
   const first = allScales[0]
   const last = allScales.at(-1)

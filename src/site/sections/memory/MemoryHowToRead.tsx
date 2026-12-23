@@ -4,6 +4,7 @@ import { countText } from '../../format/numberText.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
+import { namedScalesText } from '../blocks/blockText.ts'
 import { MethodLink } from '../MethodLink.tsx'
 import { usersText } from '../userScaling/userCountText.ts'
 import type { GridAtCpu, HeapRange, MemoryConditions, MemoryFormat } from './memoryCosts.ts'
@@ -13,11 +14,11 @@ import {
   componentsPerScaleStepText,
   cpuDifferenceOf,
   hasAnyStepIn,
+  heapAxisOf,
   heapDifferenceDigits,
   isWithinHeapTolerance,
   kibibytesPerMebibyte,
   largestFigureOf,
-  largestMedianOf,
   largestRunSpreadOf,
   lowestFigureOf,
   signedNumberText,
@@ -45,8 +46,9 @@ function SpreadSentence({ grid }: { grid: StatsByScale }) {
   return (
     <>
       {' '}
-      A cell whose kept heap readings are <Unbroken>{toleranceMbText} MB</Unbroken> or more apart
-      prints their range under its median.
+      Where the kept heap readings of one library at one app scale are{' '}
+      <Unbroken>{toleranceMbText} MB</Unbroken> or more apart, their range prints under the
+      library’s name.
     </>
   )
 }
@@ -60,8 +62,8 @@ function ReadingParagraph({ grid, isMeasured }: { grid: StatsByScale; isMeasured
       median is taken over the counted runs of one library at one app scale. A failed reading comes
       out too low, sometimes below zero, so a reading at zero or below, or one more than{' '}
       <Unbroken>{toleranceMbText} MB</Unbroken> and more than {tolerancePercentText} under the
-      largest reading of the same library and app scale, is left out of the median; a cell that lost
-      one says so under its median.
+      largest reading of the same library and app scale, is left out of the median, and the library
+      says so under its name.
       {isMeasured ? <SpreadSentence grid={grid} /> : null}
     </p>
   )
@@ -195,36 +197,53 @@ type FigureColumnTextProps = {
 }
 
 function FigureColumnText({ largestFigure, hasSteps, format }: FigureColumnTextProps) {
-  if (largestFigure <= 0) return hasSteps ? 'the figure and the steps' : 'the figure'
-  const bar = (
+  const bar =
+    largestFigure <= 0 ? null : (
+      <>
+        its bar from 0 to the largest figure,{' '}
+        <Unbroken>{format.kilobytes.text(largestFigure)}</Unbroken>
+      </>
+    )
+  return (
     <>
-      its bar from 0 to the largest figure,{' '}
-      <Unbroken>{format.kilobytes.text(largestFigure)}</Unbroken>
+      The figure stands at the end of the name line
+      {bar === null ? null : <>, under it {bar}</>}
+      {hasSteps ? ', then the steps' : null}.
     </>
   )
-  return hasSteps ? <>the figure, {bar}, and the steps</> : <>the figure and {bar}</>
 }
 
-function BarsParagraph({ grid, format }: { grid: StatsByScale; format: MemoryFormat }) {
-  const largestMedian = <Unbroken>{format.megabytes.text(largestMedianOf(grid))}</Unbroken>
+function StripsParagraph({ grid, format }: { grid: StatsByScale; format: MemoryFormat }) {
+  const { startText, endText } = heapAxisOf(grid)
+  const lastScale = grid.scales.slice(-1)
+  const axis = (
+    <>
+      Every library has one strip, the same linear axis from {startText} to{' '}
+      <Unbroken>{endText}</Unbroken>, so strips compare across libraries.
+    </>
+  )
+  const limit =
+    'One dot is one step of the axis, not an exact number: the exact median stands under its mark.'
   if (grid.scales.length < 2) {
     return (
       <p>
-        Every bar, in the table and on the cards, shares one axis, from 0 to the largest median,{' '}
-        {largestMedian}, so bars compare across libraries. Lower is better: less memory for the same
-        app.
+        {axis} The square marks the median. {limit} Lower is better: less memory for the same app.
       </p>
     )
   }
-  const hasSteps = hasAnyStepIn(grid)
   return (
     <p>
-      In the table the first column gives{' '}
-      <FigureColumnText largestFigure={largestFigureOf(grid)} hasSteps={hasSteps} format={format} />
-      ; the MB bars of the Scale columns share one axis, from 0 to the largest median of any library
-      at any app scale, {largestMedian}, so they grow from left to right as the app does and compare
-      down a column. On a narrow screen a card shows the figure and its bar, then the medians
-      {hasSteps ? ' and the steps' : ''}. Lower is better: less memory for the same app.
+      <FigureColumnText
+        largestFigure={largestFigureOf(grid)}
+        hasSteps={hasAnyStepIn(grid)}
+        format={format}
+      />{' '}
+      {axis} The ticks mark the medians at {namedScalesText(grid.scales.slice(0, -1), grid.scales)},
+      the square at {namedScalesText(lastScale, grid.scales)}. Each scale adds the same number of
+      components, so between neighboring scales even gaps mean even growth and a wide gap a step
+      that added more; a gap over a scale with no median holds more than one step. {limit} Where two
+      medians would touch they move aside, and if one falls as the app grows or is missing, every
+      median names its app scale. Lower is better: less memory for the same app.
     </p>
   )
 }
@@ -261,7 +280,7 @@ export function MemoryHowToRead({
       {scaleCount > 2 && hasAnyStepIn(grid) ? <StepsParagraph /> : null}
       {isMultiScale ? <ReachParagraph grid={grid} conditions={conditions} /> : null}
       <CpuParagraph grid={grid} conditions={conditions} otherGrids={otherGrids} />
-      <BarsParagraph grid={grid} format={format} />
+      <StripsParagraph grid={grid} format={format} />
     </HowToRead>
   )
 }
