@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { getAppSize } from '../../../core/appLoad.ts'
 import type { AppSize } from '../../../core/appLoad.ts'
 import { maxScale, scales } from '../../../core/scenario.ts'
-import { Meter } from '../../ui/Meter.tsx'
+import { DotBar } from '../../ui/DotBar.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
@@ -50,12 +50,7 @@ type EventSegmentProps = { isOn: boolean; share: number; step: number }
 function EventSegment({ isOn, share, step }: EventSegmentProps) {
   return (
     <span className="flex min-w-0 flex-col gap-1" style={{ width: percentOf(share) }}>
-      <Meter
-        share={isOn ? 1 : 0}
-        fill="var(--color-ink)"
-        track="var(--color-line-strong)"
-        className="h-3 w-full"
-      />
+      <DotBar share={isOn ? 1 : 0} color="var(--color-ink)" />
       <span className={`truncate text-center ${isOn ? 'font-bold text-ink' : 'text-ink-muted'}`}>
         <span className="hidden sm:inline">scale </span>
         {step}
@@ -81,7 +76,7 @@ function EventsRow({ scale }: { scale: number }) {
           className="flex min-w-0 flex-col gap-1"
           style={{ width: percentOf(boardEvents / largest.total) }}
         >
-          <Meter share={1} fill="var(--color-ink-muted)" className="h-3 w-full" />
+          <DotBar share={1} color="var(--color-ink-muted)" />
           <span className="truncate text-center text-ink">board {countText(boardEvents)}</span>
         </span>
         {featureEventsPerScale.map((added, index) => (

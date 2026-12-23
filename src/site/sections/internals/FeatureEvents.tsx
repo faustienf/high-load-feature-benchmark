@@ -2,8 +2,9 @@ import type { Spread } from '../../../analysis/spread.ts'
 import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
+import { DotBar } from '../../ui/DotBar.tsx'
 import { ReadAs } from '../../ui/FormulaText.tsx'
-import { shareOfLargest } from '../../ui/meterStyle.ts'
+import { shareOfLargest } from '../../ui/shares.ts'
 import { HowToRead } from '../HowToRead.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { MethodLink } from '../MethodLink.tsx'
@@ -28,16 +29,12 @@ import { everyColumnOf } from '../blocks/scaleDetails.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { missingLook, noteLook } from '../blocks/blockLooks.ts'
 import { captionScalesText, noReadingText, scaleSpanText } from '../blocks/blockText.ts'
-import { cardsOnlyLook, Legend, LegendItem, LegendMeter, tableOnlyLook } from '../blocks/Legend.tsx'
+import { DotBarKeyMark } from '../blocks/DotStrip.tsx'
+import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable } from '../blocks/ScaleTable.tsx'
-import { ShareBar } from '../blocks/ShareBar.tsx'
 
 const featureFill = 'var(--color-ink-muted)'
-
-const eventBarLook = 'h-1.5 w-full forced-color-adjust-none'
-
-const eventPairLook = 'h-3.5 w-full forced-color-adjust-none'
 
 function shareOf(reading: Spread | null, largest: number) {
   return reading === null ? null : shareOfLargest(reading.median, largest)
@@ -69,14 +66,14 @@ function EventTimesCell({ cell, column, largest, color }: EventTimesCellProps) {
   if (feature === null && board === null) {
     return (
       <>
-        <p className={missingLook}>{noReadingText}</p>
-        <ShareBar share={null} color={color} className={eventPairLook} />
+        <p className={`text-xs ${missingLook}`}>{noReadingText}</p>
+        <DotBar share={null} color={color} />
       </>
     )
   }
   return (
     <>
-      <p className="flex flex-row-reverse flex-wrap items-baseline justify-between gap-x-2">
+      <p className="flex flex-row-reverse flex-wrap items-baseline justify-between gap-x-2 text-xs">
         <span
           className={`inline-flex items-baseline gap-1.5 ${feature === null ? missingLook : ''}`}
         >
@@ -85,27 +82,16 @@ function EventTimesCell({ cell, column, largest, color }: EventTimesCellProps) {
           {readingText(feature, column)}
         </span>
         <span
-          className={`inline-flex items-baseline gap-1.5 text-xs ${board === null ? missingLook : 'text-ink-muted'}`}
+          className={`inline-flex items-baseline gap-1.5 ${board === null ? missingLook : 'text-ink-muted'}`}
         >
           <ColorTick color={color} />
           <span className="sr-only">, event time: </span>
           {readingText(board, column)}
         </span>
       </p>
-      <div className="space-y-0.5">
-        <ShareBar
-          share={shareOf(board, largest)}
-          color={color}
-          showsAnyValue
-          className={eventBarLook}
-        />
-        <ShareBar
-          share={shareOf(feature, largest)}
-          color={featureFill}
-          track="transparent"
-          showsAnyValue
-          className={eventBarLook}
-        />
+      <div>
+        <DotBar share={shareOf(board, largest)} color={color} rows="one" />
+        <DotBar share={shareOf(feature, largest)} color={featureFill} rows="one" />
       </div>
     </>
   )
@@ -170,7 +156,7 @@ function FeatureEventsLegend({ scales, largestText }: FeatureEventsLegendProps) 
       <LegendItem mark={<ColorTick color={featureFill} />}>feature event time</LegendItem>
       <LegendItem>library color: event time</LegendItem>
       {largestText === null ? null : (
-        <LegendItem className={tableOnlyLook} mark={<LegendMeter share={0.5} />}>
+        <LegendItem className={tableOnlyLook} mark={<DotBarKeyMark />}>
           <ReadAs text={`bars: the median divided by the largest median, ${largestText}`}>
             ms ÷ {largestText}
           </ReadAs>
@@ -205,19 +191,19 @@ function FeatureEventsHowToRead({ windowText, isMultiScale }: HowToReadProps) {
       <p>
         Each event is timed on the main thread from its dispatch to the end of the React commit it
         causes, over the first {windowText} of the ramp. Each value is the median of the counted
-        runs at that app scale. A table cell prints the event time at the left after a square in the
-        library’s color and the feature event time at the right after a gray one, over their bars in
-        the same colors, the event time’s first. Every bar of the block shares one scale, the
-        largest median of any library
+        runs at that app scale. A table cell prints the event time at the left after a tick in the
+        library’s color and the feature event time at the right after a gray one, over a row of dots
+        each in the same colors, the event time’s first. Every row of the block shares one scale,
+        the largest median of any library
         {isMultiScale ? ' at any scale' : ''} in this scenario. On a narrow screen each card lists
-        the feature event time after a gray square and the event time after a square in the
-        library’s color{isMultiScale ? ', from the first scale to the last' : ''}.
+        the feature event time after a gray tick and the event time after a tick in the library’s
+        color{isMultiScale ? ', from the first scale to the last' : ''}.
       </p>
       <p>
         Every library renders the same feature components for a feature event, so the cheapest
         library{isMultiScale ? ' at a scale' : ''} shows at most how much of it is shared React
         work; what a library spends beyond it is its own: notifying subscribers, running the board’s
-        selectors, comparing values. A gray bar as long as the colored one means a feature event,
+        selectors, comparing values. A gray row as long as the colored one means a feature event,
         which the board does not show, costs about as much as a board event. A run that did not
         deliver every event of the first {windowText} has no reading; the median takes the runs that
         have one.

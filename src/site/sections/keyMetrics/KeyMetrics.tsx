@@ -4,7 +4,7 @@ import { scaleCategories } from '../../charts/categories.ts'
 import { DotSample } from '../../charts/DotSample.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
-import { valueFill } from '../../ui/meterStyle.ts'
+import { keyColor } from '../../ui/dotLooks.ts'
 import { Legend, LegendItem } from '../blocks/Legend.tsx'
 import { MetricCharts } from '../metricCharts/MetricCharts.tsx'
 import { MethodLink } from '../MethodLink.tsx'
@@ -31,7 +31,7 @@ function KeyMetricsLegend({ scaleCount }: { scaleCount: number }) {
       </LegendItem>
       {scaleCount < 2 ? null : (
         <LegendItem
-          mark={<DotSample rows={sampleRows} columns={groupSample} lastColor={valueFill} />}
+          mark={<DotSample rows={sampleRows} columns={groupSample} lastColor={keyColor} />}
         >
           color: picked scale, gray: others
         </LegendItem>

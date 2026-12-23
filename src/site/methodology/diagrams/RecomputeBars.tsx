@@ -15,15 +15,11 @@ import {
   recomputeMechanisms,
 } from '../../data/recomputeNotes.ts'
 import type { ScenarioData } from '../../data/scenarioData.ts'
-import {
-  Legend,
-  LegendItem,
-  LegendReferenceMeter,
-  LegendSample,
-} from '../../sections/blocks/Legend.tsx'
+import { DotReferenceBarKeyMark } from '../../sections/blocks/DotStrip.tsx'
+import { Legend, LegendItem, LegendSample } from '../../sections/blocks/Legend.tsx'
 import { Code } from '../../ui/Code.tsx'
 import { ReadAs } from '../../ui/FormulaText.tsx'
-import { ReferenceMeterList, ReferenceMeterRow } from '../../ui/ReferenceMeterRow.tsx'
+import { ReferenceBarList, ReferenceBarRow } from '../../ui/ReferenceBarRow.tsx'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import { LibraryPicker } from '../../ui/LibraryPicker.tsx'
 import {
@@ -200,7 +196,7 @@ function RecomputeLegend({ showsEqualMark, showsDifference }: RecomputeLegendPro
           <ReadAs text="Small change: recomputes minus the reference count">a − b</ReadAs>
         </LegendItem>
       ) : null}
-      <LegendItem mark={<LegendReferenceMeter />}>
+      <LegendItem mark={<DotReferenceBarKeyMark />}>
         <ReadAs text="Bar: recomputes, with a tick at the reference count">
           recomputes, tick at reference
         </ReadAs>
@@ -223,7 +219,7 @@ type RowProps = {
 
 function RecomputeRow({ name, counts, largest, ratioText }: RowProps) {
   return (
-    <ReferenceMeterRow
+    <ReferenceBarRow
       label={name}
       actual={counts.actual}
       reference={counts.reference}
@@ -260,7 +256,7 @@ export function RecomputeBars({ data, technologies }: RecomputeBarsProps) {
             showsEqualMark={countsOf(summary).some(isEqualCount)}
             showsDifference={[...countsOf(summary), totals].some(printsDifference)}
           />
-          <ReferenceMeterList label="Recomputes per derived value next to the reference count">
+          <ReferenceBarList label="Recomputes per derived value next to the reference count">
             {derivedNames.map((name) => (
               <RecomputeRow
                 key={name}
@@ -270,7 +266,7 @@ export function RecomputeBars({ data, technologies }: RecomputeBarsProps) {
                 ratioText={ratioText}
               />
             ))}
-          </ReferenceMeterList>
+          </ReferenceBarList>
           <p className="flex max-w-2xl flex-wrap justify-between gap-x-3 border-t border-line pt-2 text-sm leading-6">
             <span className="font-bold">All derived values</span>
             <span>

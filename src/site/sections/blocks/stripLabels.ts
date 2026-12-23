@@ -1,4 +1,4 @@
-import { sharePercentText } from '../../ui/meterStyle.ts'
+import { sharePercentText } from '../../ui/shares.ts'
 
 export type StripLabelSize = {
   share: number

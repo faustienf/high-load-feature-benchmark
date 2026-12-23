@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import type { ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
+import { dotScaleLook, dotShareStyle, drawnLook } from '../../ui/dotLooks.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { HowToRead } from '../HowToRead.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
@@ -16,15 +18,7 @@ import {
   technologiesIn,
 } from '../blocks/scaleDetails.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
-import {
-  filledMarkLook,
-  hollowMarkLook,
-  markPositionStyle,
-  missingLook,
-  noteLook,
-  positionStyle,
-  stripMarkLook,
-} from '../blocks/blockLooks.ts'
+import { missingLook, noteLook } from '../blocks/blockLooks.ts'
 import {
   captionScalesText,
   compactScaleText,
@@ -45,6 +39,7 @@ import {
   decadeLinesMs,
   decadeLinesText,
   hasLostRun,
+  isNoticeableWait,
   isProblemEverywhere,
   longestWaitColumn,
   longestWaitOf,
@@ -61,10 +56,15 @@ import {
   waitStatusText,
   waitTextCh,
 } from './longestWait.ts'
-import { LostKeyMark } from '../blocks/LostMark.tsx'
+import {
+  GuideKeyMark,
+  HollowSquareKeyMark,
+  litRowsLook,
+  SquareMark,
+  StripGuides,
+} from '../blocks/DotStrip.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable } from '../blocks/ScaleTable.tsx'
-import { DottedLineMark, StripTrack } from '../blocks/StripTrack.tsx'
 import { Unbroken } from '../blocks/Unbroken.tsx'
 
 const problemLooks: Readonly<Record<WaitStatus, string>> = {
@@ -75,35 +75,48 @@ const problemLooks: Readonly<Record<WaitStatus, string>> = {
 
 const decadeLineShares = decadeLinesMs.map((ms) => waitPosition(ms))
 
+const noticeableDelayShare = waitPosition(noticeableDelayMs)
+
 type WaitMark = {
   waitMs: number
   isLost: boolean
 }
 
-function markStyle({ waitMs, isLost }: WaitMark, color: string) {
-  return markPositionStyle(waitPosition(waitMs), { isHollow: isLost, color })
-}
+const noticeableDotsLook = `w-(--dot-size) bg-ink-muted dot-grid forced-colors:bg-[CanvasText] ${drawnLook}`
 
-function NoticeableDelayLine() {
+function WaitTrack({ className, children }: { className: string; children?: ReactNode }) {
   return (
-    <span
-      className="absolute inset-y-0 border-l border-dashed border-ink-muted"
-      style={positionStyle(waitPosition(noticeableDelayMs))}
-    />
+    <span aria-hidden="true" className={`relative block dot-width ${dotScaleLook} ${className}`}>
+      <span className={`absolute inset-0 dot-field ${drawnLook}`} />
+      <StripGuides shares={decadeLineShares} />
+      <span
+        className={`absolute inset-y-0 dot-column ${noticeableDotsLook}`}
+        style={dotShareStyle(noticeableDelayShare)}
+      />
+      {children}
+    </span>
   )
 }
 
 function WaitStrip({ mark, color }: { mark: WaitMark | null; color: string }) {
   return (
-    <StripTrack tickShares={decadeLineShares} className="relative block h-4 min-w-0 flex-1">
-      <NoticeableDelayLine />
-      {mark === null ? null : (
-        <span
-          className={`${stripMarkLook} ${mark.isLost ? hollowMarkLook : filledMarkLook}`}
-          style={markStyle(mark, color)}
-        />
-      )}
-    </StripTrack>
+    <span className="block min-w-0 flex-1">
+      <WaitTrack className="h-[calc(3*var(--dot-pitch))]">
+        {mark === null ? null : (
+          <span className={litRowsLook}>
+            <SquareMark
+              share={waitPosition(mark.waitMs)}
+              isHollow={mark.isLost}
+              color={color}
+              limit={{
+                share: noticeableDelayShare,
+                isReached: isNoticeableWait(mark.waitMs),
+              }}
+            />
+          </span>
+        )}
+      </WaitTrack>
+    </span>
   )
 }
 
@@ -199,34 +212,35 @@ function WaitCardLine({ row, column }: { row: WaitRow; column: AlignedColumn }) 
   )
 }
 
-function DashedLineMark() {
-  return <span className="block h-3 border-l border-dashed border-ink-muted" />
+function NoticeableKeyMark() {
+  return <span className={`h-[calc(3*var(--dot-pitch))] ${dotScaleLook} ${noticeableDotsLook}`} />
 }
 
-const narrowRulerMs: readonly number[] = [waitAxis.lowestMs, noticeableDelayMs]
+function rulerLabelLook(ms: number) {
+  if (ms === waitAxis.lowestMs) return ''
+  return ms === noticeableDelayMs ? '@max-[6rem]:ml-1' : 'hidden @min-[14rem]:block'
+}
 
 function WaitRuler({ className }: { className: string }) {
   return (
     <span aria-hidden="true" className={`@container block ${className}`}>
-      <span className="relative block h-4 leading-4">
+      <span className={`relative block h-4 dot-width leading-4 ${dotScaleLook}`}>
         {waitRulerLabels.map(({ ms, text }) => (
           <span
             key={ms}
-            className={`absolute ${narrowRulerMs.includes(ms) ? '' : 'hidden @min-[14rem]:block'}`}
-            style={positionStyle(waitPosition(ms))}
+            className={`absolute dot-column ${rulerLabelLook(ms)}`}
+            style={dotShareStyle(waitPosition(ms))}
           >
             {text}
           </span>
         ))}
       </span>
-      <StripTrack tickShares={decadeLineShares} className="relative block h-2">
-        <NoticeableDelayLine />
-      </StripTrack>
+      <WaitTrack className="h-(--dot-pitch)" />
     </span>
   )
 }
 
-const waitRulerSpoken = `strips: a log scale from ${waitAxisEndsText.lowest} to ${waitAxisEndsText.highest}, dotted lines at ${decadeLinesText}, a dashed line at ${noticeableDelayText}`
+const waitRulerSpoken = `strips: a log scale from ${waitAxisEndsText.lowest} to ${waitAxisEndsText.highest}, faint dotted lines at ${decadeLinesText}, a bold one at ${noticeableDelayText}`
 
 function ScaleHeader({ scale, valueCh }: { scale: number; valueCh: number }) {
   return (
@@ -261,13 +275,13 @@ function WaitLegend({ isLost, hasQuietRow, scales }: WaitLegendProps) {
           </span>
         </ReadAs>
       </LegendItem>
-      <LegendItem mark={<DashedLineMark />}>
+      <LegendItem mark={<NoticeableKeyMark />}>
         <ReadAs text={`${noticeableDelayText}, noticeable`}>noticeable</ReadAs>
       </LegendItem>
-      <LegendItem className={tableOnlyLook} mark={<DottedLineMark />}>
+      <LegendItem className={tableOnlyLook} mark={<GuideKeyMark />}>
         {decadeLinesText}
       </LegendItem>
-      {isLost ? <LegendItem mark={<LostKeyMark />}>lost events</LegendItem> : null}
+      {isLost ? <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem> : null}
       {hasQuietRow ? <LegendItem>no verdict: under {noticeableDelayText}</LegendItem> : null}
       {scales.length > 1 ? (
         <LegendItem className={cardsOnlyLook}>{scaleSpanText(scales)}</LegendItem>
@@ -301,7 +315,7 @@ function LongestWaitHowToRead({ isMultiScale }: { isMultiScale: boolean }) {
         <Unbroken>{waitAxisEndsText.lowest}</Unbroken> at its left end to{' '}
         <Unbroken>{waitAxisEndsText.highest}</Unbroken> at its right, at every
         {isMultiScale ? ' scale and' : ''} CPU slowdown; each dotted line is ten times the one
-        before, so marks compare across strips and across CPU slowdowns. The dashed line marks{' '}
+        before, so marks compare across strips and across CPU slowdowns. The bold one marks{' '}
         <Unbroken>{noticeableDelayText}</Unbroken>, past which a delay is easy to notice; it stays
         put at CPU ×4, unlike the Score’s latency limits, which grow with the slowdown: a person
         notices the same delay on any device. A card’s strip shows the row’s longest wait

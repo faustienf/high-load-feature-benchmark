@@ -1,5 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { sharePercentText } from '../../ui/meterStyle.ts'
+import { DotBar } from '../../ui/DotBar.tsx'
+import { dotScaleLook, dotShareStyle, drawnLook, keyColor } from '../../ui/dotLooks.ts'
+import { DotReferenceBar } from '../../ui/DotReferenceBar.tsx'
+import { sharePercentText } from '../../ui/shares.ts'
 import type {
   StripBlock,
   StripCell,
@@ -18,44 +21,50 @@ import {
 } from './dotStrip.ts'
 import { stripLabelFontSize, stripLabelLefts } from './stripLabels.ts'
 
-const dotScaleLook = '[--dot-pitch:0.3125rem] [--dot-size:0.25rem]'
-
-const squareSizeLook = 'size-[calc(3*var(--dot-pitch))]'
+const squareSizeLook = 'h-[calc(3*var(--dot-pitch))] w-[calc(2*var(--dot-pitch)+var(--dot-size))]'
 
 const hollowLook = 'border-[length:var(--dot-pitch)]'
 
-const drawnLook = 'forced-color-adjust-none'
+const guideDotsLook = `w-(--dot-size) dot-field opacity-60 [--dot-field-color:var(--color-ink-muted)] forced-colors:[--dot-field-color:CanvasText] ${drawnLook}`
 
-const guideDotsLook = `w-(--dot-pitch) dot-field opacity-60 [--dot-field-color:var(--color-ink-muted)] ${drawnLook}`
+type SquareLimit = { share: number; isReached: boolean }
 
-function dotShareStyle(share: number, endShare = share): CSSProperties {
-  const variables: Record<string, string> = {
-    '--dot-share': sharePercentText(share),
-    '--dot-end': sharePercentText(endShare),
-  }
-  return variables
+type SquareMarkProps = { share: number; isHollow: boolean; color: string; limit?: SquareLimit }
+
+function squareStyle({ share, color, limit }: SquareMarkProps): CSSProperties {
+  const style: CSSProperties = { ...dotShareStyle(share), color }
+  if (limit === undefined) return style
+  const variables: Record<string, string> = { '--dot-limit': sharePercentText(limit.share) }
+  return { ...style, ...variables }
 }
 
-function PathMark({ mark, color }: { mark: StripMark; color: string }) {
-  const { share, isLast, isLost } = mark
-  const style = dotShareStyle(share)
-  if (isLost) {
-    return (
-      <span
-        className={`absolute top-0 dot-square bg-surface ${squareSizeLook} ${hollowLook}`}
-        style={{ ...style, borderColor: color }}
-      />
-    )
-  }
+function limitLook(limit: SquareLimit | undefined) {
+  if (limit === undefined) return ''
+  return limit.isReached ? 'dot-square-from' : 'dot-square-before'
+}
+
+export function SquareMark(props: SquareMarkProps) {
+  const paintLook = props.isHollow ? `border-current bg-surface ${hollowLook}` : 'bg-current'
   return (
     <span
-      className={`absolute top-0 ${isLast ? `dot-square ${squareSizeLook}` : 'dot-column h-full w-(--dot-pitch)'}`}
-      style={{ ...style, backgroundColor: color }}
+      className={`absolute top-0 dot-square ${limitLook(props.limit)} ${squareSizeLook} ${paintLook}`}
+      style={squareStyle(props)}
     />
   )
 }
 
-const litRowsLook = `relative block h-[calc(3*var(--dot-pitch))] dot-grid ${drawnLook}`
+function PathMark({ mark, color }: { mark: StripMark; color: string }) {
+  const { share, isLast, isLost } = mark
+  if (isLast || isLost) return <SquareMark share={share} isHollow={isLost} color={color} />
+  return (
+    <span
+      className="absolute top-0 dot-column h-full w-(--dot-size)"
+      style={{ ...dotShareStyle(share), backgroundColor: color }}
+    />
+  )
+}
+
+export const litRowsLook = `relative block h-[calc(3*var(--dot-pitch))] dot-grid ${drawnLook}`
 
 function PathDots({ path, color }: { path: StripPath; color: string }) {
   return (
@@ -92,8 +101,8 @@ function StripDots({ cells, form, color }: Pick<DotStripProps, 'cells' | 'form' 
   return path === null ? null : <PathDots path={path} color={color} />
 }
 
-function StripGuides({ guides }: { guides: readonly StripGuide[] }) {
-  return guides.map(({ share }) => (
+export function StripGuides({ shares }: { shares: readonly number[] }) {
+  return shares.map((share) => (
     <span
       key={share}
       className={`absolute inset-y-0 dot-column ${guideDotsLook}`}
@@ -141,7 +150,7 @@ export function DotStrip({ cells, form, guides, color }: DotStripProps) {
       aria-hidden="true"
       className={`relative block dot-width min-w-0 lg:py-1.25 ${dotScaleLook}`}
     >
-      <StripGuides guides={guides} />
+      <StripGuides shares={guides.map(({ share }) => share)} />
       <span className="relative block h-[calc(5*var(--dot-pitch))] py-(--dot-pitch)">
         <span className={`absolute inset-0 dot-field ${drawnLook}`} />
         <StripDots cells={cells} form={form} color={color} />
@@ -189,37 +198,6 @@ export function StripRuler({ name, startText, guides, speech }: StripRulerProps)
   )
 }
 
-type DotBarProps = {
-  share: number | null
-  color: string
-}
-
-const barHeightLook = 'h-[calc(2*var(--dot-pitch))]'
-
-export function DotBar({ share, color }: DotBarProps) {
-  if (share === null) {
-    return <span aria-hidden="true" className={`block hatched ${dotScaleLook} ${barHeightLook}`} />
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative block dot-width ${dotScaleLook} ${barHeightLook} ${drawnLook}`}
-    >
-      <span className="absolute inset-0 dot-field" />
-      {share > 0 ? (
-        <span className="absolute inset-0 dot-grid">
-          <span
-            className="absolute inset-y-0 dot-span"
-            style={{ ...dotShareStyle(0, share), backgroundColor: color }}
-          />
-        </span>
-      ) : null}
-    </span>
-  )
-}
-
-const keyColor = 'var(--color-accent)'
-
 type KeyMarkProps = { points: readonly number[] }
 
 export function StripKeyMark({ points }: KeyMarkProps) {
@@ -246,10 +224,11 @@ export function StripBlocksKeyMark({ points }: KeyMarkProps) {
   )
 }
 
-export function HollowSquareKeyMark() {
+export function HollowSquareKeyMark({ color = keyColor }: { color?: string }) {
   return (
     <span
-      className={`border-accent dot-grid ${dotScaleLook} ${squareSizeLook} ${hollowLook} ${drawnLook}`}
+      className={`dot-grid ${dotScaleLook} ${squareSizeLook} ${hollowLook} ${drawnLook}`}
+      style={{ borderColor: color }}
     />
   )
 }
@@ -262,6 +241,14 @@ export function DotBarKeyMark() {
   return (
     <span className="block w-10">
       <DotBar share={0.45} color={keyColor} />
+    </span>
+  )
+}
+
+export function DotReferenceBarKeyMark() {
+  return (
+    <span className="block w-11.25">
+      <DotReferenceBar share={0.8} referenceShare={0.5} color={keyColor} />
     </span>
   )
 }

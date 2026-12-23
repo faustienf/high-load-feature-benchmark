@@ -30,18 +30,18 @@ import {
 } from '../../sections/heatmap/factorScales.ts'
 import { capitalized } from '../../format/caseText.ts'
 import { factorLabels, lowerCaseFactor } from '../../sections/heatmap/factorText.ts'
+import { dotScaleLook } from '../../ui/dotLooks.ts'
 import { Readout } from '../../ui/Readout.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { emulatedCpuSlowdown } from '../facts/harnessFacts.ts'
 import { unbrokenTerms } from '../unbrokenTerms.ts'
 import { ChoiceChips } from './ChoiceChips.tsx'
 import { JudgementGauges } from './JudgementGauges.tsx'
-import { blockCellsMask } from './diagramLooks.ts'
+import { SeverityBar } from './SeverityBar.tsx'
 import {
   bestDomainOf,
   domainOf,
   fromAxis,
-  severityBands,
   shareOf,
   sliderSteps,
   steppedByKey,
@@ -241,40 +241,38 @@ export function SeverityExplorer() {
         />
       ) : null}
       <div className="px-2">
-        {scaleLabel === null ? null : (
-          <p className="text-xs text-ink-muted first-letter:uppercase">{scaleLabel}</p>
-        )}
-        <div
-          aria-hidden="true"
-          className="h-3 forced-color-adjust-none"
-          style={{ backgroundImage: severityBands(use), maskImage: blockCellsMask }}
-        />
-        <AnchorTicks use={use} />
-        <Slider
-          step={step}
-          anchorSteps={use.scale.anchors.map((anchor) => stepOf(domain, anchor))}
-          label={`${factorLabels[factor]} value`}
-          valueText={`${valueText}, severity ${exactSeverity(exploration.severity)}`}
-          describedBy={readoutId}
-          onStep={setStep}
-        />
-        {isTwoWay ? (
-          <label className="block text-xs text-ink-muted">
-            <span>
-              Best {lowerCaseFactor(factor)} in the block:{' '}
-              <span className="font-bold whitespace-nowrap text-ink">
-                {format(Math.min(best, value))}
+        <div className={`dot-width ${dotScaleLook}`}>
+          {scaleLabel === null ? null : (
+            <p className="text-xs text-ink-muted first-letter:uppercase">{scaleLabel}</p>
+          )}
+          <SeverityBar use={use} />
+          <AnchorTicks use={use} />
+          <Slider
+            step={step}
+            anchorSteps={use.scale.anchors.map((anchor) => stepOf(domain, anchor))}
+            label={`${factorLabels[factor]} value`}
+            valueText={`${valueText}, severity ${exactSeverity(exploration.severity)}`}
+            describedBy={readoutId}
+            onStep={setStep}
+          />
+          {isTwoWay ? (
+            <label className="block text-xs text-ink-muted">
+              <span>
+                Best {lowerCaseFactor(factor)} in the block:{' '}
+                <span className="font-bold whitespace-nowrap text-ink">
+                  {format(Math.min(best, value))}
+                </span>
               </span>
-            </span>
-            <Slider
-              step={bestStep}
-              label={`Best ${lowerCaseFactor(factor)} in the block`}
-              valueText={format(Math.min(best, value))}
-              describedBy={readoutId}
-              onStep={setBestStep}
-            />
-          </label>
-        ) : null}
+              <Slider
+                step={bestStep}
+                label={`Best ${lowerCaseFactor(factor)} in the block`}
+                valueText={format(Math.min(best, value))}
+                describedBy={readoutId}
+                onStep={setBestStep}
+              />
+            </label>
+          ) : null}
+        </div>
       </div>
       <Readout id={readoutId} lines={isTwoWay ? 7 : 3} label="Severity of the chosen value">
         <p className="flex items-center gap-2">

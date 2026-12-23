@@ -3,5 +3,13 @@
   "singleQuote": true,
   "printWidth": 100,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/styles/site.css"
+  "tailwindStylesheet": "./src/styles/site.css",
+  "overrides": [
+    {
+      "files": "src/runner/**",
+      "options": {
+        "tailwindStylesheet": "./src/styles/runner.css"
+      }
+    }
+  ]
 }

@@ -15,7 +15,7 @@ import { Button } from '../ui/Button.tsx'
 import { checkboxLook, checkedRowLook, labelFocusLook, radioLook } from '../ui/choiceLooks.ts'
 import { Code } from '../ui/Code.tsx'
 import { ArrowRightIcon, PlayIcon } from '../ui/icons.tsx'
-import { Meter } from '../ui/Meter.tsx'
+import { DotBar } from '../ui/DotBar.tsx'
 import { Note } from '../ui/Note.tsx'
 import { Panel } from '../ui/Panel.tsx'
 import { Section } from '../ui/Section.tsx'
@@ -54,7 +54,7 @@ const runPanelChromePx = 88 + runWindowChromePx
 const smallestFrameHeightPx = 480
 const unitSpace = '\u00a0'
 
-const queueProgressFill = 'var(--color-accent)'
+const queueProgressColor = 'var(--color-accent)'
 const blockedStorageText =
   'This browser blocks site storage, so the results stay in this tab only and are gone when you close it. Export them to keep them.'
 
@@ -344,11 +344,12 @@ function RunPanel({ view, onStop }: RunPanelProps) {
             aria-hidden="true"
             className="flex shrink-0 items-center gap-2 text-xs text-ink-muted"
           >
-            <Meter
-              share={progress.total === 0 ? 0 : progress.finished / progress.total}
-              fill={queueProgressFill}
-              className="h-2 w-32"
-            />
+            <span className="w-32 shrink-0">
+              <DotBar
+                share={progress.total === 0 ? 0 : progress.finished / progress.total}
+                color={queueProgressColor}
+              />
+            </span>
             {countText(progress.finished)}/{countText(progress.total)} done
           </span>
           <Button ref={stopRef} onClick={onStop} disabled={view.phase === 'saving'}>

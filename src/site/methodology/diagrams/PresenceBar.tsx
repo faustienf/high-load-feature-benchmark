@@ -1,10 +1,10 @@
 import { presences } from '../../../core/types.ts'
 import { followedCount } from '../../../core/users.ts'
 import { countText } from '../../format/numberText.ts'
-import { Meter } from '../../ui/Meter.tsx'
+import { DotBar } from '../../ui/DotBar.tsx'
 import { initialPresenceOf } from '../facts/scheduleFacts.ts'
 
-const meterFill = 'var(--color-ink)'
+const presenceColor = 'var(--color-ink)'
 
 export function PresenceBar({ userCount }: { userCount: number }) {
   const counts = initialPresenceOf(userCount)
@@ -15,11 +15,7 @@ export function PresenceBar({ userCount }: { userCount: number }) {
         {presences.map((presence) => (
           <li key={presence} className="col-span-3 grid grid-cols-subgrid items-center">
             <span className="text-ink-muted">{presence}</span>
-            <Meter
-              share={total === 0 ? 0 : counts[presence] / total}
-              fill={meterFill}
-              className="h-2.5 w-full"
-            />
+            <DotBar share={total === 0 ? 0 : counts[presence] / total} color={presenceColor} />
             <span className="text-right font-bold">{countText(counts[presence])}</span>
           </li>
         ))}

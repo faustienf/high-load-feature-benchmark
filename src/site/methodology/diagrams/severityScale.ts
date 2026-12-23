@@ -50,10 +50,10 @@ export function stepOf(domain: Domain, value: number) {
   return Math.round(shareOf(domain, value) * sliderSteps)
 }
 
-const meterPitch = 'var(--meter-pitch, 0.5rem)'
+const dotPitch = 'var(--dot-pitch, 0.25rem)'
 
-function onCellEdge(share: number) {
-  return `round(nearest, ${share * 100}%, ${meterPitch})`
+function onDotEdge(share: number) {
+  return `round(nearest, ${share * 100}%, ${dotPitch})`
 }
 
 export function severityBands(use: ScaleUse) {
@@ -61,7 +61,7 @@ export function severityBands(use: ScaleUse) {
   const anchorShares = use.scale.anchors.map((anchor) => shareOf(domain, anchor))
   const edges = anchorShares
     .slice(1)
-    .map((share, index) => onCellEdge((itemAt(anchorShares, index) + share) / 2))
+    .map((share, index) => onDotEdge((itemAt(anchorShares, index) + share) / 2))
   const bands = Array.from({ length: maxSeverity + 1 }, (_, stop) => {
     const start = stop === 0 ? '0%' : itemAt(edges, stop - 1)
     const end = stop === maxSeverity ? '100%' : itemAt(edges, stop)
@@ -70,8 +70,8 @@ export function severityBands(use: ScaleUse) {
   return `linear-gradient(to right, ${bands.join(', ')})`
 }
 
-export function litCellsClip(share: number) {
-  return `inset(0 calc(100% - round(nearest, ${share * 100}%, ${meterPitch})) 0 0)`
+export function litDotsClip(share: number) {
+  return `inset(-1px calc(100% - round(down, ${share * 100}%, ${dotPitch})) -1px 0)`
 }
 
 export const keyboardStep = 20
