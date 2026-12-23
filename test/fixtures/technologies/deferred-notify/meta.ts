@@ -7,7 +7,7 @@ export default defineTechnology({
   equalityTools: [
     {
       api: 'notifyManager.setScheduler',
-      docs: 'https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.4/docs/framework/react/reference/variables/notifyManager.md',
+      docs: 'https://github.com/TanStack/query/blob/@tanstack/react-query@5.108.7/docs/framework/react/reference/variables/notifyManager.md',
     },
   ],
   notes:

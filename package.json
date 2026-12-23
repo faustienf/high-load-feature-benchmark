@@ -36,7 +36,7 @@
     "@reatom/core": "1001.3.0",
     "@reatom/react": "1001.0.1",
     "@reduxjs/toolkit": "2.16.0",
-    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-query": "5.108.7",
     "@xstate/react": "6.1.0",
     "jotai": "3.1.0",
     "nanostores": "1.5.5",
