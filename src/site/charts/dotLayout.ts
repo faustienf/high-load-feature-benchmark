@@ -59,12 +59,35 @@ export function dotRowsOf(value: number, kind: AxisKind, range: AxisRange, rows:
   return Math.min(rows, Math.max(1, Math.round(shareOnAxis(value, kind, range) * rows)))
 }
 
-export function pointAt(offset: number, width: number, layout: GroupLayout, points: number) {
+export function valueOnAxis(share: number, kind: AxisKind, { min, max }: AxisRange) {
+  return kind === 'linear' ? min + share * (max - min) : min * (max / min) ** share
+}
+
+export function rowMiddle(row: number, { rows, rowPitch }: DotGrid) {
+  return (rows - row + 0.5) * rowPitch
+}
+
+export function rowAt(top: number, { rows, rowPitch }: DotGrid) {
+  return rows - clampIndex(Math.floor(top / rowPitch), rows)
+}
+
+export type ColumnPlace = { group: number; index: number }
+
+export function columnStart({ group, index }: ColumnPlace, { slot, dotsPerPoint }: GroupLayout) {
+  return group * slot + index * dotsPerPoint
+}
+
+export function columnAt(
+  offset: number,
+  width: number,
+  layout: GroupLayout,
+  points: number,
+): ColumnPlace {
   const { groups, slot, dotsPerPoint, columns } = layout
   const column = (offset / width) * columns
   const group = clampIndex(Math.floor(column / slot), groups)
   const inGroup = column - group * slot
   const gapMiddle = (dotsPerPoint * points + slot) / 2
-  if (group < groups - 1 && inGroup >= gapMiddle) return 0
-  return clampIndex(Math.floor(inGroup / dotsPerPoint), points)
+  if (group < groups - 1 && inGroup >= gapMiddle) return { group: group + 1, index: 0 }
+  return { group, index: clampIndex(Math.floor(inGroup / dotsPerPoint), points) }
 }

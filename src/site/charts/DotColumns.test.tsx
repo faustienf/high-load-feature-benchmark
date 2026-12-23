@@ -7,6 +7,8 @@ import type { ChartLook, ChartSeries, ValueAxis } from './chartTypes.ts'
 import { DotColumns } from './DotColumns.tsx'
 import { dotGridOf, groupLayoutOf } from './dotLayout.ts'
 import { GroupLabels } from './GroupLabels.tsx'
+import { pointedReadingOf } from './pointedReading.ts'
+import type { PointedDot } from './pointedReading.ts'
 
 const palette = buildPalette(['reatom', 'redux', 'jotai'])
 const categories = scaleCategories([1, 2, 3, 4])
@@ -28,29 +30,37 @@ type ChartInput = {
   axis?: ValueAxis
   look?: ChartLook
   selectedIndex?: number
+  dot?: PointedDot
 }
 
-function markupOf({ series, axis = percent, look = {}, selectedIndex = 3 }: ChartInput) {
+function markupOf({ series, axis = percent, look = {}, selectedIndex = 3, dot }: ChartInput) {
   const layout = groupLayoutOf(size.width, series.length, categories.length)
   const grid = dotGridOf(size.width, size.height, layout.columns)
+  const range = axisRangeOf(axis, series)
+  const valueTextAt = () => (value: number) => `${value} read`
+  const reading =
+    dot === undefined
+      ? null
+      : pointedReadingOf({ dot, axis, range, rows: grid.rows, categories, series, valueTextAt })
   return renderToStaticMarkup(
     <>
       <DotColumns
         grid={grid}
         layout={layout}
         axis={axis}
-        range={axisRangeOf(axis, series)}
+        range={range}
         look={look}
         categories={categories}
         series={series}
         selectedIndex={selectedIndex}
+        reading={reading}
       />
       <GroupLabels
         grid={grid}
         layout={layout}
         series={series}
         selectedIndex={selectedIndex}
-        valueText={(value) => `${value} read`}
+        valueText={valueTextAt()}
       />
     </>,
   )
@@ -199,5 +209,45 @@ describe('axis labels', () => {
     const low = [flat('reatom', [1, 1, 2, 2])]
     const look = { limitLines: { lines, summary: '' } }
     expect(axisLabelsOf(markupOf({ series: low, axis: ratio, look }))).toEqual(['×0', '×1', '×2'])
+  })
+})
+
+describe('pointed dot', () => {
+  const series = [flat('reatom', [20, 40, 60, 80])]
+  const lowest = { group: 0, index: 1, row: 1 }
+
+  it('draws nothing until the pointer is on the chart', () => {
+    expect(markupOf({ series })).not.toContain('data-pointed-dot')
+  })
+
+  it('prints its level on the axis in place of the tick it would cover', () => {
+    expect(axisLabelsOf(markupOf({ series, dot: lowest }))).toEqual(['50%', '100%', '≈3%'])
+    expect(axisLabelsOf(markupOf({ series, dot: { ...lowest, row: 12 } }))).toEqual([
+      '0%',
+      '50%',
+      '100%',
+      '≈31%',
+    ])
+  })
+
+  it('leaves the columns as they are', () => {
+    expect(marksOf(markupOf({ series, dot: lowest }), 'reatom')).toEqual(
+      marksOf(markupOf({ series }), 'reatom'),
+    )
+  })
+
+  it('runs its guides under the columns and draws its dots over them', () => {
+    const markup = markupOf({ series, dot: lowest })
+    const order = ['data-pointed-guides', 'data-tech', 'data-pointed-dot'].map((name) =>
+      markup.indexOf(name),
+    )
+    expect(Math.min(...order)).toBeGreaterThan(-1)
+    expect(order).toEqual(order.toSorted((one, other) => one - other))
+  })
+
+  it('never catches the pointer, which would leave the reading behind when a dot goes', () => {
+    const groups = markupOf({ series, dot: lowest }).match(/<g data-pointed-[^>]*>/g) ?? []
+    expect(groups).toHaveLength(2)
+    for (const group of groups) expect(group).toContain('pointer-events-none')
   })
 })

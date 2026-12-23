@@ -103,8 +103,11 @@ test('a tap, a finger drag and the scale switch pick the app scale of a key metr
   const group = plot.locator('[data-tech]').first()
   const technology = (await group.getAttribute('data-tech')) ?? ''
   const tapped = await pointOnScale(plot, technology, 2)
+  const caption = plot.locator('[data-pointed-caption]')
+  await expect(caption).toHaveCount(0)
   await page.touchscreen.tap(tapped.x, tapped.y)
   await expect(readout).toContainText('Scale 2 ·')
+  await expect(caption).toContainText('Scale 2')
 
   await dragAcross(page, plot, 'left')
   await expect(readout).toContainText('Scale 1 ·')
@@ -112,8 +115,10 @@ test('a tap, a finger drag and the scale switch pick the app scale of a key metr
   await expect(readout).toContainText(`Scale ${chartScaleCount} ·`)
 
   const scales = page.locator('#key-metrics').getByRole('radiogroup', { name: 'app scale' })
+  await expect(caption).toContainText(`Scale ${chartScaleCount}`)
   await scales.locator('label').nth(1).tap()
   await expect(readout).toContainText('Scale 2 ·')
+  await expect(caption).toHaveCount(0)
   expect(await page.evaluate(() => window.scrollX)).toBe(0)
   expect(problems.errors).toEqual([])
 })

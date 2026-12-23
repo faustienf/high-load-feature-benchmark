@@ -216,28 +216,43 @@ measured. Reuse the primitives in `src/site/ui`; a section adds only what is its
     Ticks are dashed `line-strong` lines behind the dots; ticks and outlines sit on the gap between
     dots, so no line cuts one. Below `sm` the last axis label drops its unit.
 - **Dot columns** (`DotChart.tsx`, `DotColumns.tsx`, `PointColumn.tsx`, `DotFrame.tsx`,
-  `dotLayout.ts` in `src/site/charts`): the Key metrics charts, inline SVG in the look of the ramp
-  chart, on the page with no plate. A library is a group of columns, one per app scale from left to
-  right, each 1 to 8 dots wide at a pitch of about 6.4 px, with 2 dots or more between groups
-  (`groupLayoutOf`). One library alone fills the plot (up to 28 dots per scale). The plot is 208 px
-  high, 264 px from a card of 27 rem. `chartRoomOf` (`chartRoom.ts`) takes this from the card, never
-  from the plot, and the rows are spread over that height, so the two charts of a row share their
-  base line.
+  `PointedDots.tsx`, `PointedCaption.tsx`, `dotLayout.ts` in `src/site/charts`): the Key metrics
+  charts, inline SVG in the look of the ramp chart, on the page with no plate. A library is a group
+  of columns, one per app scale from left to right, each 1 to 8 dots wide at a pitch of about 6.4
+  px, with 2 dots or more between groups (`groupLayoutOf`). One library alone fills the plot (up to
+  28 dots per scale). The plot is 208 px high, 264 px from a card of 27 rem. `chartRoomOf`
+  (`chartRoom.ts`) takes this from the card, never from the plot, and the rows are spread over that
+  height, so the two charts of a row share their base line.
   - Filled dots reach the median of the counted runs and rings go on to the highest run; the lowest
     run is only in the readout and the Table. A value above zero has at least one dot, zero is one
     row of small dots, and a scale with no reading leaves its column empty.
-  - A dot is a step of the axis, not an exact number, and on a log axis the height of a column is
-    not proportional to its value. So the exact value always stands near the chart, and every How to
-    read ends with this limit (`DotStepLimit`).
+  - A row of dots is a step of the axis, not an exact number, and on a log axis the height of a
+    column is not proportional to its value. So the exact value always stands near the chart, and
+    every How to read ends with this limit (`DotStepLimit`).
   - The picked scale is in the slot color in every group. The other scales are gray: dots on a
     vertical gradient from `part-3` to `ink-muted`, so a low, good value stays at 3:1 or more, a
     zero in `ink-muted`, rings in `part-3`. Under the axis each scale has a 2 px dash of one length,
     `line-strong`, the picked one `accent`: the column already shows the pick, so the mark stays quiet. A dash takes 70% of
     its column, 16 px at most, and dashes never touch.
+  - The pointed dot is the other blue thing (`pointedReadingOf`): hovering, or a tap or a drag of a
+    finger, turns the dots of that row of the column `accent`, and a dotted guide runs from them to
+    the axis, where the level stands in bold `accent` in place of a tick within 14 px. The level is
+    exact at the top filled dot (the median) and the top ring (the highest run); at any other dot it
+    is the step of the axis after `≈`, in two digits, or in more where two would be off by half a
+    step, so that no step reads lower than the step below it. A second guide goes from the top of
+    the column to a caption over the plot: library, scale, `●` median, `○` highest run when it
+    prints differently. Both guides run under the columns, so no blue dot lands on the data of
+    another library, and nothing blue catches the pointer: a dot that goes from under a mouse would
+    swallow its leave. The caption has its own line above the plot, so it covers no dots; it moves
+    left to stay in the card and cuts the library name, never the scale. Hovering never picks a
+    scale. A mouse that leaves the plot takes all of it away, a finger leaves it until the next
+    press outside the chart. It is `aria-hidden`: the readout and the Table hold the medians and the
+    runs.
   - The axis covers every value the dots show, the medians and the highest runs (`axisRangeOf`):
     nothing is cut or left out, and a lowest run, which no dot shows, takes no room. Times take a log
     axis; shares a linear one from 0.
-  - The y labels stand at the right, in a gutter as wide as the longest one (`axisLabelChars`).
+  - The y labels stand at the right, in a gutter as wide as the longest one or the longest level the
+    pointer can read (`axisLabelChars`, `pointedLevelTexts`), so nothing shifts on hover.
     Ticks are dashed `line-strong` lines behind the dots; headroom lines are dotted
     `ink-muted` lines over them (`MarkLine`). A tick under 14 px from such a line is left out, and the
     lowest tick draws no line of its own: its label stands at the axis line.

@@ -2,6 +2,7 @@ import type { ValueUnit } from '../../analysis/formatValue.ts'
 import type { Spread } from '../../analysis/spread.ts'
 import type { TechnologyStyle } from '../palette/palette.ts'
 import type { ChartRoom } from './chartRoom.ts'
+import type { ValueText } from './shownValueText.ts'
 
 export type AxisKind = 'linear' | 'log'
 
@@ -49,5 +50,5 @@ export type DotChartProps = {
   selectedIndex: number
   onSelectIndex: (index: number) => void
   onPickStart: () => void
-  valueText: (value: number) => string
+  valueTextAt: (index: number) => ValueText
 }

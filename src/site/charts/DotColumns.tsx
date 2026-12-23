@@ -3,8 +3,10 @@ import type { AxisRange } from './axisRange.ts'
 import type { ChartCategory, ChartLook, ChartSeries, ValueAxis } from './chartTypes.ts'
 import { axisGapPx, DotFrame } from './DotFrame.tsx'
 import type { DotGrid, GroupLayout } from './dotLayout.ts'
-import { dotRowsOf } from './dotLayout.ts'
+import { columnStart, dotRowsOf, rowMiddle } from './dotLayout.ts'
 import { otherScaleColor, otherScaleRingLook, PointColumn } from './PointColumn.tsx'
+import { PointedDots, PointedGuides } from './PointedDots.tsx'
+import type { PointedReading } from './pointedReading.ts'
 
 const longestMarkPx = 16
 const markColumnShare = 0.7
@@ -50,6 +52,7 @@ type DotColumnsProps = {
   categories: readonly ChartCategory[]
   series: readonly ChartSeries[]
   selectedIndex: number
+  reading: PointedReading | null
 }
 
 export function DotColumns({
@@ -61,13 +64,21 @@ export function DotColumns({
   categories,
   series,
   selectedIndex,
+  reading,
 }: DotColumnsProps) {
   const fadeId = useId()
-  const { slot, dotsPerPoint } = layout
   const rowOf = (value: number) => dotRowsOf(value, axis.kind, range, grid.rows)
   return (
     <>
-      <DotFrame grid={grid} axis={axis} range={range} look={look}>
+      <DotFrame
+        grid={grid}
+        axis={axis}
+        range={range}
+        look={look}
+        pointedLevel={
+          reading === null ? null : { top: rowMiddle(reading.row, grid), text: reading.level }
+        }
+      >
         <defs>
           <linearGradient
             id={fadeId}
@@ -81,6 +92,7 @@ export function DotColumns({
             <stop offset="60%" className="[stop-color:var(--color-ink-muted)]" />
           </linearGradient>
         </defs>
+        {reading === null ? null : <PointedGuides grid={grid} layout={layout} reading={reading} />}
         {series.map(({ style, points }, group) => (
           <g key={style.technology} data-tech={style.technology}>
             {points.map((spread, index) =>
@@ -88,8 +100,8 @@ export function DotColumns({
                 <PointColumn
                   key={categories[index]?.label ?? index}
                   grid={grid}
-                  x={group * slot + index * dotsPerPoint}
-                  dots={dotsPerPoint}
+                  x={columnStart({ group, index }, layout)}
+                  dots={layout.dotsPerPoint}
                   medianRow={rowOf(spread.median)}
                   highestRow={rowOf(spread.max)}
                   paint={
@@ -106,6 +118,7 @@ export function DotColumns({
             )}
           </g>
         ))}
+        {reading === null ? null : <PointedDots grid={grid} layout={layout} reading={reading} />}
       </DotFrame>
       <PointMarks
         grid={grid}

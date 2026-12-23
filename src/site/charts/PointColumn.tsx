@@ -1,4 +1,5 @@
 import type { DotGrid } from './dotLayout.ts'
+import { rowMiddle } from './dotLayout.ts'
 
 const dotShare = 0.78
 const ringHoleShare = 0.4
@@ -9,13 +10,13 @@ export const otherScaleColor = 'var(--color-ink-muted)'
 
 type DotSpan = { x: number; dots: number; from: number; to: number }
 
-function spanPath({ x, dots, from, to }: DotSpan, { pitch, rowPitch, rows }: DotGrid) {
+function spanPath({ x, dots, from, to }: DotSpan, grid: DotGrid) {
   if (to <= from) return ''
-  const bottom = (rows - from - 0.5) * rowPitch
-  const top = (rows - to + 0.5) * rowPitch - 0.01
+  const bottom = rowMiddle(from + 1, grid)
+  const top = rowMiddle(to, grid) - 0.01
   return Array.from(
     { length: dots },
-    (_, dot) => `M${(x + dot + 0.5) * pitch} ${bottom}V${top}`,
+    (_, dot) => `M${(x + dot + 0.5) * grid.pitch} ${bottom}V${top}`,
   ).join('')
 }
 
