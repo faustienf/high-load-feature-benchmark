@@ -30,6 +30,10 @@ export function atUserCountsText(userCounts: readonly number[], allUserCounts: r
   return `at ${namedUserCountsText(ordered, allUserCounts)}`
 }
 
+export function userPathText(userCounts: readonly number[]) {
+  return `${userCounts.map(countText).join(`${noBreakSpace}→${noBreakSpace}`)}${noBreakSpace}users`
+}
+
 export function userSpanText(allUserCounts: readonly number[]) {
   const first = allUserCounts[0]
   const last = allUserCounts.at(-1)

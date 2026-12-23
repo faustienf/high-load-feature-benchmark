@@ -66,7 +66,7 @@ function NotComparable({ sweep }: { sweep: UserCountSweep }) {
       : `This pass measured the board at ${namedUserCountsText(sweep.userCounts, sweep.userCounts)} only.`
   return (
     <EmptyState title="Not enough user counts to compare">
-      {measured} The tables need runs at two user counts or more.
+      {measured} The comparison needs runs at two user counts or more.
     </EmptyState>
   )
 }

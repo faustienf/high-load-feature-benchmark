@@ -6,7 +6,7 @@ import type { Spread } from '../../../analysis/spread.ts'
 import type { UserCountSweep } from '../../../analysis/userCountSweep.ts'
 import { bandRooms, fullLoadPercent, roomRatioText } from '../../data/headroomBands.ts'
 import type { AlignedColumn } from '../../format/alignedFormat.ts'
-import { alignedColumn } from '../../format/alignedFormat.ts'
+import { alignedColumn, withColumnUnit } from '../../format/alignedFormat.ts'
 import { listText } from '../../format/listText.ts'
 import { countText } from '../../format/numberText.ts'
 import type { NameOf } from '../blocks/blockText.ts'
@@ -45,6 +45,12 @@ const headroomLinePercents = [large, medium, small, minimal] as const
 
 export const headroomLineShares = headroomLinePercents.map((percent) => percent / fullLoadPercent)
 
+export const headroomRulerLabels = headroomLinePercents.map((percent) => ({
+  share: percent / fullLoadPercent,
+  loadText: `${countText(percent)}%`,
+  roomText: roomRatioText(percent),
+}))
+
 function roomSpeechOf(percent: number) {
   return percent === minimal ? bandRooms.minimal : roomRatioText(percent)
 }
@@ -81,7 +87,7 @@ export function roomStatusOf(headroom: HeadroomCell): RoomStatus | null {
   }
 }
 
-export function isProblemStatus(status: RoomStatus | null): status is ProblemStatus {
+function isProblemStatus(status: RoomStatus | null): status is ProblemStatus {
   return status !== null && status !== 'room'
 }
 
@@ -89,7 +95,7 @@ function isNoticeableLatency(ms: number | null): ms is number {
   return ms !== null && ms >= noticeableDelayMs
 }
 
-export function loadShare(loadPercent: number) {
+function loadShare(loadPercent: number) {
   return Math.min(1, Math.max(0, loadPercent / fullLoadPercent))
 }
 
@@ -173,26 +179,96 @@ export function loadValueText(cell: LoadCell, column: AlignedColumn) {
   return cell.load === null ? noReadingText : column.value(cell.load.median)
 }
 
-export function isMissingLoad(cell: LoadCell) {
-  return cell.headroom === null || (cell.load === null && cell.status !== 'timedOut')
-}
-
-export function loadValueCh(passRows: readonly LoadRow[], column: AlignedColumn) {
-  return Math.max(
-    0,
-    ...passRows.flatMap(({ cells }) => cells.map((cell) => loadValueText(cell, column).length)),
-  )
-}
-
-export function loadCellSpeech(cell: LoadCell, column: AlignedColumn) {
+function loadCellSpeech(cell: LoadCell, column: AlignedColumn) {
   const value = loadValueText(cell, column)
   return isProblemStatus(cell.status) && cell.status !== 'timedOut'
     ? `${value}, ${roomStatusText[cell.status]}`
     : value
 }
 
-export function hasDeviation(cell: LoadCell) {
+export function loadRowSpeech(row: LoadRow, column: AlignedColumn) {
+  return listText(
+    row.cells.map((cell) => `${loadCellSpeech(cell, column)} at ${usersText(cell.userCount)}`),
+  )
+}
+
+function hasDeviation(cell: LoadCell) {
   return cell.lostPercent !== null || cell.latencyMs !== null
+}
+
+export type LoadPathMark = {
+  userCount: number
+  share: number
+  isLast: boolean
+  isLost: boolean
+}
+
+export type LoadPathLabel = {
+  userCount: number
+  share: number
+  text: string
+  status: RoomStatus | null
+}
+
+export type LoadPath = {
+  marks: readonly LoadPathMark[]
+  lowestShare: number
+  highestShare: number
+}
+
+export function loadPathOf(row: LoadRow): LoadPath | null {
+  const lastCell = row.cells.at(-1)
+  const marks = row.cells.flatMap((cell): LoadPathMark[] =>
+    cell.load === null
+      ? []
+      : [
+          {
+            userCount: cell.userCount,
+            share: loadShare(cell.load.median),
+            isLast: cell === lastCell,
+            isLost: cell.status === 'behind',
+          },
+        ],
+  )
+  if (marks.length === 0) return null
+  const shares = marks.map(({ share }) => share)
+  return { marks, lowestShare: Math.min(...shares), highestShare: Math.max(...shares) }
+}
+
+export function sampleLoadPathOf(userCounts: readonly number[]): LoadPath {
+  const lastIndex = userCounts.length - 1
+  const marks = userCounts.map((userCount, index) => ({
+    userCount,
+    share: lastIndex === 0 ? 1 : (index / lastIndex) ** 2,
+    isLast: index === lastIndex,
+    isLost: false,
+  }))
+  return { marks, lowestShare: marks[0]?.share ?? 0, highestShare: 1 }
+}
+
+function isRising(shares: readonly number[]) {
+  return shares.every((share, index) => share >= (shares[index - 1] ?? 0))
+}
+
+export function loadPathLabelsOf(row: LoadRow, column: AlignedColumn): LoadPathLabel[] {
+  const loads = row.cells.flatMap(({ userCount, load, status }) =>
+    load === null
+      ? []
+      : [{ userCount, status, share: loadShare(load.median), number: column.number(load.median) }],
+  )
+  const namesUserCounts =
+    loads.length < row.cells.length || !isRising(loads.map(({ share }) => share))
+  return loads
+    .toSorted((left, right) => left.share - right.share)
+    .map(({ userCount, share, status, number }, index) => {
+      const value = index === loads.length - 1 ? withColumnUnit(number, column.unit) : number
+      return {
+        userCount,
+        share,
+        status,
+        text: namesUserCounts ? `${countText(userCount)}: ${value}` : value,
+      }
+    })
 }
 
 export function hasLostCell(rows: readonly LoadRow[]) {
@@ -218,6 +294,27 @@ export function isLoadProblemEverywhere(row: LoadRow, problems: readonly LoadPro
   const [only] = problems
   const cellCount = row.cells.filter(({ headroom }) => headroom !== null).length
   return problems.length === 1 && only?.userCounts.length === cellCount
+}
+
+export type LoadDeviation = {
+  cell: LoadCell
+  isNamedByVerdict: boolean
+}
+
+export function loadDeviationsOf(row: LoadRow, hasVerdict: boolean): LoadDeviation[] {
+  const deviating = row.cells.filter(hasDeviation)
+  const problems = loadProblemsOf(row)
+  const namedUserCounts =
+    hasVerdict && problems.length === 1 && !isLoadProblemEverywhere(row, problems)
+      ? (problems[0]?.userCounts ?? [])
+      : []
+  return deviating.map((cell) => ({
+    cell,
+    isNamedByVerdict:
+      deviating.length === 1 &&
+      namedUserCounts.length === 1 &&
+      namedUserCounts[0] === cell.userCount,
+  }))
 }
 
 export function loadProblemText(problem: LoadProblem, allUserCounts: readonly number[]) {
@@ -246,7 +343,6 @@ export type LoadBlock = {
   passRows: LoadRow[]
   column: AlignedColumn
   latencyColumn: AlignedColumn
-  valueCh: number
   sharedProblem: LoadProblem | null
 }
 
@@ -261,20 +357,8 @@ export function loadBlockOf(
     passRows,
     column,
     latencyColumn: latencyColumnOf(sweep),
-    valueCh: loadValueCh(passRows, column),
     sharedProblem: sharedLoadProblemOf(passRows),
   }
-}
-
-export function highestLoadCellOf(row: LoadRow) {
-  let highest: LoadCell | null = null
-  let highestLoad = -Infinity
-  for (const cell of row.cells) {
-    if (cell.load === null || cell.load.median <= highestLoad) continue
-    highest = cell
-    highestLoad = cell.load.median
-  }
-  return highest
 }
 
 function hasLostRun(stats: CellStats | null) {

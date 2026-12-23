@@ -52,18 +52,84 @@
 }
 
 @utility dot-width {
+  --dot-gap: calc(var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem));
   width: 100%;
-  width: calc(round(down, 100% + 0.0625rem, 0.25rem) - 0.0625rem);
+
+  @supports (width: round(1px, 1px)) {
+    width: calc(round(down, 100% + var(--dot-gap), var(--dot-pitch, 0.25rem)) - var(--dot-gap));
+  }
 }
 
 @utility dot-grid {
+  --dot-radius: calc(var(--dot-size, 0.1875rem) / 2);
   mask-image: radial-gradient(
-    circle at 0.09375rem 0.15625rem,
-    black 0.078125rem,
-    transparent 0.10625rem
+    circle at var(--dot-radius) calc(var(--dot-pitch, 0.25rem) - var(--dot-radius)),
+    black calc(var(--dot-radius) - 0.015625rem),
+    transparent calc(var(--dot-radius) + 0.0125rem)
   );
-  mask-size: 0.25rem 0.25rem;
+  mask-size: var(--dot-pitch, 0.25rem) var(--dot-pitch, 0.25rem);
   mask-position: left bottom;
+}
+
+@utility dot-field {
+  --dot-radius: calc(var(--dot-size, 0.1875rem) / 2);
+  background-image: radial-gradient(
+    circle at var(--dot-radius) calc(var(--dot-pitch, 0.25rem) - var(--dot-radius)),
+    var(--dot-field-color, var(--color-line-strong)) 0.046875rem,
+    transparent 0.0625rem
+  );
+  background-size: var(--dot-pitch, 0.25rem) var(--dot-pitch, 0.25rem);
+  background-position: left bottom;
+}
+
+@utility dot-column {
+  --dot-start: var(--dot-share);
+  left: min(var(--dot-start), 100% - var(--dot-size, 0.1875rem));
+
+  @supports (width: round(1px, 1px)) {
+    --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-square {
+  --dot-middle: var(--dot-share);
+  left: clamp(
+    0rem,
+    var(--dot-middle) - var(--dot-pitch, 0.25rem),
+    100% - 2 * var(--dot-pitch, 0.25rem) - var(--dot-size, 0.1875rem)
+  );
+
+  @supports (width: round(1px, 1px)) {
+    --dot-middle: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-span {
+  --dot-start: var(--dot-share);
+  --dot-stop: var(--dot-end);
+  left: min(var(--dot-start), 100% - var(--dot-size, 0.1875rem));
+  right: max(0rem, 100% - var(--dot-stop) - var(--dot-size, 0.1875rem));
+
+  @supports (width: round(1px, 1px)) {
+    --dot-start: round(down, var(--dot-share), var(--dot-pitch, 0.25rem));
+    --dot-stop: round(down, var(--dot-end), var(--dot-pitch, 0.25rem));
+  }
+}
+
+@utility dot-cover {
+  --cover-start: var(--label-left);
+  --cover-end: calc(var(--label-left) + var(--label-width));
+  left: var(--cover-start);
+  width: calc(var(--cover-end) - var(--cover-start));
+
+  @supports (width: round(1px, 1px)) {
+    --cover-start: round(down, var(--label-left) - 0.125rem, var(--dot-pitch, 0.25rem));
+    --cover-end: round(
+      up,
+      var(--label-left) + var(--label-width) + 0.125rem,
+      var(--dot-pitch, 0.25rem)
+    );
+  }
 }
 
 @utility meter-flush {
