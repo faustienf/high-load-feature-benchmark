@@ -1,15 +1,14 @@
 import type { CSSProperties } from 'react'
-import type { AlignedColumn } from '../format/alignedFormat.ts'
 import { Marker } from '../palette/Marker.tsx'
 import { Readout } from '../ui/Readout.tsx'
-import type { ChartColumns } from './chartColumns.ts'
 import type { ChartCategory, ChartSeries } from './chartTypes.ts'
+import type { ShownColumn, ShownColumns } from './shownValueText.ts'
 
 type ChartReadoutProps = {
   id: string
   category: ChartCategory | undefined
   series: readonly ChartSeries[]
-  columns: ChartColumns
+  columns: ShownColumns
   index: number
   isLive: boolean
 }
@@ -17,11 +16,11 @@ type ChartReadoutProps = {
 type ReadoutRowProps = {
   item: ChartSeries
   index: number
-  format: AlignedColumn
+  format: ShownColumn
   stackedLines: number
 }
 
-function stackedLineCounts(series: readonly ChartSeries[], columns: ChartColumns) {
+function stackedLineCounts(series: readonly ChartSeries[], columns: ShownColumns) {
   return series.map(({ points }) => {
     const hasRange = points.some((spread, index) => {
       if (spread === null) return false
@@ -80,11 +79,11 @@ export function ChartReadout({ id, category, series, columns, index, isLive }: C
   return (
     <Readout id={id} lines={titleLines + series.length} isLive={isLive}>
       <div className="@container">
-        <p className="flex items-baseline justify-between gap-3">
+        <p className="flex flex-col @2xs:flex-row @2xs:items-baseline @2xs:justify-between @2xs:gap-3">
           <span className="truncate font-bold">
             {category === undefined ? 'No scale picked' : category.label}
           </span>
-          <span className="sr-only shrink-0 text-xs text-ink-muted @2xs:not-sr-only">
+          <span className="shrink-0 self-end text-xs leading-6 text-ink-muted @2xs:self-auto">
             median · runs
           </span>
         </p>

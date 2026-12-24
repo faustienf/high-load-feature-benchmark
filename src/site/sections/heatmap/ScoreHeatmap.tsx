@@ -17,7 +17,13 @@ import { useMediaQuery } from '../../ui/useMediaQuery.ts'
 import type { SectionProps } from '../sectionProps.ts'
 import { BlockReadoutView } from './BlockReadoutView.tsx'
 import { BlockStrip } from './BlockStrip.tsx'
-import { blockDomId, factorPipsOf, legendNeedsOf, scoreSampleOf } from './heatmapLook.ts'
+import {
+  blockDomId,
+  factorPipsOf,
+  legendNeedsOf,
+  scaleScoreSampleOf,
+  scoreSampleOf,
+} from './heatmapLook.ts'
 import type { BlockReadout, ReadoutContext } from './blockReadout.ts'
 import { readBlock, readoutLineCount } from './blockReadout.ts'
 import { ColorBy } from './ColorBy.tsx'
@@ -95,8 +101,8 @@ function PhoneRows(props: GridProps) {
           const pips = factorPipsOf(cell, props.factors)
           return (
             <li key={row.technology} data-heatmap-row data-tech={row.technology}>
-              <div className="mb-1 flex min-h-7 items-center gap-2">
-                <Marker slot={style} />
+              <div className="mb-1 flex min-h-7 items-center gap-1.5">
+                <Marker slot={style} className="size-3 shrink-0" />
                 <span className="min-w-0 truncate text-sm">{style.label}</span>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <CellIssueBadge cell={cell} />
@@ -157,8 +163,8 @@ function WideTable(props: GridProps) {
           return (
             <tr key={row.technology} data-heatmap-row data-tech={row.technology}>
               <th scope="row" className="pr-3 text-left align-top font-normal">
-                <span className="flex min-h-8 items-center gap-2">
-                  <Marker slot={style} />
+                <span className="flex min-h-8 items-center gap-1.5">
+                  <Marker slot={style} className="size-3 shrink-0" />
                   <span className="min-w-0 truncate">{style.label}</span>
                 </span>
               </th>
@@ -302,7 +308,11 @@ export function ScoreHeatmap({ data, visibleTechnologies, palette }: SectionProp
         </div>
         <HeatLegend
           factors={factors}
-          scoreSample={isWide ? scoreSampleOf(rows) : null}
+          scoreSample={
+            isWide
+              ? scoreSampleOf(rows)
+              : scaleScoreSampleOf(rows, board.scales.indexOf(selected.scale))
+          }
           {...legendNeedsOf(
             rows.flatMap((row) => shownScales.map((scale) => cellAtScale(board, row, scale))),
             board.blockCount,

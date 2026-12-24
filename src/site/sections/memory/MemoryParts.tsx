@@ -58,7 +58,7 @@ function StepsLine({ row, format }: StepsLineProps) {
             number,
             unit: 'KB',
             look: step.isOffLine ? deviationLook : undefined,
-            spoken: step.isOffLine ? `${number} KB off the line` : undefined,
+            spoken: step.isOffLine ? `${number} KB off the fit` : undefined,
           },
         }
       })}
@@ -78,7 +78,7 @@ type LibraryHeapProps = {
 export function LibraryHeap({ row, format, figure }: LibraryHeapProps) {
   return (
     <div className="space-y-1.25">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 sm:max-lg:justify-start">
         <LibraryName technology={row.technology} />
         {figure === null ? null : (
           <span>

@@ -11,7 +11,7 @@ type HowToReadProps = {
 export function HowToRead({ method, children }: HowToReadProps) {
   return (
     <Disclosure summary="How to read">
-      <div className="max-w-prose space-y-2 text-ink-muted">
+      <div className="max-w-prose space-y-2 text-pretty text-ink-muted">
         {children}
         {method === undefined ? null : (
           <p>

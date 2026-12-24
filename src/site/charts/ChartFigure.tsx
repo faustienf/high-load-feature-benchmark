@@ -12,13 +12,14 @@ import { ChartTable } from './ChartTable.tsx'
 import type { ChartCategory, ChartSeries, ChartLook, ValueAxis } from './chartTypes.ts'
 import { describeChart } from './describeChart.ts'
 import { DotChart } from './DotChart.tsx'
-import { shownValueText } from './shownValueText.ts'
+import { shownColumns } from './shownValueText.ts'
 
 type ChartFigureProps = {
   chartId: string
   title: string
   heading?: ReactNode
   note: ReactNode
+  tableNote: string
   axis: ValueAxis
   categories: readonly ChartCategory[]
   series: readonly ChartSeries[]
@@ -67,6 +68,7 @@ export function ChartFigure({
   title,
   heading = title,
   note,
+  tableNote,
   axis,
   categories,
   series,
@@ -81,6 +83,7 @@ export function ChartFigure({
   const titleId = `${chartId}-title`
   const readoutId = useId()
   const columns = chartColumns(passSeries, axis.unit, categories.length)
+  const shown = shownColumns(columns, series, axis.unit)
   const [bodyRef, bodyRem] = useElementWidth<HTMLDivElement>('rem')
   const room = chartRoomOf(
     bodyRem,
@@ -88,11 +91,7 @@ export function ChartFigure({
   )
 
   function valueTextAt(index: number) {
-    return shownValueText(
-      columns(index).value,
-      series.flatMap(({ points }) => points[index]?.median ?? []),
-      axis.unit,
-    )
+    return shown(index).value
   }
 
   function startPick() {
@@ -116,7 +115,7 @@ export function ChartFigure({
     >
       {isTable ? (
         <>
-          <p className="text-xs leading-6 text-ink-muted">{note}</p>
+          <p className="text-xs leading-6 text-ink-muted">{tableNote}</p>
           <ChartTable caption={title} categories={categories} series={series} columns={columns} />
           {look?.limitLines === undefined ? null : (
             <p className="text-xs leading-5 text-ink-muted">{look.limitLines.summary}</p>
@@ -135,7 +134,7 @@ export function ChartFigure({
             </p>
             <DotChart
               chartId={chartId}
-              description={describeChart(title, axis, categories, series, columns, look)}
+              description={describeChart(title, axis, categories, series, shown, look)}
               readoutId={readoutId}
               axis={axis}
               categories={categories}
@@ -164,7 +163,7 @@ export function ChartFigure({
               id={readoutId}
               category={categories[selectedIndex]}
               series={series}
-              columns={columns}
+              columns={shown}
               index={selectedIndex}
               isLive={readout.isLive}
             />

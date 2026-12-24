@@ -16,7 +16,7 @@ export function StatusLine({ isPinned }: { isPinned: boolean }) {
             <span className="font-bold">{authorName}</span>
           </span>
         </p>
-        <nav aria-label="Author" className="ml-auto flex shrink-0">
+        <nav aria-label="Author" className="-mr-2 ml-auto flex shrink-0">
           {authorLinks.map((link) => (
             <a
               key={link.href}

@@ -17,8 +17,8 @@ const labelLook = 'font-bold uppercase tracking-[0.08em]'
 
 const titleLooks = {
   section: `text-[0.8125rem] ${labelLook} text-ink`,
-  box: 'text-sm font-bold text-ink',
-  caption: `text-xs ${labelLook} text-ink-muted`,
+  box: 'text-sm/(--title-line) font-bold text-ink',
+  caption: `text-xs/(--title-line) ${labelLook} text-ink-muted`,
 } as const satisfies Readonly<Record<PanelSize, string>>
 
 const actionTextSizes = {

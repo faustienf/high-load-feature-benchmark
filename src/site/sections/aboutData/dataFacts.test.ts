@@ -4,6 +4,7 @@ import type { PassDownload, ScenarioEntry } from '../../data/publishedData.ts'
 import type { EnvironmentTally } from './dataFacts.ts'
 import { savedRangeText } from '../../format/dateText.ts'
 import {
+  detailsRunsText,
   environmentTally,
   fileNameOf,
   fileSizeText,
@@ -72,6 +73,15 @@ describe('environment texts', () => {
     expect(hiddenTabText(mixed)).toBe('in 1 of 28 runs, which do not count')
   })
 
+  it('names the scenario whose details runs it counts', () => {
+    expect(detailsRunsText(tally, { userCount: 400, cpuSlowdown: 4 })).toBe(
+      '400 users, CPU ×4: 28 runs',
+    )
+    expect(detailsRunsText({ ...tally, runs: 1 }, { userCount: 1600, cpuSlowdown: 1 })).toBe(
+      '1,600 users, CPU ×1: one run',
+    )
+  })
+
   it('says when no run could read the heap', () => {
     expect(heapReadingsText({ ...tally, gcExposed: 0, preciseMemory: 0 })).toContain(
       'no heap readings',
@@ -100,6 +110,10 @@ describe('harnessText', () => {
     expect(harnessText('lab')).toBe('Run page')
     expect(harnessText('bench')).toBe('bench')
     expect(harnessText('bench-iframe')).toBe('bench-iframe')
+  })
+
+  it('names the harness of the first pass in the words of its notice', () => {
+    expect(harnessText('legacy-poc')).toBe('original proof of concept')
   })
 })
 

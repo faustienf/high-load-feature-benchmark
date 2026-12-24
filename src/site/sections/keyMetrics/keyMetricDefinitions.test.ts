@@ -3,7 +3,7 @@ import { buildStatsByScale } from '../../../analysis/statsByScale.ts'
 import { goldenCases, technologies } from '../../../analysis/testing/goldenCases.ts'
 import type { ResultsByScale, RunResult } from '../../../results/passTypes.ts'
 import { buildPalette } from '../../palette/palette.ts'
-import { directionNote } from '../metricCharts/directionNote.ts'
+import { directionNote, tableNote } from '../metricCharts/directionNote.ts'
 import { keyMetricChart, keyMetrics, keyMetricsFor } from './keyMetricDefinitions.tsx'
 import { scaleCategory } from '../../charts/categories.ts'
 
@@ -82,13 +82,15 @@ describe('keyMetricsFor', () => {
 })
 
 describe('labels', () => {
-  it('states the unit, the axis and which way is better', () => {
+  it('states a log axis and which way is better, with no unit: every value prints its own', () => {
     const { eventTime, load, lostEvents } = keyMetrics
-    expect(directionNote(eventTime.axis, eventTime.better)).toBe(
-      'ms · log scale · lower is better ↓',
-    )
-    expect(directionNote(load.axis, load.better)).toBe('% · lower is better ↓')
-    expect(directionNote(lostEvents.axis, lostEvents.better)).toBe('% · lower is better ↓')
+    expect(directionNote(eventTime.axis, eventTime.better)).toBe('log scale · lower is better ↓')
+    expect(directionNote(load.axis, load.better)).toBe('lower is better ↓')
+    expect(directionNote(lostEvents.axis, lostEvents.better)).toBe('lower is better ↓')
+  })
+
+  it('names the two lines of a table cell instead of the axis the table does not have', () => {
+    expect(tableNote(keyMetrics.eventTime.better)).toBe('median · runs · lower is better ↓')
   })
 
   it('names a scale with its subscription count', () => {

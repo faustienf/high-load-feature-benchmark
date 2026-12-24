@@ -38,8 +38,6 @@ export const factorSelectionScope = `One factor selection drives the Scores of $
 
 export type FactorListFit = 'every' | 'ends'
 
-const everyFactorFitsUpTo = 3
-
 export type ListedFactor = {
   factor: CurrentFactor
   separator: string
@@ -52,8 +50,8 @@ export function listedFactors(
   const ordered = inShownOrder(factors)
   const first = ordered[0]
   const last = ordered.at(-1)
-  const fitsEvery = fit === 'every' || ordered.length <= everyFactorFitsUpTo
-  if (!fitsEvery && first !== undefined && last !== undefined) {
+  const listsEvery = fit === 'every' || ordered.length < factorTotal
+  if (!listsEvery && first !== undefined && last !== undefined) {
     return [
       { factor: first, separator: '\u00a0…\u00a0' },
       { factor: last, separator: '' },

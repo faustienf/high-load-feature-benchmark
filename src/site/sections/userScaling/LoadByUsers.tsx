@@ -54,6 +54,8 @@ const { large, small, minimal } = headroomLoadLimits
 
 const largestRoom = roomRatioText(large)
 
+const noticeableLatencyLook = 'font-bold text-warn'
+
 function DeviationSeparator() {
   return (
     <>
@@ -80,7 +82,7 @@ function DeviationLine({ deviation, latencyColumn }: DeviationLineProps) {
     )
   const latency =
     cell.latencyMs === null ? null : (
-      <span className="font-bold whitespace-nowrap text-warn">
+      <span className={`whitespace-nowrap ${noticeableLatencyLook}`}>
         {lost === null ? null : <DeviationSeparator />}
         <span className="sr-only">UI latency </span>p95 {latencyColumn.value(cell.latencyMs)}
       </span>
@@ -132,7 +134,7 @@ type LoadNameProps = {
 function LoadName({ row, userCounts, hasVerdict, latencyColumn }: LoadNameProps) {
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block lg:space-y-1.25">
+      <div className="lg:space-y-1.25">
         <LibraryName technology={row.technology} />
         {!hasVerdict || loadProblemsOf(row).length === 0 ? null : (
           <p className="lg:text-xs lg:leading-5">
@@ -174,7 +176,7 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
         </ReadAs>
       </LegendItem>
       {hasLostCell(rows) ? (
-        <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem>
+        <LegendItem mark={<HollowSquareKeyMark />}>{roomStatusText.behind}: lost events</LegendItem>
       ) : null}
       <LegendItem
         className={cardsOnlyLook}
@@ -190,7 +192,11 @@ function LoadLegend({ rows, userCounts }: LoadLegendProps) {
         <RoomRule />
       </LegendItem>
       {hasNoticeableLatency(rows) ? (
-        <LegendItem>p95: UI latency p95 from {noticeableDelayText}</LegendItem>
+        <LegendItem mark={<span className={noticeableLatencyLook}>p95</span>}>
+          <ReadAs text={`p95: UI latency p95 from ${noticeableDelayText}`}>
+            UI latency from {noticeableDelayText}
+          </ReadAs>
+        </LegendItem>
       ) : null}
       {rows.some((row) => loadProblemsOf(row).length === 0) ? (
         <LegendItem>no verdict: up to {small}% load</LegendItem>

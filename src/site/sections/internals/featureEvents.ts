@@ -7,7 +7,7 @@ import { alignedColumn } from '../../format/alignedFormat.ts'
 import { listText } from '../../format/listText.ts'
 import type { DetailsColumn } from '../blocks/scaleDetails.ts'
 import type { NameOf } from '../blocks/blockText.ts'
-import { noReadingText, scaleRunText } from '../blocks/blockText.ts'
+import { noReadingText, scaleRunText, wordJoiner } from '../blocks/blockText.ts'
 
 export const looseSpreadFrom = 2
 
@@ -126,10 +126,10 @@ export function looseRunsNotes(
     if (loose.length === 0) return []
     const column = columnAt(scale)
     const where = scales.length > 1 ? ` at scale ${scale}` : ''
-    const libraries = loose.map(
-      ({ technology, feature }) =>
-        `${nameOf(technology)} ${column.spread(feature.median, feature.min, feature.max).range ?? column.value(feature.median)}`,
-    )
+    const libraries = loose.map(({ technology, feature }) => {
+      const { value, range } = column.spread(feature.median, feature.min, feature.max)
+      return `${nameOf(technology)} ${range?.replace('–', `–${wordJoiner}`) ?? value}`
+    })
     return [
       `Runs ×${looseSpreadFrom} or more apart in feature event time${where}: ${listText(libraries)}.`,
     ]

@@ -21,7 +21,7 @@ export function SectionsSheet() {
         aria-haspopup="dialog"
         aria-label="Sections"
         onClick={() => setRequest({ sectionsOnPage: sectionsOnPage() })}
-        className="min-w-11 px-3"
+        className="-ml-[3px] min-w-11 px-3"
       >
         <SectionsIcon />
         <span className="hidden lg:inline">Sections</span>

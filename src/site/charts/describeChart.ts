@@ -1,16 +1,8 @@
 import { listText } from '../format/listText.ts'
-import type { ChartColumns } from './chartColumns.ts'
 import type { ChartCategory, ChartSeries, ChartLook, ValueAxis } from './chartTypes.ts'
+import type { ShownColumns, ValueText } from './shownValueText.ts'
 
 type Reading = { label: string; value: number }
-
-const unitNames: Readonly<Record<ValueAxis['unit'], string>> = {
-  ms: 'milliseconds',
-  MB: 'megabytes',
-  '%': 'percent',
-  '×': 'times',
-  count: 'count',
-}
 
 function readingsAt(series: readonly ChartSeries[], index: number): Reading[] {
   return series.flatMap(({ style, points }) => {
@@ -26,7 +18,7 @@ function lastIndexWithData(series: readonly ChartSeries[], categoryCount: number
   return null
 }
 
-function extremesText(readings: readonly Reading[], format: (value: number) => string) {
+function extremesText(readings: readonly Reading[], format: ValueText) {
   const sorted = readings.toSorted((left, right) => left.value - right.value)
   const lowest = sorted.at(0)
   const highest = sorted.at(-1)
@@ -45,11 +37,11 @@ export function describeChart(
   axis: ValueAxis,
   categories: readonly ChartCategory[],
   series: readonly ChartSeries[],
-  columns: ChartColumns,
+  columns: ShownColumns,
   look: ChartLook = {},
 ) {
   const scaleNote = axis.kind === 'log' ? ', logarithmic axis' : ''
-  const heading = `${title}, in ${unitNames[axis.unit]}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}, one dot column per app scale`
+  const heading = `${title}${scaleNote}, ${series.length} ${series.length === 1 ? 'library' : 'libraries'}, one dot column per app scale`
   const index = lastIndexWithData(series, categories.length)
   const category = index === null ? undefined : categories[index]
   if (index === null || category === undefined) return `${heading}. No readings.`

@@ -14,6 +14,7 @@ import { heatBarStyle, heatChipAt, heatChipFor, heatFieldStyle } from '../../pal
 import { ScoreChip } from '../../palette/ScoreChip.tsx'
 import { Legend, LegendItem } from '../../sections/blocks/Legend.tsx'
 import { Unbroken } from '../../sections/blocks/Unbroken.tsx'
+import { decidesBlock } from '../../sections/heatmap/blockReadout.ts'
 import { FactorSymbol, FactorTerm } from '../../sections/heatmap/FactorSymbol.tsx'
 import { Segmented } from '../../ui/Segmented.tsx'
 import { TitleRule } from '../../ui/TitleRule.tsx'
@@ -82,7 +83,7 @@ function DecidingKey() {
         }
       >
         <span aria-hidden="true">sets the block</span>
-        <span className="sr-only">Outlined: the factor that sets the block</span>
+        <span className="sr-only">Outlined: a factor that sets the block</span>
       </LegendItem>
     </Legend>
   )
@@ -90,7 +91,7 @@ function DecidingKey() {
 
 function hasDecidingFactor(cell: ScoreCell) {
   return cell.blocks.some((block) =>
-    walkedFactors.some((factor) => factor === block.decidingFactor),
+    walkedFactors.some((factor) => decidesBlock(block.readings[factor]?.severity ?? null, block)),
   )
 }
 
@@ -223,17 +224,16 @@ function FactorRow({ factor, blocks }: { factor: CurrentFactor; blocks: readonly
       >
         <FactorTerm factor={factor} nameClassName="max-sm:sr-only" />
       </th>
-      {blocks.map((block) => (
-        <td key={block.startSecond} className="h-7 p-0 sm:h-8">
-          <HeatValue
-            severity={block.readings[factor]?.severity ?? null}
-            isStrong={block.decidingFactor === factor}
-          />
-          {block.decidingFactor === factor ? (
-            <span className="sr-only">, sets the block</span>
-          ) : null}
-        </td>
-      ))}
+      {blocks.map((block) => {
+        const severity = block.readings[factor]?.severity ?? null
+        const isDeciding = decidesBlock(severity, block)
+        return (
+          <td key={block.startSecond} className="h-7 p-0 sm:h-8">
+            <HeatValue severity={severity} isStrong={isDeciding} />
+            {isDeciding ? <span className="sr-only">, sets the block</span> : null}
+          </td>
+        )
+      })}
     </tr>
   )
 }

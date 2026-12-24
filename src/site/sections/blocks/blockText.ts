@@ -45,6 +45,7 @@ export const noReading: ShownValue = { text: noReadingText, isMissing: true }
 export const noFigure: ShownValue = { text: '–', isMissing: true }
 
 const noBreakSpace = '\u00a0'
+export const wordJoiner = '\u2060'
 
 function isNextScale(allScales: readonly number[], previous: number, scale: number) {
   return allScales.indexOf(scale) === allScales.indexOf(previous) + 1
@@ -99,15 +100,6 @@ export function compactScaleText(scales: readonly number[]) {
         : run.map(String).join(', ')
     })
     .join(', ')
-}
-
-export function scaleSpanText(allScales: readonly number[]) {
-  const first = allScales[0]
-  const last = allScales.at(-1)
-  if (first === undefined || last === undefined) return ''
-  return first === last
-    ? `scale${noBreakSpace}${first}`
-    : `scales${noBreakSpace}${first}${noBreakSpace}→${noBreakSpace}${last}`
 }
 
 export function scalePathText(allScales: readonly number[]) {

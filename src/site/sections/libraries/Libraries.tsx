@@ -38,7 +38,7 @@ function PassPackages({ style, versions }: { style: TechnologyStyle; versions: P
             </span>
             <span className="sr-only">on npm</span>
           </TextLink>
-          <span className="ml-auto shrink-0">{version}</span>
+          <span className="shrink-0">{version}</span>
         </TreeBranch>
       ))}
     </TreeList>
@@ -48,14 +48,17 @@ function PassPackages({ style, versions }: { style: TechnologyStyle; versions: P
 function CurrentPort({ style, meta }: { style: TechnologyStyle; meta: TechnologyMeta }) {
   return (
     <div className="space-y-0.5">
-      <h4 className={partHeadingLook}>Equality tools of the current port</h4>
+      <h4 className={partHeadingLook}>Memoization and equality</h4>
       {meta.equalityTools.length === 0 ? (
         <p className="text-sm text-ink-muted">None: plain React, no state library.</p>
       ) : (
-        <TreeList label={`${style.label} equality tools of the current port`} className="text-sm">
+        <TreeList
+          label={`${style.label} memoization and equality tools of the current port`}
+          className="text-sm"
+        >
           {meta.equalityTools.map((tool) => (
-            <TreeBranch key={tool.api} className="flex min-h-8 items-center">
-              <TextLink look="action" href={tool.docs} className="min-w-0">
+            <TreeBranch key={tool.api} className="flex min-h-8 items-start">
+              <TextLink look="action" href={tool.docs} className="min-w-0 py-1.5">
                 <span className="min-w-0 wrap-anywhere">
                   {tool.api}
                   <ExternalLinkIcon className="ml-1 inline size-3 opacity-70" />
@@ -67,7 +70,13 @@ function CurrentPort({ style, meta }: { style: TechnologyStyle; meta: Technology
         </TreeList>
       )}
       {meta.notes === undefined ? null : (
-        <Disclosure summary="Notes on the current port">
+        <Disclosure
+          summary={
+            <span>
+              Notes<span className="sr-only"> on the current {style.label} port</span>
+            </span>
+          }
+        >
           <p className="text-sm leading-6 text-pretty text-ink-muted">{meta.notes}</p>
         </Disclosure>
       )}
@@ -96,7 +105,7 @@ function LibraryCard({ style, versions }: LibraryCardProps) {
         bodyClassName="space-y-3 p-3"
       >
         <div className="space-y-0.5">
-          <h4 className={partHeadingLook}>Packages in this pass</h4>
+          <h4 className={partHeadingLook}>Packages</h4>
           <PassPackages style={style} versions={versions} />
         </div>
         {meta === undefined ? (
@@ -111,6 +120,7 @@ function LibraryCard({ style, versions }: LibraryCardProps) {
 
 export function Libraries({ data, visibleTechnologies, palette }: SectionProps) {
   const { libraries, build, environment } = data.pass
+  const isEarlierPass = ranEarlierPorts(data.pass.id)
   const shown = data.technologies.filter((technology) => visibleTechnologies.includes(technology))
   return (
     <ResultsSection
@@ -121,6 +131,7 @@ export function Libraries({ data, visibleTechnologies, palette }: SectionProps) 
           The exact packages each library ran with in this pass.{' '}
           <MethodLink to="fairness">All of them shared one build</MethodLink>:{' '}
           {buildText(build, environment)}.
+          {isEarlierPass ? null : ' The tools and notes describe the current ports.'}
         </>
       }
     >
@@ -128,10 +139,10 @@ export function Libraries({ data, visibleTechnologies, palette }: SectionProps) 
         <EmptyState title="No libraries shown" />
       ) : (
         <div className="space-y-3">
-          {ranEarlierPorts(data.pass.id) ? (
+          {isEarlierPass ? (
             <p className="max-w-prose text-sm leading-6 text-ink-muted">
-              The equality tools and notes describe the current ports in this repository, not the
-              earlier ports this pass ran; the next pass measures these ports.
+              The memoization and equality tools and the notes describe the current ports in this
+              repository, not the earlier ports this pass ran; the next pass measures these ports.
             </p>
           ) : null}
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">

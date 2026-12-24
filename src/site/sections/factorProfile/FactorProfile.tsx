@@ -37,10 +37,7 @@ function RadiusRuler() {
   return (
     <p className="text-xs leading-5 whitespace-nowrap text-ink-muted">
       <span aria-hidden="true">{radiusRuler}</span>
-      <span className="sr-only">
-        An axis reads 0 at the edge and {maxSeverity} at the center: the fuller the hexagon, the
-        better.
-      </span>
+      <span className="sr-only">An axis reads 0 at the edge and {maxSeverity} at the center.</span>
     </p>
   )
 }
@@ -72,14 +69,14 @@ export function FactorProfile({ data, visibleTechnologies, palette }: SectionPro
     <>
       <span aria-hidden="true">axis = </span>
       <span className="sr-only">Each axis is the </span>
-      <MethodLink to="score">Score</MethodLink> of one factor over every scale.{' '}
-      <span aria-hidden="true">The Score by each name uses </span>
+      <MethodLink to="score">Score</MethodLink> of one factor over every scale; the fuller the
+      hexagon, the better. <span aria-hidden="true">The Score by each name uses </span>
       <span className="sr-only">In the Score by each name, </span>
       <WorstFactorFormula factors={factors} fit="ends" />
       {factors.length > 1 ? (
         <>
-          <span aria-hidden="true"> and can top every axis</span>
-          <span className="sr-only">, so it can top every axis</span>
+          <span aria-hidden="true"> and can be higher than each of them</span>
+          <span className="sr-only">, so it can be higher than each of them</span>
         </>
       ) : null}
       .
@@ -94,7 +91,7 @@ export function FactorProfile({ data, visibleTechnologies, palette }: SectionPro
       ) : (
         <>
           <AxisKey />
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {profiles.map((profile) => (
               <Panel
                 key={profile.technology}

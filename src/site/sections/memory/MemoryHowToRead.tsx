@@ -102,7 +102,7 @@ function StepsParagraph() {
   return (
     <p>
       Steps divide what each scale step added by the same {componentsPerScaleStepText} components,
-      so they read like the figure. A step is off the line when{' '}
+      so they read like the figure. A step is off the fit when{' '}
       <ReadAs
         text={`what it added in MB misses the line’s MB per scale times the scales between by more than the largest of ${toleranceMbText} MB, ${tolerancePercentText} of that product and the spread,`}
       >
@@ -206,7 +206,7 @@ function FigureColumnText({ largestFigure, hasSteps, format }: FigureColumnTextP
     )
   return (
     <>
-      The figure stands at the end of the name line
+      The figure stands on the name line
       {bar === null ? null : <>, under it {bar}</>}
       {hasSteps ? ', then the steps' : null}.
     </>

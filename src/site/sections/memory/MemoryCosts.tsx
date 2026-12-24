@@ -153,7 +153,7 @@ function MemoryLegend({ grid, rows, format, largestFigure, axis }: MemoryLegendP
         </LegendItem>
       ) : null}
       {rows.some(({ isUneven }) => isUneven) ? (
-        <LegendItem mark={<span className={deviationLook}>n</span>}>off the line</LegendItem>
+        <LegendItem mark={<span className={deviationLook}>n</span>}>off the fit</LegendItem>
       ) : null}
       <LegendItem>lower is better ↓</LegendItem>
     </Legend>

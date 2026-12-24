@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
-import type { AlignedColumn } from '../../format/alignedFormat.ts'
+import type { AlignedColumn, ColumnUnit } from '../../format/alignedFormat.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { dotScaleLook, dotShareStyle, drawnLook } from '../../ui/dotLooks.ts'
@@ -24,7 +24,7 @@ import {
   compactScaleText,
   missingRunNotes,
   missingRunText,
-  scaleSpanText,
+  scalePathText,
 } from '../blocks/blockText.ts'
 import {
   cardsOnlyLook,
@@ -38,7 +38,9 @@ import {
   beyondAxisNotes,
   decadeLinesMs,
   decadeLinesText,
+  hasLongestWaitOfDeliveredRun,
   hasLostRun,
+  hasStalledRun,
   isNoticeableWait,
   isProblemEverywhere,
   longestWaitColumn,
@@ -61,6 +63,7 @@ import {
   HollowSquareKeyMark,
   litRowsLook,
   SquareMark,
+  StripBlocksKeyMark,
   StripGuides,
 } from '../blocks/DotStrip.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
@@ -153,7 +156,7 @@ function WaitCell({ summary, column, color, valueCh }: WaitCellProps) {
   )
 }
 
-function VerdictText({ row }: { row: WaitRow }) {
+function VerdictText({ row, namesScale = false }: { row: WaitRow; namesScale?: boolean }) {
   const problems = problemRunsOf(row)
   const [onlyProblem] = problems
   if (onlyProblem === undefined) return null
@@ -168,7 +171,9 @@ function VerdictText({ row }: { row: WaitRow }) {
         <span key={run.scales.join()}>
           <span className={`whitespace-nowrap ${problemLooks[run.status]}`}>
             {waitStatusText[run.status]} at{' '}
-            <span className="sr-only">{run.scales.length === 1 ? 'scale ' : 'scales '}</span>
+            <span className={namesScale && index === 0 ? '' : 'sr-only'}>
+              {run.scales.length === 1 ? 'scale ' : 'scales '}
+            </span>
             {compactScaleText(run.scales)}
             {index < problems.length - 1 ? ',' : ''}
           </span>
@@ -207,7 +212,6 @@ function WaitCardLine({ row, column }: { row: WaitRow; column: AlignedColumn }) 
               },
       }))}
       missingText={missingRunText}
-      className="max-w-full shrink-0"
     />
   )
 }
@@ -254,15 +258,16 @@ function ScaleHeader({ scale, valueCh }: { scale: number; valueCh: number }) {
 }
 
 type WaitLegendProps = {
+  unit: ColumnUnit
   isLost: boolean
-  hasQuietRow: boolean
+  rows: readonly WaitRow[]
   scales: readonly number[]
 }
 
-function WaitLegend({ isLost, hasQuietRow, scales }: WaitLegendProps) {
+function WaitLegend({ unit, isLost, rows, scales }: WaitLegendProps) {
   return (
     <Legend>
-      <LegendItem mark={<LegendSample>ms</LegendSample>}>
+      <LegendItem mark={<LegendSample>{unit}</LegendSample>}>
         <ReadAs text="wait: the longest time from when an event was due to its dispatch">
           max(dispatch − due)
         </ReadAs>
@@ -281,10 +286,23 @@ function WaitLegend({ isLost, hasQuietRow, scales }: WaitLegendProps) {
       <LegendItem className={tableOnlyLook} mark={<GuideKeyMark />}>
         {decadeLinesText}
       </LegendItem>
-      {isLost ? <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem> : null}
-      {hasQuietRow ? <LegendItem>no verdict: under {noticeableDelayText}</LegendItem> : null}
+      {hasStalledRun(rows) ? (
+        <LegendItem>
+          {waitStatusText.stalled}: {noticeableDelayText} or more
+        </LegendItem>
+      ) : null}
+      {isLost ? (
+        <LegendItem mark={<HollowSquareKeyMark />}>{waitStatusText.behind}: lost events</LegendItem>
+      ) : null}
+      {scales.length > 1 && hasLongestWaitOfDeliveredRun(rows) ? (
+        <LegendItem className={cardsOnlyLook} mark={<StripBlocksKeyMark points={[1]} />}>
+          <ReadAs text="each strip: a square at the longest wait of the scales">
+            longest of the scales
+          </ReadAs>
+        </LegendItem>
+      ) : null}
       {scales.length > 1 ? (
-        <LegendItem className={cardsOnlyLook}>{scaleSpanText(scales)}</LegendItem>
+        <LegendItem className={cardsOnlyLook}>{scalePathText(scales)}</LegendItem>
       ) : null}
       <LegendItem>lower is better ↓</LegendItem>
     </Legend>
@@ -383,8 +401,9 @@ export function LongestWait({
       }
     >
       <WaitLegend
+        unit={column.unit}
         isLost={hasLostRun(everyColumnOf(shown))}
-        hasQuietRow={rows.some((row) => problemRunsOf(row).length === 0)}
+        rows={rows}
         scales={scales}
       />
       {sharedProblem === null ? null : (
@@ -419,18 +438,16 @@ export function LongestWait({
         rowKey={({ technology }) => technology}
         rowTechnology={({ technology }) => technology}
         name={({ technology }) => <LibraryName technology={technology} />}
-        headline={hasRowVerdicts ? (row) => <VerdictText row={row} /> : undefined}
+        headline={hasRowVerdicts ? (row) => <VerdictText row={row} namesScale /> : undefined}
         body={(row) => {
           const longest = longestWaitOf(row)
           const summary = longest === null ? null : waitSummaryAt(row, longest.scale)
           return (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="flex min-w-24 flex-1">
-                <WaitStrip
-                  mark={summary === null ? null : markOf(summary)}
-                  color={colorOf(row.technology)}
-                />
-              </span>
+            <div className="space-y-1">
+              <WaitStrip
+                mark={summary === null ? null : markOf(summary)}
+                color={colorOf(row.technology)}
+              />
               <WaitCardLine row={row} column={column} />
             </div>
           )

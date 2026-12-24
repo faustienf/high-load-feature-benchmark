@@ -12,7 +12,7 @@ const { id, title } = resultsSections.recomputes
 
 function sectionLead(isMultiScale: boolean, onlyScale: number | undefined) {
   return isMultiScale
-    ? 'How often each library recomputed its derived values, every app scale side by side.'
+    ? 'How often each library recomputed its derived values, at every app scale.'
     : `How often each library recomputed its derived values at app scale ${onlyScale ?? 1}, the only one measured.`
 }
 

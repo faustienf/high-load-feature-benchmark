@@ -23,6 +23,7 @@ import {
   largestRoomFormula,
   lostEventsRoomNote,
 } from '../metricCharts/headroomLines.ts'
+import { tableNote } from '../metricCharts/directionNote.ts'
 import type { Direction } from '../metricCharts/directionNote.ts'
 import type { MetricChart } from '../metricCharts/MetricCharts.tsx'
 import { isMeasuredAtAnyScale, pointsByScale } from '../metricCharts/scalePoints.ts'
@@ -178,7 +179,7 @@ const lostEvents: KeyMetric<'lostEvents'> = {
         had not reached the store when the run was stopped, shortly after the schedule ended.
       </p>
       <ColumnsReading shape="zero">
-        small dots at the bottom are 0%: the library kept up with the stream, even if it fell behind
+        small dots at the bottom are 0%: the library kept up with the stream, even if events waited
         on the way; UI latency shows that delay.
       </ColumnsReading>
       <ColumnsReading shape="climbing">
@@ -210,6 +211,7 @@ export function keyMetricChart(
     tab: metric.title,
     method: factorMethods[metric.factor],
     note: <AxisNote axis={metric.axis} better={metric.better} look={metric.look} />,
+    tableNote: tableNote(metric.better),
     series: shownRows.map((row) => ({
       style: palette.of(row.technology),
       points: pointsByScale(row, metric.read),

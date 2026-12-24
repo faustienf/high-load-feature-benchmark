@@ -1,18 +1,15 @@
-import type { ValueUnit } from '../../../analysis/formatValue.ts'
 import type { ValueAxis } from '../../charts/chartTypes.ts'
 
 export type Direction = 'lower' | 'higher'
 
-const unitNames: Readonly<Record<ValueUnit, string>> = {
-  ms: 'ms',
-  MB: 'MB',
-  '%': '%',
-  '×': '×',
-  count: 'events',
+function directionText(better: Direction) {
+  return better === 'lower' ? 'lower is better ↓' : 'higher is better ↑'
 }
 
-export function directionNote(axis: ValueAxis, better: Direction = 'lower') {
-  const scale = axis.kind === 'log' ? ' · log scale' : ''
-  const direction = better === 'lower' ? 'lower is better ↓' : 'higher is better ↑'
-  return `${unitNames[axis.unit]}${scale} · ${direction}`
+export function directionNote({ kind }: ValueAxis, better: Direction = 'lower') {
+  return kind === 'log' ? `log scale · ${directionText(better)}` : directionText(better)
+}
+
+export function tableNote(better: Direction = 'lower') {
+  return `median · runs · ${directionText(better)}`
 }

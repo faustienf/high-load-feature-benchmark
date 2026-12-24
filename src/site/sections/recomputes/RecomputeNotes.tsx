@@ -25,12 +25,12 @@ const causeLabels: Readonly<Record<ExtraCause, string>> = {
 }
 
 const causeFills: Readonly<Record<ExtraCause, string>> = {
-  duplicateSubscriber: 'var(--color-part-1)',
-  noInputMemo: 'var(--color-part-2)',
-  reactRechecks: 'var(--color-part-3)',
+  duplicateSubscriber: 'var(--color-ink)',
+  noInputMemo: 'var(--color-part-1)',
+  reactRechecks: 'var(--color-part-2)',
 }
 
-const referenceFill = 'var(--color-part-reference)'
+const referenceFill = 'var(--color-part-3)'
 
 const widestRatio = Math.max(...Object.values(extraBreakdowns).map(breakdownRatioOf))
 
@@ -138,8 +138,8 @@ function BreakdownNote({ breakdown, isShownRun }: BreakdownNoteProps) {
 function EstimateNote({ estimate, isShownRun }: { estimate: number; isShownRun: boolean }) {
   return (
     <p className="text-ink-muted">
-      <span className="font-bold text-ink">Upper bound:</span> with <Code>select</Code> per query,
-      about {callsRatioText(estimate)}
+      This count is an upper bound: with <Code>select</Code> per query, about{' '}
+      {callsRatioText(estimate)}
       {isShownRun ? '' : workedOutSuffix}.
     </p>
   )

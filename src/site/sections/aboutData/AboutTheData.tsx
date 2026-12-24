@@ -6,15 +6,17 @@ import { ArrowRightIcon } from '../../ui/icons.tsx'
 import { Panel } from '../../ui/Panel.tsx'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { TextLink } from '../../ui/TextLink.tsx'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import { TreeBranch, TreeList } from '../TreeList.tsx'
-import { DownloadIcon } from '../../ui/sectionIcons.tsx'
+import { DownloadIcon, ExternalLinkIcon } from '../../ui/sectionIcons.tsx'
 import { resultsSections } from '../../results/resultsSections.ts'
 import type { SectionProps } from '../sectionProps.ts'
 import { savedRangeText } from '../../format/dateText.ts'
 import { repositoryUrl } from '../../shell/projectLinks.ts'
 import type { ScenarioDownload } from './dataFacts.ts'
 import {
+  detailsRunsText,
   environmentTally,
   fileNameOf,
   fileSizeText,
@@ -95,8 +97,8 @@ function DownloadItem({ download, title, details, isInView = false }: DownloadIt
         <span className="break-all">{name}</span>
         {facts.map((fact) => (
           <span key={fact}>
-            {' · '}
-            <span className="whitespace-nowrap">{fact}</span>
+            {' '}
+            <Unbroken>· {fact}</Unbroken>
           </span>
         ))}
       </p>
@@ -171,9 +173,7 @@ export function AboutTheData({ dataset, data, published, visibleTechnologies }: 
           <dl className="grid grid-cols-[minmax(0,1fr)] gap-y-0.5 leading-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-3">
             <Fact term="Pass">
               {header.label}
-              {header.id === header.harness ? null : (
-                <span className="text-xs text-ink-muted"> {header.id}</span>
-              )}
+              <span className="text-xs text-ink-muted"> {header.id}</span>
             </Fact>
             <Fact term="Harness">{harnessText(header.harness)}</Fact>
             <Fact term="Build">
@@ -194,8 +194,8 @@ export function AboutTheData({ dataset, data, published, visibleTechnologies }: 
           {tally.runs === 0 ? null : (
             <p className="text-xs">
               The Heap readings, Highlighting and Hidden tab facts come from the details run of each
-              cell of the libraries shown, {tally.runs === 1 ? 'one run' : `${tally.runs} runs`} in
-              all.
+              cell of the libraries shown at{' '}
+              <Unbroken>{detailsRunsText(tally, data.scenario)}.</Unbroken>
             </p>
           )}
         </AboutBlock>
@@ -224,7 +224,7 @@ export function AboutTheData({ dataset, data, published, visibleTechnologies }: 
               <li>
                 <TextLink look="action" href={repositoryUrl} className="min-h-8">
                   Source code on GitHub
-                  <ArrowRightIcon />
+                  <ExternalLinkIcon className="size-3 opacity-70" />
                 </TextLink>
               </li>
             </ul>

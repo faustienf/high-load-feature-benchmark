@@ -4,7 +4,7 @@ import { scoringRules } from '../../../analysis/scoringRules.ts'
 import { scoreboardFor } from '../../data/scenarioData.ts'
 import { shownFactors } from '../../data/factorOrder.ts'
 import { legacyScenarioAt } from '../../methodology/data/testing/legacyScenarios.ts'
-import { factorPipsOf, scoreSampleOf } from './heatmapLook.ts'
+import { factorPipsOf, scaleScoreSampleOf, scoreSampleOf } from './heatmapLook.ts'
 
 const data = legacyScenarioAt(4)
 
@@ -36,6 +36,18 @@ it('takes both Scores of the key from the first row that has them', () => {
     ofScale: cell === null ? null : scaleScoreOf(cell),
     ofEveryScale: first?.score,
   })
+})
+
+it('takes the one Score of the narrow key from the scale on screen', () => {
+  board.scales.forEach((_, scaleIndex) => {
+    const cell = board.rows[0]?.cells[scaleIndex] ?? null
+    expect(cell).not.toBeNull()
+    expect(scaleScoreSampleOf(board.rows, scaleIndex)).toEqual({
+      ofScale: cell === null ? null : scaleScoreOf(cell),
+      ofEveryScale: null,
+    })
+  })
+  expect(scaleScoreSampleOf([], 0)).toBeNull()
 })
 
 it('needs no key for the two Scores when the pass has one scale', () => {

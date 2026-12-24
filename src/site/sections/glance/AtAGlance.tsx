@@ -94,7 +94,7 @@ function ScoreCellButton({
       className={`flex h-9 w-full cursor-pointer flex-col items-center justify-center gap-0.5 leading-none ${look}`}
       style={printed === null ? undefined : heatChipFor(printed)}
     >
-      <span aria-hidden="true" className="text-sm font-bold">
+      <span aria-hidden="true" className="text-sm/none font-bold">
         {printed ?? '–'}
       </span>{' '}
       {cell.state === 'timedOut' ? <TimedOutIcon className="size-2.5" /> : null}
@@ -166,7 +166,7 @@ function CountedFactors({ factors, onRestore }: CountedFactorsProps) {
         .
       </p>
       {isDefault ? null : (
-        <Button size="compact" onClick={restore}>
+        <Button size="compact" onClick={restore} className="-ml-[3px]">
           Reset to default
         </Button>
       )}
@@ -220,9 +220,11 @@ function GlanceKey({ showsLost, showsTimedOut, factors, onRestore }: GlanceKeyPr
 function OverallCell({ row }: { row: ScoreRow }) {
   const note = row.score === null ? null : scaleCoverageNote(row.score)
   return (
-    <span className="flex h-9 flex-col items-start justify-center">
+    <span className="flex min-h-9 flex-col items-start justify-center">
       <ScoreChip score={row.score} />
-      {note === null ? null : <span className="text-[0.6875rem] text-ink-muted">{note}</span>}
+      {note === null ? null : (
+        <span className="text-[0.6875rem] leading-tight text-ink-muted">{note}</span>
+      )}
     </span>
   )
 }
@@ -230,10 +232,10 @@ function OverallCell({ row }: { row: ScoreRow }) {
 function PhoneOverall({ row }: { row: ScoreRow }) {
   const note = row.score === null ? null : scaleCoverageNote(row.score)
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 sm:hidden">
+    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 pl-4.5 sm:hidden">
       <ScoreChip size="small" score={row.score} />
       {note === null ? null : (
-        <span className="text-[0.6875rem] font-normal text-ink-muted">{note}</span>
+        <span className="text-[0.6875rem] leading-tight font-normal text-ink-muted">{note}</span>
       )}
     </span>
   )
@@ -345,9 +347,9 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu }: SectionPr
               const style = palette.of(row.technology)
               return (
                 <tr key={row.technology} data-tech={row.technology}>
-                  <th scope="row" className="px-1 text-left font-normal">
+                  <th scope="row" className="px-1 pb-2 text-left font-normal sm:pb-0">
                     <span className="flex items-center gap-1.5 text-sm leading-tight">
-                      <Marker slot={style} />
+                      <Marker slot={style} className="size-3 shrink-0" />
                       <span className="min-w-0 break-words">{style.label}</span>
                     </span>
                     <PhoneOverall row={row} />
@@ -359,7 +361,7 @@ export function AtAGlance({ data, visibleTechnologies, palette, cpu }: SectionPr
                     const position = { row: rowIndex, column }
                     const address = { technology: row.technology, scale }
                     return (
-                      <td key={scale} className="p-0">
+                      <td key={scale} className="p-0 pb-2 sm:pb-0">
                         <ScoreCellButton
                           domId={cellDomId(idPrefix, address)}
                           style={style}

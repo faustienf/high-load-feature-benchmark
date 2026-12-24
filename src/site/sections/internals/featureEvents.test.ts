@@ -11,11 +11,13 @@ import {
   eventWindowText,
   largestEventMs,
   largestEventText,
+  looseRunsNotes,
   noReadingNotes,
   readingText,
 } from './featureEvents.ts'
 
 const nbsp = '\u00a0'
+const wordJoiner = '\u2060'
 const palette = buildPalette(technologies)
 const nameOf = (technology: string) => palette.of(technology).label
 const { resultsByScale } = passScenarioLike({ userCount: 400, cpuSlowdown: 1 })
@@ -59,6 +61,20 @@ describe('feature events', () => {
         eventWindowText(columns),
       ),
     ).toEqual([])
+  })
+
+  it('keeps the range of runs far apart on one line', () => {
+    const { resultsByScale: slowResults } = passScenarioLike({ userCount: 400, cpuSlowdown: 4 })
+    const slowGrid = buildStatsByScale(slowResults, technologies)
+    const [firstNote] = looseRunsNotes(
+      featureEventRowsOf(slowGrid, technologies),
+      nameOf,
+      featureEventColumnsOf(slowGrid),
+      slowGrid.scales,
+    )
+    expect(firstNote).toBe(
+      `Runs ×2 or more apart in feature event time at scale 1: Reatom 0.9–${wordJoiner}2.6 ms, Jotai 2.6–${wordJoiner}10.8 ms and Nano Stores 0.9–${wordJoiner}3.0 ms.`,
+    )
   })
 
   it('prints the largest median, the full bar, as its own cell prints it', () => {

@@ -17,6 +17,7 @@ export type MetricChart<Id extends string = string> = {
   title: string
   tab: string
   note: ReactNode
+  tableNote: string
   axis: ValueAxis
   series: readonly ChartSeries[]
   passSeries: readonly ChartPoints[]
@@ -48,6 +49,7 @@ function MetricFigure({ idPrefix, chart, categories, selectedIndex, onSelectInde
         )
       }
       note={chart.note}
+      tableNote={chart.tableNote}
       axis={chart.axis}
       categories={categories}
       series={chart.series}

@@ -1,6 +1,6 @@
 import { pickDetailsRun } from '../../../analysis/detailsRun.ts'
-import type { ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
-import { labHarness } from '../../../results/versions.ts'
+import type { PassScenario, ResultsByScale, RunSummary } from '../../../results/passTypes.ts'
+import { labHarness, legacyHarness } from '../../../results/versions.ts'
 import type { PassDownload, ScenarioEntry } from '../../data/publishedData.ts'
 import { savedDateText } from '../../format/dateText.ts'
 import { scaleRangeText } from '../blocks/blockText.ts'
@@ -77,7 +77,8 @@ const megabytes = new Intl.NumberFormat('en-US', {
 const bytesPerKilobyte = 1000
 
 export function harnessText(harness: string) {
-  return harness === labHarness ? 'Run page' : harness
+  if (harness === labHarness) return 'Run page'
+  return harness === legacyHarness ? 'original proof of concept' : harness
 }
 
 export function fileSizeText(bytes: number) {
@@ -88,8 +89,18 @@ export function fileSizeText(bytes: number) {
 
 const wholeNumber = new Intl.NumberFormat('en-US')
 
+type ScenarioName = Pick<PassScenario, 'userCount' | 'cpuSlowdown'>
+
+function scenarioNameParts({ userCount, cpuSlowdown }: ScenarioName) {
+  return [`${wholeNumber.format(userCount)} users`, `CPU ×${cpuSlowdown}`]
+}
+
 export function scenarioTitle({ scenario }: ScenarioEntry) {
-  return `${wholeNumber.format(scenario.userCount)} users · CPU ×${scenario.cpuSlowdown}`
+  return scenarioNameParts(scenario).join(' · ')
+}
+
+export function detailsRunsText({ runs }: EnvironmentTally, scenario: ScenarioName) {
+  return `${scenarioNameParts(scenario).join(', ')}: ${runs === 1 ? 'one run' : `${runs} runs`}`
 }
 
 export function scenarioDetails(entry: ScenarioEntry) {

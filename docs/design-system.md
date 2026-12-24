@@ -55,10 +55,10 @@ glance which pixels are the benchmark and which are the app being measured. Reus
     page, the header, toolbar and status line rules), `line-strong` (every box frame, control
     outlines, the column rules of tables, the field dots, ticks and axis of the dot charts), `ok`,
     `warn`, `bad` (the text and icons of a real status, at least 5.2:1 on the page and 4.7:1 on
-    `surface-raised`), `part-1` to `part-3` (the gray parts of a recompute breakdown bar, 3.1:1 or
-    more on the page, beside the fainter `part-reference` of its one reference recompute, a mix of
-    `line-strong` and `part-3`; `part-3` is also a `DotReferenceBar` up to its tick, the foot of the
-    dot gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no
+    `surface-raised`), `part-1` to `part-3` (the grays of a recompute breakdown bar, 3.1:1 or more
+    on the page: `part-3` is its reference recompute, as in a `DotReferenceBar` up to its tick, and
+    the causes are stronger, `ink`, `part-1` and `part-2`; `part-3` is also the foot of the dot
+    gradients of the ramp chart and Key metrics, and the gray rings of Key metrics), `hatch` (no
     data), `scrim` (the `Sheet` backdrop).
 - **Top bar**: the site header follows the theme: `canvas` under a faint vertical wash
   (`bg-linear-to-b from-surface-raised/60 to-canvas`, the one decorative gradient of the site)
@@ -135,17 +135,18 @@ glance which pixels are the benchmark and which are the app being measured. Reus
   the same whole number of dot columns and no column is cut or followed by a stray gap.
   `heatBarStyle(severity, rowCount)` lights 1 + round(severity / 4 × (rowCount − 1)) rows in the
   flat mark color, so 0 still shows a floor row and 4 fills the track. Heatmap blocks
-  (`src/site/sections/heatmap/BlockStrip.tsx`) are `h-10` buttons, 10 rows, 2 px apart (`gap-0.5`).
-  The rings sit on the dotted face, not the button, so they stand the same distance from the dots on
-  both sides: the selected block takes `ring-2 ring-ink` with a 1 px `canvas` offset, hover a 1 px
+  (`src/site/sections/heatmap/BlockStrip.tsx`) are `h-10` buttons, 10 rows, 2 px apart (`gap-0.5`),
+  4 px below `lg` (`gap-1`), so the ring of a block never covers the dots of its neighbor. The rings
+  sit on the dotted face, not the button, so they stand the same distance from the dots on both
+  sides: the selected block takes `ring-2 ring-ink` with a 1 px `canvas` offset, hover a 1 px
   `ink-muted` ring with the same offset, keyboard focus an outline 4 px out; never a lit track. The
   bar fills the block's dot columns; main-thread load is read in the block readout, not drawn.
   `HeatScaleKey` ("fine 0 1 2 3 4 worst", the At a glance key) prints each stop as a numbered chip
   in its color; `ScoreWalkthrough` puts the same dot bar (`h-6`) over each block
   (`dot-width dot-grid`). A cell with no reading is hatched; a timed-out cell is a solid
-  `heat-mark-4` block with the clock icon, the pink of a measured 4; both take the same face width as
-  the dots. The heatmap legend lists "No reading" and "Timed out" only when a cell on screen shows
-  them (`legendNeedsOf`).
+  `heat-mark-4` block with the clock icon, the pink of a measured 4; both take the same face width
+  as the dots. The heatmap legend lists "No reading" and "Timed out" only when a cell on screen
+  shows them (`legendNeedsOf`).
 - **Factor dashes**: every measured heatmap cell shows `FactorPips`, six 8 × 3 px dashes 2 px
   apart in the shown factor order (`src/site/sections/heatmap/factorPipLooks.ts`), after its
   Score on wide screens and on their own line under the strip on phones. Dashes are small so the
@@ -155,16 +156,17 @@ glance which pixels are the benchmark and which are the app being measured. Reus
   delivered, filter & sort when no change was) is a dash hatched in `ink-muted` at a 3 px pitch
   (`hatched` with `--hatch-color` and `--hatch-pitch`); a factor off in Color by, or read but not
   scored, is a plain gray dash (`line-strong`), the same size as the others. The legend's second
-  line gives the formula, "dash = Σ(factor × seconds) ÷ Σ seconds" (from `sm` after three dashes in
-  the colors 0, 2 and 4), then the order as one sample dash per factor symbol, three to a row below
-  `sm`, and names the hatched and gray dashes only when a cell shows them. When the cells print
-  their own Score (wide screens, two scales or more) the first line also keys the two looks of a
-  Score, "[0.5] this scale" and a chip "every scale", taken from the first row that has both
-  (`scoreSampleOf`). Color by prints the number of factors on
-  beside its label (`ColorBy.tsx`): a muted `surface-raised` count when all six are on, a bold
+  line gives the formula, "dash = Σ(factor × seconds) ÷ Σ seconds" after three dashes in the colors
+  0, 2 and 4 (below `sm` they stand in for the word "dash"), then the order as one sample dash per
+  factor symbol, three to a row below `sm`, the plain gray one for a factor that is off, and names
+  the hatched and gray dashes only when a cell shows them. The first line also keys the Score: on
+  wide screens with two scales or more its two looks, "[0.5] this scale" and a chip "every scale",
+  taken from the first row that has both (`scoreSampleOf`), below `lg` only "[0.7] this scale", the
+  first Score of the scale on screen (`scaleScoreSampleOf`). Color by prints the number of factors
+  on beside its label (`ColorBy.tsx`): a muted `surface-raised` count when all six are on, a bold
   select fill when some are off, spoken "4 of 6 factors on". Screen readers get one sentence per
-  cell ("by factor: event time not timed, main-thread load 1.2, …"). The cell's last line wraps,
-  so the share of lost events drops to its own line, right-aligned, when the cell is narrow.
+  cell ("by factor: event time not timed, main-thread load 1.2, …"). The cell's last line wraps, so
+  the share of lost events drops to its own line, right-aligned, when the cell is narrow.
 - **Heat chips**: every number or label on a heat color is one look, a square cell in the flat
   stop color with bold near-black `on-heat-*` text and no ring, border or rounding: `SeverityChip`
   and `ScoreChip`
@@ -178,9 +180,10 @@ glance which pixels are the benchmark and which are the app being measured. Reus
   factor radar, while the Score of a row or a library keeps its `ScoreChip`. The brackets say
   nothing about scope, so the text beside them does ("this scale", "over every scale"). `heat-ink-*`
   is the heat stop itself in dark and a darker shade of it in light, each at 5.3:1 or more on
-  `canvas`; a missing Score prints a muted "[–]". The "18% lost" and "timed out" notes under a
-  heatmap strip (`CellIssueBadge.tsx`) take `heat-ink-4`, not `bad`: a red would clash with the pink
-  bars and numbers beside them.
+  `canvas`; a missing Score prints a muted "[–]". The "18% lost" note of a heatmap strip
+  (`CellIssueBadge.tsx`) takes the `heat-ink-*` of its own severity, the color of the lost events
+  dash (`factorSeverityOf`), also while Lost events is off in Color by. "timed out", a real 4, takes
+  `heat-ink-4`, not `bad`: a red would clash with the pink bars and numbers beside it.
 - **Factor radar**: the Factor profile section (`src/site/sections/factorProfile`) draws one hexagon
   per library in inline SVG. Each axis is a Score factor, clockwise from the top in the shown factor
   order, and its value the library's Score counted with that factor alone. The geometry is inverted:
@@ -194,17 +197,17 @@ glance which pixels are the benchmark and which are the app being measured. Reus
   up; a key of the six symbols and names sits above the grid. A factor with no Score leaves a gap in
   the shape and a muted "[–]", never a 0. A Score over fewer scales than the scenario has draws a
   hollow point (a 10 px ring with a 2 px slot border), and a line under the radar, after the same
-  ring in `ink`, names it with the At a glance note ("2 of 4 scales: event time and filter & sort");
-  the tips have no room for that note at 360 and 640 px. A library with a timed-out cell keeps 4 on
-  every axis there and gets a line under the radar with `TimedOutIcon` ("every run timed out at
-  scale 4"). Those lines are `aria-hidden`: the radar is one `role="img"` named with the six values,
-  each coverage note in brackets and the timed-out scales. Its box is an open `Panel` titled with
-  the `LibraryName`, the overall `ScoreChip` right after the name (`actionPlace="title"`): at the far
-  end of the row it would touch the name of the next column. No word stands beside the chip, since
-  the lead says what "the Score by each name" is; it never sits in the center of the radar, where it
-  would cover the points of a Score near 4. That Score follows Color by
-  (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes stay one
-  factor each, and its own coverage is read out after the chip.
+  ring in the same slot color, names it with the At a glance note ("2 of 4 scales: event time and
+  filter & sort"); the tips have no room for that note at 360 and 640 px. A library with a timed-out
+  cell keeps 4 on every axis there and gets a line under the radar with `TimedOutIcon`, in `ink`
+  ("every run timed out at scale 4"). Those lines are `aria-hidden`: the radar is one `role="img"`
+  named with the six values, each coverage note in brackets and the timed-out scales. Its box is an
+  open `Panel` titled with the `LibraryName`, the overall `ScoreChip` right after the name
+  (`actionPlace="title"`): at the far end of the row it would touch the name of the next column. No
+  word stands beside the chip, since the lead says what "the Score by each name" is; it never sits
+  in the center of the radar, where it would cover the points of a Score near 4. That Score follows
+  Color by (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes
+  stay one factor each, and its own coverage is read out after the chip.
 - **Ramp chart** (`RampChart.tsx`, `RampDots.tsx`, `rampDots.ts` in
   `src/site/methodology/diagrams`): the events of each second as a dot matrix in inline SVG, on the
   page with no plate. A dot row is 25 events in a second and the chart is 40 rows high at every app
@@ -267,8 +270,11 @@ glance which pixels are the benchmark and which are the app being measured. Reus
     (`hasGroupLabels` of `chartRoomOf`: seven libraries from about 32 rem), the picked value and the
     library name stand under each group (`GroupLabels`), the picked scale at the right of the axis
     note, and the readout is for screen readers only. In a group of 120 px or wider the value stands
-    under the picked mark. When a value is over 8 characters, every value of the
-    row from 1 s up prints in seconds (`shownValueText`).
+    under the picked mark. The unit is chosen once per chart (`shownColumns` in
+    `shownValueText.ts`): when the highest run at any scale is over 8 characters in ms, or a whole
+    scale prints in seconds, every value from 1 s up prints in seconds, in the caption, the readout
+    and the chart description alike. The Table keeps the exact format of its own columns ("21,729
+    ms").
   - Otherwise the readout list is visible and names the groups, under a compact "Scale 1 2 3 4"
     switch: there a column can be 6 px wide, too narrow for a finger.
   - A legend or a How to read shows the dots it speaks of: `DotSample` and `MarkLineSample`
@@ -319,10 +325,12 @@ glance which pixels are the benchmark and which are the app being measured. Reus
       block variable is lowercase `block` everywhere.
     - Aggregates: `max(…)` the worst one counts (`block = max(t_mount … %lost)`,
       `WorstFactorFormula` in `src/site/sections/heatmap/WorstFactorFormula.tsx`, every symbol
-      with `fit="every"` where there is room, first `…` last with `fit="ends"`, one factor with no
-      `max()`, the last two symbols and the bracket kept together), `min(…)` the milder one counts
-      (load and UI latency), `Score = Σ(block × seconds) ÷ Σ seconds` word for word, `median(…)`
-      over the counted runs.
+      with `fit="every"` where there is room; `fit="ends"` prints first `…` last only while all six
+      factors are on, else every symbol too, so the dots never span a factor that is off; one factor
+      with no `max()`, the last two symbols and the bracket kept together), `min(…)` the milder one
+      counts (load and UI latency; the block readout prints `min(limit→0.0, ×1.4 vs best→0.6)`, each
+      judgment with its severity, unspaced to fit 360 px), `Score = Σ(block × seconds) ÷ Σ seconds`
+      word for word, `median(…)` over the counted runs.
     - Arrows and ranges: `→` maps an input to its result (`aₖ → k`, `v ≥ a₄ → 4`, `100 → 1,600
 users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 center`), an en dash a
       range (`16 ms–2 s`), `├─●─┤` the min · median · max key, its dot placed to scale where it
@@ -363,10 +371,11 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     drops its cross-scale sentences when the scenario has one scale.
   - **Cards** (`ScaleCards`): below `lg`, where four scale columns do not fit, the rows of a
     `ScaleTable` are cards, one column below `sm` and two from `sm`, parted by spacing with no rule:
-    the name, an optional headline (a problem verdict; it wraps under the name when long), then the
-    per-scale values as one `ArrowLine` ("11 → 12 → 20 → 26 ms", the unit once when shared, wrapping
-    only after an arrow, an `sr-only` sentence per scale). Every row and card names its library in
-    `data-tech` (`rowTechnology`). Both layouts are in the DOM, one `display: none`.
+    the name, an optional headline (a problem verdict, always on its own line under the name, so it
+    never ends next to the neighbor card), then the per-scale values as one `ArrowLine` ("11 → 12 →
+    20 → 26 ms", the unit once when shared, wrapping only after an arrow, an `sr-only` sentence per
+    scale). Every row and card names its library in `data-tech` (`rowTechnology`). Both layouts are
+    in the DOM, one `display: none`.
   - **Dot strip** (`DotStrip.tsx`, `dotStrip.ts`, `StripList.tsx`): one value that moves over a
     sweep, drawn as one strip per library: Main-thread load and Event time over the user counts,
     Heap per component over the app scales. Three strips in a row look alike, so each says what it
@@ -441,66 +450,68 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
 - Recomputes per board event (`RecomputesPerBoardEvent.tsx`, `recomputesText.ts`): no table and no
   disclosure; one library card per row at every width, each derived value shown at once, cards split
   by a `line` rule (`divide-y`, 20 px above and below) so a short card never merges with its
-  neighbor. A card is an `li` with `data-tech`. Its summary: the `LibraryName` and the extra
-  recomputes per board event pooled over the row's runs at every scale (`pooledExtraPerBoardEvent`,
-  bold, a muted `0` when there is none, bold `warn` when negative; a value that would print as ±0.00
-  gains digits), a `DotBar` of that figure in the slot color on the largest one of the pass, then
-  the change, recomputes ÷ reference. `changeSummaryOf` prints the change of a row (a card's total
-  or one value) by one rule, with one ratio format for the pass: a muted `=` (spoken "equal to the
-  reference") when the recomputes equal the reference, a bold ratio when more, bold `warn` when
-  fewer. A row whose every change is under `smallChangeBelow` (1%) of its reference prints in
-  recomputes instead ("+25 recomputes", spoken "25 recomputes more than the reference"); in a row
-  with a bigger change at some scale, a change whose ratio would print as ×1.00 prints in recomputes
-  and the rest as ratios, so no ratio gains digits ("×1.13 → ×1.06 → +3 recomputes → +2
-  recomputes"). Rows collapse by verdict, not by identical counts, over the scales that have a run:
-  when every run prints the same change the card says it once, "×2.82 at every scale" ("in every
-  run" when a scale has no run, which a note under the cards names), followed by the counts `actual
-/ reference` in `ink-muted` only when those repeat too; when the runs differ but stay on one side
-  of the reference within `steadySpreadBelow` (×1.1 from the lowest to the highest, in recomputes as
-  in ratios), one range ("×2.70–×2.87 across scales", "+20 to +21 recomputes"); otherwise an
-  `ArrowLine` reads the changes from the first scale to the last ("×2.28 → ×1.41 → = → =", `–` for
-  no run, "+25 → +22 → +17 → +11 recomputes" with the unit once when every change is in recomputes,
-  an `sr-only` sentence per scale). A run that lost events shrinks its recomputes and reference
-  count together, so a lost row whose ratio holds still collapses; its lost scales are said once, on
-  a `LostKey` line in the slot color. A library whose seven values all match the reference wherever
-  it ran keeps its place in the list with an empty bar: its name and a muted `0`, the `DotBar` with
-  no dot filled (left out when no library of the pass has an extra recompute), then one muted line,
-  "= in every value at every scale". Otherwise the values that differ from the reference follow, the
-  most extra recomputes per board event first, each read like the methodology recompute figure: the
-  label, a `DotReferenceBar` of the recomputes per delivered board event in the run at the first
-  scale with a run (`valueBarOf`), with the tick at the reference per board event, so a run that
-  lost events draws as long as one that did not and the bars compare across cards; then `actual /
-reference` in `ink-muted` when the counts repeat at every scale, the change when it prints once or
-  as a range (with an `sr-only` "at every scale" or "across scales"), and the value's own extra
-  recomputes per board event, which add up to the card's figure. A change that differs more by scale
-  prints as an arrow line under the bar instead. Every value bar of the pass shares one scale, the
-  largest recomputes or reference count per board event of the runs drawn (`largestBarOf`), so a bar
-  keeps its length under the library filter. The columns have fixed widths in `ch` (the longest
-  label, and `valueColumnsOf`: the longest repeated counts, change or range and extra texts of the
-  pass), so every bar of every card starts and ends at the same x and the counts, the change and the
-  extra each line up; a scenario where no value repeats its counts drops the counts column. The
-  value list is a `@container`: from 35 rem one row, label · bar · counts · change · extra; below it
-  the label, the change or range (`text-xs`) and the extra on one row (the label of an arrow row
-  runs over the empty change cell, a long one wraps beside a range), then the bar, with the counts
-  (`text-xs`) beside it when the pass has a counts column and alone at full width when it has none,
-  so every value bar of the pass keeps one track at every width; an arrow line comes last. The
-  values that match the reference share one muted line, "= Visible stats, Presence counts and Total
-  score", with an `sr-only` "Equal to the reference at every scale". Under the summary sit the
-  library's recompute notes (after the values below `lg`; `recomputeNoteOf` in `recomputeNote.ts`,
-  drawn by `RecomputeNotes`, each one short line: the breakdown "Worked out at 400 users, CPU ×1:
-  ×2.82 = 1 + 0.27 + 0.87 + 0.68" with its stacked bar and a legend of short cause names, the upper
-  bound "with `select` per query, about ×1.37", and the closed-leaderboard guards, "4,145 of the
-  4,170 extra recomputes are O(1) guards at every scale", or their share when it differs by scale,
-  both ends with the same digits, "98.1–99.4% … at every scale"); what those notes rest on (the
-  legacy pass counting each guard as a recompute, breakdowns worked out from the port source) is in
-  the how-to-read, only when a shown card has such a note. The missing-run notes (`missingRunNotes`:
-  "has no runs at scale 3" apart from "saved no details run at scale 3"), the value-bar scale of a
-  library without a run at the first scale and "How each port memoizes" (`MemoizationLink`) sit once
-  under the cards. From `lg` a card is two columns, the summary and its notes (20 rem, 24 rem from
-  `xl`) beside the values, so the cards stack in one column and their bars line up; below `lg` the
-  values follow the summary, the card capped at 42 rem. The legend: `+n` "extra recomputes per board
-  event", `×n` "recomputes ÷ reference" (when counts show, `a / b` "recomputes / reference count"
-  first and `×n` "a ÷ b", so the legend keeps one line at `xl`), `DotBarKeyMark` "+n ÷ the largest",
+  neighbor. A card is an `li` with `data-tech`. Its summary: the `LibraryName` and, right after it
+  from `lg` and at the right edge below `lg`, the extra recomputes per board event pooled over the
+  row's runs at every scale (`pooledExtraPerBoardEvent`, bold, a plain `0` when there is none, bold
+  `warn` when negative; a value that would print as ±0.00 gains digits), a `DotBar` of that figure
+  in the slot color on the largest one of the pass, then the change, recomputes ÷ reference.
+  `changeSummaryOf` prints the change of a row (a card's total or one value) by one rule, with one
+  ratio format for the pass: a plain `=` (spoken "equal to the reference") when the recomputes equal
+  the reference, a bold ratio when more, bold `warn` when fewer. A row whose every change is under
+  `smallChangeBelow` (1%) of its reference prints in recomputes instead ("+25 recomputes", spoken
+  "25 recomputes more than the reference"); in a row with a bigger change at some scale, a change
+  whose ratio would print as ×1.00 prints in recomputes and the rest as ratios, so no ratio gains
+  digits ("×1.13 → ×1.06 → +3 recomputes → +2 recomputes"). Rows collapse by verdict, not by
+  identical counts, over the scales that have a run: when every run prints the same change the card
+  says it once, "×2.82 at every scale" ("in every run" when a scale has no run, which a note under
+  the cards names), followed by the counts `actual / reference` in `ink-muted` only when those
+  repeat too; when the runs differ but stay on one side of the reference within `steadySpreadBelow`
+  (×1.1 from the lowest to the highest, in recomputes as in ratios), one range ("×2.70–×2.87 across
+  scales", "+20 to +21 recomputes"); otherwise an `ArrowLine` reads the changes from the first scale
+  to the last ("×2.28 → ×1.41 → = → =", `–` for no run, "+25 → +22 → +17 → +11 recomputes" with the
+  unit once when every change is in recomputes, an `sr-only` sentence per scale). A run that lost
+  events shrinks its recomputes and reference count together, so a lost row whose ratio holds still
+  collapses; its lost scales are said once, on a `LostKey` line in the slot color. A library whose
+  seven values all match the reference wherever it ran keeps its place in the list with an empty
+  bar: its name and a plain `0`, the `DotBar` with no dot filled (left out when no library of the
+  pass has an extra recompute), then one line, "= in every value at every scale". Otherwise the
+  values that differ from the reference follow, the most extra recomputes per board event first,
+  each read like the methodology recompute figure: the label, a `DotReferenceBar` of the recomputes
+  per delivered board event in the run at the first scale with a run (`valueBarOf`), with the tick
+  at the reference per board event, so a run that lost events draws as long as one that did not and
+  the bars compare across cards; then `actual / reference` in `ink-muted` when the counts repeat at
+  every scale, the change when it prints once or as a range (with an `sr-only` "at every scale" or
+  "across scales"), and the value's own extra recomputes per board event, which add up to the card's
+  figure. A change that differs more by scale prints as an arrow line under the bar instead. Every
+  value bar of the pass shares one scale, the largest recomputes or reference count per board event
+  of the runs drawn (`largestBarOf`), so a bar keeps its length under the library filter. The
+  columns have fixed widths in `ch` (the longest label, and `valueColumnsOf`: the longest repeated
+  counts, change or range and extra texts of the pass), so every bar of every card starts and ends
+  at the same x and the counts, the change and the extra each line up; a scenario where no value
+  repeats its counts drops the counts column. The value list is a `@container`: from 35 rem one row,
+  label · bar · counts · change · extra; below it the label, the change or range (`text-xs`) and the
+  extra on one row (the label of an arrow row runs over the empty change cell; beside a change a
+  label may take 4 px of the 8 px gap before it wraps, so it holds one line at 360 px and never
+  meets the change), then the bar, with the counts (`text-xs`) beside it when the pass has a counts
+  column and alone at full width when it has none, so every value bar of the pass keeps one track at
+  every width; an arrow line comes last. The values that match the reference share one `ink` line,
+  "= Visible stats, Presence counts and Total score", with an `sr-only` "Equal to the reference at
+  every scale". Under the summary sit the library's recompute notes (after the values below `lg`;
+  `recomputeNoteOf` in `recomputeNote.ts`, drawn by `RecomputeNotes`, each one short line: the
+  breakdown "Worked out at 400 users, CPU ×1: ×2.82 = 1 + 0.27 + 0.87 + 0.68" with its stacked bar
+  and a legend of short cause names, the estimate "This count is an upper bound: with `select` per
+  query, about ×1.37", and the closed-leaderboard guards, "4,145 of the 4,170 extra recomputes are
+  O(1) guards at every scale", or their share when it differs by scale, both ends with the same
+  digits, "98.1–99.4% … at every scale"); what those notes rest on (the legacy pass counting each
+  guard as a recompute, breakdowns worked out from the port source) is in the how-to-read, only when
+  a shown card has such a note. The missing-run notes (`missingRunNotes`: "has no runs at scale 3"
+  apart from "saved no details run at scale 3"), the value-bar scale of a library without a run at
+  the first scale and "How each port memoizes" (`MemoizationLink`) sit once under the cards. From
+  `lg` a card is two columns, the summary and its notes (20 rem, 24 rem from `xl`) beside the
+  values, so the cards stack in one column and their bars line up; below `lg` the values follow the
+  summary, the card capped at 42 rem. The legend: `+n` "extra recomputes per board event", `×n`
+  "recomputes ÷ reference" (when counts show, `a / b` "recomputes / reference count" first and `×n`
+  "a ÷ b", so the legend keeps one line at `xl`), `DotBarKeyMark` "+n ÷ the largest",
   `DotReferenceBarKeyMark` "recomputes at scale 1, tick at reference" (the first scale of the
   scenario, "recomputes, tick at reference count" with one scale; when a card has values off the
   reference), `=` "no extra recompute", and the hollow mark when a run lost events.
@@ -526,12 +537,12 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
     medians added, so a value prints the digits of Key metrics. Cards: two arrow lines, each after a
     2 px tick, gray for features and the slot color for the board. A missing median is "no reading";
     a cell with neither reading prints it once over one hatched bar the height of the pair. The
-    legend: the gray tick "feature event time", "library color: event time" and, for the table only,
-    the pair of bars `ms ÷ 6.27 ms`, the largest median (`largestEventText`), its mark drawn like a
-    cell: `accent` for the library color over the gray feature row (`DotBarPairKeyMark`); cards,
-    which have no bars, get the scales instead. Notes: runs ×2 (`looseSpreadFrom`) or more apart in
-    feature event time per scale with their ranges, missing readings and missing runs with their
-    scales. Not rendered when no cell of the pass has a feature reading.
+    legend: the gray tick "feature event time", an `accent` one "event time" and, for the table
+    only, the pair of bars `ms ÷ 6.27 ms`, the largest median (`largestEventText`), its mark drawn
+    like a cell: `accent` for the library color over the gray feature row (`DotBarPairKeyMark`);
+    cards, which have no bars, get the scales instead. Notes: runs ×2 (`looseSpreadFrom`) or more
+    apart in feature event time per scale with their ranges, missing readings and missing runs with
+    their scales. Not rendered when no cell of the pass has a feature reading.
   - Longest wait (`LongestWait.tsx`, `longestWait.ts`): the longest time an event waited between its
     planned time and its delivery, from one run per library and scale (the details run). Each cell
     is one line: a log strip 1 ms to 100 s (`waitAxis`, the same at every scale and CPU slowdown) on
@@ -547,21 +558,26 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
     `noticeableDelayMs` or more) and bold `bad` for one that fell behind (lost events). A verdict
     names problems only, once per row, under the library name in the row header (`text-xs`):
     "stalled at 1, fell behind at 2–4" (`problemRunsOf`, grouped by status, `compactScaleText` with
-    an `sr-only` "scale"), or the bare verdict when it holds at every scale; a row with every wait
-    under 100 ms has none, which the legend says ("no verdict: under 100 ms", only when such a row
-    is shown). When every library of the pass has the same verdict at every scale (`sharedProblemOf`
+    an `sr-only` "scale"; a card has no scale headers, so there the first phrase prints the word,
+    "stalled at scale 1, fell behind at 2–4"), or the bare verdict when it holds at every scale; a
+    row with every wait under 100 ms has none. The legend explains the words that print, not their
+    absence. When every library of the pass has the same verdict at every scale (`sharedProblemOf`
     over the measured runs, so the library filter never changes it), it is said once above the table
     ("fell behind in every library at every scale") and the rows carry none. Cards: the verdict as
-    the headline in the same looks, then the strip with the row's longest wait at any scale and the
-    waits as an arrow line, problem values in their status look, on one wrapping line. The scale is
-    a ruler (`WaitRuler`): one row of the strip, same field and columns, under a row of labels that
-    start at their columns (`waitRulerLabels`, "1 ms", "10", "100", "1 s", "10 s"), so no label
-    covers another. In the table it is the column header, on the same axis as the strips under it; a
-    strip narrower than 14 rem labels only 1 ms and 100. On cards, whose strips differ in length, it
-    is a legend item, 14 rem wide, with "100 s" after it. The legend: `ms` "max(dispatch − due)",
-    the column of full dots "noticeable", the column of small ones "10 ms, 1 s, 10 s" (table only),
-    the hollow mark when a run lost events, "lower is better". Every "100 ms" and axis text prints
-    from those constants; a note names a wait beyond the axis.
+    the headline in the same looks, then the strip with the row's longest wait at any scale over the
+    full card width, so the 100 ms column stands at one place on every card, and under it the waits
+    as an arrow line, problem values in their status look. The scale is a ruler (`WaitRuler`): one
+    row of the strip, same field and columns, under a row of labels that start at their columns
+    (`waitRulerLabels`, "1 ms", "10", "100", "1 s", "10 s"), so no label covers another. In the
+    table it is the column header, on the same axis as the strips under it; a strip narrower than 14
+    rem labels only 1 ms and 100. Cards have no header, so there it is a legend item, 14 rem wide,
+    with "100 s" after it. The legend: the unit of the pass column (`ms` or `s`) "max(dispatch −
+    due)", the column of full dots "noticeable", the column of small ones "10 ms, 1 s, 10 s" (table
+    only), "stalled: 100 ms or more" when a shown row has a stalled run, the hollow mark "fell
+    behind: lost events" when a run lost events, then on cards, with two scales or more, a filled
+    square "longest of the scales" (when a shown card has one) and "scales 1 → 2 → 3 → 4", and last
+    "lower is better". Every "100 ms" and axis text prints from those constants; a note names a wait
+    beyond the axis.
   - Checks, last: no per-component render table, since the count gate pins every component's
     renders, mounts and wasted renders to the reference, so libraries that delivered every event
     can only agree and a lower count only mirrors lost events. Three lines (`CheckLine`: a label,
@@ -597,9 +613,9 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
   - Main-thread load (`LoadByUsers.tsx`, `loadByUsers.ts`), the main signal: the median end load of
     the counted runs at every user count on a linear 0–100% strip (`loadStripCellsOf`), a hollow
     square where the median of the counted runs lost events. The guides are the headroom lines at
-    `headroomLoadLimits` (33, 50, 80, 95%), and the ruler prints the room of each over its load
-    (`headroomGuides`). The axis ends at 100%, so the how-to-read warns that a short line at the
-    right end is not slow growth.
+    `headroomLoadLimits` (33, 50, 80, 95%), and the ruler prints the room of each over its load, the
+    first with the word that names the row, "room ×3" (`headroomGuides`). The axis ends at 100%, so
+    the how-to-read warns that a short line at the right end is not slow growth.
     - **Status**: `roomStatusOf` on the headroom cell, in the looks of `roomStatusLooks`: plain with
       room left (up to 80%), bold `warn` "almost no room" under 95%, bold `bad` "no room" from 95%,
       "fell behind" when the median of the counted runs lost events and "timed out" when no run
@@ -618,11 +634,12 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
     Every column of digits goes through `alignedColumn` over the pass like the Event time column of
     Key metrics (so 400 users prints its scale 1 digits). The growth, the time at the last user
     count ÷ the time at the first, through one `ratioFormatter`, stands at the end of the name line
-    under a header that reads "Library" and "growth" over the user span, bold `warn` only when a
-    time grows faster than the users. Under it a dot bar runs from 0 to the ratio of the user counts
-    (×16), the one thing the line does not show: how close the growth comes to that of the users
-    (`growthShare`). The how-to-read says that a distance on a log scale is a ratio, not a number of
-    milliseconds.
+    under a header that reads "Library" and "growth" over the user span (right after the name on
+    cards in two columns, where the end of the line is next to the neighbor card), bold `warn` only
+    when a time grows faster than the users. Under it a dot bar runs from 0 to the ratio of the user
+    counts (×16), the one thing the line does not show: how close the growth comes to that of the
+    users (`growthShare`). The how-to-read says that a distance on a log scale is a ratio, not a
+    number of milliseconds.
 - **Memory** (`src/site/sections/memory`): the retained heap after mount in one `ResultsBlock`,
   "Heap per component", after User scaling and before Recomputes. It reads the CPU slowdown
   picked in the toolbar (its texts name it through `cpuText`, which keeps "CPU ×4" on one line)
@@ -636,27 +653,28 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
   from the second on, are even growth. The first block holds the board and the library too, so the
   how-to-read says not to compare it with the others, nor a bar that ends early for want of a last
   median. The header puts "Library" at the start and "per component" over a muted "fit over scales
-  1–4" at the end. The name cell gives the name with the figure at the end of its line (the
-  least-squares slope of the medians over the scales × 1024 ÷ the components a scale adds,
-  `getAppSize`; plain, bold `warn` with a true minus only when negative), the figure as a dot bar on
-  the largest figure of the pass, then, with three or more medians, the steps, each scale step's KB
-  per component, normalized over a gap, and under them "uneven growth" in bold `warn` (warn marks a
-  deviation from the line, not a fault). A step is off the line when it misses slope × Δscale by
-  more than `heapTolerance.minMb`, `heapTolerance.percentOfLargest`% of that and the two cells' run
-  spreads together; a steady row prints one muted range ("steps 10.5–10.7 KB", "every step 10.2
-  KB"), an uneven row an `ArrowLine` with the off steps in bold `warn`. Only for a deviating scale
-  bold `warn` lines follow: "scale 2: 1 run left out", or "scale 2: runs a–b MB" when its kept
-  readings are `heapTolerance.minMb` or more apart (`rowDeviationTexts`). With one app scale there
-  is no figure, so the name stands alone and the bar is one block. The fitted intercept is never
-  printed per row: the How to read gives the range of the lines that grow evenly (a positive slope,
-  no off step) as fitted, not measured. All print through `withoutFloatNoise` (12 significant
-  digits), so .x5 fits round the same way; "at most" bounds round up. Notes say what is missing (one
-  scale, one median, a figure over some scales, no reading, no runs), excluded
-  (`heapExclusionNote`), a negative figure, and whether an uneven library is uneven at the other
-  slowdowns too; with no heap reading at all only `heapUnmeasuredNote`. The How to read covers the
-  reading and exclusion rule, the fit and what it spreads, the bound on what all libraries share
-  (the lowest figure), the steps rule, the intercept range and the limit past the last scale, the
-  CPU comparison (figures refitted over the app scales both slowdowns share), and the strips.
+  1–4" at the end. The name cell gives the name with the figure at the end of its line, or right
+  after the name on cards in two columns, as in Event time (the least-squares slope of the medians
+  over the scales × 1024 ÷ the components a scale adds, `getAppSize`; plain, bold `warn` with a true
+  minus only when negative), the figure as a dot bar on the largest figure of the pass, then, with
+  three or more medians, the steps, each scale step's KB per component, normalized over a gap, and
+  under them "uneven growth" in bold `warn` (warn marks a deviation from the fit, not a fault). A
+  step is off the fit when it misses slope × Δscale by more than `heapTolerance.minMb`,
+  `heapTolerance.percentOfLargest`% of that and the two cells' run spreads together; a steady row
+  prints one muted range ("steps 10.5–10.7 KB", "every step 10.2 KB"), an uneven row an `ArrowLine`
+  with the off steps in bold `warn`. Only for a deviating scale bold `warn` lines follow: "scale 2:
+  1 run left out", or "scale 2: runs a–b MB" when its kept readings are `heapTolerance.minMb` or
+  more apart (`rowDeviationTexts`). With one app scale there is no figure, so the name stands alone
+  and the bar is one block. The fitted intercept is never printed per row: the How to read gives the
+  range of the lines that grow evenly (a positive slope, no off step) as fitted, not measured. All
+  print through `withoutFloatNoise` (12 significant digits), so .x5 fits round the same way; "at
+  most" bounds round up. Notes say what is missing (one scale, one median, a figure over some
+  scales, no reading, no runs), excluded (`heapExclusionNote`), a negative figure, and whether an
+  uneven library is uneven at the other slowdowns too; with no heap reading at all only
+  `heapUnmeasuredNote`. The How to read covers the reading and exclusion rule, the fit and what it
+  spreads, the bound on what all libraries share (the lowest figure), the steps rule, the intercept
+  range and the limit past the last scale, the CPU comparison (figures refitted over the app scales
+  both slowdowns share), and the strips.
 
 - **Library order**: the site lists libraries in one order everywhere, whatever the order in the pass:
   Reatom, Zustand, Jotai, Nano Stores, Redux Toolkit, XState, TanStack Query (`inLibraryOrder` in
@@ -670,8 +688,11 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
   every factor list in prose (`factorList`), the `?factors=` link, the methodology chips, pickers
   and anchor groups and the Key metrics charts (one per factor at every CPU slowdown: mount time,
   filter & sort, event time, UI latency p95, main-thread load, lost events) follow it. `scoringRules.factors` in
-  `src/analysis` keeps the rule order, which breaks ties for the deciding factor of a block; the
-  site never lists in it.
+  `src/analysis` keeps the rule order, which breaks ties for the one `decidingFactor` of a block;
+  the site never lists in it. The block readout names no winner of a tie: every factor that prints
+  the severity of the block is bold, and the last line counts them ("Block 4.0, set by 3 factors");
+  in a block that prints 0.0 none is bold. `ScoreWalkthrough` outlines by the same rule
+  (`decidesBlock`).
 - **Factor symbols**: every factor has one symbol, written like a physical quantity: an italic
   letter for what is measured, upright signs (`Δ`, `%`) and an upright subscript for where. `t` is a
   time, `Δt` a delay, `%` a share: t<sub>mount</sub> mount time, t<sub>filter</sub> filter & sort,
@@ -813,7 +834,10 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   solid fill coincides with the outline. Framed controls, the `solid` `Button` and `toggleLook`
   carry it; `Segmented` puts it on each option inside the group's outline, so a checked option's
   fill meets the outline at the top and bottom and stands clear of it at the sides. Its border counts toward the size: segments and chips take 2 px less
-  side padding, so they grow by 1 px a side, and buttons keep theirs.
+  side padding, so they grow by 1 px a side, and buttons keep theirs. Where a single framed control
+  starts a row under text, the call site pulls it back by that border (`-ml-[3px]` on Sections,
+  Reset to default and All in the filter, `-ml-[7px]` on the Color by lane, which pads 4 px), so the
+  visible frame meets the left edge of the text.
 - **Select fill**: the one chosen item takes `bg-select` with bold `select-ink` (States below); a
   chosen row of a menu or list adds a 2 px `accent` bar on its left edge (an inset shadow).
   `::selection` is `select` with `select-ink`. There is no inverse video: an `ink` block read as a
@@ -877,10 +901,11 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
   - `titleAs`: `heading` (default, `h2` to `h4` by `headingLevel`), `text` (a `<p>`, for boxes
     inside a diagram) or `hidden` (`aria-hidden`, when the element is already named, such as a
     `nav` or a `dl` with `aria-label`).
-  - `size`: `section` (a bold UPPERCASE letter-spaced `text-[0.8125rem]` label in `ink`, body
-    `p-3 sm:p-4`, the default for `h2`), `box` (bold `text-sm` `ink` in sentence case, body `p-3`,
-    the default for `h3` and `h4`) or `caption` (a bold UPPERCASE letter-spaced `text-xs` label in
-    `ink-muted`, body `p-3`). `bodyClassName` replaces the body padding of a frame.
+  - `size`, whose title and plain text `actions` share one line height, so both sit on the frame:
+    `section` (a bold UPPERCASE letter-spaced `text-[0.8125rem]` label in `ink`, body `p-3 sm:p-4`,
+    the default for `h2`), `box` (bold `text-sm` `ink` in sentence case, body `p-3`, the default for
+    `h3` and `h4`) or `caption` (a bold UPPERCASE letter-spaced `text-xs` label in `ink-muted`, body
+    `p-3`). `bodyClassName` replaces the body padding of a frame.
   - `mark`: a short string such as `'3'`. There is no `tint` prop on `Panel`, `Section`,
     `ResultsSection`, `MethodSection` or the Run page sections.
   - `actions` sit at the right of the title, in the top border of a frame; `actionHeight` names
@@ -1002,13 +1027,15 @@ its `h1` (the manual header) bold `text-xl sm:text-2xl` `ink`; its actions are m
   pointer, arrow keys step), so its blocks may be narrower than 24 px on desktop.
 - One library filter for the whole site: `/methodology/` hides hidden libraries in the diagrams,
   legends and pickers it builds from the pass (`useShownPass`); explanatory diagrams and prose stay.
-- A Key metrics chart opens with its axis note ("ms · log scale · lower is better ↓"; Main-thread
-  load adds `room ×n ≈ 100% ÷ line`). Chart readouts print `Label: value range` rows like
+- A Key metrics chart opens with its axis note ("log scale · lower is better ↓", with no unit: every
+  tick and value prints its own; Main-thread load adds `room ×n ≈ 100% ÷ line`). A table has no
+  axis, so the note of the Table view names the two lines of a cell, as the head of the readout does
+  ("median · runs · lower is better ↓"). Chart readouts print `Label: value range` rows like
   `column -t`; from a 24 rem readout the range has its own column, below that it sits under the
   value. The readout is what `aria-describedby` of the plot reads out, so it takes no `aria-label`,
-  which would replace its text. A readout is a polite live region for picks made on its own chart; when the picked scale
-  moves for any other reason (a default scale that changes) it updates with `aria-live="off"`
-  (`ChartFigure`).
+  which would replace its text. A readout is a polite live region for picks made on its own chart;
+  when the picked scale moves for any other reason (a default scale that changes) it updates with
+  `aria-live="off"` (`ChartFigure`).
 - Key metrics charts show measured values only, with no view switch. Old `/#scaling` links land on
   `#key-metrics` (`movedSectionIds` in `sectionNavigation.ts`). The Table button (`TableToggle`) is
   rarely needed, so it is a `quiet` 12 px `ink-muted` word at the right of the box title, without a

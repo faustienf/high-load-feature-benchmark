@@ -141,10 +141,45 @@ describe('the readout of a block', () => {
     expect(readout.verdict).toBe('All 3 runs timed out → severity 4')
   })
 
+  it('marks every factor that prints the severity of the block and counts them', () => {
+    const decidingOf = (technology: string, cpuSlowdown: number) => {
+      const board = boardOf(defaultFactors, undefined, cpuSlowdown)
+      const readout = read(board, technology, 4, contextOf(defaultFactors, [], cpuSlowdown))
+      const deciding = readout.lines.filter((line) => line.isDeciding)
+      return {
+        verdict: readout.verdict,
+        severities: deciding.map((line) => [line.factor, line.severity?.toFixed(2)]),
+      }
+    }
+    expect(decidingOf('redux', 1)).toEqual({
+      verdict: 'Block 4.0, set by 3 factors',
+      severities: [
+        ['filterSort', '4.00'],
+        ['eventTime', '4.00'],
+        ['uiLatency', '4.00'],
+      ],
+    })
+    expect(decidingOf('tanstack-query', 4)).toEqual({
+      verdict: 'Block 4.0, set by 2 factors',
+      severities: [
+        ['mountTime', '3.99'],
+        ['lostEvents', '4.00'],
+      ],
+    })
+  })
+
+  it('calls the number of each judgment a severity for screen readers', () => {
+    const readout = read(boardOf(defaultFactors), 'reatom', 4, contextOf(defaultFactors))
+    expect(readout.ariaLabel).toContain(
+      'UI latency 10 ms, severity 0.0 (limit severity 0.0, counted; ×1.4 vs best severity 0.6)',
+    )
+  })
+
   it('says every factor is fine when the block prints as 0', () => {
     const factors = fourFactorPreview
     const readout = read(boardOf(factors), 'nanostores', 4, contextOf(factors))
     expect(readout.verdict).toBe('Block 0.0, every factor is fine')
+    expect(readout.lines.some((line) => line.isDeciding)).toBe(false)
   })
 
   it('asks for a factor when none is on', () => {

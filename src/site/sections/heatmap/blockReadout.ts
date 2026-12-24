@@ -33,7 +33,7 @@ import {
   isLimit,
   limitLabelOf,
 } from './factorScales.ts'
-import { factorLabels, lowerCaseFactor } from './factorText.ts'
+import { factorLabels, factorList } from './factorText.ts'
 import { lostText } from '../../format/numberText.ts'
 import { exactSeverity, severityText } from '../../format/severityText.ts'
 import { lostShareOf } from './lostShare.ts'
@@ -348,14 +348,24 @@ function partsOf(factor: CurrentFactor, reading: Reading | null): JudgementPart[
 
 const noReading = 'no reading'
 
+function printsAsZero(severity: number) {
+  return Number(severityText(severity)) === 0
+}
+
+export function decidesBlock(severity: number | null, block: ScoreBlock) {
+  if (severity === null || block.severity === null || printsAsZero(block.severity)) return false
+  return severityText(severity) === severityText(block.severity)
+}
+
 function lineOf(factor: CurrentFactor, block: ScoreBlock): FactorLine {
   const reading = block.readings[factor]
+  const severity = reading?.severity ?? null
   return {
     factor,
     label: factorLabels[factor],
     value: reading === null ? noReading : valueText(factor, reading),
-    severity: reading?.severity ?? null,
-    isDeciding: block.decidingFactor === factor && reading !== null,
+    severity,
+    isDeciding: decidesBlock(severity, block),
     parts: partsOf(factor, reading),
   }
 }
@@ -384,6 +394,11 @@ function notesOf(cell: ScoreCell, factors: readonly CurrentFactor[]) {
   return notes
 }
 
+function decidingText(lines: readonly FactorLine[]) {
+  const deciding = lines.filter((line) => line.isDeciding).map((line) => line.factor)
+  return deciding.length === 1 ? factorList(deciding) : `${deciding.length} factors`
+}
+
 function verdictOf(
   cell: ScoreCell,
   block: ScoreBlock,
@@ -393,12 +408,11 @@ function verdictOf(
   if (factorCount === 0) return 'Turn on a factor to color blocks'
   if (cell.state === 'timedOut') return `${timedOutText(cell.issues)} → severity ${maxSeverity}`
   if (cell.state === 'hidden') return hiddenText(cell.issues)
-  const deciding = lines.find((line) => line.isDeciding)
-  if (deciding !== undefined && block.severity !== null) {
+  if (block.severity !== null) {
     const printed = severityText(block.severity)
-    return Number(printed) === 0
+    return printsAsZero(block.severity)
       ? `Block ${printed}, every factor is fine`
-      : `Block ${printed}, set by ${lowerCaseFactor(deciding.factor)}`
+      : `Block ${printed}, set by ${decidingText(lines)}`
   }
   if (lines.some((line) => line.value !== noReading)) {
     return 'No other library to compare with'
@@ -412,14 +426,14 @@ function blockFormulaOf(lines: readonly FactorLine[], block: ScoreBlock) {
   return `block = max(${severities.map(exactSeverity).join(', ')}) = ${exactSeverity(block.severity)}`
 }
 
-function partAriaText({ label, severity, isCounted }: JudgementPart) {
+export function partSpokenText({ label, severity, isCounted }: JudgementPart) {
   if (severity === null) return label
-  return `${label} ${severityText(severity)}${isCounted ? ', counted' : ''}`
+  return `${label} severity ${severityText(severity)}${isCounted ? ', counted' : ''}`
 }
 
 function lineAriaText(line: FactorLine) {
   if (line.severity === null) return `${line.label} ${line.value}`
-  const parts = line.parts.length === 0 ? '' : ` (${line.parts.map(partAriaText).join(', ')})`
+  const parts = line.parts.length === 0 ? '' : ` (${line.parts.map(partSpokenText).join('; ')})`
   return `${line.label} ${line.value}, severity ${severityText(line.severity)}${parts}`
 }
 
