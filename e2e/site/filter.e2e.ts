@@ -2,10 +2,12 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import {
   collectPageProblems,
+  libraryChip,
   openDisclosures,
   openSite,
   readDrawnCharts,
   scrollThrough,
+  toggleInFilterDialog,
   waitUntilSettled,
 } from './sitePage.ts'
 
@@ -23,10 +25,13 @@ const resultsParts = [
 ]
 const methodologyHero = 'section[aria-labelledby="methodology-title"]'
 const methodologyParts = [methodologyHero, '#repeats', '#measurement', '#severity']
-const filterWidths = [1280, 390] as const
+const filterWidths = [
+  { width: 1280, hasChips: true },
+  { width: 390, hasChips: false },
+] as const
 
 function chipsOf(page: Page) {
-  return page.getByRole('list', { name: 'Library filter' }).getByRole('button')
+  return page.locator('ul[aria-label="Library filter"] button')
 }
 
 async function technologiesOnBar(page: Page) {
@@ -98,7 +103,7 @@ async function expectMethodologyShows(page: Page, technologies: readonly string[
   }
 }
 
-for (const width of filterWidths) {
+for (const { width, hasChips } of filterWidths) {
   test(`hiding a library at ${width} px removes it from both pages and survives a reload`, async ({
     page,
   }) => {
@@ -115,8 +120,9 @@ for (const width of filterWidths) {
 
     await page.goto('/')
     await waitUntilSettled(page)
-    const chip = page.locator(`[data-tech="${hidden}"][aria-pressed]`)
-    await chip.click()
+    const chip = libraryChip(page, hidden)
+    await expect(chip).toBeVisible({ visible: hasChips })
+    await (hasChips ? chip.click() : toggleInFilterDialog(page, hidden))
     await expect(chip).toHaveAttribute('aria-pressed', 'false')
     expect(techParam(page)).toBe(shown.join(','))
     await expectGoneFromResults(page, hidden, shown)

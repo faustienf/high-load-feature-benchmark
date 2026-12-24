@@ -404,7 +404,8 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
       `linearAxisOf` runs from 0 to a round step at or over the largest value; `doublingAxisOf` is a
       log scale between powers of two, each guide ×2 the one before it (more over a wide range,
       `factorText`; at least one guide), so the length of a line is a ratio. The guides are columns
-      of small `ink-muted` dots (`dot-field`) through all rows, under one ruler (`StripRuler`),
+      of small `ink-muted` dots (`dot-field`) through all rows, over the field and under the colored
+      dots, so a card shows every line even where a value covers it, under one ruler (`StripRuler`),
       which opens with the symbol of what it measures in bold `ink`: the factor symbol
       (%<sub>load</sub>, t<sub>event</sub>), or the unit with a subscript where no factor has one
       (MB<sub>heap</sub>).
@@ -769,20 +770,23 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
 - **Toolbar**: the results page keeps its page tools in a sticky bar under the header
   (`ToolbarFrame` in `src/site/results/ResultsToolbar.tsx`, a `region` named Page tools): `surface`,
   with a 1 px `line` rule below drawn as an outset shadow, so the bar keeps its height. It holds the
-  Sections button, the library chips, Filter and, from `lg`, the dataset switch (below that it is
-  the first row of the page). From `md` to `lg` the Filter icon carries the number of libraries,
-  because the chips may end without a cut one that hints at the rest. The last item at every width
-  is the one CPU switch of the site (`CpuSwitch` in `src/site/results/CpuSwitch.tsx`, a `Segmented`
-  "CPU ×1 ×4" named CPU slowdown, not rendered when the pass has one slowdown). It picks the
-  scenario every results section reads (`?cpu=`, `src/site/state/cpuSlowdown.ts`); no section
-  carries a CPU switch of its own (`SectionProps` has no CPU control), and User scaling reads its
-  CPU ×1 sweep whatever is picked. At the default ×1 the switch is quiet: a muted prefix, the
-  checked option a select fill. Any other slowdown is a deviation and says so: `Segmented`
-  `tone="strong"` draws the group outline in `accent`, the prefix in bold `accent` and the checked
-  option as a solid `bg-accent` with bold `canvas` text, and the rule under the toolbar becomes a 2
-  px `accent` line, so a slowed page reads as slowed at any scroll position. Nothing else uses the
-  strong tone. Methodology diagrams keep their own CPU and scale switches, which are figure controls
-  in the default tone, not page state.
+  Sections button, the library chips, Filter, the CPU switch and, from `lg`, the dataset switch
+  (below that it is the first row of the page), last, so it stays on the page edge when a dataset
+  without a choice of slowdowns drops the CPU switch. Below `sm` the lane has no room for one whole
+  chip, so the chips are hidden and the Filter button takes their place, with its word ("Filter 6/7"
+  when some are hidden; under 22 rem the icon alone). From `md` to `lg` the Filter icon carries the
+  number of libraries, because the chips may end without a cut one that hints at the rest. The one
+  CPU switch of the site (`CpuSwitch` in `src/site/results/CpuSwitch.tsx`) is a `Segmented` "CPU ×1
+  ×4" named CPU slowdown, not rendered when the pass has one slowdown. It picks the scenario every
+  results section reads (`?cpu=`, `src/site/state/cpuSlowdown.ts`); no section carries a CPU switch
+  of its own (`SectionProps` has no CPU control), and User scaling reads its CPU ×1 sweep whatever
+  is picked. At the default ×1 the switch is quiet: a muted prefix, the checked option a select
+  fill. Any other slowdown is a deviation and says so: `Segmented` `tone="strong"` draws the group
+  outline in `accent`, the prefix in bold `accent` and the checked option as a solid `bg-accent`
+  with bold `canvas` text, and the rule under the toolbar becomes a 2 px `accent` line, so a slowed
+  page reads as slowed at any scroll position. Nothing else uses the strong tone. Methodology
+  diagrams keep their own CPU and scale switches, which are figure controls in the default tone, not
+  page state.
 - **Status line**: a bar at the bottom of every site page (`StatusLine` in
   `src/site/shell/StatusLine.tsx`), a `footer` on `canvas` with a `line` rule on top and no band,
   `h-6 text-xs`: a prompt mark (`>_` in bold `ink-muted`, `aria-hidden`), the author ("by" in

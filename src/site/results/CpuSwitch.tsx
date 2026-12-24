@@ -8,7 +8,6 @@ type CpuSwitchProps = {
 }
 
 export function CpuSwitch({ cpu, options, onChange }: CpuSwitchProps) {
-  if (options.length < 2) return null
   return (
     <Segmented
       label="CPU slowdown"
