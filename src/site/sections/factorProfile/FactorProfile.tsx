@@ -22,15 +22,12 @@ const severityStops = Array.from({ length: maxSeverity + 1 }, (_, stop) => stop)
 
 function OverallScore({ overall }: { overall: ProfileScore }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className="text-xs text-ink-muted">
-        Score
-      </span>
+    <>
       <ScoreChip score={overall.score} />
       {overall.coverage === null ? null : (
         <span className="sr-only">, over {overall.coverage}</span>
       )}
-    </span>
+    </>
   )
 }
 
@@ -107,6 +104,7 @@ export function FactorProfile({ data, visibleTechnologies, palette }: SectionPro
                 headingLevel={3}
                 actions={<OverallScore overall={profile.overall} />}
                 actionHeight="inline"
+                actionPlace="title"
               >
                 <ProfileRadar profile={profile} style={palette.of(profile.technology)} />
               </Panel>

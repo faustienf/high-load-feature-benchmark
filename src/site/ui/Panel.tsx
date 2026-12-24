@@ -5,6 +5,8 @@ type PanelSize = 'section' | 'box' | 'caption'
 
 type PanelActionHeight = 'main' | 'compact' | 'inline' | 'text'
 
+type PanelActionPlace = 'edge' | 'title'
+
 export type PanelLook = 'frame' | 'open' | 'focus'
 
 const headingTags = { 2: 'h2', 3: 'h3', 4: 'h4' } as const
@@ -63,6 +65,7 @@ type PanelProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'aria-labelledby'>
   anchor?: PanelAnchor
   actions?: ReactNode
   actionHeight?: PanelActionHeight
+  actionPlace?: PanelActionPlace
   bodyClassName?: string
 }
 
@@ -140,6 +143,7 @@ export function Panel({
   anchor,
   actions,
   actionHeight = 'main',
+  actionPlace = 'edge',
   className,
   bodyClassName,
   children,
@@ -181,7 +185,9 @@ export function Panel({
         {...rootProps}
         className={`flex min-w-0 flex-col gap-2 ${titleLines[titleSize]} ${edgeHeight} ${className ?? ''}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <div
+          className={`flex flex-wrap items-center gap-x-3 ${actionPlace === 'edge' ? 'justify-between' : ''}`}
+        >
           <div className="flex min-h-(--edge) min-w-0 items-center gap-1.5 leading-(--title-line)">
             <PanelMark mark={mark} />
             {titleNode}
@@ -197,6 +203,7 @@ export function Panel({
   }
 
   const border = frameBorders[panelLook]
+  const framedActions = actionsNode === null ? null : <div className="px-1">{actionsNode}</div>
   return (
     <Root
       {...rootProps}
@@ -212,8 +219,9 @@ export function Panel({
           {titleNode}
           <PanelAnchorLink anchor={anchor} />
         </div>
+        {actionPlace === 'title' ? framedActions : null}
         <span aria-hidden="true" className={`min-w-2 flex-1 ${onEdge} ${border}`} />
-        {actionsNode === null ? null : <div className="px-1">{actionsNode}</div>}
+        {actionPlace === 'edge' ? framedActions : null}
         <span
           aria-hidden="true"
           className={`w-2 shrink-0 self-stretch rounded-tr-xs border-r sm:w-2.5 ${onEdge} ${border}`}

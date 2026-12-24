@@ -199,8 +199,11 @@ glance which pixels are the benchmark and which are the app being measured. Reus
   every axis there and gets a line under the radar with `TimedOutIcon` ("every run timed out at
   scale 4"). Those lines are `aria-hidden`: the radar is one `role="img"` named with the six values,
   each coverage note in brackets and the timed-out scales. Its box is an open `Panel` titled with
-  the `LibraryName`, the overall `ScoreChip` at the right of the title row; that Score follows Color
-  by (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes stay one
+  the `LibraryName`, the overall `ScoreChip` right after the name (`actionPlace="title"`): at the far
+  end of the row it would touch the name of the next column. No word stands beside the chip, since
+  the lead says what "the Score by each name" is; it never sits in the center of the radar, where it
+  would cover the points of a Score near 4. That Score follows Color by
+  (`useScoreFactors`, `scoreboardFor`) like At a glance and the heatmap, while the axes stay one
   factor each, and its own coverage is read out after the chip.
 - **Ramp chart** (`RampChart.tsx`, `RampDots.tsx`, `rampDots.ts` in
   `src/site/methodology/diagrams`): the events of each second as a dot matrix in inline SVG, on the
@@ -416,12 +419,13 @@ users`), `─` joins positions on a ruler (`edge 0 ─ 1 ─ 2 ─ 3 ─ 4 cente
     - **Dot bar** (`src/site/ui/DotBar.tsx`, `DotReferenceBar.tsx`, `dotLooks.ts`): the one bar of
       the site, a share from 0 on the same grid, two dots high, like a column of Key metrics
       (`rows="one"` for one row of a pair), at least one dot for a value over 0; hatched without a
-      reading. `DotBarKeyMark` is its key. `DotReferenceBar` is the same bar with a count next to
-      the one it should be: `part-3` gray up to a tick at the reference, its color past it. The tick
-      is a column of `ink` dots, one dot taller than the bar at each end, in a column of its own, so
-      the bar keeps its whole dots; a value above its reference always has a dot past the tick and
-      one below stops a dot short of it (`dot-below`, `dot-above`). `DotReferenceBarKeyMark` is its
-      key.
+      reading. `DotBarKeyMark` is its key and `DotBarPairKeyMark` the key of a pair, one row in
+      `accent` over one in the color of the second row. `DotReferenceBar` is the same bar with a
+      count next to the one it should be: `part-3` gray up to a tick at the reference, its color past
+      it. The tick is a column of `ink` dots, one dot taller than the bar at each end, in a column of
+      its own, so the bar keeps its whole dots; a value above its reference always has a dot past the
+      tick and one below stops a dot short of it (`dot-below`, `dot-above`).
+      `DotReferenceBarKeyMark` is its key.
   - **Lost events**: a square of dots with an empty middle marks a run that lost events, on the
     strips and in every key (`HollowSquareKeyMark`, `accent` in a legend); `LostKey` prints it
     before a muted line in the slot color on a Recomputes per board event card, where it names the
@@ -523,10 +527,11 @@ reference` in `ink-muted` when the counts repeat at every scale, the change when
     2 px tick, gray for features and the slot color for the board. A missing median is "no reading";
     a cell with neither reading prints it once over one hatched bar the height of the pair. The
     legend: the gray tick "feature event time", "library color: event time" and, for the table only,
-    the bar `ms ÷ 6.27 ms`, the largest median (`largestEventText`); cards, which have no bars, get
-    the scales instead. Notes: runs ×2 (`looseSpreadFrom`) or more apart in feature event time per
-    scale with their ranges, missing readings and missing runs with their scales. Not rendered when
-    no cell of the pass has a feature reading.
+    the pair of bars `ms ÷ 6.27 ms`, the largest median (`largestEventText`), its mark drawn like a
+    cell: `accent` for the library color over the gray feature row (`DotBarPairKeyMark`); cards,
+    which have no bars, get the scales instead. Notes: runs ×2 (`looseSpreadFrom`) or more apart in
+    feature event time per scale with their ranges, missing readings and missing runs with their
+    scales. Not rendered when no cell of the pass has a feature reading.
   - Longest wait (`LongestWait.tsx`, `longestWait.ts`): the longest time an event waited between its
     planned time and its delivery, from one run per library and scale (the details run). Each cell
     is one line: a log strip 1 ms to 100 s (`waitAxis`, the same at every scale and CPU slowdown) on
@@ -880,7 +885,8 @@ imported by `src/styles/site.css`), `src/styles/site.css` (site base rules and u
     `ResultsSection`, `MethodSection` or the Run page sections.
   - `actions` sit at the right of the title, in the top border of a frame; `actionHeight` names
     the tallest one: `main` (44 px, default), `compact` (32 px), `inline` (24 px) or `text` (plain
-    text on the line).
+    text on the line). `actionPlace="title"` puts them right after the title instead, for a value
+    that belongs to the name in a grid of narrow open panels.
   - Sections cycle no colors: results sections take their mark from their place in `sectionOrder`
     through `ResultsSection` (`resultsSectionLook` in `src/site/results/resultsSections.ts`),
     methodology sections through `MethodSection` (`sectionLookOf` in

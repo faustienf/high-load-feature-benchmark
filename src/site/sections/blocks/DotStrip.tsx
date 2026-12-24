@@ -245,6 +245,15 @@ export function DotBarKeyMark() {
   )
 }
 
+export function DotBarPairKeyMark({ secondColor }: { secondColor: string }) {
+  return (
+    <span className="block w-10">
+      <DotBar share={0.45} color={keyColor} rows="one" />
+      <DotBar share={0.25} color={secondColor} rows="one" />
+    </span>
+  )
+}
+
 export function DotReferenceBarKeyMark() {
   return (
     <span className="block w-11.25">

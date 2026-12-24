@@ -29,7 +29,7 @@ import { everyColumnOf } from '../blocks/scaleDetails.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { missingLook, noteLook } from '../blocks/blockLooks.ts'
 import { captionScalesText, noReadingText, scaleSpanText } from '../blocks/blockText.ts'
-import { DotBarKeyMark } from '../blocks/DotStrip.tsx'
+import { DotBarPairKeyMark } from '../blocks/DotStrip.tsx'
 import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable } from '../blocks/ScaleTable.tsx'
@@ -156,7 +156,10 @@ function FeatureEventsLegend({ scales, largestText }: FeatureEventsLegendProps) 
       <LegendItem mark={<ColorTick color={featureFill} />}>feature event time</LegendItem>
       <LegendItem>library color: event time</LegendItem>
       {largestText === null ? null : (
-        <LegendItem className={tableOnlyLook} mark={<DotBarKeyMark />}>
+        <LegendItem
+          className={tableOnlyLook}
+          mark={<DotBarPairKeyMark secondColor={featureFill} />}
+        >
           <ReadAs text={`bars: the median divided by the largest median, ${largestText}`}>
             ms ÷ {largestText}
           </ReadAs>
