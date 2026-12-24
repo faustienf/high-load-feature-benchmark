@@ -12,7 +12,7 @@ import { fixedNumber, isJustBelowWhole } from '../../format/alignedFormat.ts'
 import { countText } from '../../format/numberText.ts'
 import type { ScaleRun } from '../blocks/scaleDetails.ts'
 import { isLostRun, summariesOf } from '../blocks/scaleDetails.ts'
-import { derivedLabels, namedScalesText } from '../blocks/blockText.ts'
+import { derivedLabels, namedScalesText, wordJoiner } from '../blocks/blockText.ts'
 
 type ScaleGuard = {
   scale: number
@@ -42,7 +42,7 @@ function shareRangeText(guards: readonly ScaleGuard[]) {
     )
   const lowText = shareText(Math.min(...shares))
   const highText = shareText(Math.max(...shares))
-  return lowText === highText ? `${lowText}%` : `${lowText}–${highText}%`
+  return lowText === highText ? `${lowText}%` : `${lowText}–${wordJoiner}${highText}%`
 }
 
 function guardText(guards: readonly ScaleGuard[], runs: readonly ScaleRun[]) {

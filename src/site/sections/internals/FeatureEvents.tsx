@@ -3,6 +3,7 @@ import type { StatsByScale } from '../../../analysis/statsByScale.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
 import { DotBar } from '../../ui/DotBar.tsx'
+import { keyColor } from '../../ui/dotLooks.ts'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { shareOfLargest } from '../../ui/shares.ts'
 import { HowToRead } from '../HowToRead.tsx'
@@ -28,8 +29,8 @@ import type { ScaleColumns } from '../blocks/scaleDetails.ts'
 import { everyColumnOf } from '../blocks/scaleDetails.ts'
 import { ResultsBlock } from '../blocks/ResultsBlock.tsx'
 import { missingLook, noteLook } from '../blocks/blockLooks.ts'
-import { captionScalesText, noReadingText, scaleSpanText } from '../blocks/blockText.ts'
-import { DotBarKeyMark } from '../blocks/DotStrip.tsx'
+import { captionScalesText, noReadingText, scalePathText } from '../blocks/blockText.ts'
+import { DotBarPairKeyMark } from '../blocks/DotStrip.tsx'
 import { cardsOnlyLook, Legend, LegendItem, tableOnlyLook } from '../blocks/Legend.tsx'
 import { ScaleCards } from '../blocks/ScaleCards.tsx'
 import { ScaleTable } from '../blocks/ScaleTable.tsx'
@@ -154,16 +155,19 @@ function FeatureEventsLegend({ scales, largestText }: FeatureEventsLegendProps) 
   return (
     <Legend>
       <LegendItem mark={<ColorTick color={featureFill} />}>feature event time</LegendItem>
-      <LegendItem>library color: event time</LegendItem>
+      <LegendItem mark={<ColorTick color={keyColor} />}>event time</LegendItem>
       {largestText === null ? null : (
-        <LegendItem className={tableOnlyLook} mark={<DotBarKeyMark />}>
+        <LegendItem
+          className={tableOnlyLook}
+          mark={<DotBarPairKeyMark secondColor={featureFill} />}
+        >
           <ReadAs text={`bars: the median divided by the largest median, ${largestText}`}>
             ms ÷ {largestText}
           </ReadAs>
         </LegendItem>
       )}
       {scales.length > 1 ? (
-        <LegendItem className={cardsOnlyLook}>{scaleSpanText(scales)}</LegendItem>
+        <LegendItem className={cardsOnlyLook}>{scalePathText(scales)}</LegendItem>
       ) : null}
       <LegendItem>lower is better ↓</LegendItem>
     </Legend>

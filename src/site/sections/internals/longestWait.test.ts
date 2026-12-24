@@ -3,10 +3,13 @@ import { passScenarioLike, technologies } from '../../../analysis/testing/golden
 import { detailsByScale, everyColumnOf, summaryAt } from '../blocks/scaleDetails.ts'
 import {
   decadeLinesMs,
+  hasLongestWaitOfDeliveredRun,
+  hasStalledRun,
   longestWaitColumn,
   noticeableDelayMs,
   waitAxis,
   waitPosition,
+  waitRowsOf,
   waitRulerLabels,
   waitStatusOf,
   waitStatusText,
@@ -57,5 +60,13 @@ describe('longest wait', () => {
     expect(waitStatusText[waitStatusOf(redux)]).toBe('fell behind')
     expect(waitStatusText[waitStatusOf(summaryOf('redux', 1))]).toBe('stalled')
     expect(waitStatusText[waitStatusOf(summaryOf('reatom', 4))]).toBe('under 100 ms')
+  })
+
+  it('keys a stalled run and a filled card square only where the shown rows have one', () => {
+    const rowsOf = (technology: string) => waitRowsOf(measured, [1, 2, 3, 4], [technology])
+    expect(hasStalledRun(rowsOf('redux'))).toBe(true)
+    expect(hasStalledRun(rowsOf('reatom'))).toBe(false)
+    expect(hasLongestWaitOfDeliveredRun(rowsOf('reatom'))).toBe(true)
+    expect(hasLongestWaitOfDeliveredRun(rowsOf('redux'))).toBe(false)
   })
 })

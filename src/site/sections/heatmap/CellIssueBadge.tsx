@@ -1,6 +1,9 @@
 import type { ScoreCell } from '../../../analysis/scoreboard.ts'
+import { severityText } from '../../format/severityText.ts'
+import { heatInkFor } from '../../palette/heat.ts'
 import { TimedOutIcon } from '../../ui/icons.tsx'
 import { lostText } from '../../format/numberText.ts'
+import { factorSeverityOf } from './heatmapLook.ts'
 import { lostShareOf } from './lostShare.ts'
 
 export function CellIssueBadge({ cell }: { cell: ScoreCell | null }) {
@@ -13,9 +16,13 @@ export function CellIssueBadge({ cell }: { cell: ScoreCell | null }) {
     )
   }
   const lost = lostShareOf(cell)
-  if (lost === null) return null
+  if (cell === null || lost === null) return null
+  const severity = factorSeverityOf(cell.blocks, 'lostEvents')
   return (
-    <span className="text-xs font-bold whitespace-nowrap text-heat-ink-4">
+    <span
+      className="text-xs font-bold whitespace-nowrap"
+      style={severity === null ? undefined : heatInkFor(severityText(severity))}
+    >
       {lostText(lost)} lost<span className="sr-only"> of the events</span>
     </span>
   )

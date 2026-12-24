@@ -2,10 +2,11 @@ import { SeverityChip } from '../../palette/SeverityChip.tsx'
 import { Readout } from '../../ui/Readout.tsx'
 import { severityText } from '../../format/severityText.ts'
 import type { BlockReadout, FactorLine, JudgementPart } from './blockReadout.ts'
+import { partSpokenText } from './blockReadout.ts'
 import { FactorTerm } from './FactorSymbol.tsx'
 
 function PartText({ part }: { part: JudgementPart }) {
-  const severity = part.severity === null ? '' : ` ${severityText(part.severity)}`
+  const severity = part.severity === null ? '' : `→${severityText(part.severity)}`
   return (
     <span className={part.isCounted ? 'font-bold text-ink' : undefined}>
       {part.label}
@@ -19,12 +20,7 @@ function isEveryPartJudged(parts: readonly JudgementPart[]) {
 }
 
 function partsSentence(parts: readonly JudgementPart[]) {
-  const judged = parts
-    .map((part) => {
-      if (part.severity === null) return part.label
-      return `${part.label} ${severityText(part.severity)}${part.isCounted ? ', counted' : ''}`
-    })
-    .join('; ')
+  const judged = parts.map(partSpokenText).join('; ')
   return isEveryPartJudged(parts) ? `${judged}; the milder counts` : judged
 }
 

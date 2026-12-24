@@ -80,7 +80,7 @@ function LibraryGrowth({ color, ...growth }: GrowthProps & { color: string }) {
   const { row, usersRatio } = growth
   return (
     <div className="space-y-1.25 max-lg:pb-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 sm:max-lg:justify-start">
         <LibraryName technology={row.technology} />
         <span aria-hidden="true">
           <GrowthText {...growth} />
@@ -139,7 +139,7 @@ function EventLegend({ rows, userCounts, usersRatio, axis }: EventLegendProps) {
         </>
       )}
       <LegendItem mark={<GuideKeyMark />}>
-        <ReadAs text={guideSpeechOf(axis)}>{axis.factorText} per line, log scale</ReadAs>
+        <ReadAs text={guideSpeechOf(axis)}>{axis.factorText} per dotted line, log scale</ReadAs>
       </LegendItem>
       <LegendItem
         className={cardsOnlyLook}

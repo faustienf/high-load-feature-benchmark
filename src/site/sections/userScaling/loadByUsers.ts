@@ -45,9 +45,12 @@ const { large, medium, small, minimal } = headroomLoadLimits
 
 const headroomLinePercents = [large, medium, small, minimal] as const
 
-export const headroomGuides: readonly StripGuide[] = headroomLinePercents.map((percent) => ({
+export const headroomGuides: readonly StripGuide[] = headroomLinePercents.map((percent, index) => ({
   share: percent / fullLoadPercent,
-  lines: [roomRatioText(percent), `${countText(percent)}%`],
+  lines: [
+    index === 0 ? `room ${roomRatioText(percent)}` : roomRatioText(percent),
+    `${countText(percent)}%`,
+  ],
 }))
 
 function roomSpeechOf(percent: number) {
@@ -58,7 +61,7 @@ export const headroomRulerText = headroomLinePercents
   .map((percent) => `┊ ${countText(percent)} ${roomRatioText(percent)}`)
   .join(' ')
 
-export const headroomRulerSpeech = `headroom lines at ${listText(headroomLinePercents.map(countText))}% load, with ${listText(headroomLinePercents.map(roomSpeechOf))} under them`
+export const headroomRulerSpeech = `headroom lines at ${listText(headroomLinePercents.map(countText))}% load, with room ${listText(headroomLinePercents.map(roomSpeechOf))} under them`
 
 export const roomStatusText: Readonly<Record<ProblemStatus, string>> = {
   tight: bandRooms.minimal,

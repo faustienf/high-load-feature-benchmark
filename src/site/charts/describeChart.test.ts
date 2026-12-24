@@ -29,7 +29,7 @@ describe('describeChart', () => {
     ]
     const columns = chartColumns(series, msLog.unit, categories.length)
     expect(describeChart('Event time', msLog, categories, series, columns)).toBe(
-      'Event time, in milliseconds, logarithmic axis, 3 libraries, one dot column per app scale. Scale 2 · 13K subscriptions: lowest Reatom 0.70 ms, highest Redux Toolkit 6.27 ms. Use the arrow keys to pick the app scale.',
+      'Event time, logarithmic axis, 3 libraries, one dot column per app scale. Scale 2 · 13K subscriptions: lowest Reatom 0.70 ms, highest Redux Toolkit 6.27 ms. Use the arrow keys to pick the app scale.',
     )
   })
 
@@ -53,7 +53,7 @@ describe('describeChart', () => {
   it('says when there is nothing to describe', () => {
     const columns = chartColumns([], percent.unit, categories.length)
     expect(describeChart('Load', percent, categories, [], columns)).toBe(
-      'Load, in percent, 0 libraries, one dot column per app scale. No readings.',
+      'Load, 0 libraries, one dot column per app scale. No readings.',
     )
   })
 })

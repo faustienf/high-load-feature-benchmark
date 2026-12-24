@@ -150,9 +150,11 @@ export function DotStrip({ cells, form, guides, color }: DotStripProps) {
       aria-hidden="true"
       className={`relative block dot-width min-w-0 lg:py-1.25 ${dotScaleLook}`}
     >
+      <span
+        className={`absolute inset-x-0 top-0 h-[calc(5*var(--dot-pitch))] dot-field lg:top-1.25 ${drawnLook}`}
+      />
       <StripGuides shares={guides.map(({ share }) => share)} />
       <span className="relative block h-[calc(5*var(--dot-pitch))] py-(--dot-pitch)">
-        <span className={`absolute inset-0 dot-field ${drawnLook}`} />
         <StripDots cells={cells} form={form} color={color} />
       </span>
       {labels.length === 0 ? null : (
@@ -241,6 +243,15 @@ export function DotBarKeyMark() {
   return (
     <span className="block w-10">
       <DotBar share={0.45} color={keyColor} />
+    </span>
+  )
+}
+
+export function DotBarPairKeyMark({ secondColor }: { secondColor: string }) {
+  return (
+    <span className="block w-10">
+      <DotBar share={0.45} color={keyColor} rows="one" />
+      <DotBar share={0.25} color={secondColor} rows="one" />
     </span>
   )
 }

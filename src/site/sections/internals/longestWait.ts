@@ -159,6 +159,17 @@ export function problemRunsOf(row: WaitRow): ProblemRun[] {
   return problems
 }
 
+export function hasStalledRun(rows: readonly WaitRow[]) {
+  return rows.some((row) => scaleWaitsOf(row).some(({ status }) => status === 'stalled'))
+}
+
+export function hasLongestWaitOfDeliveredRun(rows: readonly WaitRow[]) {
+  return rows.some((row) => {
+    const longest = longestWaitOf(row)
+    return longest !== null && longest.status !== 'behind'
+  })
+}
+
 export function isProblemEverywhere(row: WaitRow, problems: readonly ProblemRun[]) {
   const [only] = problems
   return problems.length === 1 && only?.scales.length === summariesOf(row.runs).length

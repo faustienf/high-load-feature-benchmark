@@ -31,7 +31,7 @@ test('names every section the factor selection drives', () => {
   )
 })
 
-test('lists every factor inside max() where there is room, else the first and the last', () => {
+test('shortens max() to the first and the last factor only when all of them are on', () => {
   const listed = (fit: 'every' | 'ends', factors = scoringRules.defaultFactors) =>
     listedFactors(factors, fit)
       .map(({ factor, separator }) => `${factor}${separator}`)
@@ -40,6 +40,12 @@ test('lists every factor inside max() where there is room, else the first and th
   expect(listed('ends')).toBe('mountTime\u00a0…\u00a0lostEvents')
   expect(listed('ends', ['lostEvents', 'uiLatency', 'eventTime'])).toBe(
     'eventTime, uiLatency, lostEvents',
+  )
+  expect(listed('ends', ['mountTime', 'filterSort', 'load', 'lostEvents'])).toBe(
+    'mountTime, filterSort, load, lostEvents',
+  )
+  expect(listed('ends', ['mountTime', 'filterSort', 'eventTime', 'uiLatency', 'load'])).toBe(
+    'mountTime, filterSort, eventTime, uiLatency, load',
   )
   expect(listed('ends', ['load'])).toBe('load')
 })

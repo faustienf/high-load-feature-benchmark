@@ -32,7 +32,7 @@ export type FactorPip =
   | { factor: CurrentFactor; state: 'off' | 'untimed' | 'unscored' }
   | { factor: CurrentFactor; state: 'scored'; severity: number }
 
-function factorSeverityOf(blocks: readonly ScoreBlock[], factor: CurrentFactor) {
+export function factorSeverityOf(blocks: readonly ScoreBlock[], factor: CurrentFactor) {
   let scoredSeconds = 0
   let weightedSeverity = 0
   for (const block of blocks) {
@@ -86,13 +86,24 @@ export function legendNeedsOf(
   }
 }
 
-export type ScoreSample = { ofScale: Score; ofEveryScale: Score }
+export type ScoreSample = { ofScale: Score; ofEveryScale: Score | null }
 
 export function scoreSampleOf(rows: readonly ScoreRow[]): ScoreSample | null {
   for (const row of rows) {
     if (row.cells.length < 2) return null
     const ofScale = scaleScoresOf(row).find((score) => score !== null)
     if (row.score !== null && ofScale !== undefined) return { ofScale, ofEveryScale: row.score }
+  }
+  return null
+}
+
+export function scaleScoreSampleOf(
+  rows: readonly ScoreRow[],
+  scaleIndex: number,
+): ScoreSample | null {
+  for (const row of rows) {
+    const ofScale = scaleScoresOf(row)[scaleIndex] ?? null
+    if (ofScale !== null) return { ofScale, ofEveryScale: null }
   }
   return null
 }

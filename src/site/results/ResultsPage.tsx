@@ -288,13 +288,14 @@ export function ResultsPage() {
   const [requestedCpu, chooseCpu] = useRequestedCpu()
   const cpuOptions = pass === null ? noCpuOptions : cpuOptionsOf(pass.scenarios)
   const cpu = effectiveCpu(requestedCpu, cpuOptions)
+  const hasCpuChoice = cpuOptions.length > 1
   return (
     <SiteShell
       page="results"
       toolbar={
         <ToolbarFrame
           isWideOnly={filter === null}
-          isSlowed={cpuOptions.length > 1 && cpu !== defaultScenario.cpuSlowdown}
+          isSlowed={hasCpuChoice && cpu !== defaultScenario.cpuSlowdown}
         >
           {filter === null ? (
             <div key="spacer" className="flex-1" />
@@ -306,11 +307,13 @@ export function ResultsPage() {
               visible={visibleTechnologies}
             />
           )}
+          {hasCpuChoice ? (
+            <div key="cpu" className="py-1">
+              <CpuSwitch cpu={cpu} options={cpuOptions} onChange={chooseCpu} />
+            </div>
+          ) : null}
           <div key="dataset" className="hidden py-1 lg:block">
             {datasetSwitch}
-          </div>
-          <div key="cpu" className="py-1">
-            <CpuSwitch cpu={cpu} options={cpuOptions} onChange={chooseCpu} />
           </div>
         </ToolbarFrame>
       }

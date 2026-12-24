@@ -53,12 +53,16 @@ function ScoreKey({ sample }: { sample: ScoreSample }) {
       <span>
         <span className="sr-only">, in brackets: </span>this scale
       </span>
-      <span aria-hidden="true" className="ml-1.5 inline-flex">
-        <ScoreChip score={sample.ofEveryScale} size="small" />
-      </span>
-      <span>
-        <span className="sr-only">, on a color: </span>every scale
-      </span>
+      {sample.ofEveryScale === null ? null : (
+        <>
+          <span aria-hidden="true" className="ml-1.5 inline-flex">
+            <ScoreChip score={sample.ofEveryScale} size="small" />
+          </span>
+          <span>
+            <span className="sr-only">, on a color: </span>every scale
+          </span>
+        </>
+      )}
     </li>
   )
 }
@@ -71,7 +75,7 @@ const dashText =
 function DashFormula() {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className="hidden items-center gap-0.5 sm:flex">
+      <span aria-hidden="true" className="flex items-center gap-0.5">
         {dashSampleSeverities.map((severity) => (
           <span
             key={severity}
@@ -82,7 +86,10 @@ function DashFormula() {
       </span>
       <span>
         <ReadAs text={dashText}>
-          <Unbroken>dash = Σ(factor × seconds)</Unbroken> <Unbroken>÷ Σ seconds</Unbroken>
+          <Unbroken>
+            <span className="hidden sm:inline">dash </span>= Σ(factor × seconds)
+          </Unbroken>{' '}
+          <Unbroken>÷ Σ seconds</Unbroken>
         </ReadAs>
       </span>
     </span>
@@ -127,15 +134,21 @@ export function HeatLegend({
       <li className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1">
         <DashFormula />
         <span className="grid basis-full grid-cols-[repeat(3,auto)] justify-start gap-x-4 gap-y-1 sm:contents">
-          {shownFactors.map((factor) => (
-            <span key={factor} className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className={samplePipLook} />
-              <span aria-hidden="true" className="text-ink">
-                <FactorSymbol factor={factor} />
+          {shownFactors.map((factor) => {
+            const isOn = factors.includes(factor)
+            return (
+              <span key={factor} className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className={isOn ? samplePipLook : emptyPipLook} />
+                <span aria-hidden="true" className="text-ink">
+                  <FactorSymbol factor={factor} />
+                </span>
+                <span className="sr-only">
+                  {factorLabels[factor]}
+                  {isOn ? null : ', off'}
+                </span>
               </span>
-              <span className="sr-only">{factorLabels[factor]}</span>
-            </span>
-          ))}
+            )
+          })}
         </span>
         {hasUntimed ? (
           <span className="inline-flex items-center gap-1.5">

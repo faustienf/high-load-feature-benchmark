@@ -5,6 +5,7 @@ import { countText } from '../../format/numberText.ts'
 import { countsOverReferenceText } from '../../format/referenceChange.ts'
 import { LibraryName } from '../../palette/LibraryName.tsx'
 import type { Palette } from '../../palette/palette.ts'
+import { Code } from '../../ui/Code.tsx'
 import { ReadAs } from '../../ui/FormulaText.tsx'
 import { DotBar } from '../../ui/DotBar.tsx'
 import { DotReferenceBar } from '../../ui/DotReferenceBar.tsx'
@@ -86,7 +87,7 @@ const valueRowLooks = {
 }
 
 const valueLabelLooks = {
-  beside: 'col-start-1 row-start-1 max-w-full',
+  beside: 'col-start-1 row-start-1 max-w-[calc(100%+0.25rem)]',
   over: 'col-span-2 col-start-1 row-start-1 max-w-full @min-[35rem]:col-span-1',
 }
 
@@ -394,7 +395,7 @@ function RecomputeCard({
       className={`grid max-w-2xl min-w-0 gap-x-8 gap-y-3 text-sm lg:max-w-none lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)] ${note === null ? '' : notesRowsLook}`}
     >
       <div className="min-w-0 space-y-1.5">
-        <div className="flex items-baseline justify-between gap-x-3">
+        <div className="flex items-baseline justify-between gap-x-3 lg:justify-start">
           <span className="min-w-0">
             <LibraryName technology={technology} />
           </span>
@@ -455,7 +456,9 @@ function RecomputesLegend({
   const largestText = largestExtraText(largestExtra)
   return (
     <Legend>
-      {hasCounts ? <LegendItem mark="a / b">recomputes / reference</LegendItem> : null}
+      {hasCounts ? (
+        <LegendItem mark={<LegendSample>a / b</LegendSample>}>recomputes / reference</LegendItem>
+      ) : null}
       <LegendItem mark={<LegendSample>+n</LegendSample>}>
         <ReadAs text="extra recomputes per board event: recomputes minus the reference count, summed and divided by the board events delivered">
           {hasCounts ? 'Σ(a − b)' : 'Σ(recomputes − reference)'} ÷ board events
@@ -480,7 +483,7 @@ function RecomputesLegend({
           recomputes{barScale === null ? '' : ` at scale ${barScale}`}, tick at reference
         </LegendItem>
       ) : null}
-      <LegendItem mark="=">no extra recompute</LegendItem>
+      <LegendItem mark={<LegendSample>=</LegendSample>}>no extra recompute</LegendItem>
       {hasLostRun ? <LegendItem mark={<HollowSquareKeyMark />}>lost events</LegendItem> : null}
     </Legend>
   )
@@ -568,19 +571,19 @@ function RecomputesHowToRead({ isMultiScale, noChangeText, notes }: RecomputesHo
         value bar shares one scale, the largest figure of any library in this scenario; a value
         above its reference always reaches at least one dot past the tick. The last figure is the
         value’s own extra recomputes per board event; these add up to the card’s figure, give or
-        take rounding. The values that match the reference share one muted line after =.
+        take rounding. The values that match the reference share one line after =.
       </p>
       {hasGuardNote(notes) ? (
         <p>
-          While the leaderboard is closed, the legacy pass still counts each{' '}
+          While the leaderboard is closed, this pass still counts each{' '}
           {derivedLabels.topIds.toLowerCase()} recompute, though it is an O(1) guard that returns an
           empty list.
         </p>
       ) : null}
       {hasWorkedOutNote(notes) ? (
         <p>
-          The breakdowns under a card and the upper bound are worked out from the schedule and the
-          port source for {workedOutText}, not measured separately.
+          The breakdowns under a card and the estimate with <Code>select</Code> per query are worked
+          out from the schedule and the port source for {workedOutText}, not measured separately.
         </p>
       ) : null}
     </HowToRead>

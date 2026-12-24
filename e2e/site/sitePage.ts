@@ -91,6 +91,18 @@ export async function scrollThrough(
   throw new Error('the page kept growing while scrolling through it')
 }
 
+export function libraryChip(page: Page, technology: string) {
+  return page.locator(`ul[aria-label="Library filter"] [data-tech="${technology}"]`)
+}
+
+export async function toggleInFilterDialog(page: Page, technology: string) {
+  const label = (await libraryChip(page, technology).textContent()) ?? ''
+  await page.getByRole('button', { name: /^Filter / }).click()
+  const dialog = page.getByRole('dialog', { name: 'Filter libraries' })
+  await dialog.getByRole('checkbox', { name: label, exact: true }).click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+}
+
 export async function revealEverything(page: Page) {
   await scrollThrough(page)
   await page.evaluate(() => window.scrollTo(0, 0))

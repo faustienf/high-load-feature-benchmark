@@ -27,9 +27,9 @@ export function ScaleCards<Row>({
           data-tech={rowTechnology(row)}
           className="min-w-0 space-y-1.5 text-sm"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="min-w-0">{name(row)}</span>
-            {headline === undefined ? null : <span>{headline(row)}</span>}
+          <div>
+            <div>{name(row)}</div>
+            {headline === undefined ? null : <div>{headline(row)}</div>}
           </div>
           {body(row)}
         </li>

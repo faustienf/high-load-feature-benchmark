@@ -110,7 +110,7 @@ export function BlockStrip({
     <div
       role="group"
       aria-label={stripLabel}
-      className="grid touch-pan-y gap-0.5 select-none"
+      className="grid touch-pan-y gap-1 select-none lg:gap-0.5"
       style={{ gridTemplateColumns: `repeat(${blockCount}, minmax(0, 1fr))` }}
       onClick={(event) => {
         if (event.target === event.currentTarget) pickAt(event)

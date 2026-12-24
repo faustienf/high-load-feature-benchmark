@@ -40,11 +40,16 @@ function scaleFact(scales: readonly number[]): Fact | null {
 }
 
 function buildFact({ build }: PassHeader): Fact {
-  const compiler = build.reactCompiler ? ', React Compiler on' : ''
   return {
     key: 'React',
     value: build.react,
-    detail: `${build.mode}${compiler}`,
+    detail: build.reactCompiler ? (
+      <>
+        {build.mode}, <Unbroken>React Compiler on</Unbroken>
+      </>
+    ) : (
+      build.mode
+    ),
     tabletOrder: 'md:max-lg:order-2',
   }
 }
@@ -119,7 +124,7 @@ function FactText({ fact }: { fact: Fact }) {
   )
 }
 
-const factValueLook = 'inline-flex min-h-6 items-center'
+const factValueLook = 'inline-flex min-h-6 items-center py-0.5'
 
 function Facts({ pass, entry }: { pass: PassHeader; entry: ScenarioEntry }) {
   return (

@@ -10,6 +10,7 @@ import { Button } from '../../ui/Button.tsx'
 import { EmptyState } from '../../ui/EmptyState.tsx'
 import { ResultsSection } from '../../results/ResultsSection.tsx'
 import { noteLook } from '../blocks/blockLooks.ts'
+import { Unbroken } from '../blocks/Unbroken.tsx'
 import { MethodLink } from '../MethodLink.tsx'
 import type { SectionProps } from '../sectionProps.ts'
 import { EventTimeByUsers } from './EventTimeByUsers.tsx'
@@ -100,8 +101,8 @@ function SweepBody({ sweep, visibleTechnologies, palette }: SweepBodyProps) {
       {keyMetricsUserCount === null ? null : (
         <p className="max-w-prose text-xs leading-5 text-ink-muted">
           At {usersText(keyMetricsUserCount)} these are the runs {resultsSections.keyMetrics.title}{' '}
-          shows at app scale {userCountSweepScale}, CPU ×{userCountSweepCpu}; the Score reads no
-          other user count.
+          shows at <Unbroken>app scale {userCountSweepScale},</Unbroken> CPU ×{userCountSweepCpu};
+          the Score reads no other user count.
         </p>
       )}
       {notes.length === 0 ? null : (

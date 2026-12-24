@@ -8,6 +8,7 @@ import {
   revealEverything,
   sitePaths,
   themes,
+  toggleInFilterDialog,
   waitUntilSettled,
 } from './sitePage.ts'
 import type { SitePath } from './sitePage.ts'
@@ -181,8 +182,9 @@ for (const width of axeWidths) {
   }) => {
     const problems = collectPageProblems(page)
     await openSite(page, '/', width, 'light')
-    const chip = page.getByRole('list', { name: 'Library filter' }).getByRole('button').nth(1)
-    await chip.click()
+    const chip = page.locator('ul[aria-label="Library filter"] button').nth(1)
+    const technology = (await chip.getAttribute('data-tech')) ?? ''
+    await ((await chip.isVisible()) ? chip.click() : toggleInFilterDialog(page, technology))
     await expect(chip).toHaveAttribute('aria-pressed', 'false')
     const filterButton = page.getByRole('button', { name: /^Filter \d+\/\d+ libraries, / })
     await expect(filterButton).toBeVisible()

@@ -27,10 +27,10 @@ export function FilterSheet({ palette, visible, filter }: FilterSheetProps) {
         aria-haspopup="dialog"
         aria-label={`${visibleLabel} libraries, ${shownText}`}
         onClick={() => setOpenCount(openCount + 1)}
-        className="min-w-11 px-3"
+        className="min-w-11 flex-1 px-3 sm:flex-none"
       >
         <FilterIcon />
-        <span className="hidden lg:inline">Filter</span>
+        <span className="max-[22rem]:hidden sm:max-lg:hidden">Filter</span>
         {isPartial ? (
           <>
             {' '}

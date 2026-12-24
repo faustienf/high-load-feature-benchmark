@@ -39,7 +39,7 @@ export default function FilterDialog({
       }
     >
       <div className="flex flex-wrap gap-2 border-b border-line px-4 py-3">
-        <Button size="compact" onClick={filter.showAll}>
+        <Button size="compact" onClick={filter.showAll} className="-ml-[3px]">
           All
         </Button>
         <Button size="compact" onClick={filter.showNone}>

@@ -33,8 +33,8 @@ export function ColorBy({ factors, onToggle }: ColorByProps) {
         Color by
         <OnCount count={factors.length} />
       </legend>
-      <ScrollLane className="-mx-1 sm:overflow-visible sm:[mask-image:none]">
-        <div className="flex w-max gap-2 p-1 sm:w-auto sm:flex-wrap">
+      <ScrollLane className="-mr-1 -ml-[7px] sm:overflow-visible sm:[mask-image:none]">
+        <div className="flex w-max gap-2 p-1 sm:w-auto sm:max-w-2xl sm:flex-wrap">
           {shownFactors.map((factor) => {
             const isOn = factors.includes(factor)
             return (

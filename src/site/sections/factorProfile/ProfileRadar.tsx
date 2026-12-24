@@ -62,7 +62,7 @@ function AxisTip({ frame, label, index, count, profile }: AxisTipProps) {
   )
 }
 
-function ProfileNotes({ profile }: { profile: FactorProfile }) {
+function ProfileNotes({ profile, style }: ProfileRadarProps) {
   const coverageLines = coverageGroupsOf(profile).map(coverageText)
   const timedOut = timedOutText(profile.timedOutScales)
   if (coverageLines.length === 0 && timedOut === null) return null
@@ -71,7 +71,10 @@ function ProfileNotes({ profile }: { profile: FactorProfile }) {
       {coverageLines.map((line) => (
         <p key={line} className="flex items-start gap-1.5">
           <span className="flex h-5 shrink-0 items-center">
-            <span className="size-2.5 rounded-full border-2 border-ink" />
+            <span
+              className="size-2.5 rounded-full border-2 forced-color-adjust-none"
+              style={{ borderColor: style.color }}
+            />
           </span>
           {line}
         </p>
@@ -183,7 +186,7 @@ export function ProfileRadar({ profile, style }: ProfileRadarProps) {
           ))}
         </div>
       </div>
-      <ProfileNotes profile={profile} />
+      <ProfileNotes profile={profile} style={style} />
     </div>
   )
 }

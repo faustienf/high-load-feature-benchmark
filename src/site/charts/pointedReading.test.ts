@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Spread } from '../../analysis/spread.ts'
-import { alignedFormatter } from '../format/alignedFormat.ts'
 import { buildPalette } from '../palette/palette.ts'
 import { axisRangeOf } from './axisRange.ts'
 import { scaleCategories } from './categories.ts'
+import { chartColumns } from './chartColumns.ts'
 import type { ChartSeries, ValueAxis } from './chartTypes.ts'
 import { dotRowsOf } from './dotLayout.ts'
 import { pointedLevelTexts, pointedReadingOf } from './pointedReading.ts'
 import type { PointedDot } from './pointedReading.ts'
-import { shownValueText } from './shownValueText.ts'
+import { shownColumns } from './shownValueText.ts'
 
 const palette = buildPalette(['reatom', 'redux'])
 const rows = 40
@@ -49,8 +49,7 @@ function numberIn(level: string) {
 function levelsUp(axis: ValueAxis, spread: Spread, rowCount: number) {
   const series = seriesOf([spread, null])
   const range = axisRangeOf(axis, series)
-  const shown = [spread.median, spread.max]
-  const valueText = shownValueText(alignedFormatter(shown, 'ms'), shown, 'ms')
+  const valueText = shownColumns(chartColumns(series, 'ms', 1), series, 'ms')(0).value
   const levels = Array.from({ length: rowCount }, (_, step) =>
     pointedReadingOf({
       dot: { group: 0, index: 0, row: step + 1 },

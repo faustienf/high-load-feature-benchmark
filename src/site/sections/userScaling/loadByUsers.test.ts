@@ -297,10 +297,10 @@ describe('main-thread load by user count', () => {
   it('draws the headroom lines and the room under each as one ruler', () => {
     expect(headroomRulerText).toBe('┊ 33 ×3 ┊ 50 ×2 ┊ 80 ×1.25 ┊ 95 ×1')
     expect(headroomRulerSpeech).toBe(
-      'headroom lines at 33, 50, 80 and 95% load, with ×3, ×2, ×1.25 and almost no room under them',
+      'headroom lines at 33, 50, 80 and 95% load, with room ×3, ×2, ×1.25 and almost no room under them',
     )
     expect(headroomGuides).toEqual([
-      { share: 0.33, lines: ['×3', '33%'] },
+      { share: 0.33, lines: ['room ×3', '33%'] },
       { share: 0.5, lines: ['×2', '50%'] },
       { share: 0.8, lines: ['×1.25', '80%'] },
       { share: 0.95, lines: ['×1', '95%'] },
